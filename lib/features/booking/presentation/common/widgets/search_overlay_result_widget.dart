@@ -27,6 +27,13 @@ class OverlaySearchItem extends StatefulWidget {
 
 class OverlaySearchItemState extends State<OverlaySearchItem> {
   ProductVariantEntity? selectedVariant;
+  final ScrollController _variantScrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _variantScrollController.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -65,7 +72,7 @@ class OverlaySearchItemState extends State<OverlaySearchItem> {
         : (widget.product.price ?? 0);
     final variants = widget.product.variants;
     // Define min width preventing squeeze/overflow
-    const double minRowWidth = 860;
+    const double minRowWidth = 760;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -196,25 +203,30 @@ class OverlaySearchItemState extends State<OverlaySearchItem> {
                   child: SizedBox(
                     height: 40,
                     child: variants.isNotEmpty
-                        ? SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              children: variants.map((variant) {
-                                final isSelected =
-                                    selectedVariant?.id == variant.id;
-                                return Padding(
-                                  padding: const EdgeInsets.only(right: 4),
-                                  child: SelectableVariantChip(
-                                    text: variant.attribute,
-                                    isSelected: isSelected,
-                                    onTap: () {
-                                      setState(() {
-                                        selectedVariant = variant;
-                                      });
-                                    },
-                                  ),
-                                );
-                              }).toList(),
+                        ? Scrollbar(
+                            controller: _variantScrollController,
+                            thumbVisibility: true,
+                            child: SingleChildScrollView(
+                              controller: _variantScrollController,
+                              scrollDirection: Axis.horizontal,
+                              child: Row(
+                                children: variants.map((variant) {
+                                  final isSelected =
+                                      selectedVariant?.id == variant.id;
+                                  return Padding(
+                                    padding: const EdgeInsets.only(right: 4),
+                                    child: SelectableVariantChip(
+                                      text: variant.attribute,
+                                      isSelected: isSelected,
+                                      onTap: () {
+                                        setState(() {
+                                          selectedVariant = variant;
+                                        });
+                                      },
+                                    ),
+                                  );
+                                }).toList(),
+                              ),
                             ),
                           )
                         : const SizedBox.shrink(),
@@ -284,42 +296,6 @@ class OverlaySearchItemState extends State<OverlaySearchItem> {
                     ),
                     Text(
                       '₹$price',
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.black,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(width: 12),
-              // Divider
-              Container(width: 1, height: 30, color: const Color(0xFFA6A6A6)),
-              const SizedBox(width: 12),
-
-              // Available Quantity section
-              SizedBox(
-                width: 80,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'avl qty',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w400,
-                        color: Colors.grey.shade600,
-                      ),
-                    ),
-                    Text(
-                      selectedVariant != null
-                          ? '${selectedVariant!.remainingStock ?? selectedVariant!.stock}'
-                          : (variants.isNotEmpty
-                                ? '${variants.first.remainingStock ?? variants.first.stock}'
-                                : '0'),
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w500,
