@@ -200,25 +200,8 @@ extension EditBookingSearchHandler on EditNewBookingScreenState {
   }
 
   void _showProductFilterBottomSheet() {
-    final currentProducts = _selectProductBloc.state.maybeWhen(
-      loaded:
-          (
-            products,
-            nextPageUrl,
-            serviceId,
-            pickupDate,
-            returnDate,
-            isPaginating,
-            isSearching,
-            searchQuery,
-            searchType,
-            startPrice,
-            endPrice,
-            pickupTime,
-            returnTime,
-            useAvailableProductsApi,
-            isSales,
-          ) => products,
+    final currentProducts = _selectProductBloc.state.maybeMap(
+      loaded: (value) => value.products,
       orElse: () => <ProductEntity>[],
     );
 

@@ -4,6 +4,7 @@ import 'package:bookie_buddy_shared/core/core/constants/enums/payment_method_enu
 import 'package:bookie_buddy_shared/core/features/accounts/domain/entities/account_entity/account_entity.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_other_details_entity/booking_other_details_entity.dart';
 import 'package:bookie_buddy_shared/core/features/client/domain/entities/client_request_entity/client_request_entity.dart';
+import 'package:bookie_buddy_shared/core/utils/extensions/string_extensions.dart';
 import 'package:bookie_buddy_web/core/constants/enums/shop_based_enums.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_request_entity/booking_request_entity.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/common/booking_form/booking_type_enum.dart';
@@ -50,6 +51,7 @@ class BookingRequestBuilder {
     required String locationStart,
     required String locationFrom,
     required String locationTo,
+    required String totalProductCount,
     required int coolingPeriodDays,
     required CoolingPeriodMode coolingPeriodMode,
     required DateTime pickupDate,
@@ -110,16 +112,19 @@ class BookingRequestBuilder {
       );
     }
 
-    // --- Location ---
+    // --- Other details: location + total product count (jewellery) ---
+    final productCount = totalProductCount.toIntOrNull();
+    final hasProductCount = productCount != null && productCount > 0;
     final hasLocation =
         locationStart.isNotEmpty ||
         locationFrom.isNotEmpty ||
         locationTo.isNotEmpty;
-    final otherDetails = hasLocation
+    final otherDetails = hasLocation || hasProductCount
         ? BookingOtherDetailsEntity(
             locationStart: locationStart.isEmpty ? null : locationStart,
             locationFrom: locationFrom.isEmpty ? null : locationFrom,
             locationTo: locationTo.isEmpty ? null : locationTo,
+            totalProductCount: hasProductCount ? productCount : null,
           )
         : null;
 

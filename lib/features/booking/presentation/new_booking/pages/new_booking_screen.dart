@@ -45,6 +45,7 @@ import 'package:bookie_buddy_web/features/booking/presentation/common/widgets/bo
 import 'package:bookie_buddy_web/features/booking/presentation/common/widgets/booking_success_dialog.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/common/widgets/booking_summary_section.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/common/widgets/booking_time_picker_field.dart';
+import 'package:bookie_buddy_web/features/booking/presentation/common/widgets/booking_total_product_count_field.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/common/widgets/booking_two_panel_layout.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/common/widgets/product_filter_dialog.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/common/widgets/product_list_search_bar.dart';
@@ -345,6 +346,7 @@ class NewBookingScreenState extends State<NewBookingScreen> {
   final startLocationController = TextEditingController();
   final pickupLocationController = TextEditingController();
   final destinationLocationController = TextEditingController();
+  final totalProductCountController = TextEditingController();
 
   // Inline editing state (managed by ProductListTableWidget)
   final Map<int, FocusNode> _overlayItemFocusNodes = {};
@@ -494,6 +496,7 @@ class NewBookingScreenState extends State<NewBookingScreen> {
       startLocationController,
       pickupLocationController,
       destinationLocationController,
+      totalProductCountController,
       staffNameController,
       advanceAmountController,
       securityAmountController,
@@ -1290,6 +1293,11 @@ class NewBookingScreenState extends State<NewBookingScreen> {
     }
   }
 
+  /// Total product count is only collected when a jewellery product is
+  /// selected (mirrors the mobile app's `hasTotalProductCount`).
+  bool get _hasTotalProductCountProducts => selectedProductsNotifier.value
+      .hasServiceType((t) => t.hasTotalProductCount);
+
   BookingRequestEntity _buildBookingRequest() {
     final staffState = context.read<StaffSearchCubit>().state;
     return BookingRequestBuilder.buildBookingRequest(
@@ -1309,6 +1317,9 @@ class NewBookingScreenState extends State<NewBookingScreen> {
       locationStart: startLocationController.text.trim(),
       locationFrom: pickupLocationController.text.trim(),
       locationTo: destinationLocationController.text.trim(),
+      totalProductCount: _hasTotalProductCountProducts
+          ? totalProductCountController.text.trim()
+          : '',
       coolingPeriodDays: coolingPeriodDays,
       coolingPeriodMode: coolingPeriodMode,
       pickupDate: pickupDate,

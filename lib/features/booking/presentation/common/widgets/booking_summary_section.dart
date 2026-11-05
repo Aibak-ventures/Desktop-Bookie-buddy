@@ -16,13 +16,12 @@ import 'package:material_ui/material_ui.dart';
 /// config, used when creating) and `AppliedTaxListCalculator.calculateTaxSummary`
 /// (the record's frozen snapshot, used when editing) — callers pass whichever
 /// applies so this widget doesn't need to know which one it's using.
-typedef TaxSummaryCalculator =
-    TaxSummaryEntity Function({
-      double productTotal,
-      double additionalCharges,
-      double securityAmount,
-      double discountAmount,
-    });
+typedef TaxSummaryCalculator = TaxSummaryEntity Function({
+  double productTotal,
+  double additionalCharges,
+  double securityAmount,
+  double discountAmount,
+});
 
 /// Standalone reactive summary tile — shows the amount breakdown without any
 /// action buttons. Use this when you only need to display the summary (e.g.

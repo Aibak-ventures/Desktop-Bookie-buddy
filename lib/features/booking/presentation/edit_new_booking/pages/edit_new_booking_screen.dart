@@ -10,6 +10,7 @@ import 'package:bookie_buddy_shared/core/core/constants/measurement_constants.da
 import 'package:bookie_buddy_shared/core/features/accounts/domain/entities/account_entity/account_entity.dart';
 import 'package:bookie_buddy_shared/core/features/booking/data/models/person_measurements_model/person_measurements_model.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_details_entity/booking_details_entity.dart';
+import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_other_details_entity/booking_other_details_entity.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/person_measurements_entity/person_measurements_entity.dart';
 import 'package:bookie_buddy_shared/core/features/product/domain/entities/product_info_entity/product_info_entity.dart';
 import 'package:bookie_buddy_shared/core/features/sales/domain/entities/sale_details_entity/sale_details_entity.dart';
@@ -49,6 +50,7 @@ import 'package:bookie_buddy_web/features/booking/presentation/common/widgets/bo
 import 'package:bookie_buddy_web/features/booking/presentation/common/widgets/booking_notes_field.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/common/widgets/booking_summary_section.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/common/widgets/booking_time_picker_field.dart';
+import 'package:bookie_buddy_web/features/booking/presentation/common/widgets/booking_total_product_count_field.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/common/widgets/booking_two_panel_layout.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/common/widgets/product_filter_dialog.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/common/widgets/product_list_search_bar.dart';
@@ -193,6 +195,7 @@ class EditNewBookingScreenState extends State<EditNewBookingScreen> {
   final startLocationController = TextEditingController();
   final pickupLocationController = TextEditingController();
   final destinationLocationController = TextEditingController();
+  final totalProductCountController = TextEditingController();
 
   // UI Constants
   static const double _fieldSpacing = 8.0;
@@ -308,6 +311,7 @@ class EditNewBookingScreenState extends State<EditNewBookingScreen> {
       startLocationController,
       pickupLocationController,
       destinationLocationController,
+      totalProductCountController,
       staffNameController,
       advanceAmountController,
       securityAmountController,
@@ -1155,9 +1159,7 @@ class EditNewBookingScreenState extends State<EditNewBookingScreen> {
     return ValueListenableBuilder<List<ProductSelectedEntity>>(
       valueListenable: selectedProductsNotifier,
       builder: (context, products, _) {
-        final hasVehicles = products.any(
-          (p) => p.variant.mainServiceType?.isVehicle ?? false,
-        );
+        final hasVehicles = products.hasServiceType((t) => t.isVehicle);
         if (!hasVehicles) return const SizedBox.shrink();
         return Column(
           children: [
@@ -1208,6 +1210,10 @@ class EditNewBookingScreenState extends State<EditNewBookingScreen> {
                   ),
                   const SizedBox(height: 20),
                   _buildLocationsSection(),
+                  BookingTotalProductCountField(
+                    selectedProductsNotifier: selectedProductsNotifier,
+                    controller: totalProductCountController,
+                  ),
                   _buildPurchaseModeField(),
                   const SizedBox(height: 14),
                   BookingTextFieldBuilder.buildSectionHeader(
@@ -1235,9 +1241,7 @@ class EditNewBookingScreenState extends State<EditNewBookingScreen> {
     return ValueListenableBuilder<List<ProductSelectedEntity>>(
       valueListenable: selectedProductsNotifier,
       builder: (context, products, _) {
-        final hasVehicles = products.any(
-          (p) => p.variant.mainServiceType?.isVehicle ?? false,
-        );
+        final hasVehicles = products.hasServiceType((t) => t.isVehicle);
         if (!hasVehicles) return const SizedBox.shrink();
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:developer';
 import 'dart:typed_data';
 
@@ -5,6 +6,7 @@ import 'package:bookie_buddy_shared/core/core/common/models/pagination_model/pag
 import 'package:bookie_buddy_shared/core/core/constants/enums/booking_status_enums.dart';
 import 'package:bookie_buddy_shared/core/core/constants/payment_notes.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_details_entity/booking_details_entity.dart';
+import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_other_details_entity/booking_other_details_entity.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_payment_history_entity/booking_payment_history_entity.dart';
 import 'package:bookie_buddy_web/core/common/models/custom_response_model/custom_response_model.dart';
 import 'package:bookie_buddy_web/core/constants/enums/booking_list_filter_enum.dart';
@@ -12,6 +14,7 @@ import 'package:bookie_buddy_web/features/booking/data/datasources/booking_remot
 import 'package:bookie_buddy_web/features/booking/data/models/booking_details_model/booking_details_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/booking_details_payment_history_model/booking_details_payment_history_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/booking_model/booking_model.dart';
+import 'package:bookie_buddy_web/features/booking/data/models/booking_other_details_model/booking_other_details_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/booking_request_model/booking_request_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/desktop_booking_model/desktop_booking_item_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/desktop_booking_model/status_counts_model.dart';
@@ -232,14 +235,26 @@ class BookingRepositoryImpl implements IBookingRepository {
   Future<CustomResponseModel> updateBookingPartial(
     int bookingId,
     Map<String, dynamic> partialData, {
+    BookingOtherDetailsEntity? otherDetails,
     List<DocumentFileEntity>? newDocuments,
     List<String>? removedDocumentUrls,
   }) async {
+    // `details` is merged key-by-key into the stored JSON on the backend, so
+    // only the non-null keys of [otherDetails] are touched; everything else
+    // already saved in `details` (locations, room data, cooling type, …) is
+    // preserved. It must be sent as a JSON string — the backend only expands
+    // bracket notation (`details[key]`) for `client`, not for `details`.
+    final payload = otherDetails == null
+        ? partialData
+        : {
+            ...partialData,
+            'details': jsonEncode(otherDetails.toModel().toJson()),
+          };
     try {
       final response = await safeApiCall(
         () => _datasource.updateBookingPartial(
           bookingId,
-          partialData,
+          payload,
           newDocuments: newDocuments
               ?.map((doc) => DocumentFileModel.fromEntity(doc))
               .toList(),
