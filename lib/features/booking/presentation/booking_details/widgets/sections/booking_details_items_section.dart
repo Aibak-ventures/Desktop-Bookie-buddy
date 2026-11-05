@@ -34,13 +34,33 @@ class BookingDetailsItemsSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Item details',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: Colors.black87,
-            ),
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Item details',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                  ),
+                ),
+              ),
+              // Total product count — set for jewellery bookings (mirrors
+              // the mobile app's booking details product section).
+              if ((booking.otherDetails.totalProductCount ?? 0) > 0 &&
+                  booking.bookedItems.any(
+                    (item) => item.mainServiceType.hasTotalProductCount,
+                  ))
+                Text(
+                  'Total Count: ${booking.otherDetails.totalProductCount}',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.grey.shade700,
+                  ),
+                ),
+            ],
           ),
           const SizedBox(height: 16),
           ...booking.bookedItems.map(

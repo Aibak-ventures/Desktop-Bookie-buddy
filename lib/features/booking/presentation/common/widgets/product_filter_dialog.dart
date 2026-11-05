@@ -438,9 +438,8 @@ class _ProductFilterDialogState extends State<ProductFilterDialog> {
                                                   keyboardType:
                                                       TextInputType.number,
                                                   onTapOutside: (_) {
-                                                    FocusScope.of(
-                                                      context,
-                                                    ).unfocus();
+                                                    FocusScope.of(context)
+                                                        .unfocus();
                                                   },
                                                   style: const TextStyle(
                                                     fontSize: 14,

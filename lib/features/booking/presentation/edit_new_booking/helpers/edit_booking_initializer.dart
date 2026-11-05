@@ -128,6 +128,10 @@ extension EditBookingInitializer on EditNewBookingScreenState {
     if (booking.otherDetails.locationTo != null) {
       destinationLocationController.text = booking.otherDetails.locationTo!;
     }
+    final totalProductCount = booking.otherDetails.totalProductCount;
+    if (totalProductCount != null && totalProductCount > 0) {
+      totalProductCountController.text = totalProductCount.toString();
+    }
     // running_kilometers: read from vehicle product measurements (new format)
     // or fall back to otherDetails.end (old format).
     String? runningKmValue;

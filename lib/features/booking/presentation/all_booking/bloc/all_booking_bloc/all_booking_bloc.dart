@@ -131,8 +131,7 @@ class AllBookingBloc extends Bloc<AllBookingEvent, AllBookingState> {
         // Reload to ensure data consistency
         add(
           AllBookingEvent.loadBookings(
-            status: s
-                .status, // If status was BookingListFilter.pending, removing item should happen via reload naturally
+            status: s.status, // If status was BookingListFilter.pending, removing item should happen via reload naturally
             startDate: s.startDate,
             endDate: s.endDate,
             searchQuery: s.searchQuery,

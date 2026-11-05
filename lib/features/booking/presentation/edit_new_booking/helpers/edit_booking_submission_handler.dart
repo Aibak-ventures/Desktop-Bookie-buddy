@@ -135,6 +135,9 @@ extension EditBookingSubmissionHandler on EditNewBookingScreenState {
 
     if (widget.bookingDetails != null) {
       final partialUpdate = _buildPartialUpdateRequest();
+      // Only changed `details` keys are sent (locations, total product
+      // count); the backend merges them into the stored details.
+      final otherDetails = _buildChangedOtherDetails();
       if (sendPdfToWhatsApp) {
         partialUpdate['send_invoice'] = true;
       }
@@ -154,6 +157,7 @@ extension EditBookingSubmissionHandler on EditNewBookingScreenState {
       _editBookingCubit.updateBooking(
         widget.bookingDetails!.id,
         partialUpdate,
+        otherDetails: otherDetails,
         newDocuments: newDocs.isNotEmpty ? newDocs : null,
         removedDocumentUrls: removedUrls.isNotEmpty ? removedUrls : null,
       );

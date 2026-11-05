@@ -1,3 +1,4 @@
+import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_other_details_entity/booking_other_details_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/document_file_entity/document_file_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_booking_partial_usecase.dart';
 import 'package:bookie_buddy_web/features/sales/domain/entities/sales_request_entity/sales_request_entity.dart';
@@ -22,6 +23,7 @@ class EditBookingCubit extends Cubit<EditBookingState> {
   Future<void> updateBooking(
     int bookingId,
     Map<String, dynamic> partialData, {
+    BookingOtherDetailsEntity? otherDetails,
     List<DocumentFileEntity>? newDocuments,
     List<String>? removedDocumentUrls,
   }) async {
@@ -30,6 +32,7 @@ class EditBookingCubit extends Cubit<EditBookingState> {
       await _updateBookingPartial(
         bookingId,
         partialData,
+        otherDetails: otherDetails,
         newDocuments: newDocuments,
         removedDocumentUrls: removedDocumentUrls,
       );

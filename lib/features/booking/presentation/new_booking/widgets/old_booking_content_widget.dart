@@ -173,9 +173,8 @@ class _OldBookingContentWidgetState extends State<OldBookingContentWidget> {
                         BookingPhonePopulator.setPhoneFieldValue(
                           widget.phone1FieldController,
                           widget.clientPhone1Controller,
-                          phoneNumber: extractPhoneFromE164(
-                            client.phone1,
-                          ).nullIfEmpty,
+                          phoneNumber: extractPhoneFromE164(client.phone1)
+                              .nullIfEmpty,
                           e164: client.phone1,
                         );
                         BookingPhonePopulator.setPhoneFieldValue(

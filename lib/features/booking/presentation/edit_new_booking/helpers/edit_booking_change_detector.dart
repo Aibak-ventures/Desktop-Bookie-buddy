@@ -8,6 +8,8 @@ extension EditBookingChangeDetector on EditNewBookingScreenState {
     if (_hasStaffChanged()) return true;
     if (_haveAmountsChanged()) return true;
     if (_hasRunningKmChanged()) return true;
+    if (_hasTotalProductCountChanged()) return true;
+    if (_haveLocationsChanged()) return true;
     if (_hasDeliveryStatusChanged()) return true;
     if (_hasPurchaseModeChanged()) return true;
     if (_haveAdditionalChargesChanged()) return true;
@@ -152,6 +154,69 @@ extension EditBookingChangeDetector on EditNewBookingScreenState {
   bool _hasRunningKmChanged() {
     final currentKm = runningKilometersController.text.trim();
     return currentKm != (_originalRunningKm ?? '');
+  }
+
+  /// Single parse point for the total-product-count field (empty → 0).
+  int get _totalProductCountValue =>
+      totalProductCountController.text.trim().toIntOrDefault();
+
+  /// Only jewellery bookings carry a total product count — when no such
+  /// product is selected the field is hidden and its value is ignored.
+  bool get _hasTotalProductCountProducts => selectedProductsNotifier.value
+      .hasServiceType((t) => t.hasTotalProductCount);
+
+  bool _hasTotalProductCountChanged() {
+    final booking = _originalBooking;
+    if (booking == null || !_hasTotalProductCountProducts) return false;
+    final original = booking.otherDetails.totalProductCount ?? 0;
+    return _totalProductCountValue != original;
+  }
+
+  /// Locations are only editable (and only shown) for vehicle bookings.
+  bool get _hasVehicleProducts =>
+      selectedProductsNotifier.value.hasServiceType((t) => t.isVehicle);
+
+  bool get _hasLocationStartChanged =>
+      startLocationController.text.trim() !=
+      (_originalBooking?.otherDetails.locationStart ?? '');
+
+  bool get _hasLocationFromChanged =>
+      pickupLocationController.text.trim() !=
+      (_originalBooking?.otherDetails.locationFrom ?? '');
+
+  bool get _hasLocationToChanged =>
+      destinationLocationController.text.trim() !=
+      (_originalBooking?.otherDetails.locationTo ?? '');
+
+  bool _haveLocationsChanged() {
+    if (_originalBooking == null || !_hasVehicleProducts) return false;
+    return _hasLocationStartChanged ||
+        _hasLocationFromChanged ||
+        _hasLocationToChanged;
+  }
+
+  /// Builds the `details` update, mirroring the mobile edit flow:
+  /// - if any location changed, all three locations are sent together;
+  /// - if the total product count changed, it is sent.
+  /// Locations and the count belong to different service types, so each
+  /// group is sent independently. A cleared location is sent as `''` so it
+  /// is cleared on the backend. Returns null when nothing changed.
+  BookingOtherDetailsEntity? _buildChangedOtherDetails() {
+    final countChanged = _hasTotalProductCountChanged();
+    final locationsChanged = _haveLocationsChanged();
+    if (!countChanged && !locationsChanged) return null;
+    return BookingOtherDetailsEntity(
+      totalProductCount: countChanged ? _totalProductCountValue : null,
+      locationStart: locationsChanged
+          ? startLocationController.text.trim()
+          : null,
+      locationFrom: locationsChanged
+          ? pickupLocationController.text.trim()
+          : null,
+      locationTo: locationsChanged
+          ? destinationLocationController.text.trim()
+          : null,
+    );
   }
 
   bool _hasDeliveryStatusChanged() {

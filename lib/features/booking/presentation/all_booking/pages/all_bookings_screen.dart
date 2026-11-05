@@ -43,8 +43,7 @@ class AllBookingsScreen extends StatefulWidget {
   });
 
   @override
-  State<AllBookingsScreen> createState() =>
-      AllBookingsScreenState();
+  State<AllBookingsScreen> createState() => AllBookingsScreenState();
 }
 
 class AllBookingsScreenState extends State<AllBookingsScreen>
@@ -373,9 +372,8 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
                         child: InkWell(
                           onTap: () => _onStatusTabChanged(filter),
                           borderRadius: BorderRadius.circular(8),
-                          hoverColor: const Color(
-                            0xFFE7E4FF,
-                          ).withValues(alpha: 0.5),
+                          hoverColor: const Color(0xFFE7E4FF)
+                              .withValues(alpha: 0.5),
                           splashColor: AppColors.purpleAccent.withValues(
                             alpha: 0.2,
                           ),
@@ -660,20 +658,8 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
   Widget _buildTable(List<DesktopBookingItemEntity> bookings) {
     return BlocBuilder<AllBookingBloc, AllBookingState>(
       builder: (context, state) {
-        final isPaginating = state.maybeWhen(
-          loaded:
-              (
-                _,
-                __,
-                isPaginating,
-                ___,
-                ____,
-                _____,
-                ______,
-                _______,
-                ________,
-                _________,
-              ) => isPaginating,
+        final isPaginating = state.maybeMap(
+          loaded: (value) => value.isPaginating,
           orElse: () => false,
         );
 

@@ -93,9 +93,8 @@ extension BookingFlowBuilders on NewBookingScreenState {
                           BookingPhonePopulator.setPhoneFieldValue(
                             _clientPhone1FieldController,
                             clientPhone1Controller,
-                            phoneNumber: extractPhoneFromE164(
-                              client.phone1,
-                            ).nullIfEmpty,
+                            phoneNumber: extractPhoneFromE164(client.phone1)
+                                .nullIfEmpty,
                             e164: client.phone1,
                           );
                           BookingPhonePopulator.setPhoneFieldValue(
@@ -103,9 +102,8 @@ extension BookingFlowBuilders on NewBookingScreenState {
                             clientPhone2Controller,
                             phoneNumber: client.phone2 == null
                                 ? null
-                                : extractPhoneFromE164(
-                                    client.phone2,
-                                  ).nullIfEmpty,
+                                : extractPhoneFromE164(client.phone2)
+                                      .nullIfEmpty,
                             e164: client.phone2,
                           );
                           // Store selected client ID
@@ -297,8 +295,8 @@ extension BookingFlowBuilders on NewBookingScreenState {
                   ValueListenableBuilder<List<ProductSelectedEntity>>(
                     valueListenable: selectedProductsNotifier,
                     builder: (context, products, _) {
-                      final hasVehicles = products.any(
-                        (p) => p.variant.mainServiceType?.isVehicle ?? false,
+                      final hasVehicles = products.hasServiceType(
+                        (t) => t.isVehicle,
                       );
                       if (!hasVehicles) return const SizedBox.shrink();
                       return BookingTextFieldBuilder.buildRightPanelTextField(
@@ -597,8 +595,8 @@ extension BookingFlowBuilders on NewBookingScreenState {
                   ValueListenableBuilder<List<ProductSelectedEntity>>(
                     valueListenable: selectedProductsNotifier,
                     builder: (context, products, _) {
-                      final hasVehicles = products.any(
-                        (p) => p.variant.mainServiceType?.isVehicle ?? false,
+                      final hasVehicles = products.hasServiceType(
+                        (t) => t.isVehicle,
                       );
                       if (!hasVehicles) return const SizedBox.shrink();
                       return Column(
@@ -633,6 +631,12 @@ extension BookingFlowBuilders on NewBookingScreenState {
                         ],
                       );
                     },
+                  ),
+
+                  // Total Product Count - Only for Jewellery
+                  BookingTotalProductCountField(
+                    selectedProductsNotifier: selectedProductsNotifier,
+                    controller: totalProductCountController,
                   ),
 
                   // Payment details

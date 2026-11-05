@@ -42,36 +42,19 @@ extension ProductSearchBuilders on NewBookingScreenState {
     if (!_searchResultsScrollController.hasClients) return;
     final position = _searchResultsScrollController.position;
     if (position.pixels < position.maxScrollExtent - 180) return;
-    _selectProductBloc.state.maybeWhen(
-      loaded:
-          (
-            products,
-            nextPageUrl,
-            serviceId,
-            pickupDate,
-            returnDate,
-            isPaginating,
-            isSearching,
-            searchQuery,
-            searchType,
-            startPrice,
-            endPrice,
-            pickupTime,
-            returnTime,
-            useAvailableProductsApi,
-            isSales,
-          ) {
-            if (isPaginating || nextPageUrl == null) return;
-            if (isSearching) {
-              _selectProductBloc.add(
-                const SelectProductEvent.loadNextSearchResults(),
-              );
-            } else {
-              _selectProductBloc.add(
-                const SelectProductEvent.loadNextPageProducts(),
-              );
-            }
-          },
+    _selectProductBloc.state.maybeMap(
+      loaded: (value) {
+        if (value.isPaginating || value.nextPageUrl == null) return;
+        if (value.isSearching) {
+          _selectProductBloc.add(
+            const SelectProductEvent.loadNextSearchResults(),
+          );
+        } else {
+          _selectProductBloc.add(
+            const SelectProductEvent.loadNextPageProducts(),
+          );
+        }
+      },
       orElse: () {},
     );
   }
@@ -223,25 +206,8 @@ extension ProductSearchBuilders on NewBookingScreenState {
   void _showLocalFilteredResults(String rawQuery) {
     final q = rawQuery.toLowerCase();
 
-    final currentProducts = _selectProductBloc.state.maybeWhen(
-      loaded:
-          (
-            products,
-            nextPageUrl,
-            serviceId,
-            pickupDate,
-            returnDate,
-            isPaginating,
-            isSearching,
-            searchQuery,
-            searchType,
-            startPrice,
-            endPrice,
-            pickupTime,
-            returnTime,
-            useAvailableProductsApi,
-            isSales,
-          ) => products,
+    final currentProducts = _selectProductBloc.state.maybeMap(
+      loaded: (value) => value.products,
       orElse: () => <ProductEntity>[],
     );
 
@@ -370,25 +336,8 @@ extension ProductSearchBuilders on NewBookingScreenState {
             },
             onFilterTap: () {
               _removeSearchOverlay();
-              final currentProducts = _selectProductBloc.state.maybeWhen(
-                loaded:
-                    (
-                      products,
-                      nextPageUrl,
-                      serviceId,
-                      pickupDate,
-                      returnDate,
-                      isPaginating,
-                      isSearching,
-                      searchQuery,
-                      searchType,
-                      startPrice,
-                      endPrice,
-                      pickupTime,
-                      returnTime,
-                      useAvailableProductsApi,
-                      isSales,
-                    ) => products,
+              final currentProducts = _selectProductBloc.state.maybeMap(
+                loaded: (value) => value.products,
                 orElse: () => <ProductEntity>[],
               );
               if (currentProducts.isNotEmpty) {
