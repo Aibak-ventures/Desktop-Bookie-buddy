@@ -8,9 +8,11 @@ import 'package:bookie_buddy_web/core/constants/enums/app_premium_features_enum.
 import 'package:bookie_buddy_web/core/constants/enums/booking_list_filter_enum.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/features/auth/presentation/bloc/user_cubit/user_cubit.dart';
+import 'package:bookie_buddy_web/features/booking/domain/entities/booking_report_request_entity/booking_report_request_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/desktop_booking_item_entity/desktop_booking_item_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/status_counts_entity/status_counts_entity.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/all_booking/bloc/all_booking_bloc/all_booking_bloc.dart';
+import 'package:bookie_buddy_web/features/booking/presentation/all_booking/helpers/booking_report_pdf_downloader.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/all_booking/widgets/all_bookings_booking_table_header.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/all_booking/widgets/all_bookings_booking_table_row.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/all_booking/widgets/all_bookings_sales_table_header.dart';
@@ -446,11 +448,32 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
             ),
             const SizedBox(width: 16),
             _buildSearchBar(),
+            const SizedBox(width: 12),
+            _buildDownloadReportButton(),
           ],
         );
       },
     );
   }
+
+  Widget _buildDownloadReportButton() => Tooltip(
+    message: 'Download ${_activeStatusTab.label} bookings report (PDF)',
+    child: SizedBox(
+      height: 40,
+      child: OutlinedButton.icon(
+        onPressed: () => _showDateFilterModal(context, forDownload: true),
+        icon: const Icon(Icons.download_outlined, size: 18),
+        label: const Text('Report'),
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.purpleAccent,
+          side: BorderSide(color: Colors.grey.shade300),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+      ),
+    ),
+  );
 
   Widget _buildSearchBar() {
     return Container(
@@ -509,32 +532,46 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
     );
   }
 
-  void _showDateFilterModal(BuildContext context) {
+  /// Opens the shared date / purchase-type dialog in one of two modes:
+  ///
+  /// - **Filter** (default): every change is applied to the list right away.
+  /// - **Download** ([forDownload]): pre-filled with the list's current
+  ///   filters, but changes stay local to the dialog and are only used to
+  ///   download the PDF report for the active status tab on Apply. The
+  ///   list's filters are left untouched.
+  void _showDateFilterModal(BuildContext context, {bool forDownload = false}) {
     // Hide the purchase-type filter for Sales, which has no purchase mode.
-    final showPurchaseModeFilter = _activeActionTab != 1;
-    final checkboxExclusiveIds = PurchaseMode.filteredValues
-        .map((e) => e.value)
-        .toList();
+    // The report is booking-only, so download mode always shows it.
+    final showPurchaseModeFilter = forDownload || _activeActionTab != 1;
+
+    // Download mode collects the selection here instead of applying it.
+    var selectedPurchaseMode = _purchaseModeFilterNotifier.value;
 
     showDateFilterDialog(
       context: context,
-      isGeneratePdf: false,
+      isGeneratePdf: forDownload,
+      showExportTypeSelector: false,
       initialStartDate: _dateFilterNotifier.value.startDate,
       initialEndDate: _dateFilterNotifier.value.endDate,
       showCheckboxOptions: showPurchaseModeFilter,
       title: 'Purchase Type',
+      buttonText: forDownload
+          ? 'Download ${_activeStatusTab.label} Report'
+          : null,
       selectionStrategy: CheckboxSelectionStrategy.exclusiveStrategy(
-        checkboxExclusiveIds,
+        PurchaseMode.filteredValues.map((e) => e.value).toList(),
       ),
       checkboxOptions: [
         for (final mode in PurchaseMode.filteredValues)
           CheckboxOption(
             id: mode.value,
             label: mode.label,
-            isSelected: _purchaseModeFilterNotifier.value == mode,
+            isSelected: selectedPurchaseMode == mode,
           ),
       ],
       onDateFilterChanged: (startDate, endDate) {
+        // Download mode reads the dates from the Apply callback instead.
+        if (forDownload) return;
         _dateFilterNotifier.value = _dateFilterNotifier.value.copyWith(
           startDate: startDate,
           endDate: endDate,
@@ -543,19 +580,32 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
         if (!showPurchaseModeFilter) Navigator.pop(context);
       },
       onCheckboxChanged: (options) {
-        final selected = options.firstWhereOrNull((o) => o.isSelected);
-        if (selected == null) {
-          _purchaseModeFilterNotifier.value = null;
-        } else {
-          PurchaseMode? selectedMode;
-          for (final mode in PurchaseMode.filteredValues) {
-            if (mode.value == selected.id) selectedMode = mode;
-          }
-          _purchaseModeFilterNotifier.value = selectedMode;
-        }
+        selectedPurchaseMode = purchaseModeFromOptions(options);
+        if (forDownload) return;
+        _purchaseModeFilterNotifier.value = selectedPurchaseMode;
         _loadData();
       },
-      onApplyButtonPressed: (p0, p1, p2) => Navigator.pop(context),
+      onApplyButtonPressed: (_, startDate, endDate) {
+        Navigator.pop(context);
+        if (!forDownload) return;
+        BookingReportPdfDownloader.download(
+          context,
+          BookingReportRequestEntity(
+            status: _activeStatusTab,
+            startDate: startDate,
+            endDate: endDate,
+            purchaseMode: selectedPurchaseMode,
+          ),
+        );
+      },
+    );
+  }
+
+  PurchaseMode? purchaseModeFromOptions(List<CheckboxOption> options) {
+    final selected = options.firstWhereOrNull((o) => o.isSelected);
+    if (selected == null) return null;
+    return PurchaseMode.filteredValues.firstWhereOrNull(
+      (mode) => mode.value == selected.id,
     );
   }
 

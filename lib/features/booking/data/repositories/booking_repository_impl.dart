@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'dart:typed_data';
 
 import 'package:bookie_buddy_shared/core/core/common/models/pagination_model/pagination_model.dart';
+import 'package:bookie_buddy_shared/core/core/common/utils/cancellation_token.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/booking_status_enums.dart';
 import 'package:bookie_buddy_shared/core/core/constants/payment_notes.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_details_entity/booking_details_entity.dart';
@@ -15,11 +16,13 @@ import 'package:bookie_buddy_web/features/booking/data/models/booking_details_mo
 import 'package:bookie_buddy_web/features/booking/data/models/booking_details_payment_history_model/booking_details_payment_history_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/booking_model/booking_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/booking_other_details_model/booking_other_details_model.dart';
+import 'package:bookie_buddy_web/features/booking/data/models/booking_report_request_model/booking_report_request_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/booking_request_model/booking_request_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/desktop_booking_model/desktop_booking_item_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/desktop_booking_model/status_counts_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/document_file_model.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_entity/booking_entity.dart';
+import 'package:bookie_buddy_web/features/booking/domain/entities/booking_report_request_entity/booking_report_request_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_request_entity/booking_request_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/desktop_booking_item_entity/desktop_booking_item_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/document_file_entity/document_file_entity.dart';
@@ -616,6 +619,24 @@ class BookingRepositoryImpl implements IBookingRepository {
       return await _datasource.getInvoicePdfBytes(bookingId);
     } catch (e, stack) {
       log('Error getting invoice PDF: $e', stackTrace: stack);
+      rethrow;
+    }
+  }
+
+  @override
+  Future<Uint8List> downloadBookingReport({
+    required BookingReportRequestEntity request,
+    CancellationToken? cancelToken,
+  }) async {
+    try {
+      return await safeApiCall(
+        () => _datasource.downloadBookingReportPdf(
+          BookingReportRequestModel.fromEntity(request),
+          cancelToken: cancelToken,
+        ),
+      );
+    } catch (e, stack) {
+      log('Error downloading booking report: $e', stackTrace: stack);
       rethrow;
     }
   }

@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:bookie_buddy_shared/core/core/common/models/pagination_model/pagination_model.dart';
+import 'package:bookie_buddy_shared/core/core/common/utils/cancellation_token.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/booking_status_enums.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_details_entity/booking_details_entity.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_other_details_entity/booking_other_details_entity.dart';
@@ -8,6 +9,7 @@ import 'package:bookie_buddy_shared/core/features/booking/domain/entities/bookin
 import 'package:bookie_buddy_web/core/common/models/custom_response_model/custom_response_model.dart';
 import 'package:bookie_buddy_web/core/constants/enums/booking_list_filter_enum.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_entity/booking_entity.dart';
+import 'package:bookie_buddy_web/features/booking/domain/entities/booking_report_request_entity/booking_report_request_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_request_entity/booking_request_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/desktop_booking_item_entity/desktop_booking_item_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/document_file_entity/document_file_entity.dart';
@@ -98,6 +100,12 @@ abstract interface class IBookingRepository {
   Future<void> sendInvoice(int bookingId, bool sendWhatsApp);
 
   Future<Uint8List> getInvoicePdfBytes(int bookingId);
+
+  /// Generates the booking PDF report for [request] and returns its bytes.
+  Future<Uint8List> downloadBookingReport({
+    required BookingReportRequestEntity request,
+    CancellationToken? cancelToken,
+  });
 
   //
   Future<void> addRefund({

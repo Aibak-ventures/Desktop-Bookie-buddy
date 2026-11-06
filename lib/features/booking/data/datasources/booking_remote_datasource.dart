@@ -3,16 +3,19 @@ import 'dart:developer';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:bookie_buddy_shared/core/core/common/utils/cancellation_token.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/booking_status_enums.dart';
 import 'package:bookie_buddy_web/core/common/models/custom_response_model/custom_response_model.dart';
 import 'package:bookie_buddy_web/core/constants/endpoints/api_endpoints.dart';
 import 'package:bookie_buddy_web/core/constants/endpoints/bookings_endpoints.dart';
 import 'package:bookie_buddy_web/core/constants/endpoints/sales_endpoints.dart';
 import 'package:bookie_buddy_web/core/constants/enums/booking_list_filter_enum.dart';
+import 'package:bookie_buddy_web/features/booking/data/models/booking_report_request_model/booking_report_request_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/booking_request_model/booking_request_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/document_file_model.dart';
 import 'package:bookie_buddy_web/utils/download_file.dart';
 import 'package:bookie_buddy_web/utils/extensions/string_extensions.dart';
+import 'package:bookie_buddy_web/utils/network/report/pdf_report_downloader.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http_parser/http_parser.dart';
@@ -595,6 +598,32 @@ class BookingRemoteDatasource {
   }
 
   /// Get invoice PDF bytes for viewing/downloading
+  /// Requests the booking PDF report, waits for the server-side task to
+  /// finish and returns the generated file's bytes.
+  Future<Uint8List> downloadBookingReportPdf(
+    BookingReportRequestModel request, {
+    CancellationToken? cancelToken,
+  }) async {
+    try {
+      final res = await _dio.post(
+        ApiEndpoints.pdf.generateBookingsPdfLink,
+        data: request.toJson(),
+        cancelToken: cancelToken?.dioToken,
+      );
+      log('Generate booking report: ${res.realUri}, ${res.statusCode}');
+      return await PdfReportDownloader.resolveAndDownload(
+        dio: _dio,
+        response: CustomResponseModel.fromJson(res.data),
+        statusPath: ApiEndpoints.pdf.downloadPdfUsingTaskId,
+        reportLabel: 'booking report',
+        cancelToken: cancelToken,
+      );
+    } catch (e, stack) {
+      log('Error downloading booking report: $e', stackTrace: stack);
+      rethrow;
+    }
+  }
+
   Future<Uint8List> getInvoicePdfBytes(int bookingId) async {
     try {
       final url = _endpoint.sendBookingInvoice(bookingId);
