@@ -67,6 +67,9 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
   final ValueNotifier<PurchaseMode?> _purchaseModeFilterNotifier =
       ValueNotifier(null);
   final ScrollController _scrollController = ScrollController();
+  final ScrollController _statusTabsScrollController = ScrollController();
+  // Whether the status tabs overflow; drives the room left for the scrollbar.
+  final ValueNotifier<bool> _statusTabsScrollable = ValueNotifier(false);
   Timer? _debounce;
 
   bool _hasSalesFeature(UserEntity? userState) =>
@@ -114,6 +117,8 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
     _dateFilterNotifier.dispose();
     _purchaseModeFilterNotifier.dispose();
     _scrollController.dispose();
+    _statusTabsScrollController.dispose();
+    _statusTabsScrollable.dispose();
     _debounce?.cancel();
     super.dispose();
   }
@@ -351,98 +356,122 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
         return Row(
           children: [
             Expanded(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: BookingListFilter.values.map((filter) {
-                    final isActive = _activeStatusTab == filter;
-
-                    // Get count from API response
-                    int count = 0;
-                    if (statusCounts != null) {
-                      count = statusCounts.fromFilter(filter);
-                    }
-
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 12),
-                      child: Material(
-                        elevation: isActive ? 3 : 1,
-                        shadowColor: isActive
-                            ? AppColors.purpleAccent.withValues(alpha: 0.3)
-                            : Colors.grey.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(8),
-                        child: InkWell(
-                          onTap: () => _onStatusTabChanged(filter),
-                          borderRadius: BorderRadius.circular(8),
-                          hoverColor: const Color(0xFFE7E4FF)
-                              .withValues(alpha: 0.5),
-                          splashColor: AppColors.purpleAccent.withValues(
-                            alpha: 0.2,
+              // The thumb is only painted when the tabs overflow, so the
+              // scrollbar appears only when the row is actually scrollable.
+              child: NotificationListener<ScrollMetricsNotification>(
+                onNotification: (notification) {
+                  _statusTabsScrollable.value =
+                      notification.metrics.maxScrollExtent > 0;
+                  return false;
+                },
+                child: Scrollbar(
+                  controller: _statusTabsScrollController,
+                  thumbVisibility: true,
+                  thickness: 5,
+                  child: ValueListenableBuilder<bool>(
+                    valueListenable: _statusTabsScrollable,
+                    builder: (context, isScrollable, child) =>
+                        SingleChildScrollView(
+                          controller: _statusTabsScrollController,
+                          scrollDirection: Axis.horizontal,
+                          // Room for the scrollbar only when it's shown.
+                          padding: EdgeInsets.only(
+                            bottom: isScrollable ? 10 : 0,
                           ),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isActive
-                                  ? const Color(0xFFE7E4FF)
-                                  : Colors.white,
+                          child: child,
+                        ),
+                    child: Row(
+                      children: BookingListFilter.values.map((filter) {
+                        final isActive = _activeStatusTab == filter;
+
+                        // Get count from API response
+                        int count = 0;
+                        if (statusCounts != null) {
+                          count = statusCounts.fromFilter(filter);
+                        }
+
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 12),
+                          child: Material(
+                            elevation: isActive ? 3 : 1,
+                            shadowColor: isActive
+                                ? AppColors.purpleAccent.withValues(alpha: 0.3)
+                                : Colors.grey.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(8),
+                            child: InkWell(
+                              onTap: () => _onStatusTabChanged(filter),
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                width: isActive ? 1.5 : 1,
-                                color: isActive
-                                    ? AppColors.purpleAccent.withValues(
-                                        alpha: 0.3,
-                                      )
-                                    : Colors.grey.shade300,
+                              hoverColor: const Color(0xFFE7E4FF)
+                                  .withValues(alpha: 0.5),
+                              splashColor: AppColors.purpleAccent.withValues(
+                                alpha: 0.2,
+                              ),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 200),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: isActive
+                                      ? const Color(0xFFE7E4FF)
+                                      : Colors.white,
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    width: isActive ? 1.5 : 1,
+                                    color: isActive
+                                        ? AppColors.purpleAccent.withValues(
+                                            alpha: 0.3,
+                                          )
+                                        : Colors.grey.shade300,
+                                  ),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Text(
+                                      filter.label,
+                                      style: TextStyle(
+                                        color: isActive
+                                            ? AppColors.purpleAccent
+                                            : Colors.grey.shade600,
+                                        fontWeight: isActive
+                                            ? FontWeight.w600
+                                            : FontWeight.w400,
+                                        fontSize: 10,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 4,
+                                        vertical: 1,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: isActive
+                                            ? AppColors.purpleAccent
+                                            : Colors.grey.shade200,
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: Text(
+                                        '$count',
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          color: isActive
+                                              ? Colors.white
+                                              : Colors.grey.shade700,
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                            child: Row(
-                              children: [
-                                Text(
-                                  filter.label,
-                                  style: TextStyle(
-                                    color: isActive
-                                        ? AppColors.purpleAccent
-                                        : Colors.grey.shade600,
-                                    fontWeight: isActive
-                                        ? FontWeight.w600
-                                        : FontWeight.w400,
-                                    fontSize: 10,
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 4,
-                                    vertical: 1,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: isActive
-                                        ? AppColors.purpleAccent
-                                        : Colors.grey.shade200,
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Text(
-                                    '$count',
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      color: isActive
-                                          ? Colors.white
-                                          : Colors.grey.shade700,
-                                      fontWeight: FontWeight.w400,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
                           ),
-                        ),
-                      ),
-                    );
-                  }).toList(),
+                        );
+                      }).toList(),
+                    ),
+                  ),
                 ),
               ),
             ),
