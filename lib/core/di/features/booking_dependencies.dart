@@ -13,6 +13,7 @@ import 'package:bookie_buddy_web/features/booking/domain/usecases/delete_payment
 import 'package:bookie_buddy_web/features/booking/domain/usecases/delete_refund_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/delete_security_refunded_payment_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/download_booking_invoice_usecase.dart';
+import 'package:bookie_buddy_web/features/booking/domain/usecases/download_booking_report_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/get_booking_invoice_pdf_bytes_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/get_booking_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/get_payment_history_usecase.dart';
@@ -135,6 +136,11 @@ class BookingDependencies implements IAppDependency {
     if (!getIt.isRegistered<GetBookingInvoicePdfBytesUseCase>()) {
       getIt.registerLazySingleton(
         () => GetBookingInvoicePdfBytesUseCase(getIt<IBookingRepository>()),
+      );
+    }
+    if (!getIt.isRegistered<DownloadBookingReportUseCase>()) {
+      getIt.registerLazySingleton(
+        () => DownloadBookingReportUseCase(getIt<IBookingRepository>()),
       );
     }
     if (!getIt.isRegistered<AddRefundUseCase>()) {

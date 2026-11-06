@@ -110,6 +110,7 @@ Future<void> showDateFilterDialog({
   String? title,
   void Function(bool, DateTime?, DateTime?)? onApplyButtonPressed,
   String? buttonText,
+  bool showExportTypeSelector = true,
 }) async {
   showDialog(
     context: context,
@@ -123,6 +124,7 @@ Future<void> showDateFilterDialog({
             child: CustomDateFilterWidget(
               buttonText: buttonText,
               isGeneratePdf: isGeneratePdf,
+              showExportTypeSelector: showExportTypeSelector,
               onDateFilterChanged: (startDate, endDate) {
                 onDateFilterChanged(startDate, endDate);
                 // Don't auto-close if checkboxes are shown
@@ -188,6 +190,10 @@ class CustomDateFilterWidget extends StatefulWidget {
   /// Custom text for the Apply button
   final String? buttonText;
 
+  /// Whether to show the PDF/Excel selector when [isGeneratePdf] is true.
+  /// Turn off for PDF-only exports.
+  final bool showExportTypeSelector;
+
   const CustomDateFilterWidget({
     required this.onDateFilterChanged,
     super.key,
@@ -201,6 +207,7 @@ class CustomDateFilterWidget extends StatefulWidget {
     this.onApplyFilter,
     this.buttonText,
     required this.isGeneratePdf,
+    this.showExportTypeSelector = true,
   });
 
   @override
@@ -270,7 +277,7 @@ class _CustomDateFilterWidgetState extends State<CustomDateFilterWidget> {
         if (widget.showCheckboxOptions) ...[
           const SizedBox(height: 20),
           const Divider(),
-          if (widget.isGeneratePdf) ...[
+          if (widget.isGeneratePdf && widget.showExportTypeSelector) ...[
             const SizedBox(height: 16),
             _buildExportTypeSelector(),
           ],

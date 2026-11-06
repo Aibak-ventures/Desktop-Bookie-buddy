@@ -3,6 +3,7 @@ import 'package:bookie_buddy_web/core/constants/endpoints/auth_endpoints.dart';
 import 'package:bookie_buddy_web/core/constants/endpoints/bookings_endpoints.dart';
 import 'package:bookie_buddy_web/core/constants/endpoints/client_endpoints.dart';
 import 'package:bookie_buddy_web/core/constants/endpoints/notifications_endpoints.dart';
+import 'package:bookie_buddy_web/core/constants/endpoints/pdf_endpoints.dart';
 import 'package:bookie_buddy_web/core/constants/endpoints/product_endpoints.dart';
 import 'package:bookie_buddy_web/core/constants/endpoints/sales_endpoints.dart';
 import 'package:bookie_buddy_web/core/constants/endpoints/service_endpoints.dart';
@@ -33,4 +34,5 @@ final class ApiEndpoints {
   static const notifications = NotificationsEndpoints();
   static const staff = StaffEndpoints();
   static const taxConfiguration = TaxConfigurationEndpoints();
+  static const pdf = PdfEndpoints();
 }
