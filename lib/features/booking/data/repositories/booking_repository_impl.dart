@@ -18,12 +18,14 @@ import 'package:bookie_buddy_web/features/booking/data/models/booking_model/book
 import 'package:bookie_buddy_web/features/booking/data/models/booking_other_details_model/booking_other_details_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/booking_report_request_model/booking_report_request_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/booking_request_model/booking_request_model.dart';
+import 'package:bookie_buddy_web/features/booking/data/models/booking_update_request_model/booking_update_request_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/desktop_booking_model/desktop_booking_item_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/desktop_booking_model/status_counts_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/document_file_model.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_entity/booking_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_report_request_entity/booking_report_request_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_request_entity/booking_request_entity.dart';
+import 'package:bookie_buddy_web/features/booking/domain/entities/booking_update_entity/booking_update_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/desktop_booking_item_entity/desktop_booking_item_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/document_file_entity/document_file_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/status_counts_entity/status_counts_entity.dart';
@@ -230,6 +232,23 @@ class BookingRepositoryImpl implements IBookingRepository {
       rethrow;
     }
   }
+
+  // Typed partial update: entity → model → the same multipart request as
+  // [updateBookingPartial]. TODO(order-refactor): once the old edit screen
+  // is deleted, inline [updateBookingPartial] here and drop the Map API.
+  @override
+  Future<CustomResponseModel> updateBookingFields(
+    int bookingId,
+    BookingUpdateEntity update,
+  ) => updateBookingPartial(
+    bookingId,
+    BookingUpdateRequestModel.fromEntity(update).toJson(),
+    otherDetails: update.otherDetails,
+    newDocuments: update.newDocuments.isEmpty ? null : update.newDocuments,
+    removedDocumentUrls: update.removedDocumentUrls.isEmpty
+        ? null
+        : update.removedDocumentUrls,
+  );
 
   // Update booking with partial data (only changed fields)
   // Used for incremental updates in edit mode

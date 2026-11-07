@@ -11,6 +11,7 @@ import 'package:bookie_buddy_web/core/constants/enums/booking_list_filter_enum.d
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_entity/booking_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_report_request_entity/booking_report_request_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_request_entity/booking_request_entity.dart';
+import 'package:bookie_buddy_web/features/booking/domain/entities/booking_update_entity/booking_update_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/desktop_booking_item_entity/desktop_booking_item_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/document_file_entity/document_file_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/status_counts_entity/status_counts_entity.dart';
@@ -49,6 +50,13 @@ abstract interface class IBookingRepository {
     List<DocumentFileEntity>? newDocuments,
     List<String>? removedDocumentUrls,
   });
+
+  /// Sends only what [update] sets (typed replacement for
+  /// [updateBookingPartial]; used by the new order screens).
+  Future<CustomResponseModel> updateBookingFields(
+    int bookingId,
+    BookingUpdateEntity update,
+  );
 
   Future<void> deleteBooking(int bookingId);
 
