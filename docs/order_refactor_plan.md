@@ -82,17 +82,27 @@ lib/features/order/presentation/save_order/
 
 ### Phase 2 — Shared sections
 
-- [ ] Client, ProductCart, Payment, DateRange, OtherDetails controllers + widgets
-- [ ] Unit tests for each
+Only the sections every order type shares. Type-specific sections are built in the phase whose form needs them (payment differs too much per type to design ahead).
+
+- [x] `FormSection` contract, `FieldError` + `OrderField`, `OrderType` (no `customWork`)
+- [x] `OrderProductRules` (price, stock, line identity; replaces `BookingProductHelpers` / `ProductStockValidator`)
+- [x] `ProductCartController` (replaces mixin product logic + `SelectedProductsManager`; returns errors instead of snackbars)
+- [x] `ClientSectionController` (holds `PhoneController`s, so no digits field / E.164 cache; unlinks the picked client on edit)
+- [x] `StaffSectionController`
+- [x] Tests (`test/features/order/shared_sections_test.dart`)
+- Section widgets are built with the first form that uses them (Phase 3)
 
 ### Phase 3 — Sales (create + edit)
 
+- [ ] `SalesPaymentSectionController` (discount, single/split payment, auto-balance, original-payment fallbacks)
+- [ ] Shared section widgets: client, staff, product table (move existing UI, bind to the new controllers)
 - [ ] Values, controller, cubit, form
 - [ ] `SaveOrderScreen` shell with discard
 - [ ] Switch entry points + QA
 
 ### Phase 4 — Booking (create + edit)
 
+- [ ] Booking sections: dates + cooling, advance/split payment + security, other details, additional charges, documents
 - [ ] `BookingCreateEntity` + model (typed dates, `ClockTimeEntity`; reuse schedule/client/variant parts of `BookingUpdateEntity`; same wire format as `BookingRequestModel`) + new create method/use case
 - [ ] Values, controller (with update diff → `BookingUpdateEntity`), cubit, form
 - [ ] Diff-rule tests (every rule in "Booking edit payload rules to keep")
