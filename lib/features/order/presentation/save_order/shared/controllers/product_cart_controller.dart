@@ -3,7 +3,6 @@ import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/c
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/helpers/order_product_rules.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/field_error.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_type.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/product_cart_values.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_selected_entity/product_selected_entity.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_variant_entity/product_variant_entity.dart';
@@ -16,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// it. `null` means the change was applied. Per-row UI state (quantity text
 /// fields, inline price editing) belongs to the row widgets, not here.
 class ProductCartController extends ChangeNotifier
-    implements FormSection<ProductCartValues> {
+    implements FormSection<List<ProductSelectedEntity>> {
   ProductCartController({required this.type});
 
   final OrderType type;
@@ -27,11 +26,10 @@ class ProductCartController extends ChangeNotifier
   bool get isEmpty => _products.isEmpty;
 
   /// Σ unit price × quantity (no day multiplier — booking applies that).
-  int get productTotal =>
-      _products.fold(0, (sum, p) => sum + p.amount * p.quantity);
+  int get productTotal => _products.totalAmount;
 
   @override
-  ProductCartValues get values => ProductCartValues(products: _products);
+  List<ProductSelectedEntity> get values => _products;
 
   void prefill(List<ProductSelectedEntity> products) =>
       _set(List.unmodifiable(products));
@@ -43,7 +41,9 @@ class ProductCartController extends ChangeNotifier
     final stock = variant.remainingStock ?? variant.stock;
     final index = _indexOfKey(variant.id);
     if (index == -1) {
-      if (type.enforcesStock && stock <= 0) return 'This item is out of stock';
+      if (!OrderProductRules.canHaveQuantity(type, 1, stock)) {
+        return 'This item is out of stock';
+      }
       _set([
         ..._products,
         OrderProductRules.newLine(product: product, variant: variant, type: type),

@@ -1,22 +1,29 @@
 import 'package:bookie_buddy_shared/core/features/client/domain/entities/client_entity/client_entity.dart';
+import 'package:bookie_buddy_shared/core/features/client/domain/entities/client_request_entity/client_request_entity.dart';
+import 'package:bookie_buddy_shared/core/utils/extensions/string_extensions.dart';
+import 'package:bookie_buddy_web/core/constants/app_constants.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/form_section.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/client_section_values.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/field_error.dart';
-import 'package:bookie_buddy_web/utils/phone_number_utils.dart';
+import 'package:bookie_buddy_web/utils/app_input_validators.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phone_form_field/phone_form_field.dart';
 
-/// Client name, phones and address.
+/// Client name and phones (+ the order's address field next to them).
 ///
-/// Phones are held as real [PhoneNumber]s (via [PhoneController]), so the
-/// E.164 value and validity come straight from the input — no digits-only
-/// text field or global E.164 cache.
+/// [values] is the shared [ClientRequestEntity] (phones in E.164). The
+/// address is not part of the client — both the booking and sales APIs take
+/// it as an order field (`client_address`) — so it is read separately via
+/// [addressValue].
+///
+/// Phones are held as real [PhoneNumber]s via [PhoneController] — bind them
+/// to `CustomPhoneNumberField(controller: ...)` — so any country works and
+/// E.164 comes straight from the input.
 ///
 /// Picking a client from search ([selectClient]) links the order to that
 /// client; editing the name or a phone afterwards unlinks it again (the
 /// order then creates/updates the client from the typed values), and
 /// [onClientUnlinked] fires so the search UI can clear its selection.
-class ClientSectionController implements FormSection<ClientSectionValues> {
+class ClientSectionController implements FormSection<ClientRequestEntity> {
   ClientSectionController({
     this.nameRequired = true,
     this.phone1Required = true,
@@ -37,27 +44,26 @@ class ClientSectionController implements FormSection<ClientSectionValues> {
   final phone1 = PhoneController(initialValue: _emptyPhone);
   final phone2 = PhoneController(initialValue: _emptyPhone);
 
-  static const _emptyPhone = PhoneNumber(isoCode: kDefaultPhoneIsoCode, nsn: '');
+  static final _emptyPhone = PhoneNumber.parse(
+    AppConstants.defaultCountryDialCode,
+  );
 
   ClientEntity? _linkedClient;
   int? get linkedClientId => _linkedClient?.id;
 
   @override
-  ClientSectionValues get values => ClientSectionValues(
-    clientId: _linkedClient?.id,
-    name: name.text.trim(),
-    phone1E164: _e164(phone1.value),
-    phone2E164: _e164(phone2.value),
-    address: address.text.trim(),
+  ClientRequestEntity get values => ClientRequestEntity(
+    id: _linkedClient?.id,
+    name: name.text.trimmedOrNull,
+    phone1: _e164(phone1.value),
+    phone2: _e164(phone2.value),
   );
+
+  String get addressValue => address.text.trim();
 
   /// Fills the fields from a client picked in search and links to it.
   void selectClient(ClientEntity client) {
-    _fill(
-      name: client.name,
-      phone1E164: client.phone1,
-      phone2E164: client.phone2,
-    );
+    _fill(name: client.name, phone1E164: client.phone1, phone2E164: client.phone2);
     _linkedClient = client;
   }
 
@@ -86,34 +92,34 @@ class ClientSectionController implements FormSection<ClientSectionValues> {
           );
   }
 
-  void clear() => prefill();
+  void clear() => prefill(address: '');
 
   @override
   List<FieldError> validate() {
-    final p1 = phone1.value;
-    final p2 = phone2.value;
+    final nameError = AppInputValidators.basicText(
+      name.text,
+      fieldName: 'Client name',
+      isRequired: nameRequired,
+    );
+    final phone1Error = _phoneError(phone1.value, isRequired: phone1Required);
+    final phone2Error = _phoneError(phone2.value, isRequired: false);
     return [
-      if (nameRequired && name.text.trim().isEmpty)
-        const FieldError(
-          field: OrderField.clientName,
-          message: 'Client name is required',
-        ),
-      if (p1.nsn.isEmpty && phone1Required)
-        const FieldError(
-          field: OrderField.phone1,
-          message: 'Phone number is required',
-        )
-      else if (p1.nsn.isNotEmpty && !p1.isValid())
-        const FieldError(
-          field: OrderField.phone1,
-          message: 'Please enter a valid phone number',
-        ),
-      if (p2.nsn.isNotEmpty && !p2.isValid())
-        const FieldError(
-          field: OrderField.phone2,
-          message: 'Please enter a valid phone 2 number',
-        ),
+      if (nameError != null)
+        FieldError(field: OrderField.clientName, message: nameError),
+      if (phone1Error != null)
+        FieldError(field: OrderField.phone1, message: phone1Error),
+      if (phone2Error != null)
+        FieldError(field: OrderField.phone2, message: phone2Error),
     ];
+  }
+
+  /// Same rule `CustomPhoneNumberField` shows inline
+  /// (`PhoneValidator.validMobile`), via the library's own [PhoneNumber.isValid].
+  static String? _phoneError(PhoneNumber phone, {required bool isRequired}) {
+    if (phone.nsn.isEmpty) return isRequired ? 'Phone number is required' : null;
+    return phone.isValid(type: PhoneNumberType.mobile)
+        ? null
+        : 'Enter a valid phone number';
   }
 
   @override
@@ -145,18 +151,23 @@ class ClientSectionController implements FormSection<ClientSectionValues> {
     if (_filling || linked == null) return;
     final edited =
         name.text.trim() != linked.name.trim() ||
-        _e164(phone1.value) != _nullIfEmpty(linked.phone1) ||
-        _e164(phone2.value) != _nullIfEmpty(linked.phone2);
+        _e164(phone1.value) != linked.phone1.trimmedOrNull ||
+        _e164(phone2.value) != linked.phone2.trimmedOrNull;
     if (!edited) return;
     _linkedClient = null;
     onClientUnlinked?.call();
   }
 
-  static PhoneNumber _parse(String? e164) =>
-      phoneNumberFromData(e164: e164) ?? _emptyPhone;
+  /// E.164 of [phone], or `null` when no number was typed.
+  static String? _e164(PhoneNumber phone) =>
+      phone.nsn.isEmpty ? null : phone.international;
 
-  static String? _e164(PhoneNumber phone) => phoneNumberToE164(phone);
-
-  static String? _nullIfEmpty(String? s) =>
-      s == null || s.trim().isEmpty ? null : s.trim();
+  static PhoneNumber _parse(String? e164) {
+    if (e164.isNullOrEmpty) return _emptyPhone;
+    try {
+      return PhoneNumber.parse(e164!);
+    } catch (_) {
+      return _emptyPhone;
+    }
+  }
 }

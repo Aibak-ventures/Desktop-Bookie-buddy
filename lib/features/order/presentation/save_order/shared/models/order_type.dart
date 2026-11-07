@@ -12,7 +12,4 @@ enum OrderType {
 
   /// Sales are priced at the sale price; the others at the rental price.
   bool get usesSalePrice => this == OrderType.sales;
-
-  /// Old bookings are created as completed and can't be edited.
-  bool get canEdit => this != OrderType.oldBooking;
 }

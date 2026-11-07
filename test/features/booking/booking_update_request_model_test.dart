@@ -1,6 +1,7 @@
 import 'package:bookie_buddy_shared/core/core/common/entities/additional_charges_entity/additional_charges_entity.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/booking_status_enums.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/payment_method_enums.dart';
+import 'package:bookie_buddy_shared/core/features/client/domain/entities/client_request_entity/client_request_entity.dart';
 import 'package:bookie_buddy_web/core/common/entities/clock_time_entity/clock_time_entity.dart';
 import 'package:bookie_buddy_web/core/constants/enums/shop_based_enums.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/booking_update_request_model/booking_update_request_model.dart';
@@ -95,11 +96,12 @@ void main() {
   test('client is a nested object; empty address is still sent', () {
     final out = json(
       const BookingUpdateEntity(
-        client: BookingClientUpdateEntity(
+        client: ClientRequestEntity(
           id: 7,
           name: 'Asha',
-          phone1E164: '+919999999999',
+          phone1: '+919999999999',
         ),
+        clientAddress: '',
       ),
     );
     expect(out['client'], {

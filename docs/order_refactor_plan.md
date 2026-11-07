@@ -87,9 +87,11 @@ Only the sections every order type shares. Type-specific sections are built in t
 - [x] `FormSection` contract, `FieldError` + `OrderField`, `OrderType` (no `customWork`)
 - [x] `OrderProductRules` (price, stock, line identity; replaces `BookingProductHelpers` / `ProductStockValidator`)
 - [x] `ProductCartController` (replaces mixin product logic + `SelectedProductsManager`; returns errors instead of snackbars)
-- [x] `ClientSectionController` (holds `PhoneController`s, so no digits field / E.164 cache; unlinks the picked client on edit)
+- [x] `ClientSectionController`: values = shared `ClientRequestEntity`, address read separately; holds `PhoneController`s for `CustomPhoneNumberField`, so there is no digits field or E.164 cache; validates with `AppInputValidators.basicText` + `PhoneNumber.isValid(type: mobile)`; unlinks the picked client when name or phone is edited
 - [x] `StaffSectionController`
-- [x] Tests (`test/features/order/shared_sections_test.dart`)
+- [x] Tests (`test/features/order/shared_sections_test.dart`, run with `--platform chrome`)
+- Reusable helpers added: `ProductSelectedListX.totalAmount`, `CoolingPeriodDatesX` (`boundaryDate` / `daysFromBoundary`, in `utils/extensions`)
+- Section values reuse existing entities (`ClientRequestEntity`, `List<ProductSelectedEntity>`); no per-section wrapper classes
 - Section widgets are built with the first form that uses them (Phase 3)
 
 ### Phase 3 — Sales (create + edit)
@@ -102,7 +104,7 @@ Only the sections every order type shares. Type-specific sections are built in t
 
 ### Phase 4 — Booking (create + edit)
 
-- [ ] Booking sections: dates + cooling, advance/split payment + security, other details, additional charges, documents
+- [ ] Booking sections: dates + cooling (use `CoolingPeriodDatesX`), advance/split payment + security, other details, additional charges, documents
 - [ ] `BookingCreateEntity` + model (typed dates, `ClockTimeEntity`; reuse schedule/client/variant parts of `BookingUpdateEntity`; same wire format as `BookingRequestModel`) + new create method/use case
 - [ ] Values, controller (with update diff → `BookingUpdateEntity`), cubit, form
 - [ ] Diff-rule tests (every rule in "Booking edit payload rules to keep")
@@ -123,7 +125,8 @@ Only the sections every order type shares. Type-specific sections are built in t
 - [ ] Remove `customWork` from `BookingType`
 - [ ] Delete `updateBookingPartial` (Map API) + `UpdateBookingPartialUseCase`; inline its sending into `updateBookingFields`
 - [ ] Delete `BookingRequestEntity` / `BookingRequestModel` / `BookingRequestBuilder` and the old create/old-booking methods
+- [ ] Remove `utils/phone_number_utils.dart` (digits/E.164 cache flow); switch `ClientModel` and the sales datasource to plain E.164
 - [ ] Delete unused `RequestSalesModel`; drop the stale "Known Violations" entry in `CLAUDE.md` / `BookingTabType`
 - [ ] Rename new files/classes where needed
-- [ ] Move discard mixins (+ anything else ported) to `bookie_buddy_shared`; switch mobile + desktop imports
+- [ ] Move discard mixins, `ClockTimeEntity` and `CoolingPeriodDatesX` to `bookie_buddy_shared`; switch mobile + desktop imports
 - [ ] Update `CLAUDE.md` with the `order` feature and the form/section/discard pattern
