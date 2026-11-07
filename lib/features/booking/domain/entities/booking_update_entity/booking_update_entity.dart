@@ -3,9 +3,11 @@ import 'package:bookie_buddy_shared/core/core/constants/enums/booking_status_enu
 import 'package:bookie_buddy_shared/core/core/constants/enums/payment_method_enums.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_other_details_entity/booking_other_details_entity.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/person_measurements_entity/person_measurements_entity.dart';
+import 'package:bookie_buddy_shared/core/features/client/domain/entities/client_request_entity/client_request_entity.dart';
 import 'package:bookie_buddy_web/core/common/entities/clock_time_entity/clock_time_entity.dart';
 import 'package:bookie_buddy_web/core/constants/enums/shop_based_enums.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/document_file_entity/document_file_entity.dart';
+import 'package:bookie_buddy_web/utils/extensions/cooling_period_mode_extensions.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'booking_update_entity.freezed.dart';
@@ -19,7 +21,11 @@ part 'booking_update_entity.freezed.dart';
 abstract class BookingUpdateEntity with _$BookingUpdateEntity {
   const factory BookingUpdateEntity({
     BookingScheduleUpdateEntity? schedule,
-    BookingClientUpdateEntity? client,
+    /// Sent as one object whenever any part of the client changed.
+    ClientRequestEntity? client,
+
+    /// `client_address`; sent even when empty (clears it).
+    String? clientAddress,
     int? staffId,
     BookingAmountsUpdateEntity? amounts,
     int? securityAccountId,
@@ -56,30 +62,16 @@ abstract class BookingScheduleUpdateEntity with _$BookingScheduleUpdateEntity {
     required CoolingPeriodMode coolingPeriodMode,
   }) = _BookingScheduleUpdateEntity;
 
-  /// The cooling-period boundary day: [coolingPeriodDays] after return
-  /// ("after" mode) or before pickup ("before" mode). `null` when the
-  /// cooling period is disabled (negative days).
-  DateTime? get coolingPeriodEndDate {
-    if (coolingPeriodDays < 0) return null;
-    return coolingPeriodMode.isAfter
-        ? returnDate.add(Duration(days: coolingPeriodDays))
-        : pickupDate.subtract(Duration(days: coolingPeriodDays));
-  }
-}
-
-/// The booking's client — sent as one object whenever any part changed.
-@freezed
-abstract class BookingClientUpdateEntity with _$BookingClientUpdateEntity {
-  const factory BookingClientUpdateEntity({
-    /// Existing client id, when one was picked from search.
-    int? id,
-    String? name,
-    String? phone1E164,
-    String? phone2E164,
-
-    /// Sent even when empty (clears the address).
-    @Default('') String address,
-  }) = _BookingClientUpdateEntity;
+  /// The cooling-period boundary day, or `null` when the cooling period is
+  /// disabled (negative days). 0 days is sent: the boundary is the
+  /// return/pickup day itself.
+  DateTime? get coolingPeriodEndDate => coolingPeriodDays < 0
+      ? null
+      : coolingPeriodMode.boundaryDate(
+          pickupDate: pickupDate,
+          returnDate: returnDate,
+          days: coolingPeriodDays,
+        );
 }
 
 /// Security deposit + discount — sent as one group.

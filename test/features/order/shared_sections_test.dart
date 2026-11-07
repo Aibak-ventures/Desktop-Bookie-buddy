@@ -125,11 +125,20 @@ void main() {
       );
     });
 
+    test('phones: invalid rejected, any valid country accepted', () {
+      final section = ClientSectionController(nameRequired: false)
+        ..prefill(phone1E164: '+911234', phone2E164: '+971501234567');
+      expect(_fields(section.validate()), [OrderField.phone1]);
+      section.prefill(phone1E164: '+14155552671');
+      expect(section.validate(), isEmpty);
+      expect(section.values.phone1, '+14155552671');
+    });
+
     test('selecting a client fills fields and links it', () {
       final section = ClientSectionController()..selectClient(client);
-      expect(section.values.clientId, 9);
+      expect(section.values.id, 9);
       expect(section.values.name, 'Asha');
-      expect(section.values.phone1E164, '+919876543210');
+      expect(section.values.phone1, '+919876543210');
       expect(section.validate(), isEmpty);
     });
 
@@ -154,8 +163,8 @@ void main() {
           phone1E164: '+919876543210',
           address: 'MG Road',
         );
-      expect(section.values.clientId, 9);
-      expect(section.values.address, 'MG Road');
+      expect(section.values.id, 9);
+      expect(section.addressValue, 'MG Road');
       final same = ClientSectionController()
         ..prefill(
           clientId: 9,

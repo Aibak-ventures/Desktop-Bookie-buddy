@@ -15,7 +15,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$BookingUpdateEntity {
 
- BookingScheduleUpdateEntity? get schedule; BookingClientUpdateEntity? get client; int? get staffId; BookingAmountsUpdateEntity? get amounts; int? get securityAccountId; List<BookingVariantUpdateEntity>? get variants; List<AdditionalChargesEntity>? get additionalCharges; PurchaseMode? get purchaseMode; DeliveryStatus? get deliveryStatus; String? get description; bool get sendInvoice;/// Only the changed `details` keys (locations, total product count…);
+ BookingScheduleUpdateEntity? get schedule;/// Sent as one object whenever any part of the client changed.
+ ClientRequestEntity? get client;/// `client_address`; sent even when empty (clears it).
+ String? get clientAddress; int? get staffId; BookingAmountsUpdateEntity? get amounts; int? get securityAccountId; List<BookingVariantUpdateEntity>? get variants; List<AdditionalChargesEntity>? get additionalCharges; PurchaseMode? get purchaseMode; DeliveryStatus? get deliveryStatus; String? get description; bool get sendInvoice;/// Only the changed `details` keys (locations, total product count…);
 /// the backend merges them into the stored details.
  BookingOtherDetailsEntity? get otherDetails; List<DocumentFileEntity> get newDocuments; List<String> get removedDocumentUrls;
 /// Create a copy of BookingUpdateEntity
@@ -29,20 +31,20 @@ $BookingUpdateEntityCopyWith<BookingUpdateEntity> get copyWith => _$BookingUpdat
 @override
 bool operator ==(Object other) {
   final _this = this as BookingUpdateEntity;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is BookingUpdateEntity&&(identical(other.schedule, _this.schedule) || other.schedule == _this.schedule)&&(identical(other.client, _this.client) || other.client == _this.client)&&(identical(other.staffId, _this.staffId) || other.staffId == _this.staffId)&&(identical(other.amounts, _this.amounts) || other.amounts == _this.amounts)&&(identical(other.securityAccountId, _this.securityAccountId) || other.securityAccountId == _this.securityAccountId)&&const DeepCollectionEquality().equals(other.variants, _this.variants)&&const DeepCollectionEquality().equals(other.additionalCharges, _this.additionalCharges)&&(identical(other.purchaseMode, _this.purchaseMode) || other.purchaseMode == _this.purchaseMode)&&(identical(other.deliveryStatus, _this.deliveryStatus) || other.deliveryStatus == _this.deliveryStatus)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.sendInvoice, _this.sendInvoice) || other.sendInvoice == _this.sendInvoice)&&(identical(other.otherDetails, _this.otherDetails) || other.otherDetails == _this.otherDetails)&&const DeepCollectionEquality().equals(other.newDocuments, _this.newDocuments)&&const DeepCollectionEquality().equals(other.removedDocumentUrls, _this.removedDocumentUrls));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is BookingUpdateEntity&&(identical(other.schedule, _this.schedule) || other.schedule == _this.schedule)&&(identical(other.client, _this.client) || other.client == _this.client)&&(identical(other.clientAddress, _this.clientAddress) || other.clientAddress == _this.clientAddress)&&(identical(other.staffId, _this.staffId) || other.staffId == _this.staffId)&&(identical(other.amounts, _this.amounts) || other.amounts == _this.amounts)&&(identical(other.securityAccountId, _this.securityAccountId) || other.securityAccountId == _this.securityAccountId)&&const DeepCollectionEquality().equals(other.variants, _this.variants)&&const DeepCollectionEquality().equals(other.additionalCharges, _this.additionalCharges)&&(identical(other.purchaseMode, _this.purchaseMode) || other.purchaseMode == _this.purchaseMode)&&(identical(other.deliveryStatus, _this.deliveryStatus) || other.deliveryStatus == _this.deliveryStatus)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.sendInvoice, _this.sendInvoice) || other.sendInvoice == _this.sendInvoice)&&(identical(other.otherDetails, _this.otherDetails) || other.otherDetails == _this.otherDetails)&&const DeepCollectionEquality().equals(other.newDocuments, _this.newDocuments)&&const DeepCollectionEquality().equals(other.removedDocumentUrls, _this.removedDocumentUrls));
 }
 
 
 @override
 int get hashCode {
   final _this = this as BookingUpdateEntity;
-  return Object.hash(runtimeType,_this.schedule,_this.client,_this.staffId,_this.amounts,_this.securityAccountId,const DeepCollectionEquality().hash(_this.variants),const DeepCollectionEquality().hash(_this.additionalCharges),_this.purchaseMode,_this.deliveryStatus,_this.description,_this.sendInvoice,_this.otherDetails,const DeepCollectionEquality().hash(_this.newDocuments),const DeepCollectionEquality().hash(_this.removedDocumentUrls));
+  return Object.hash(runtimeType,_this.schedule,_this.client,_this.clientAddress,_this.staffId,_this.amounts,_this.securityAccountId,const DeepCollectionEquality().hash(_this.variants),const DeepCollectionEquality().hash(_this.additionalCharges),_this.purchaseMode,_this.deliveryStatus,_this.description,_this.sendInvoice,_this.otherDetails,const DeepCollectionEquality().hash(_this.newDocuments),const DeepCollectionEquality().hash(_this.removedDocumentUrls));
 }
 
 @override
 String toString() {
   final _this = this as BookingUpdateEntity;
-  return 'BookingUpdateEntity(schedule: ${_this.schedule}, client: ${_this.client}, staffId: ${_this.staffId}, amounts: ${_this.amounts}, securityAccountId: ${_this.securityAccountId}, variants: ${_this.variants}, additionalCharges: ${_this.additionalCharges}, purchaseMode: ${_this.purchaseMode}, deliveryStatus: ${_this.deliveryStatus}, description: ${_this.description}, sendInvoice: ${_this.sendInvoice}, otherDetails: ${_this.otherDetails}, newDocuments: ${_this.newDocuments}, removedDocumentUrls: ${_this.removedDocumentUrls})';
+  return 'BookingUpdateEntity(schedule: ${_this.schedule}, client: ${_this.client}, clientAddress: ${_this.clientAddress}, staffId: ${_this.staffId}, amounts: ${_this.amounts}, securityAccountId: ${_this.securityAccountId}, variants: ${_this.variants}, additionalCharges: ${_this.additionalCharges}, purchaseMode: ${_this.purchaseMode}, deliveryStatus: ${_this.deliveryStatus}, description: ${_this.description}, sendInvoice: ${_this.sendInvoice}, otherDetails: ${_this.otherDetails}, newDocuments: ${_this.newDocuments}, removedDocumentUrls: ${_this.removedDocumentUrls})';
 }
 
 
@@ -53,11 +55,11 @@ abstract mixin class $BookingUpdateEntityCopyWith<$Res>  {
   factory $BookingUpdateEntityCopyWith(BookingUpdateEntity value, $Res Function(BookingUpdateEntity) _then) = _$BookingUpdateEntityCopyWithImpl;
 @useResult
 $Res call({
- BookingScheduleUpdateEntity? schedule, BookingClientUpdateEntity? client, int? staffId, BookingAmountsUpdateEntity? amounts, int? securityAccountId, List<BookingVariantUpdateEntity>? variants, List<AdditionalChargesEntity>? additionalCharges, PurchaseMode? purchaseMode, DeliveryStatus? deliveryStatus, String? description, bool sendInvoice, BookingOtherDetailsEntity? otherDetails, List<DocumentFileEntity> newDocuments, List<String> removedDocumentUrls
+ BookingScheduleUpdateEntity? schedule, ClientRequestEntity? client, String? clientAddress, int? staffId, BookingAmountsUpdateEntity? amounts, int? securityAccountId, List<BookingVariantUpdateEntity>? variants, List<AdditionalChargesEntity>? additionalCharges, PurchaseMode? purchaseMode, DeliveryStatus? deliveryStatus, String? description, bool sendInvoice, BookingOtherDetailsEntity? otherDetails, List<DocumentFileEntity> newDocuments, List<String> removedDocumentUrls
 });
 
 
-$BookingScheduleUpdateEntityCopyWith<$Res>? get schedule;$BookingClientUpdateEntityCopyWith<$Res>? get client;$BookingAmountsUpdateEntityCopyWith<$Res>? get amounts;$BookingOtherDetailsEntityCopyWith<$Res>? get otherDetails;
+$BookingScheduleUpdateEntityCopyWith<$Res>? get schedule;$ClientRequestEntityCopyWith<$Res>? get client;$BookingAmountsUpdateEntityCopyWith<$Res>? get amounts;$BookingOtherDetailsEntityCopyWith<$Res>? get otherDetails;
 
 }
 /// @nodoc
@@ -70,11 +72,12 @@ class _$BookingUpdateEntityCopyWithImpl<$Res>
 
 /// Create a copy of BookingUpdateEntity
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? schedule = freezed,Object? client = freezed,Object? staffId = freezed,Object? amounts = freezed,Object? securityAccountId = freezed,Object? variants = freezed,Object? additionalCharges = freezed,Object? purchaseMode = freezed,Object? deliveryStatus = freezed,Object? description = freezed,Object? sendInvoice = null,Object? otherDetails = freezed,Object? newDocuments = null,Object? removedDocumentUrls = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? schedule = freezed,Object? client = freezed,Object? clientAddress = freezed,Object? staffId = freezed,Object? amounts = freezed,Object? securityAccountId = freezed,Object? variants = freezed,Object? additionalCharges = freezed,Object? purchaseMode = freezed,Object? deliveryStatus = freezed,Object? description = freezed,Object? sendInvoice = null,Object? otherDetails = freezed,Object? newDocuments = null,Object? removedDocumentUrls = null,}) {
   return _then(BookingUpdateEntity(
 schedule: freezed == schedule ? _self.schedule : schedule // ignore: cast_nullable_to_non_nullable
 as BookingScheduleUpdateEntity?,client: freezed == client ? _self.client : client // ignore: cast_nullable_to_non_nullable
-as BookingClientUpdateEntity?,staffId: freezed == staffId ? _self.staffId : staffId // ignore: cast_nullable_to_non_nullable
+as ClientRequestEntity?,clientAddress: freezed == clientAddress ? _self.clientAddress : clientAddress // ignore: cast_nullable_to_non_nullable
+as String?,staffId: freezed == staffId ? _self.staffId : staffId // ignore: cast_nullable_to_non_nullable
 as int?,amounts: freezed == amounts ? _self.amounts : amounts // ignore: cast_nullable_to_non_nullable
 as BookingAmountsUpdateEntity?,securityAccountId: freezed == securityAccountId ? _self.securityAccountId : securityAccountId // ignore: cast_nullable_to_non_nullable
 as int?,variants: freezed == variants ? _self.variants : variants // ignore: cast_nullable_to_non_nullable
@@ -105,12 +108,12 @@ $BookingScheduleUpdateEntityCopyWith<$Res>? get schedule {
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$BookingClientUpdateEntityCopyWith<$Res>? get client {
+$ClientRequestEntityCopyWith<$Res>? get client {
     if (_self.client == null) {
     return null;
   }
 
-  return $BookingClientUpdateEntityCopyWith<$Res>(_self.client!, (value) {
+  return $ClientRequestEntityCopyWith<$Res>(_self.client!, (value) {
     return _then(_self.copyWith(client: value));
   });
 }/// Create a copy of BookingUpdateEntity
@@ -219,10 +222,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( BookingScheduleUpdateEntity? schedule,  BookingClientUpdateEntity? client,  int? staffId,  BookingAmountsUpdateEntity? amounts,  int? securityAccountId,  List<BookingVariantUpdateEntity>? variants,  List<AdditionalChargesEntity>? additionalCharges,  PurchaseMode? purchaseMode,  DeliveryStatus? deliveryStatus,  String? description,  bool sendInvoice,  BookingOtherDetailsEntity? otherDetails,  List<DocumentFileEntity> newDocuments,  List<String> removedDocumentUrls)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( BookingScheduleUpdateEntity? schedule,  ClientRequestEntity? client,  String? clientAddress,  int? staffId,  BookingAmountsUpdateEntity? amounts,  int? securityAccountId,  List<BookingVariantUpdateEntity>? variants,  List<AdditionalChargesEntity>? additionalCharges,  PurchaseMode? purchaseMode,  DeliveryStatus? deliveryStatus,  String? description,  bool sendInvoice,  BookingOtherDetailsEntity? otherDetails,  List<DocumentFileEntity> newDocuments,  List<String> removedDocumentUrls)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _BookingUpdateEntity() when $default != null:
-return $default(_that.schedule,_that.client,_that.staffId,_that.amounts,_that.securityAccountId,_that.variants,_that.additionalCharges,_that.purchaseMode,_that.deliveryStatus,_that.description,_that.sendInvoice,_that.otherDetails,_that.newDocuments,_that.removedDocumentUrls);case _:
+return $default(_that.schedule,_that.client,_that.clientAddress,_that.staffId,_that.amounts,_that.securityAccountId,_that.variants,_that.additionalCharges,_that.purchaseMode,_that.deliveryStatus,_that.description,_that.sendInvoice,_that.otherDetails,_that.newDocuments,_that.removedDocumentUrls);case _:
   return orElse();
 
 }
@@ -240,10 +243,10 @@ return $default(_that.schedule,_that.client,_that.staffId,_that.amounts,_that.se
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( BookingScheduleUpdateEntity? schedule,  BookingClientUpdateEntity? client,  int? staffId,  BookingAmountsUpdateEntity? amounts,  int? securityAccountId,  List<BookingVariantUpdateEntity>? variants,  List<AdditionalChargesEntity>? additionalCharges,  PurchaseMode? purchaseMode,  DeliveryStatus? deliveryStatus,  String? description,  bool sendInvoice,  BookingOtherDetailsEntity? otherDetails,  List<DocumentFileEntity> newDocuments,  List<String> removedDocumentUrls)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( BookingScheduleUpdateEntity? schedule,  ClientRequestEntity? client,  String? clientAddress,  int? staffId,  BookingAmountsUpdateEntity? amounts,  int? securityAccountId,  List<BookingVariantUpdateEntity>? variants,  List<AdditionalChargesEntity>? additionalCharges,  PurchaseMode? purchaseMode,  DeliveryStatus? deliveryStatus,  String? description,  bool sendInvoice,  BookingOtherDetailsEntity? otherDetails,  List<DocumentFileEntity> newDocuments,  List<String> removedDocumentUrls)  $default,) {final _that = this;
 switch (_that) {
 case _BookingUpdateEntity():
-return $default(_that.schedule,_that.client,_that.staffId,_that.amounts,_that.securityAccountId,_that.variants,_that.additionalCharges,_that.purchaseMode,_that.deliveryStatus,_that.description,_that.sendInvoice,_that.otherDetails,_that.newDocuments,_that.removedDocumentUrls);case _:
+return $default(_that.schedule,_that.client,_that.clientAddress,_that.staffId,_that.amounts,_that.securityAccountId,_that.variants,_that.additionalCharges,_that.purchaseMode,_that.deliveryStatus,_that.description,_that.sendInvoice,_that.otherDetails,_that.newDocuments,_that.removedDocumentUrls);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -260,10 +263,10 @@ return $default(_that.schedule,_that.client,_that.staffId,_that.amounts,_that.se
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( BookingScheduleUpdateEntity? schedule,  BookingClientUpdateEntity? client,  int? staffId,  BookingAmountsUpdateEntity? amounts,  int? securityAccountId,  List<BookingVariantUpdateEntity>? variants,  List<AdditionalChargesEntity>? additionalCharges,  PurchaseMode? purchaseMode,  DeliveryStatus? deliveryStatus,  String? description,  bool sendInvoice,  BookingOtherDetailsEntity? otherDetails,  List<DocumentFileEntity> newDocuments,  List<String> removedDocumentUrls)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( BookingScheduleUpdateEntity? schedule,  ClientRequestEntity? client,  String? clientAddress,  int? staffId,  BookingAmountsUpdateEntity? amounts,  int? securityAccountId,  List<BookingVariantUpdateEntity>? variants,  List<AdditionalChargesEntity>? additionalCharges,  PurchaseMode? purchaseMode,  DeliveryStatus? deliveryStatus,  String? description,  bool sendInvoice,  BookingOtherDetailsEntity? otherDetails,  List<DocumentFileEntity> newDocuments,  List<String> removedDocumentUrls)?  $default,) {final _that = this;
 switch (_that) {
 case _BookingUpdateEntity() when $default != null:
-return $default(_that.schedule,_that.client,_that.staffId,_that.amounts,_that.securityAccountId,_that.variants,_that.additionalCharges,_that.purchaseMode,_that.deliveryStatus,_that.description,_that.sendInvoice,_that.otherDetails,_that.newDocuments,_that.removedDocumentUrls);case _:
+return $default(_that.schedule,_that.client,_that.clientAddress,_that.staffId,_that.amounts,_that.securityAccountId,_that.variants,_that.additionalCharges,_that.purchaseMode,_that.deliveryStatus,_that.description,_that.sendInvoice,_that.otherDetails,_that.newDocuments,_that.removedDocumentUrls);case _:
   return null;
 
 }
@@ -275,11 +278,14 @@ return $default(_that.schedule,_that.client,_that.staffId,_that.amounts,_that.se
 
 
 class _BookingUpdateEntity implements BookingUpdateEntity {
-  const _BookingUpdateEntity({this.schedule, this.client, this.staffId, this.amounts, this.securityAccountId,  List<BookingVariantUpdateEntity>? variants,  List<AdditionalChargesEntity>? additionalCharges, this.purchaseMode, this.deliveryStatus, this.description, this.sendInvoice = false, this.otherDetails,  List<DocumentFileEntity> newDocuments = const [],  List<String> removedDocumentUrls = const []}): _variants = variants,_additionalCharges = additionalCharges,_newDocuments = newDocuments,_removedDocumentUrls = removedDocumentUrls;
+  const _BookingUpdateEntity({this.schedule, this.client, this.clientAddress, this.staffId, this.amounts, this.securityAccountId,  List<BookingVariantUpdateEntity>? variants,  List<AdditionalChargesEntity>? additionalCharges, this.purchaseMode, this.deliveryStatus, this.description, this.sendInvoice = false, this.otherDetails,  List<DocumentFileEntity> newDocuments = const [],  List<String> removedDocumentUrls = const []}): _variants = variants,_additionalCharges = additionalCharges,_newDocuments = newDocuments,_removedDocumentUrls = removedDocumentUrls;
   
 
 @override final  BookingScheduleUpdateEntity? schedule;
-@override final  BookingClientUpdateEntity? client;
+/// Sent as one object whenever any part of the client changed.
+@override final  ClientRequestEntity? client;
+/// `client_address`; sent even when empty (clears it).
+@override final  String? clientAddress;
 @override final  int? staffId;
 @override final  BookingAmountsUpdateEntity? amounts;
 @override final  int? securityAccountId;
@@ -333,18 +339,18 @@ _$BookingUpdateEntityCopyWith<_BookingUpdateEntity> get copyWith => __$BookingUp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BookingUpdateEntity&&(identical(other.schedule, schedule) || other.schedule == schedule)&&(identical(other.client, client) || other.client == client)&&(identical(other.staffId, staffId) || other.staffId == staffId)&&(identical(other.amounts, amounts) || other.amounts == amounts)&&(identical(other.securityAccountId, securityAccountId) || other.securityAccountId == securityAccountId)&&const DeepCollectionEquality().equals(other.variants, _variants)&&const DeepCollectionEquality().equals(other.additionalCharges, _additionalCharges)&&(identical(other.purchaseMode, purchaseMode) || other.purchaseMode == purchaseMode)&&(identical(other.deliveryStatus, deliveryStatus) || other.deliveryStatus == deliveryStatus)&&(identical(other.description, description) || other.description == description)&&(identical(other.sendInvoice, sendInvoice) || other.sendInvoice == sendInvoice)&&(identical(other.otherDetails, otherDetails) || other.otherDetails == otherDetails)&&const DeepCollectionEquality().equals(other.newDocuments, _newDocuments)&&const DeepCollectionEquality().equals(other.removedDocumentUrls, _removedDocumentUrls));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BookingUpdateEntity&&(identical(other.schedule, schedule) || other.schedule == schedule)&&(identical(other.client, client) || other.client == client)&&(identical(other.clientAddress, clientAddress) || other.clientAddress == clientAddress)&&(identical(other.staffId, staffId) || other.staffId == staffId)&&(identical(other.amounts, amounts) || other.amounts == amounts)&&(identical(other.securityAccountId, securityAccountId) || other.securityAccountId == securityAccountId)&&const DeepCollectionEquality().equals(other.variants, _variants)&&const DeepCollectionEquality().equals(other.additionalCharges, _additionalCharges)&&(identical(other.purchaseMode, purchaseMode) || other.purchaseMode == purchaseMode)&&(identical(other.deliveryStatus, deliveryStatus) || other.deliveryStatus == deliveryStatus)&&(identical(other.description, description) || other.description == description)&&(identical(other.sendInvoice, sendInvoice) || other.sendInvoice == sendInvoice)&&(identical(other.otherDetails, otherDetails) || other.otherDetails == otherDetails)&&const DeepCollectionEquality().equals(other.newDocuments, _newDocuments)&&const DeepCollectionEquality().equals(other.removedDocumentUrls, _removedDocumentUrls));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,schedule,client,staffId,amounts,securityAccountId,const DeepCollectionEquality().hash(_variants),const DeepCollectionEquality().hash(_additionalCharges),purchaseMode,deliveryStatus,description,sendInvoice,otherDetails,const DeepCollectionEquality().hash(_newDocuments),const DeepCollectionEquality().hash(_removedDocumentUrls));
+    return Object.hash(runtimeType,schedule,client,clientAddress,staffId,amounts,securityAccountId,const DeepCollectionEquality().hash(_variants),const DeepCollectionEquality().hash(_additionalCharges),purchaseMode,deliveryStatus,description,sendInvoice,otherDetails,const DeepCollectionEquality().hash(_newDocuments),const DeepCollectionEquality().hash(_removedDocumentUrls));
 }
 
 @override
 String toString() {
-    return 'BookingUpdateEntity(schedule: $schedule, client: $client, staffId: $staffId, amounts: $amounts, securityAccountId: $securityAccountId, variants: $variants, additionalCharges: $additionalCharges, purchaseMode: $purchaseMode, deliveryStatus: $deliveryStatus, description: $description, sendInvoice: $sendInvoice, otherDetails: $otherDetails, newDocuments: $newDocuments, removedDocumentUrls: $removedDocumentUrls)';
+    return 'BookingUpdateEntity(schedule: $schedule, client: $client, clientAddress: $clientAddress, staffId: $staffId, amounts: $amounts, securityAccountId: $securityAccountId, variants: $variants, additionalCharges: $additionalCharges, purchaseMode: $purchaseMode, deliveryStatus: $deliveryStatus, description: $description, sendInvoice: $sendInvoice, otherDetails: $otherDetails, newDocuments: $newDocuments, removedDocumentUrls: $removedDocumentUrls)';
 }
 
 
@@ -355,11 +361,11 @@ abstract mixin class _$BookingUpdateEntityCopyWith<$Res> implements $BookingUpda
   factory _$BookingUpdateEntityCopyWith(_BookingUpdateEntity value, $Res Function(_BookingUpdateEntity) _then) = __$BookingUpdateEntityCopyWithImpl;
 @override @useResult
 $Res call({
- BookingScheduleUpdateEntity? schedule, BookingClientUpdateEntity? client, int? staffId, BookingAmountsUpdateEntity? amounts, int? securityAccountId, List<BookingVariantUpdateEntity>? variants, List<AdditionalChargesEntity>? additionalCharges, PurchaseMode? purchaseMode, DeliveryStatus? deliveryStatus, String? description, bool sendInvoice, BookingOtherDetailsEntity? otherDetails, List<DocumentFileEntity> newDocuments, List<String> removedDocumentUrls
+ BookingScheduleUpdateEntity? schedule, ClientRequestEntity? client, String? clientAddress, int? staffId, BookingAmountsUpdateEntity? amounts, int? securityAccountId, List<BookingVariantUpdateEntity>? variants, List<AdditionalChargesEntity>? additionalCharges, PurchaseMode? purchaseMode, DeliveryStatus? deliveryStatus, String? description, bool sendInvoice, BookingOtherDetailsEntity? otherDetails, List<DocumentFileEntity> newDocuments, List<String> removedDocumentUrls
 });
 
 
-@override $BookingScheduleUpdateEntityCopyWith<$Res>? get schedule;@override $BookingClientUpdateEntityCopyWith<$Res>? get client;@override $BookingAmountsUpdateEntityCopyWith<$Res>? get amounts;@override $BookingOtherDetailsEntityCopyWith<$Res>? get otherDetails;
+@override $BookingScheduleUpdateEntityCopyWith<$Res>? get schedule;@override $ClientRequestEntityCopyWith<$Res>? get client;@override $BookingAmountsUpdateEntityCopyWith<$Res>? get amounts;@override $BookingOtherDetailsEntityCopyWith<$Res>? get otherDetails;
 
 }
 /// @nodoc
@@ -372,11 +378,12 @@ class __$BookingUpdateEntityCopyWithImpl<$Res>
 
 /// Create a copy of BookingUpdateEntity
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? schedule = freezed,Object? client = freezed,Object? staffId = freezed,Object? amounts = freezed,Object? securityAccountId = freezed,Object? variants = freezed,Object? additionalCharges = freezed,Object? purchaseMode = freezed,Object? deliveryStatus = freezed,Object? description = freezed,Object? sendInvoice = null,Object? otherDetails = freezed,Object? newDocuments = null,Object? removedDocumentUrls = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? schedule = freezed,Object? client = freezed,Object? clientAddress = freezed,Object? staffId = freezed,Object? amounts = freezed,Object? securityAccountId = freezed,Object? variants = freezed,Object? additionalCharges = freezed,Object? purchaseMode = freezed,Object? deliveryStatus = freezed,Object? description = freezed,Object? sendInvoice = null,Object? otherDetails = freezed,Object? newDocuments = null,Object? removedDocumentUrls = null,}) {
   return _then(_BookingUpdateEntity(
 schedule: freezed == schedule ? _self.schedule : schedule // ignore: cast_nullable_to_non_nullable
 as BookingScheduleUpdateEntity?,client: freezed == client ? _self.client : client // ignore: cast_nullable_to_non_nullable
-as BookingClientUpdateEntity?,staffId: freezed == staffId ? _self.staffId : staffId // ignore: cast_nullable_to_non_nullable
+as ClientRequestEntity?,clientAddress: freezed == clientAddress ? _self.clientAddress : clientAddress // ignore: cast_nullable_to_non_nullable
+as String?,staffId: freezed == staffId ? _self.staffId : staffId // ignore: cast_nullable_to_non_nullable
 as int?,amounts: freezed == amounts ? _self.amounts : amounts // ignore: cast_nullable_to_non_nullable
 as BookingAmountsUpdateEntity?,securityAccountId: freezed == securityAccountId ? _self.securityAccountId : securityAccountId // ignore: cast_nullable_to_non_nullable
 as int?,variants: freezed == variants ? _self._variants : variants // ignore: cast_nullable_to_non_nullable
@@ -408,12 +415,12 @@ $BookingScheduleUpdateEntityCopyWith<$Res>? get schedule {
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$BookingClientUpdateEntityCopyWith<$Res>? get client {
+$ClientRequestEntityCopyWith<$Res>? get client {
     if (_self.client == null) {
     return null;
   }
 
-  return $BookingClientUpdateEntityCopyWith<$Res>(_self.client!, (value) {
+  return $ClientRequestEntityCopyWith<$Res>(_self.client!, (value) {
     return _then(_self.copyWith(client: value));
   });
 }/// Create a copy of BookingUpdateEntity
@@ -775,286 +782,6 @@ $ClockTimeEntityCopyWith<$Res>? get returnTime {
     return _then(_self.copyWith(returnTime: value));
   });
 }
-}
-
-/// @nodoc
-mixin _$BookingClientUpdateEntity {
-
-/// Existing client id, when one was picked from search.
- int? get id; String? get name; String? get phone1E164; String? get phone2E164;/// Sent even when empty (clears the address).
- String get address;
-/// Create a copy of BookingClientUpdateEntity
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$BookingClientUpdateEntityCopyWith<BookingClientUpdateEntity> get copyWith => _$BookingClientUpdateEntityCopyWithImpl<BookingClientUpdateEntity>(this as BookingClientUpdateEntity, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-  final _this = this as BookingClientUpdateEntity;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is BookingClientUpdateEntity&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.phone1E164, _this.phone1E164) || other.phone1E164 == _this.phone1E164)&&(identical(other.phone2E164, _this.phone2E164) || other.phone2E164 == _this.phone2E164)&&(identical(other.address, _this.address) || other.address == _this.address));
-}
-
-
-@override
-int get hashCode {
-  final _this = this as BookingClientUpdateEntity;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.phone1E164,_this.phone2E164,_this.address);
-}
-
-@override
-String toString() {
-  final _this = this as BookingClientUpdateEntity;
-  return 'BookingClientUpdateEntity(id: ${_this.id}, name: ${_this.name}, phone1E164: ${_this.phone1E164}, phone2E164: ${_this.phone2E164}, address: ${_this.address})';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class $BookingClientUpdateEntityCopyWith<$Res>  {
-  factory $BookingClientUpdateEntityCopyWith(BookingClientUpdateEntity value, $Res Function(BookingClientUpdateEntity) _then) = _$BookingClientUpdateEntityCopyWithImpl;
-@useResult
-$Res call({
- int? id, String? name, String? phone1E164, String? phone2E164, String address
-});
-
-
-
-
-}
-/// @nodoc
-class _$BookingClientUpdateEntityCopyWithImpl<$Res>
-    implements $BookingClientUpdateEntityCopyWith<$Res> {
-  _$BookingClientUpdateEntityCopyWithImpl(this._self, this._then);
-
-  final BookingClientUpdateEntity _self;
-  final $Res Function(BookingClientUpdateEntity) _then;
-
-/// Create a copy of BookingClientUpdateEntity
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? name = freezed,Object? phone1E164 = freezed,Object? phone2E164 = freezed,Object? address = null,}) {
-  return _then(BookingClientUpdateEntity(
-id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as int?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String?,phone1E164: freezed == phone1E164 ? _self.phone1E164 : phone1E164 // ignore: cast_nullable_to_non_nullable
-as String?,phone2E164: freezed == phone2E164 ? _self.phone2E164 : phone2E164 // ignore: cast_nullable_to_non_nullable
-as String?,address: null == address ? _self.address : address // ignore: cast_nullable_to_non_nullable
-as String,
-  ));
-}
-
-}
-
-
-/// Adds pattern-matching-related methods to [BookingClientUpdateEntity].
-extension BookingClientUpdateEntityPatterns on BookingClientUpdateEntity {
-/// A variant of `map` that fallback to returning `orElse`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _BookingClientUpdateEntity value)?  $default,{required TResult orElse(),}){
-final _that = this;
-switch (_that) {
-case _BookingClientUpdateEntity() when $default != null:
-return $default(_that);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// Callbacks receives the raw object, upcasted.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case final Subclass2 value:
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _BookingClientUpdateEntity value)  $default,){
-final _that = this;
-switch (_that) {
-case _BookingClientUpdateEntity():
-return $default(_that);case _:
-  throw StateError('Unexpected subclass');
-
-}
-}
-/// A variant of `map` that fallback to returning `null`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _BookingClientUpdateEntity value)?  $default,){
-final _that = this;
-switch (_that) {
-case _BookingClientUpdateEntity() when $default != null:
-return $default(_that);case _:
-  return null;
-
-}
-}
-/// A variant of `when` that fallback to an `orElse` callback.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? id,  String? name,  String? phone1E164,  String? phone2E164,  String address)?  $default,{required TResult orElse(),}) {final _that = this;
-switch (_that) {
-case _BookingClientUpdateEntity() when $default != null:
-return $default(_that.id,_that.name,_that.phone1E164,_that.phone2E164,_that.address);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// As opposed to `map`, this offers destructuring.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case Subclass2(:final field2):
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? id,  String? name,  String? phone1E164,  String? phone2E164,  String address)  $default,) {final _that = this;
-switch (_that) {
-case _BookingClientUpdateEntity():
-return $default(_that.id,_that.name,_that.phone1E164,_that.phone2E164,_that.address);case _:
-  throw StateError('Unexpected subclass');
-
-}
-}
-/// A variant of `when` that fallback to returning `null`
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? id,  String? name,  String? phone1E164,  String? phone2E164,  String address)?  $default,) {final _that = this;
-switch (_that) {
-case _BookingClientUpdateEntity() when $default != null:
-return $default(_that.id,_that.name,_that.phone1E164,_that.phone2E164,_that.address);case _:
-  return null;
-
-}
-}
-
-}
-
-/// @nodoc
-
-
-class _BookingClientUpdateEntity implements BookingClientUpdateEntity {
-  const _BookingClientUpdateEntity({this.id, this.name, this.phone1E164, this.phone2E164, this.address = ''});
-  
-
-/// Existing client id, when one was picked from search.
-@override final  int? id;
-@override final  String? name;
-@override final  String? phone1E164;
-@override final  String? phone2E164;
-/// Sent even when empty (clears the address).
-@override@JsonKey() final  String address;
-
-/// Create a copy of BookingClientUpdateEntity
-/// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$BookingClientUpdateEntityCopyWith<_BookingClientUpdateEntity> get copyWith => __$BookingClientUpdateEntityCopyWithImpl<_BookingClientUpdateEntity>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BookingClientUpdateEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.phone1E164, phone1E164) || other.phone1E164 == phone1E164)&&(identical(other.phone2E164, phone2E164) || other.phone2E164 == phone2E164)&&(identical(other.address, address) || other.address == address));
-}
-
-
-@override
-int get hashCode {
-    return Object.hash(runtimeType,id,name,phone1E164,phone2E164,address);
-}
-
-@override
-String toString() {
-    return 'BookingClientUpdateEntity(id: $id, name: $name, phone1E164: $phone1E164, phone2E164: $phone2E164, address: $address)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$BookingClientUpdateEntityCopyWith<$Res> implements $BookingClientUpdateEntityCopyWith<$Res> {
-  factory _$BookingClientUpdateEntityCopyWith(_BookingClientUpdateEntity value, $Res Function(_BookingClientUpdateEntity) _then) = __$BookingClientUpdateEntityCopyWithImpl;
-@override @useResult
-$Res call({
- int? id, String? name, String? phone1E164, String? phone2E164, String address
-});
-
-
-
-
-}
-/// @nodoc
-class __$BookingClientUpdateEntityCopyWithImpl<$Res>
-    implements _$BookingClientUpdateEntityCopyWith<$Res> {
-  __$BookingClientUpdateEntityCopyWithImpl(this._self, this._then);
-
-  final _BookingClientUpdateEntity _self;
-  final $Res Function(_BookingClientUpdateEntity) _then;
-
-/// Create a copy of BookingClientUpdateEntity
-/// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? name = freezed,Object? phone1E164 = freezed,Object? phone2E164 = freezed,Object? address = null,}) {
-  return _then(_BookingClientUpdateEntity(
-id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as int?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String?,phone1E164: freezed == phone1E164 ? _self.phone1E164 : phone1E164 // ignore: cast_nullable_to_non_nullable
-as String?,phone2E164: freezed == phone2E164 ? _self.phone2E164 : phone2E164 // ignore: cast_nullable_to_non_nullable
-as String?,address: null == address ? _self.address : address // ignore: cast_nullable_to_non_nullable
-as String,
-  ));
-}
-
-
 }
 
 /// @nodoc

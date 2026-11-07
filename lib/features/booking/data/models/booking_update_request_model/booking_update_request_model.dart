@@ -42,6 +42,10 @@ abstract class BookingUpdateRequestModel with _$BookingUpdateRequestModel {
     @JsonKey(name: 'send_invoice') bool? sendInvoice,
   }) = _BookingUpdateRequestModel;
 
+  /// The backend's date-time shape: `dd-MM-yyyyTHH:mm:ss`.
+  static String _dateTime(DateTime date, String time24) =>
+      '${date.format()}T$time24';
+
   factory BookingUpdateRequestModel.fromJson(Map<String, dynamic> json) =>
       _$BookingUpdateRequestModelFromJson(json);
 
@@ -51,19 +55,28 @@ abstract class BookingUpdateRequestModel with _$BookingUpdateRequestModel {
     final client = entity.client;
     final coolingEnd = schedule?.coolingPeriodEndDate;
     return BookingUpdateRequestModel(
+      // No picked time → start of day.
       pickupDate: schedule != null && schedule.includePickupDate
-          // No picked time → start of day.
-          ? '${schedule.pickupDate.format()}T${schedule.pickupTime?.hhmmss ?? '00:00:00'}'
+          ? _dateTime(
+              schedule.pickupDate,
+              schedule.pickupTime?.hhmmss ?? '00:00:00',
+            )
           : null,
       // No picked time → end of day.
       returnDate: schedule == null
           ? null
-          : '${schedule.returnDate.format()}T${schedule.returnTime?.hhmmss ?? '23:59:00'}',
+          : _dateTime(
+              schedule.returnDate,
+              schedule.returnTime?.hhmmss ?? '23:59:00',
+            ),
       pickupTime: schedule?.pickupTime?.hhmm,
       returnTime: schedule?.returnTime?.hhmm,
       coolingPeriodEnd: coolingEnd == null
           ? null
-          : '${coolingEnd.format()}T${schedule!.coolingPeriodMode.coolingBoundaryTime}',
+          : _dateTime(
+              coolingEnd,
+              schedule!.coolingPeriodMode.coolingBoundaryTime,
+            ),
       coolingPeriodType: coolingEnd == null
           ? null
           : schedule!.coolingPeriodMode.value,
@@ -72,10 +85,10 @@ abstract class BookingUpdateRequestModel with _$BookingUpdateRequestModel {
           : BookingClientUpdateModel(
               id: client.id,
               name: client.name,
-              phone1E164: client.phone1E164,
-              phone2E164: client.phone2E164,
+              phone1E164: client.phone1,
+              phone2E164: client.phone2,
             ),
-      clientAddress: client?.address,
+      clientAddress: entity.clientAddress,
       staffId: entity.staffId,
       securityAmount: amounts?.securityAmount,
       // Only meaningful when there is a deposit.
