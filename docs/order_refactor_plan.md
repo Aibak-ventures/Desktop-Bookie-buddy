@@ -34,7 +34,13 @@ Rebuild create/edit for **Booking**, **Sales** and **Old Booking**. Keep the cur
 
 ## Sales edit payload
 
-`PATCH` with only the changed fields (`SalesRequestModel`, nulls omitted). Reference: mobile `features/sales/presentation/save_sales/` (one screen for add + edit).
+`PATCH` with only the changed fields (`SalesRequestModel`, nulls omitted). Reference: mobile `features/sales/presentation/save_sales/` (one screen for add + edit). Rules (from `AddOrEditSalesFormStateController.buildRequest`):
+
+- Nothing changed → no request; close and show "Nothing to change"
+- Only if changed: `sale_date`, `staff_id`, `client_phone`, `client_address`, `description`, `discount`
+- Always sent: `variants` (full list, if not empty) and `payments` (every entry, with `account_id` falling back to the original account)
+- Products count as changed by id + variantId + quantity + price
+- Edit never sends `decrease_stock` or `send_invoice`
 
 ## Structure
 
@@ -61,10 +67,11 @@ lib/features/order/presentation/save_order/
 
 ### Phase 0 — Groundwork
 
-- [ ] Create the `order` feature skeleton
-- [ ] Port discard mixins into `lib/core/ui/mixins/`
-- [ ] Note the exact sales changed-field rules (desktop controller + mobile `save_sales`)
-- [ ] Tests that lock in the current booking/sales edit payloads
+- [x] Create the `order` feature skeleton
+- [x] Port discard mixins into `lib/core/ui/mixins/` (+ `confirmLeave()` / `closeScreen()` for the shell tab and `onClose`)
+- [x] Mixin tests (`test/core/ui/mixins/`, run with `--platform chrome`)
+- [x] Note the exact sales changed-field rules
+- [ ] Payload tests for the rules above → written in Phase 1 against the new entities/models (the old builders are private `State` extensions and can't be unit-tested)
 
 ### Phase 1 — Typed edit payload
 
