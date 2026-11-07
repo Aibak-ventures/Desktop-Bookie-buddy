@@ -1,0 +1,169 @@
+import 'package:bookie_buddy_shared/core/features/client/domain/entities/client_entity/client_entity.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/client_section_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/product_cart_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/staff_section_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/field_error.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_type.dart';
+import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
+import 'package:bookie_buddy_web/features/product/domain/entities/product_variant_entity/product_variant_entity.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+ProductEntity _product({int? price = 100, String? salePrice = '150'}) =>
+    ProductEntity(
+      id: 1,
+      name: 'Shirt',
+      description: null,
+      price: price,
+      salePrice: salePrice,
+      variants: const [],
+    );
+
+ProductVariantEntity _variant({int id = 10, int stock = 2, int? salePrice}) =>
+    ProductVariantEntity(
+      id: id,
+      attribute: 'M',
+      stock: stock,
+      price: 120,
+      salePrice: salePrice,
+    );
+
+List<OrderField> _fields(List<FieldError> errors) =>
+    errors.map((e) => e.field).toList();
+
+void main() {
+  group('ProductCartController', () {
+    test('booking uses rental price; sales uses sale price', () {
+      final booking = ProductCartController(type: OrderType.booking)
+        ..add(_product(), _variant());
+      final sales = ProductCartController(type: OrderType.sales)
+        ..add(_product(), _variant());
+      expect(booking.products.single.amount, 120);
+      expect(sales.products.single.amount, 150); // product sale price
+    });
+
+    test('adding again increments, capped by stock', () {
+      final cart = ProductCartController(type: OrderType.booking);
+      expect(cart.add(_product(), _variant()), isNull);
+      expect(cart.add(_product(), _variant()), isNull);
+      expect(cart.products.single.quantity, 2);
+      expect(cart.add(_product(), _variant()), contains('Available stock: 2'));
+      expect(cart.products.single.quantity, 2);
+    });
+
+    test('old booking ignores stock', () {
+      final cart = ProductCartController(type: OrderType.oldBooking);
+      expect(cart.add(_product(), _variant(stock: 0)), isNull);
+      expect(cart.setQuantity(cart.products.single, 50), isNull);
+      expect(cart.products.single.quantity, 50);
+    });
+
+    test('out of stock refused; decrement to zero removes', () {
+      final cart = ProductCartController(type: OrderType.sales);
+      expect(cart.add(_product(), _variant(stock: 0)), 'This item is out of stock');
+      cart.add(_product(), _variant(stock: 5));
+      cart.decrement(cart.products.single);
+      expect(cart.isEmpty, isTrue);
+      expect(_fields(cart.validate()), [OrderField.products]);
+    });
+
+    test('quantity/price guards, total, change notifications', () {
+      var notified = 0;
+      final cart = ProductCartController(type: OrderType.booking)
+        ..addListener(() => notified++)
+        ..add(_product(), _variant(stock: 5));
+      final line = cart.products.single;
+      expect(cart.setQuantity(line, 0), 'Quantity must be greater than 0');
+      expect(cart.setQuantity(line, 6), contains('(5)'));
+      expect(cart.setPrice(line, -1), isNotNull);
+      cart
+        ..setQuantity(line, 3)
+        ..setPrice(line, 200);
+      expect(cart.productTotal, 600);
+      expect(notified, 3);
+    });
+
+    test('values compare by content', () {
+      final a = ProductCartController(type: OrderType.booking)
+        ..add(_product(), _variant());
+      final b = ProductCartController(type: OrderType.booking)
+        ..add(_product(), _variant());
+      expect(a.values, b.values);
+    });
+  });
+
+  group('StaffSectionController', () {
+    test('required unless turned off', () {
+      final staff = StaffSectionController();
+      expect(_fields(staff.validate()), [OrderField.staff]);
+      staff.isRequired = false;
+      expect(staff.validate(), isEmpty);
+      staff.prefill(id: 4, name: 'Ravi');
+      expect(staff.values, 4);
+      staff.clear();
+      expect(staff.values, isNull);
+    });
+  });
+
+  group('ClientSectionController', () {
+    const client = ClientEntity(
+      id: 9,
+      name: 'Asha',
+      phone1: '+919876543210',
+    );
+
+    test('empty form: booking requires name + phone, sales requires none', () {
+      expect(_fields(ClientSectionController().validate()), [
+        OrderField.clientName,
+        OrderField.phone1,
+      ]);
+      expect(
+        ClientSectionController(
+          nameRequired: false,
+          phone1Required: false,
+        ).validate(),
+        isEmpty,
+      );
+    });
+
+    test('selecting a client fills fields and links it', () {
+      final section = ClientSectionController()..selectClient(client);
+      expect(section.values.clientId, 9);
+      expect(section.values.name, 'Asha');
+      expect(section.values.phone1E164, '+919876543210');
+      expect(section.validate(), isEmpty);
+    });
+
+    test('editing name or phone unlinks the client once', () {
+      var unlinked = 0;
+      final section = ClientSectionController(
+        onClientUnlinked: () => unlinked++,
+      )..selectClient(client);
+      section.address.text = 'MG Road'; // not part of the client identity
+      expect(section.linkedClientId, 9);
+      section.name.text = 'Asha K';
+      expect(section.linkedClientId, isNull);
+      section.name.text = 'Asha K.';
+      expect(unlinked, 1);
+    });
+
+    test('prefill for edit keeps the link and the address', () {
+      final section = ClientSectionController()
+        ..prefill(
+          clientId: 9,
+          name: 'Asha',
+          phone1E164: '+919876543210',
+          address: 'MG Road',
+        );
+      expect(section.values.clientId, 9);
+      expect(section.values.address, 'MG Road');
+      final same = ClientSectionController()
+        ..prefill(
+          clientId: 9,
+          name: 'Asha',
+          phone1E164: '+919876543210',
+          address: 'MG Road',
+        );
+      expect(section.values, same.values);
+    });
+  });
+}

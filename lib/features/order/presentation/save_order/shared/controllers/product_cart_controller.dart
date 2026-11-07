@@ -1,0 +1,168 @@
+import 'package:bookie_buddy_shared/core/features/booking/domain/entities/person_measurements_entity/person_measurements_entity.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/form_section.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/helpers/order_product_rules.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/field_error.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_type.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/product_cart_values.dart';
+import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
+import 'package:bookie_buddy_web/features/product/domain/entities/product_selected_entity/product_selected_entity.dart';
+import 'package:bookie_buddy_web/features/product/domain/entities/product_variant_entity/product_variant_entity.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The selected products of an order.
+///
+/// Mutations that can be refused (stock, invalid quantity/price) return an
+/// error message instead of showing it — the widget decides how to display
+/// it. `null` means the change was applied. Per-row UI state (quantity text
+/// fields, inline price editing) belongs to the row widgets, not here.
+class ProductCartController extends ChangeNotifier
+    implements FormSection<ProductCartValues> {
+  ProductCartController({required this.type});
+
+  final OrderType type;
+
+  List<ProductSelectedEntity> _products = const [];
+  List<ProductSelectedEntity> get products => _products;
+
+  bool get isEmpty => _products.isEmpty;
+
+  /// Σ unit price × quantity (no day multiplier — booking applies that).
+  int get productTotal =>
+      _products.fold(0, (sum, p) => sum + p.amount * p.quantity);
+
+  @override
+  ProductCartValues get values => ProductCartValues(products: _products);
+
+  void prefill(List<ProductSelectedEntity> products) =>
+      _set(List.unmodifiable(products));
+
+  void clear() => _set(const []);
+
+  /// Adds [variant] as a new line, or one more of it if already in the cart.
+  String? add(ProductEntity product, ProductVariantEntity variant) {
+    final stock = variant.remainingStock ?? variant.stock;
+    final index = _indexOfKey(variant.id);
+    if (index == -1) {
+      if (type.enforcesStock && stock <= 0) return 'This item is out of stock';
+      _set([
+        ..._products,
+        OrderProductRules.newLine(product: product, variant: variant, type: type),
+      ]);
+      return null;
+    }
+    final next = _products[index].quantity + 1;
+    if (!OrderProductRules.canHaveQuantity(type, next, stock)) {
+      return 'Cannot add more. Available stock: $stock';
+    }
+    _replaceAt(index, _products[index].copyWith(quantity: next));
+    return null;
+  }
+
+  String? increment(ProductSelectedEntity product) {
+    final index = _indexOf(product);
+    if (index == -1) return null;
+    final stock = OrderProductRules.availableStockOf(product);
+    final next = _products[index].quantity + 1;
+    if (!OrderProductRules.canHaveQuantity(type, next, stock)) {
+      return 'Cannot add more. Available stock: $stock';
+    }
+    _replaceAt(index, _products[index].copyWith(quantity: next));
+    return null;
+  }
+
+  /// One less; removes the line when it reaches zero.
+  void decrement(ProductSelectedEntity product) {
+    final index = _indexOf(product);
+    if (index == -1) return;
+    final current = _products[index];
+    if (current.quantity > 1) {
+      _replaceAt(index, current.copyWith(quantity: current.quantity - 1));
+    } else {
+      remove(product);
+    }
+  }
+
+  String? setQuantity(ProductSelectedEntity product, int quantity) {
+    if (quantity <= 0) return 'Quantity must be greater than 0';
+    final stock = OrderProductRules.availableStockOf(product);
+    if (!OrderProductRules.canHaveQuantity(type, quantity, stock)) {
+      return 'Quantity cannot be greater than available stock ($stock)';
+    }
+    final index = _indexOf(product);
+    if (index != -1) {
+      _replaceAt(index, _products[index].copyWith(quantity: quantity));
+    }
+    return null;
+  }
+
+  String? setPrice(ProductSelectedEntity product, int price) {
+    if (price < 0) return 'Please enter a valid product price';
+    final index = _indexOf(product);
+    if (index != -1) _replaceAt(index, _products[index].copyWith(amount: price));
+    return null;
+  }
+
+  void remove(ProductSelectedEntity product) {
+    final key = OrderProductRules.keyOf(product);
+    _set([
+      for (final p in _products)
+        if (OrderProductRules.keyOf(p) != key) p,
+    ]);
+  }
+
+  void setMeasurements(
+    ProductSelectedEntity product,
+    List<PersonMeasurementsEntity> peopleMeasurements,
+  ) {
+    final index = _indexOf(product);
+    if (index == -1) return;
+    _replaceAt(
+      index,
+      _products[index].copyWith(peopleMeasurements: peopleMeasurements),
+    );
+  }
+
+  /// Refreshes stock on lines whose variant appears in [fresh] (e.g. after
+  /// an availability check for new dates).
+  void syncStock(List<ProductEntity> fresh) {
+    final byId = {
+      for (final product in fresh)
+        for (final v in product.variants) v.id: v,
+    };
+    _set([
+      for (final p in _products)
+        if (byId[p.variant.variantId] case final v?)
+          p.copyWith(
+            variant: p.variant.copyWith(
+              stock: v.stock,
+              remainingStock: v.remainingStock,
+            ),
+          )
+        else
+          p,
+    ]);
+  }
+
+  @override
+  List<FieldError> validate() => [
+    if (_products.isEmpty)
+      const FieldError(
+        field: OrderField.products,
+        message: 'Select at least one product',
+      ),
+  ];
+
+  int _indexOf(ProductSelectedEntity product) =>
+      _indexOfKey(OrderProductRules.keyOf(product));
+
+  int _indexOfKey(int key) =>
+      _products.indexWhere((p) => OrderProductRules.keyOf(p) == key);
+
+  void _replaceAt(int index, ProductSelectedEntity product) =>
+      _set([..._products]..[index] = product);
+
+  void _set(List<ProductSelectedEntity> products) {
+    _products = List.unmodifiable(products);
+    notifyListeners();
+  }
+}

@@ -213,7 +213,7 @@ return $default(_that.hour,_that.minute);case _:
 
 
 class _ClockTimeEntity extends ClockTimeEntity {
-  const _ClockTimeEntity({required this.hour, required this.minute}): assert(hour >= 0 && hour < 24, 'hour must be 0–23'),assert(minute >= 0 && minute < 60, 'minute must be 0–59'),super._();
+  const _ClockTimeEntity({required this.hour, required this.minute}): assert(hour >= 0 && hour < 24, 'hour must be 0-23'),assert(minute >= 0 && minute < 60, 'minute must be 0-59'),super._();
   
 
 @override final  int hour;
