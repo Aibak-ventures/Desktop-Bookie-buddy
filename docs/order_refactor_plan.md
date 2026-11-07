@@ -22,7 +22,7 @@ Rebuild create/edit for **Booking**, **Sales** and **Old Booking**. Keep the cur
 4. **Composition, not a mixin:** small section controllers (Client, ProductCart, Payment, DateRange, OtherDetails). Each has `values` (freezed), `prefill()`, `validate()` and `dispose()`. Forms combine only the sections they need.
 5. **Typed data flow:** form values → entity → model (in repo) → JSON.
    - Create uses the existing request entities.
-   - Booking edit uses a new `BookingUpdateEntity` + `BookingUpdateRequestModel` (`includeIfNull: false`). `updateBookingPartial` takes the entity, not a `Map`.
+   - Booking edit uses a new `BookingUpdateEntity` + `BookingUpdateRequestModel` (`includeIfNull: false`). New `updateBookingFields(id, BookingUpdateEntity)` replaces the `Map`-based `updateBookingPartial` (old one stays until cleanup). The model only formats; *which* fields to send is decided by the form diff (Phase 4).
    - Keep today's "send only changed fields" rules (below).
 6. **Validation:** section rules in sections, cross-field rules in the form controller. Controllers return errors; the UI shows them.
 7. **Discard:** port `DirtySnapshotMixin` + `DiscardOnPopMixin` from mobile into `lib/core/ui/mixins/`. One `isDirty` per form. Move them to the shared package once everything works.
@@ -71,13 +71,14 @@ lib/features/order/presentation/save_order/
 - [x] Port discard mixins into `lib/core/ui/mixins/` (+ `confirmLeave()` / `closeScreen()` for the shell tab and `onClose`)
 - [x] Mixin tests (`test/core/ui/mixins/`, run with `--platform chrome`)
 - [x] Note the exact sales changed-field rules
-- [ ] Payload tests for the rules above → written in Phase 1 against the new entities/models (the old builders are private `State` extensions and can't be unit-tested)
+- [x] Payload tests → moved to Phase 1 (wire format) and Phase 4 (diff rules); the old builders are private `State` extensions and can't be unit-tested
 
 ### Phase 1 — Typed edit payload
 
-- [ ] `BookingUpdateEntity` + `BookingUpdateRequestModel`
-- [ ] `updateBookingPartial` takes the entity
-- [ ] Fix `SalesRequestModel` built in presentation
+- [x] `BookingUpdateEntity` + `BookingUpdateRequestModel` (+ pure `ClockTimeEntity` instead of `TimeOfDay`)
+- [x] `updateBookingFields` in repo + `UpdateBookingFieldsUseCase` + DI (old `updateBookingPartial` untouched)
+- [x] Wire-format tests (`test/features/booking/booking_update_request_model_test.dart`)
+- [x] `SalesRequestModel` in presentation → already fixed; legacy `RequestSalesModel` is unused (delete in Phase 6)
 
 ### Phase 2 — Shared sections
 
@@ -92,11 +93,14 @@ lib/features/order/presentation/save_order/
 
 ### Phase 4 — Booking (create + edit)
 
-- [ ] Values, controller (with update diff), cubit, form
+- [ ] `BookingCreateEntity` + model (typed dates, `ClockTimeEntity`; reuse schedule/client/variant parts of `BookingUpdateEntity`; same wire format as `BookingRequestModel`) + new create method/use case
+- [ ] Values, controller (with update diff → `BookingUpdateEntity`), cubit, form
+- [ ] Diff-rule tests (every rule in "Booking edit payload rules to keep")
 - [ ] Switch entry points + QA
 
 ### Phase 5 — Old Booking (create only)
 
+- [ ] `OldBookingCreateEntity` + model (only old-booking fields) + new create method/use case
 - [ ] Values, controller, cubit, form + QA
 
 ### Phase 6 — Cleanup (after everything is verified)
@@ -106,7 +110,10 @@ lib/features/order/presentation/save_order/
 - [ ] Delete old helpers: `BookingFormMixin`, `BookingFormControllers`, `BookingRequestBuilder`, `booking_form_validator`, `booking_validation_helper`, and anything left in `booking/presentation/common/` used only by the old screens
 - [ ] Resolve every `// TODO(order-refactor)` (commented-out call sites)
 - [ ] Remove old data/domain methods that nothing uses anymore (e.g. the `Map`-based `updateBookingPartial`)
-- [ ] Remove `customWork` from `BookingType` / `BookingTabType`
+- [ ] Remove `customWork` from `BookingType`
+- [ ] Delete `updateBookingPartial` (Map API) + `UpdateBookingPartialUseCase`; inline its sending into `updateBookingFields`
+- [ ] Delete `BookingRequestEntity` / `BookingRequestModel` / `BookingRequestBuilder` and the old create/old-booking methods
+- [ ] Delete unused `RequestSalesModel`; drop the stale "Known Violations" entry in `CLAUDE.md` / `BookingTabType`
 - [ ] Rename new files/classes where needed
 - [ ] Move discard mixins (+ anything else ported) to `bookie_buddy_shared`; switch mobile + desktop imports
 - [ ] Update `CLAUDE.md` with the `order` feature and the form/section/discard pattern
