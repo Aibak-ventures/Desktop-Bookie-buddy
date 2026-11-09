@@ -16,42 +16,42 @@ Rebuild create/edit for **Booking**, **Sales** and **Old Booking**. Keep the cur
 2. **One form per type, shared by create + edit:**
    - Booking → create + edit
    - Sales → create + edit
-   - Old Booking → create only (it is saved as completed; it can only be deleted)
+   - Old Booking → create only (saved as completed; can only be deleted)
    - No custom work in web.
-3. **`SaveOrderScreen` shell:** shows type tabs on create; opens one form directly on edit.
-4. **Composition, not a mixin:** small section controllers (Client, ProductCart, Payment, DateRange, OtherDetails). Each has `values` (freezed), `prefill()`, `validate()` and `dispose()`. Forms combine only the sections they need.
-5. **Typed data flow:** form values → entity → model (in repo) → JSON.
-   - Create uses the existing request entities.
-   - Booking edit uses a new `BookingUpdateEntity` + `BookingUpdateRequestModel` (`includeIfNull: false`). New `updateBookingFields(id, BookingUpdateEntity)` replaces the `Map`-based `updateBookingPartial` (old one stays until cleanup). The model only formats; *which* fields to send is decided by the form diff (Phase 4).
-   - Keep today's "send only changed fields" rules (below).
+3. **`SaveOrderScreen` shell:** type tabs on create; one form directly on edit.
+4. **Composition, not a mixin:** small section controllers with `values`, `validate()`, `prefill()`, `dispose()` (the `FormSection` contract). Forms combine only what they need. Values reuse existing entities — no extra wrapper classes.
+5. **Typed data flow:** form values → entity → model (in repo) → JSON. Edit sends only changed fields (rules below).
 6. **Validation:** section rules in sections, cross-field rules in the form controller. Controllers return errors; the UI shows them.
-7. **Discard:** port `DirtySnapshotMixin` + `DiscardOnPopMixin` from mobile into `lib/core/ui/mixins/`. One `isDirty` per form. Move them to the shared package once everything works.
-8. **Tab switch on create:** reset the form; if it is dirty, show the discard prompt first.
+7. **Discard:** `DirtySnapshotMixin` + `DiscardOnPopMixin` (ported from mobile). One `isDirty` per form.
+8. **Tab switch on create:** reset the form; if dirty, show the discard prompt first.
 9. **Build new, don't edit old:**
-   - Presentation: all new files under `features/order/`. Never edit the old screens/widgets; copy or rewrite any logic you need.
-   - Data/domain: change existing code or add new methods. If a change breaks old screens, comment out that call site (mark it `// TODO(order-refactor)`) rather than fixing the old UI.
-   - After everything works: delete the old code, then rename the new files where needed.
+   - Presentation: new files under `features/order/`. Generic, parameter-only widgets (layout, app bar, search bar, phone/account/staff/client fields…) are reused as-is; coupled ones are rewritten.
+   - Data/domain: change existing code or add new methods. If that breaks an old screen, comment out the call site with `// TODO(order-refactor)`.
+   - When everything works: delete the old code, then rename where needed.
+
+## Reusable pieces
+
+| Piece | Where | Used by |
+| --- | --- | --- |
+| `ClientSectionController`, `StaffSectionController`, `ProductCartController` | `order/.../shared/controllers` | all forms |
+| `SplitPaymentController` → `SalesPaymentController`, `AdvancePaymentController` | `shared/`, `sales/`, `booking/` controllers | sales payment, booking advance |
+| `TaxRules` (`.shop` / `.snapshot` / `.none`) | `shared/helpers` | all forms |
+| `OrderProductRules`, `OrderType` | `shared/` | product cart |
+| `DirtySnapshotMixin` (+ `changedOrNull`), `DiscardOnPopMixin` | `core/ui/mixins` | all forms, shell |
+| `ClockTimeEntity`, `CoolingPeriodDatesX`, `ProductSelectedListX.totalAmount` | `core/common/entities`, `utils/extensions`, product entity | booking, cart |
 
 ## Sales edit payload
 
-`PATCH` with only the changed fields (`SalesRequestModel`, nulls omitted). Reference: mobile `features/sales/presentation/save_sales/` (one screen for add + edit). Rules (from `AddOrEditSalesFormStateController.buildRequest`):
+`PATCH`, nulls omitted (`SalesRequestModel`). Reference: mobile `features/sales/presentation/save_sales/`.
 
-- Nothing changed → no request; close and show "Nothing to change"
+- Nothing changed → no request ("Nothing to change")
 - Only if changed: `sale_date`, `staff_id`, `client_phone`, `client_address`, `description`, `discount`
-- Always sent: `variants` (full list, if not empty) and `payments` (every entry, with `account_id` falling back to the original account)
-- Products count as changed by id + variantId + quantity + price
-- Edit never sends `decrease_stock` or `send_invoice`
-
-## Structure
-
-```text
-lib/features/order/presentation/save_order/
-├── pages/save_order_screen.dart
-├── booking/      form, controller, values, cubit
-├── sales/        form, controller, values, cubit
-├── old_booking/  form, controller, values, cubit
-└── shared/       controllers/, models/, widgets/
-```
+- Always sent: `variants` and `payments` (each with its `account_id`)
+- Never sent on edit: `decrease_stock`; `send_invoice` is always sent as `false` (the model field isn't nullable — harmless)
+- Phone goes in `client_phone_e164` (E.164 only); `''` clears it on edit. `SaleDetailsModel` converts a legacy `client_phone` to E.164 when the e164 field is empty
+- Every phone input is `PhoneController` + `CustomPhoneNumberField` (the old edit screen's plain field can't change the phone correctly until it's replaced)
+- Only cash + bank payments are edited; a sale with more payments (backend allows up to 3) would lose the extras
+- Fix: `sale_date` is `dd-MM-yyyy` (old desktop edit sent the UI format)
 
 ## Booking edit payload rules to keep
 
@@ -62,71 +62,55 @@ lib/features/order/presentation/save_order/
 - `description` if not empty; `send_invoice` if WhatsApp ticked
 - `details` → only changed keys, sent as a JSON string
 - Documents → new files + removed URLs
+- The advance is never resent on edit
 
 ## Checklist
 
-### Phase 0 — Groundwork
+Tests under `test/features/order/` and `test/core/` run with `--platform chrome`.
 
-- [x] Create the `order` feature skeleton
-- [x] Port discard mixins into `lib/core/ui/mixins/` (+ `confirmLeave()` / `closeScreen()` for the shell tab and `onClose`)
-- [x] Mixin tests (`test/core/ui/mixins/`, run with `--platform chrome`)
-- [x] Note the exact sales changed-field rules
-- [x] Payload tests → moved to Phase 1 (wire format) and Phase 4 (diff rules); the old builders are private `State` extensions and can't be unit-tested
+### Phase 0 — Groundwork ✅
 
-### Phase 1 — Typed edit payload
+- [x] `order` skeleton, discard mixins (+ `confirmLeave()` / `closeScreen()` for the shell tab), sales edit rules
 
-- [x] `BookingUpdateEntity` + `BookingUpdateRequestModel` (+ pure `ClockTimeEntity` instead of `TimeOfDay`)
-- [x] `updateBookingFields` in repo + `UpdateBookingFieldsUseCase` + DI (old `updateBookingPartial` untouched)
-- [x] Wire-format tests (`test/features/booking/booking_update_request_model_test.dart`)
-- [x] `SalesRequestModel` in presentation → already fixed; legacy `RequestSalesModel` is unused (delete in Phase 6)
+### Phase 1 — Typed edit payload ✅
 
-### Phase 2 — Shared sections
+- [x] `BookingUpdateEntity` + `BookingUpdateRequestModel`, `updateBookingFields` + use case, wire-format tests
 
-Only the sections every order type shares. Type-specific sections are built in the phase whose form needs them (payment differs too much per type to design ahead).
+### Phase 2 — Shared sections ✅
 
-- [x] `FormSection` contract, `FieldError` + `OrderField`, `OrderType` (no `customWork`)
-- [x] `OrderProductRules` (price, stock, line identity; replaces `BookingProductHelpers` / `ProductStockValidator`)
-- [x] `ProductCartController` (replaces mixin product logic + `SelectedProductsManager`; returns errors instead of snackbars)
-- [x] `ClientSectionController`: values = shared `ClientRequestEntity`, address read separately; holds `PhoneController`s for `CustomPhoneNumberField`, so there is no digits field or E.164 cache; validates with `AppInputValidators.basicText` + `PhoneNumber.isValid(type: mobile)`; unlinks the picked client when name or phone is edited
-- [x] `StaffSectionController`
-- [x] Tests (`test/features/order/shared_sections_test.dart`, run with `--platform chrome`)
-- Reusable helpers added: `ProductSelectedListX.totalAmount`, `CoolingPeriodDatesX` (`boundaryDate` / `daysFromBoundary`, in `utils/extensions`)
-- Section values reuse existing entities (`ClientRequestEntity`, `List<ProductSelectedEntity>`); no per-section wrapper classes
-- Section widgets are built with the first form that uses them (Phase 3)
+- [x] `FormSection`, `FieldError`, `OrderType`, `OrderProductRules`
+- [x] Client, staff and product cart controllers + tests
 
 ### Phase 3 — Sales (create + edit)
 
-- [ ] `SalesPaymentSectionController` (discount, single/split payment, auto-balance, original-payment fallbacks)
-- [ ] Shared section widgets: client, staff, product table (move existing UI, bind to the new controllers)
-- [ ] Values, controller, cubit, form
+- [x] Payment controllers, `TaxRules`, `SaveSalesFormController`, `SaveSalesFormCubit` + tests
+- [x] `ISalesRepository.createSale` returns the new sale id
+- [ ] Product search controller + product table (bound to `ProductCartController`)
+- [ ] Sales form widget
 - [ ] `SaveOrderScreen` shell with discard
 - [ ] Switch entry points + QA
 
 ### Phase 4 — Booking (create + edit)
 
-- [ ] Booking sections: dates + cooling (use `CoolingPeriodDatesX`), advance/split payment + security, other details, additional charges, documents
-- [ ] `BookingCreateEntity` + model (typed dates, `ClockTimeEntity`; reuse schedule/client/variant parts of `BookingUpdateEntity`; same wire format as `BookingRequestModel`) + new create method/use case
-- [ ] Values, controller (with update diff → `BookingUpdateEntity`), cubit, form
-- [ ] Diff-rule tests (every rule in "Booking edit payload rules to keep")
+- [ ] Sections: dates + cooling, advance (`AdvancePaymentController`), security deposit (port mobile's `SecurityAmountController`), other details, additional charges, documents
+- [ ] `BookingCreateEntity` + model + create method/use case
+- [ ] Form controller (edit diff → `BookingUpdateEntity`), cubit, form + diff-rule tests
 - [ ] Switch entry points + QA
 
 ### Phase 5 — Old Booking (create only)
 
-- [ ] `OldBookingCreateEntity` + model (only old-booking fields) + new create method/use case
-- [ ] Values, controller, cubit, form + QA
+- [ ] `OldBookingCreateEntity` + model + create method/use case
+- [ ] Form controller (`TaxRules.none`), cubit, form + QA
 
 ### Phase 6 — Cleanup (after everything is verified)
 
-- [ ] Point every entry point (create buttons, booking details edit, sales details edit) to the new screen
-- [ ] Delete old presentation: `booking/presentation/new_booking/`, `booking/presentation/edit_new_booking/`, `sales/presentation/edit_sales/`
-- [ ] Delete old helpers: `BookingFormMixin`, `BookingFormControllers`, `BookingRequestBuilder`, `booking_form_validator`, `booking_validation_helper`, and anything left in `booking/presentation/common/` used only by the old screens
-- [ ] Resolve every `// TODO(order-refactor)` (commented-out call sites)
-- [ ] Remove old data/domain methods that nothing uses anymore (e.g. the `Map`-based `updateBookingPartial`)
-- [ ] Remove `customWork` from `BookingType`
-- [ ] Delete `updateBookingPartial` (Map API) + `UpdateBookingPartialUseCase`; inline its sending into `updateBookingFields`
-- [ ] Delete `BookingRequestEntity` / `BookingRequestModel` / `BookingRequestBuilder` and the old create/old-booking methods
-- [ ] Remove `utils/phone_number_utils.dart` (digits/E.164 cache flow); switch `ClientModel` and the sales datasource to plain E.164
-- [ ] Delete unused `RequestSalesModel`; drop the stale "Known Violations" entry in `CLAUDE.md` / `BookingTabType`
+- [ ] Point every entry point to the new screen
+- [ ] Delete old presentation: `booking/presentation/new_booking/`, `booking/presentation/edit_new_booking/`, `sales/presentation/edit_sales/`, and `booking/presentation/common/` parts only the old screens use
+- [ ] Delete old helpers: `BookingFormMixin`, `BookingFormControllers`, `BookingRequestBuilder`, `booking_form_validator`, `booking_validation_helper`
+- [ ] Delete old data/domain: `updateBookingPartial` (Map) + use case, `BookingRequestEntity`/`Model`, booking's duplicate `createSale` + `CreateSaleBookingUseCase`, unused `RequestSalesModel`
+- [ ] Remove `utils/phone_number_utils.dart`; switch `ClientModel` and the sales datasource to plain E.164
+- [ ] Remove `customWork` from `BookingType` / `BookingTabType`
+- [ ] Resolve every `// TODO(order-refactor)`
 - [ ] Rename new files/classes where needed
-- [ ] Move discard mixins, `ClockTimeEntity` and `CoolingPeriodDatesX` to `bookie_buddy_shared`; switch mobile + desktop imports
-- [ ] Update `CLAUDE.md` with the `order` feature and the form/section/discard pattern
+- [ ] Move to `bookie_buddy_shared`: discard mixins (add `changedOrNull` to mobile's copy), `ClockTimeEntity`, `CoolingPeriodDatesX`, `SplitPaymentController`, `TaxRules`
+- [ ] Update `CLAUDE.md` (order feature, form/section/discard pattern; drop the stale "Known Violations" entry)

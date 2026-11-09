@@ -10,7 +10,7 @@ _SalesRequestModel _$SalesRequestModelFromJson(Map<String, dynamic> json) =>
     _SalesRequestModel(
       id: (json['id'] as num?)?.toInt(),
       staffId: (json['staff_id'] as num?)?.toInt(),
-      clientPhone: json['client_phone'] as String?,
+      clientPhone: json['client_phone_e164'] as String?,
       address: json['client_address'] as String?,
       saleDate: json['sale_date'] as String?,
       products: (json['variants'] as List<dynamic>?)
@@ -31,7 +31,7 @@ _SalesRequestModel _$SalesRequestModelFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$SalesRequestModelToJson(_SalesRequestModel instance) =>
     <String, dynamic>{
       'staff_id': ?instance.staffId,
-      'client_phone': ?instance.clientPhone,
+      'client_phone_e164': ?instance.clientPhone,
       'client_address': ?instance.address,
       'sale_date': ?instance.saleDate,
       'variants': ?_variantsToJson(instance.products),

@@ -41,6 +41,12 @@ void main() {
       expect(sales.products.single.amount, 150); // product sale price
     });
 
+    test('decimal sale price string is read as a whole number', () {
+      final cart = ProductCartController(type: OrderType.sales)
+        ..add(_product(salePrice: '150.50'), _variant());
+      expect(cart.products.single.amount, 150);
+    });
+
     test('adding again increments, capped by stock', () {
       final cart = ProductCartController(type: OrderType.booking);
       expect(cart.add(_product(), _variant()), isNull);
@@ -59,7 +65,10 @@ void main() {
 
     test('out of stock refused; decrement to zero removes', () {
       final cart = ProductCartController(type: OrderType.sales);
-      expect(cart.add(_product(), _variant(stock: 0)), 'This item is out of stock');
+      expect(
+        cart.add(_product(), _variant(stock: 0)),
+        'This item is out of stock',
+      );
       cart.add(_product(), _variant(stock: 5));
       cart.decrement(cart.products.single);
       expect(cart.isEmpty, isTrue);
@@ -93,9 +102,8 @@ void main() {
 
   group('StaffSectionController', () {
     test('required unless turned off', () {
-      final staff = StaffSectionController();
-      expect(_fields(staff.validate()), [OrderField.staff]);
-      staff.isRequired = false;
+      expect(_fields(StaffSectionController().validate()), [OrderField.staff]);
+      final staff = StaffSectionController(isRequired: false);
       expect(staff.validate(), isEmpty);
       staff.prefill(id: 4, name: 'Ravi');
       expect(staff.values, 4);
@@ -105,11 +113,7 @@ void main() {
   });
 
   group('ClientSectionController', () {
-    const client = ClientEntity(
-      id: 9,
-      name: 'Asha',
-      phone1: '+919876543210',
-    );
+    const client = ClientEntity(id: 9, name: 'Asha', phone1: '+919876543210');
 
     test('empty form: booking requires name + phone, sales requires none', () {
       expect(_fields(ClientSectionController().validate()), [

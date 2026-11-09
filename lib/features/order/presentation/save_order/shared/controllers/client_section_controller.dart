@@ -1,10 +1,10 @@
 import 'package:bookie_buddy_shared/core/features/client/domain/entities/client_entity/client_entity.dart';
 import 'package:bookie_buddy_shared/core/features/client/domain/entities/client_request_entity/client_request_entity.dart';
-import 'package:bookie_buddy_shared/core/utils/extensions/string_extensions.dart';
 import 'package:bookie_buddy_web/core/constants/app_constants.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/form_section.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/field_error.dart';
 import 'package:bookie_buddy_web/utils/app_input_validators.dart';
+import 'package:bookie_buddy_web/utils/extensions/string_extensions.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phone_form_field/phone_form_field.dart';
 
@@ -62,10 +62,12 @@ class ClientSectionController implements FormSection<ClientRequestEntity> {
   String get addressValue => address.text.trim();
 
   /// Fills the fields from a client picked in search and links to it.
-  void selectClient(ClientEntity client) {
-    _fill(name: client.name, phone1E164: client.phone1, phone2E164: client.phone2);
-    _linkedClient = client;
-  }
+  void selectClient(ClientEntity client) => _fill(
+    name: client.name,
+    phone1E164: client.phone1,
+    phone2E164: client.phone2,
+    linkTo: client.id,
+  );
 
   /// Fills the fields for edit. With [clientId], the order stays linked to
   /// that client until the name/phones are changed.
@@ -75,22 +77,13 @@ class ClientSectionController implements FormSection<ClientRequestEntity> {
     String? phone1E164,
     String? phone2E164,
     String? address,
-  }) {
-    _fill(
-      name: name,
-      phone1E164: phone1E164,
-      phone2E164: phone2E164,
-      address: address,
-    );
-    _linkedClient = clientId == null
-        ? null
-        : ClientEntity(
-            id: clientId,
-            name: this.name.text,
-            phone1: phone1E164 ?? '',
-            phone2: phone2E164,
-          );
-  }
+  }) => _fill(
+    name: name,
+    phone1E164: phone1E164,
+    phone2E164: phone2E164,
+    address: address,
+    linkTo: clientId,
+  );
 
   void clear() => prefill(address: '');
 
@@ -116,7 +109,8 @@ class ClientSectionController implements FormSection<ClientRequestEntity> {
   /// Same rule `CustomPhoneNumberField` shows inline
   /// (`PhoneValidator.validMobile`), via the library's own [PhoneNumber.isValid].
   static String? _phoneError(PhoneNumber phone, {required bool isRequired}) {
-    if (phone.nsn.isEmpty) return isRequired ? 'Phone number is required' : null;
+    if (phone.nsn.isEmpty)
+      return isRequired ? 'Phone number is required' : null;
     return phone.isValid(type: PhoneNumberType.mobile)
         ? null
         : 'Enter a valid phone number';
@@ -130,25 +124,36 @@ class ClientSectionController implements FormSection<ClientRequestEntity> {
     phone2.dispose();
   }
 
-  bool _filling = false;
-
+  /// Writes the fields, then links the order to client [linkTo] (if any).
+  ///
+  /// Unlinks first, so [_unlinkIfEdited] — triggered by these writes — has
+  /// nothing to compare against and ignores them. The link is a snapshot of
+  /// the fields as parsed, so the edit check compares like with like.
   void _fill({
     String? name,
     String? phone1E164,
     String? phone2E164,
     String? address,
+    int? linkTo,
   }) {
-    _filling = true;
+    _linkedClient = null;
     this.name.text = name ?? '';
     phone1.value = _parse(phone1E164);
     phone2.value = _parse(phone2E164);
     if (address != null) this.address.text = address;
-    _filling = false;
+    if (linkTo != null) {
+      _linkedClient = ClientEntity(
+        id: linkTo,
+        name: this.name.text,
+        phone1: _e164(phone1.value) ?? '',
+        phone2: _e164(phone2.value),
+      );
+    }
   }
 
   void _unlinkIfEdited() {
     final linked = _linkedClient;
-    if (_filling || linked == null) return;
+    if (linked == null) return;
     final edited =
         name.text.trim() != linked.name.trim() ||
         _e164(phone1.value) != linked.phone1.trimmedOrNull ||
@@ -162,12 +167,7 @@ class ClientSectionController implements FormSection<ClientRequestEntity> {
   static String? _e164(PhoneNumber phone) =>
       phone.nsn.isEmpty ? null : phone.international;
 
-  static PhoneNumber _parse(String? e164) {
-    if (e164.isNullOrEmpty) return _emptyPhone;
-    try {
-      return PhoneNumber.parse(e164!);
-    } catch (_) {
-      return _emptyPhone;
-    }
-  }
+  /// An unreadable or missing number becomes an empty field.
+  static PhoneNumber _parse(String? e164) =>
+      (e164.isNullOrEmpty ? null : e164!.tryParsePhoneNumber()) ?? _emptyPhone;
 }

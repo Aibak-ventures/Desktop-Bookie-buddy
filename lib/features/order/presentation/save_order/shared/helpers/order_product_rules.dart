@@ -1,4 +1,5 @@
 import 'package:bookie_buddy_shared/core/features/product/domain/entities/product_info_entity/product_info_entity.dart';
+import 'package:bookie_buddy_shared/core/utils/extensions/string_extensions.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_type.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_selected_entity/product_selected_entity.dart';
@@ -27,11 +28,8 @@ class OrderProductRules {
     required OrderType type,
   }) {
     if (type.usesSalePrice) {
-      final productSalePrice = product.salePrice == null
-          ? null
-          : double.tryParse(product.salePrice!)?.toInt();
       return variant.salePrice ??
-          productSalePrice ??
+          product.salePrice?.toIntOrNull() ??
           variant.price ??
           product.price ??
           0;

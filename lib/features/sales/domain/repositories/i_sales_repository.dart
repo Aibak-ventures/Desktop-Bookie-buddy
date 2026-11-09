@@ -15,7 +15,7 @@ abstract class ISalesRepository {
 
   Future<SaleDetailsEntity> getSaleDetails(int saleId);
 
-  Future<void> createSale(SalesRequestEntity salesRequest);
+  Future<int?> createSale(SalesRequestEntity salesRequest);
 
   Future<void> updateSale(SalesRequestEntity salesRequest);
 
