@@ -6,7 +6,6 @@ import 'package:bookie_buddy_web/core/common/models/custom_response_model/custom
 import 'package:bookie_buddy_web/core/constants/endpoints/api_endpoints.dart';
 import 'package:bookie_buddy_web/core/constants/endpoints/sales_endpoints.dart';
 import 'package:bookie_buddy_web/features/sales/data/models/sales_request_model/sales_request_model.dart';
-import 'package:bookie_buddy_web/utils/phone_number_utils.dart';
 import 'package:dio/dio.dart';
 
 class SalesRemoteDatasource {
@@ -62,10 +61,6 @@ class SalesRemoteDatasource {
   Future<CustomResponseModel> createSale(SalesRequestModel salesRequest) async {
     try {
       final data = salesRequest.toJson();
-      final phone1E164 = toPhone1E164(salesRequest.clientPhone);
-      if (phone1E164 != null) {
-        data['phone_1_e164'] = phone1E164;
-      }
 
       final response = await _dio.post(_endpoint.sales, data: data);
       log('Sales create response: ${response.data}');
@@ -79,10 +74,6 @@ class SalesRemoteDatasource {
   Future<CustomResponseModel> updateSale(SalesRequestModel salesRequest) async {
     try {
       final data = salesRequest.toJson();
-      final phone1E164 = toPhone1E164(salesRequest.clientPhone);
-      if (phone1E164 != null) {
-        data['phone_1_e164'] = phone1E164;
-      }
 
       final response = await _dio.patch(
         _endpoint.updateSale(salesRequest.id!),

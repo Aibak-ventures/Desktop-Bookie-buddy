@@ -12,7 +12,7 @@ class StaffSectionController extends ChangeNotifier
   StaffSectionController({this.isRequired = true});
 
   /// `false` e.g. when editing a sale that was saved without staff.
-  bool isRequired;
+  final bool isRequired;
 
   int? _staffId;
   String _staffName = '';

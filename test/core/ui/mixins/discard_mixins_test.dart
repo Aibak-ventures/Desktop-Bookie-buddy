@@ -14,6 +14,8 @@ class _FakeForm with DirtySnapshotMixin<String> {
   @override
   String get values => text;
 
+  String? changedLength() => changedOrNull((v) => v.length.toString());
+
   void reset(String newText) {
     text = newText;
     captureInitialValues();
@@ -30,8 +32,7 @@ class _GuardedScreen extends StatefulWidget {
   State<_GuardedScreen> createState() => _GuardedScreenState();
 }
 
-class _GuardedScreenState extends State<_GuardedScreen>
-    with DiscardOnPopMixin {
+class _GuardedScreenState extends State<_GuardedScreen> with DiscardOnPopMixin {
   int discardCalls = 0;
   int blockedCalls = 0;
 
@@ -86,6 +87,16 @@ void main() {
       expect(form.isDirty, isTrue);
       form.text = 'a';
       expect(form.isDirty, isFalse);
+    });
+
+    test('changedOrNull returns a field only when it changed', () {
+      final form = _FakeForm('ab');
+      expect(form.changedLength(), isNull);
+      form.text = 'xy'; // dirty, but the selected field is the same
+      expect(form.isDirty, isTrue);
+      expect(form.changedLength(), isNull);
+      form.text = 'xyz';
+      expect(form.changedLength(), '3');
     });
 
     test('re-capturing after reset moves the baseline', () {

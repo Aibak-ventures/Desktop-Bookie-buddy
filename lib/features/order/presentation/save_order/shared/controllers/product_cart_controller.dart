@@ -46,22 +46,26 @@ class ProductCartController extends ChangeNotifier
       }
       _set([
         ..._products,
-        OrderProductRules.newLine(product: product, variant: variant, type: type),
+        OrderProductRules.newLine(
+          product: product,
+          variant: variant,
+          type: type,
+        ),
       ]);
       return null;
     }
-    final next = _products[index].quantity + 1;
-    if (!OrderProductRules.canHaveQuantity(type, next, stock)) {
-      return 'Cannot add more. Available stock: $stock';
-    }
-    _replaceAt(index, _products[index].copyWith(quantity: next));
-    return null;
+    // Stock from the fresh search result, not the line's older copy.
+    return _addOneAt(index, stock: stock);
   }
 
   String? increment(ProductSelectedEntity product) {
     final index = _indexOf(product);
     if (index == -1) return null;
-    final stock = OrderProductRules.availableStockOf(product);
+    return _addOneAt(index, stock: OrderProductRules.availableStockOf(product));
+  }
+
+  /// One more of the line at [index], if [stock] allows it.
+  String? _addOneAt(int index, {required int stock}) {
     final next = _products[index].quantity + 1;
     if (!OrderProductRules.canHaveQuantity(type, next, stock)) {
       return 'Cannot add more. Available stock: $stock';
@@ -98,7 +102,8 @@ class ProductCartController extends ChangeNotifier
   String? setPrice(ProductSelectedEntity product, int price) {
     if (price < 0) return 'Please enter a valid product price';
     final index = _indexOf(product);
-    if (index != -1) _replaceAt(index, _products[index].copyWith(amount: price));
+    if (index != -1)
+      _replaceAt(index, _products[index].copyWith(amount: price));
     return null;
   }
 

@@ -24,7 +24,7 @@ abstract class SalesRequestModel with _$SalesRequestModel {
   const factory SalesRequestModel({
     @JsonKey(includeToJson: false) int? id,
     @JsonKey(name: 'staff_id') int? staffId,
-    @JsonKey(name: 'client_phone') String? clientPhone,
+    @JsonKey(name: 'client_phone_e164') String? clientPhone,
     @JsonKey(name: 'client_address') String? address,
     @JsonKey(name: 'sale_date') String? saleDate,
     @JsonKey(name: 'variants', toJson: _variantsToJson)

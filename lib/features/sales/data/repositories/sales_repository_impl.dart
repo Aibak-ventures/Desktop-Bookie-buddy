@@ -66,7 +66,7 @@ class SalesRepositoryImpl implements ISalesRepository {
   }
 
   @override
-  Future<void> createSale(SalesRequestEntity salesRequest) async {
+  Future<int?> createSale(SalesRequestEntity salesRequest) async {
     try {
       final response = await safeApiCall(
         () => _service.createSale(SalesRequestModel.fromEntity(salesRequest)),
@@ -76,6 +76,11 @@ class SalesRepositoryImpl implements ISalesRepository {
         log('Failed to create sale: ${response.devMessage}');
         throw response.message ?? 'Failed to complete operation';
       }
+      return switch (response.data) {
+        {'sale_id': final int id} => id,
+        {'id': final int id} => id,
+        _ => null,
+      };
     } catch (e, stack) {
       log('Error creating sale: $e', stackTrace: stack);
       rethrow;

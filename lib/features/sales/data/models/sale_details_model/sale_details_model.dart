@@ -5,6 +5,7 @@ import 'package:bookie_buddy_shared/core/features/sales/domain/entities/sale_det
 import 'package:bookie_buddy_shared/core/features/sales/domain/entities/sale_payment_entity/sale_payment_entity.dart';
 import 'package:bookie_buddy_web/features/client/data/models/client_model/client_model.dart';
 import 'package:bookie_buddy_web/features/product/data/models/product_attributes_model/product_attributes_model.dart';
+import 'package:bookie_buddy_web/utils/extensions/string_extensions.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'sale_details_model.freezed.dart';
@@ -15,7 +16,11 @@ abstract class SaleDetailsModel with _$SaleDetailsModel {
   const factory SaleDetailsModel({
     required int id,
     @JsonKey(name: 'client') ClientModel? client,
-    @JsonKey(name: 'client_phone_e164') String? clientPhone,
+    @JsonKey(
+      name: 'client_phone_e164',
+      readValue: SaleDetailsModel._readClientPhone,
+    )
+    String? clientPhone,
     @JsonKey(name: 'address', defaultValue: '') required String address,
     @JsonKey(name: 'description') required String description,
     @JsonKey(name: 'sale_date') required String saleDate,
@@ -44,6 +49,15 @@ abstract class SaleDetailsModel with _$SaleDetailsModel {
     @Default([])
     List<AppliedTaxModel> appliedTaxes,
   }) = _SaleDetailsModel;
+
+  /// `client_phone_e164` when the backend sent it; older sales only have
+  /// `client_phone` (national digits), which is converted to E.164 here so
+  /// the rest of the app only ever sees one format.
+  static Object? _readClientPhone(Map<dynamic, dynamic> json, String key) {
+    final e164 = (json[key] as String?)?.trim();
+    if (e164 != null && e164.isNotEmpty) return e164;
+    return json['client_phone']?.toString().toE164OrNull();
+  }
 
   factory SaleDetailsModel.fromJson(Map<String, dynamic> json) =>
       _$SaleDetailsModelFromJson(json);

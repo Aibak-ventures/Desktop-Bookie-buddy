@@ -5,18 +5,20 @@ import 'package:material_ui/material_ui.dart';
 /// Ported from the mobile app (`core/ui/mixins/dirty_snapshot_mixin.dart`).
 /// Will move to `bookie_buddy_shared` once the order refactor is verified.
 ///
-/// Mix into an `XFormController` that exposes a freezed `values` snapshot
-/// (`==`/`hashCode` derived, so the comparison below is structural):
+/// Mix into a form controller whose `values` is a freezed entity describing
+/// the whole form (`==`/`hashCode` derived, so the comparison below is
+/// structural):
 ///
 /// ```dart
-/// class SaveSalesFormController with DirtySnapshotMixin<SaveSalesFormValues> {
-///   SaveSalesFormController({SaleDetailsEntity? existing}) {
-///     if (existing != null) _prefill(existing);
+/// class SaveSalesFormController extends ChangeNotifier
+///     with DirtySnapshotMixin<SalesRequestEntity> {
+///   SaveSalesFormController.edit(SaleDetailsEntity sale) {
+///     _prefill(sale);
 ///     captureInitialValues(); // after prefill, so isDirty starts false
 ///   }
 ///
 ///   @override
-///   SaveSalesFormValues get values => SaveSalesFormValues(...);
+///   SalesRequestEntity get values => SalesRequestEntity(...);
 /// }
 /// ```
 ///
@@ -31,8 +33,8 @@ mixin DirtySnapshotMixin<V> {
 
   late V _initialValues;
 
-  /// The baseline [values] were captured at. Useful for building an edit
-  /// diff (`values.diffFrom(initialValues)`).
+  /// The baseline [values] were captured at. For an edit request that sends
+  /// only what changed, see [changedOrNull].
   V get initialValues => _initialValues;
 
   /// Snapshots [values] as the form's starting point. Call after the
@@ -44,4 +46,21 @@ mixin DirtySnapshotMixin<V> {
 
   /// Whether [values] has changed since [captureInitialValues] ran.
   bool get isDirty => values != _initialValues;
+
+  /// The [field] of [values] when it differs from the same field of
+  /// [initialValues], else `null` — for building an edit request that sends
+  /// only what changed. `R` needs value equality (a plain `List` field would
+  /// always count as changed):
+  ///
+  /// ```dart
+  /// SalesRequestEntity(
+  ///   saleDate: changedOrNull((v) => v.saleDate),
+  ///   description: changedOrNull((v) => v.description),
+  /// );
+  /// ```
+  @protected
+  R? changedOrNull<R extends Object>(R? Function(V values) field) {
+    final current = field(values);
+    return current == field(_initialValues) ? null : current;
+  }
 }

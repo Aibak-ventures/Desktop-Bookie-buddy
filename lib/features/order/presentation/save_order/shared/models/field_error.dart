@@ -10,6 +10,8 @@ enum OrderField {
   phone2,
   staff,
   products,
+  discount,
+  payment,
 }
 
 /// One validation failure, returned by a section's `validate()`. Sections
