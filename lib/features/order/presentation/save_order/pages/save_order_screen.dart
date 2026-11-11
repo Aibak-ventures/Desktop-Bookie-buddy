@@ -10,6 +10,7 @@ import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/c
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_field_error.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_type.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_created_dialog.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_edit_app_bar.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_type_tabs.dart';
 import 'package:bookie_buddy_web/features/staff/presentation/bloc/staff_search_cubit/staff_search_cubit.dart';
 import 'package:bookie_buddy_web/utils/extensions/context_extensions.dart';
@@ -168,26 +169,37 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
         BlocProvider.value(value: _productSearch),
         BlocProvider.value(value: _saveSales),
       ],
-      child: ColoredBox(
-        color: const Color(0xFFF5F6FA),
-        child: Column(
-          children: [
-            if (!_isEdit)
-              OrderTypeTabs(
-                types: OrderType.values,
-                selected: _type,
-                onSelected: _switchType,
-              ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                child: _body(),
-              ),
-            ),
-          ],
+      // Edit opens as its own page, so it brings its Scaffold (fields need a
+      // Material ancestor); create lives inside the shell's.
+      child: _isEdit
+          ? Scaffold(backgroundColor: _background, body: _content())
+          : Material(color: _background, child: _content()),
+    ),
+  );
+
+  static const _background = Color(0xFFF5F6FA);
+
+  Widget _content() => Column(
+    children: [
+      if (_isEdit)
+        OrderEditAppBar(
+          recordName: _type.recordName,
+          reference: widget.editSale!.invoiceId,
+          onBack: requestPop,
+        )
+      else
+        OrderTypeTabs(
+          types: OrderType.values,
+          selected: _type,
+          onSelected: _switchType,
+        ),
+      Expanded(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: _body(),
         ),
       ),
-    ),
+    ],
   );
 
   Widget _body() {

@@ -3,6 +3,7 @@ import 'package:bookie_buddy_web/core/common/widgets/dialogs/perform_secure_acti
 import 'package:bookie_buddy_web/core/constants/enums/secret_password_locations_enum.dart';
 import 'package:bookie_buddy_web/core/di/app_dependencies.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/pages/save_order_screen.dart';
 import 'package:bookie_buddy_web/features/sales/presentation/common/bloc/all_sales_bloc/all_sales_bloc.dart';
 import 'package:bookie_buddy_web/features/sales/presentation/common/bloc/save_sales_cubit/save_sales_cubit.dart';
 import 'package:bookie_buddy_web/features/sales/presentation/edit_sales/pages/edit_sales_screen.dart';
@@ -48,6 +49,18 @@ class SalesDetailsActionBar extends StatelessWidget {
             icon: Icons.edit_outlined,
             color: AppColors.purple,
             onTap: () => _onEdit(context),
+          ),
+          const SizedBox(width: 12),
+          // TODO(order-refactor): temporary, to compare the new edit screen
+          // with the old one; remove in phase 6.
+          Tooltip(
+            message: 'Edit (v2)',
+            child: _buildIconActionButton(
+              context,
+              icon: Icons.edit_note,
+              color: Colors.orange,
+              onTap: () => _onEditV2(context),
+            ),
           ),
           const SizedBox(width: 12),
           // Share Invoice (always visible)
@@ -123,13 +136,30 @@ class SalesDetailsActionBar extends StatelessWidget {
             ),
           ),
         );
-        if (result == true && context.mounted) {
-          context.read<AllSalesBloc>().add(const AllSalesEvent.loadSales());
-          context.read<SalesDetailsBloc>().add(
-            SalesDetailsEvent.fetchSaleDetails(sale.id),
-          );
-        }
+        if (result == true && context.mounted) _refresh(context);
       },
+    );
+  }
+
+  void _onEditV2(BuildContext context) {
+    performSecureActionDialog(
+      context,
+      SecretPasswordLocations.bookingEdit,
+      onSuccess: () async {
+        final saved = await Navigator.push<bool>(
+          context,
+          MaterialPageRoute(builder: (_) => SaveOrderScreen(editSale: sale)),
+        );
+        if (saved == true && context.mounted) _refresh(context);
+      },
+    );
+  }
+
+  /// Reloads the sales list and this sale after an edit.
+  void _refresh(BuildContext context) {
+    context.read<AllSalesBloc>().add(const AllSalesEvent.loadSales());
+    context.read<SalesDetailsBloc>().add(
+      SalesDetailsEvent.fetchSaleDetails(sale.id),
     );
   }
 
