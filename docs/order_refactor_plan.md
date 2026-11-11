@@ -85,11 +85,12 @@ Tests under `test/features/order/` and `test/core/` run with `--platform chrome`
 
 - [x] Payment controllers, `OrderTaxRules`, `SaveSalesFormController`, `SaveSalesFormCubit` + tests
 - [x] `ISalesRepository.createSale` returns the new sale id
-- [x] Product search (`OrderProductSearchCubit` + reused search bar/overlay) and product table bound to `OrderProductCartController`
-- [x] Sales form widget (generic widgets reused as-is), `OrderCreatedDialog` for every order type: View Invoice (PDF) and View details (opens the details drawer)
+- [x] Product search (`OrderProductSearchCubit` + reused search bar/overlay); `OrderProductsPanel` + `OrderProductTable` (old table design, variant/specs under the name, min-width columns) bound to `OrderProductCartController`
+- [x] Quick entry: adding a product closes the popup and focuses its quantity → Enter → price → Enter
+- [x] Sales form widget (order copies of shared UI; dates use `showKeyboardDatePicker`), `OrderCreatedDialog` for every order type: View Invoice (PDF) and View details (opens the details drawer)
 - [x] `SaveOrderScreen` shell: tabs on create, scoped staff/search cubits, discard guard, save/success/failure handling
 - [x] Temporary sidebar entry "New Order (v2)" (`ShellTabId.newOrderV2`) to compare with the old screen
-- [ ] Search filters (service, price) — filter button is a no-op for now
+- [x] Search filters (service, search by, price) via `OrderProductFilter`
 - [ ] Temporary "Edit (v2)" entry on sale details, to test edit side by side
 - [ ] Switch entry points + QA
 

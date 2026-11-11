@@ -66,5 +66,18 @@
             ],
             "deviceId": "chrome"
         },
+        {
+            "name": "Flutter: Run Dev (wasm)",
+            "request": "launch",
+            "type": "dart",
+            "preLaunchTask": "ensure-auto-login",
+            "toolArgs": [
+                "--dart-define=PROD=false",
+                "--dart-define=SKIP_ONBOARDING=true",
+                "--dart-define-from-file=.vscode/auto_login.json",
+                "--wasm"
+            ],
+            "deviceId": "chrome"
+        },
     ]
 }

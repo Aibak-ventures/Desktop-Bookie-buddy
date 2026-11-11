@@ -1,9 +1,14 @@
+import 'package:bookie_buddy_shared/core/core/constants/enums/main_service_type_enums.dart';
+import 'package:bookie_buddy_shared/core/features/service/domain/entities/service_entity/service_entity.dart';
+import 'package:bookie_buddy_web/features/booking/presentation/common/widgets/product_filter_dialog.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/common/widgets/product_list_search_bar.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/common/widgets/product_search_overlay_popup.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/common/widgets/search_overlay_result_widget.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/cubit/order_product_search_cubit.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_product_filter.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_variant_entity/product_variant_entity.dart';
+import 'package:bookie_buddy_web/features/shop/presentation/bloc/service_bloc/service_bloc.dart';
 import 'package:bookie_buddy_web/utils/debouncer.dart';
 import 'package:bookie_buddy_web/utils/extensions/context_extensions.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -70,7 +75,73 @@ class _OrderProductSearchState extends State<OrderProductSearch> {
 
   void _add(ProductEntity product, ProductVariantEntity variant) {
     final error = widget.onAdd(product, variant);
-    if (error != null) context.showSnackBar(error, isError: true);
+    if (error != null) {
+      context.showSnackBar(error, isError: true);
+      return;
+    }
+    _popup.hide();
+  }
+
+  /// Opens the filter dialog with the current filter; Apply searches again
+  /// and shows the results.
+  void _openFilter() {
+    _popup.hide();
+    final filter = _cubit.filter;
+    // Materials are not sold or booked from this form.
+    final services = [
+      ...?context.read<ServiceBloc>().state.whenOrNull(loaded: (s) => s),
+    ].where((s) => !s.mainServiceType.isMaterial);
+    ServiceEntity? serviceOf(int? id) =>
+        services.where((s) => s.id == id).firstOrNull;
+
+    showDialog<void>(
+      context: context,
+      builder: (_) => ProductFilterDialog(
+        services: services.toList(),
+        searchTypes: filter.searchTypes,
+        initialServiceId: filter.service?.id,
+        initialSearchTypeIndex: filter.searchTypeIndex,
+        initialPriceRange:
+            filter.priceRange ?? RangeValues(0, _maxPriceFor(filter)),
+        initialMaxPrice: _maxPriceFor(filter),
+        initialIsPriceFilterEnabled: filter.priceRange != null,
+        computeSearchTypes: (id) =>
+            OrderProductFilter.searchTypesFor(serviceOf(id)?.mainServiceType),
+        onApply:
+            ({
+              required serviceId,
+              required searchTypeIndex,
+              required priceRange,
+              required maxPrice,
+              required isPriceFilterEnabled,
+            }) {
+              _cubit.applyFilter(
+                OrderProductFilter(
+                  service: serviceOf(serviceId),
+                  searchTypeIndex: searchTypeIndex,
+                  priceRange: isPriceFilterEnabled ? priceRange : null,
+                  maxPrice: maxPrice,
+                ),
+              );
+              _popup.show();
+            },
+      ),
+    );
+  }
+
+  /// The price slider's upper bound: the filter's, raised to the highest
+  /// price among the loaded results.
+  double _maxPriceFor(OrderProductFilter filter) {
+    var max = filter.maxPrice;
+    for (final product in _cubit.state.products) {
+      for (final price in [
+        product.price,
+        for (final variant in product.variants) variant.price,
+      ]) {
+        if (price != null && price > max) max = price.toDouble();
+      }
+    }
+    return max;
   }
 
   void _loadMoreNearEnd() {
@@ -101,8 +172,7 @@ class _OrderProductSearchState extends State<OrderProductSearch> {
           child: ProductListSearchBarWidget(
             controller: _query,
             layerLink: _layerLink,
-            // Filters (service, price) arrive with the booking form.
-            onFilterTap: () {},
+            onFilterTap: _openFilter,
             onTap: _open,
             onChanged: _onChanged,
           ),

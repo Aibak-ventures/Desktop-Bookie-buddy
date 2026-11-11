@@ -1,0 +1,90 @@
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_product_cart_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_product_search.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_product_table.dart';
+import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
+import 'package:bookie_buddy_web/features/product/domain/entities/product_variant_entity/product_variant_entity.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The left panel of an order form: "Select Products (n)", the product
+/// search and the products table of [cart].
+///
+/// Adding a product closes the search popup and focuses the new line's
+/// quantity, so the user can type the quantity, Enter, then the price.
+class OrderProductsPanel extends StatefulWidget {
+  const OrderProductsPanel({
+    required this.cart,
+    required this.isSales,
+    super.key,
+  });
+
+  final OrderProductCartController cart;
+
+  /// Shows sale prices in the search results.
+  final bool isSales;
+
+  @override
+  State<OrderProductsPanel> createState() => _OrderProductsPanelState();
+}
+
+class _OrderProductsPanelState extends State<OrderProductsPanel> {
+  final _quantityFocusRequest = ValueNotifier<int?>(null);
+
+  @override
+  void dispose() {
+    _quantityFocusRequest.dispose();
+    super.dispose();
+  }
+
+  String? _add(ProductEntity product, ProductVariantEntity variant) {
+    final error = widget.cart.add(product, variant);
+    if (error == null) {
+      // A new line's key is its variant id. Reset first so adding the same
+      // product again still notifies.
+      _quantityFocusRequest
+        ..value = null
+        ..value = variant.id;
+    }
+    return error;
+  }
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(10),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.02),
+          blurRadius: 10,
+          offset: const Offset(0, 2),
+        ),
+      ],
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ListenableBuilder(
+          listenable: widget.cart,
+          builder: (_, _) => Text(
+            'Select Products (${widget.cart.products.length})',
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: Colors.grey.shade800,
+            ),
+          ),
+        ),
+        const SizedBox(height: 5),
+        OrderProductSearch(isSales: widget.isSales, onAdd: _add),
+        const SizedBox(height: 5),
+        Expanded(
+          child: OrderProductTable(
+            cart: widget.cart,
+            quantityFocusRequest: _quantityFocusRequest,
+          ),
+        ),
+      ],
+    ),
+  );
+}

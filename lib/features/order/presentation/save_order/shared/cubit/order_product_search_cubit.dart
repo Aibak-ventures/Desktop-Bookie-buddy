@@ -2,6 +2,7 @@ import 'dart:developer';
 
 import 'package:bookie_buddy_shared/core/core/common/models/pagination_model/pagination_model.dart';
 import 'package:bookie_buddy_web/core/di/app_dependencies.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_product_filter.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_type.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
 import 'package:bookie_buddy_web/features/product/domain/usecases/search_and_filter_products_usecase.dart';
@@ -33,7 +34,7 @@ sealed class OrderProductSearchState with _$OrderProductSearchState {
   };
 }
 
-/// Product search for the order forms' search box.
+/// Product search for the order forms' search box, narrowed by [filter].
 ///
 /// Sales search the catalogue (in-stock only). Booking's date-aware
 /// availability search is added with the booking form.
@@ -48,6 +49,10 @@ class OrderProductSearchCubit extends Cubit<OrderProductSearchState> {
   final SearchAndFilterProductsUseCase _searchProducts;
 
   String _query = '';
+
+  /// The current filter; applied to every search and page.
+  OrderProductFilter get filter => _filter;
+  OrderProductFilter _filter = const OrderProductFilter();
   int _page = 1;
   bool _isLoadingMore = false;
 
@@ -70,6 +75,12 @@ class OrderProductSearchCubit extends Cubit<OrderProductSearchState> {
       log('Product search failed: $e', stackTrace: stack);
       emit(OrderProductSearchState.error(e.toString()));
     }
+  }
+
+  /// Replaces the filter and searches again with the current query.
+  Future<void> applyFilter(OrderProductFilter filter) {
+    _filter = filter;
+    return search(_query);
   }
 
   /// Appends the next page, if there is one.
@@ -97,10 +108,11 @@ class OrderProductSearchCubit extends Cubit<OrderProductSearchState> {
 
   Future<PaginationModel<ProductEntity>> _fetch({required int page}) =>
       _searchProducts(
+        serviceId: _filter.service?.id,
         query: _query.isEmpty ? null : _query,
-        type: _query.isEmpty ? null : 'name',
-        startPrice: null,
-        endPrice: null,
+        type: _query.isEmpty ? null : _filter.apiSearchType,
+        startPrice: _filter.priceRange?.start.round(),
+        endPrice: _filter.priceRange?.end.round(),
         page: page,
         // Only what's in stock can be sold.
         includeInStockOnly: type == OrderType.sales,
