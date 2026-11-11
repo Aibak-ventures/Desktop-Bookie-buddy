@@ -1,6 +1,7 @@
 import 'package:bookie_buddy_web/core/app/bloc/details_drawer_cubit/details_drawer_cubit.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/features/sales/domain/entities/sale_entity/sale_entity.dart';
+import 'package:bookie_buddy_web/utils/extensions/string_extensions.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -57,7 +58,7 @@ class AllBookingsSalesTableRow extends StatelessWidget {
                 SizedBox(
                   width: 110,
                   child: Text(
-                    sale.clientPhone?.toString() ?? 'N/A',
+                    sale.clientPhone?.formatPhoneNumber() ?? 'N/A',
                     style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
@@ -65,7 +66,7 @@ class AllBookingsSalesTableRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 18),
                 Expanded(
                   child: Text(
                     sale.products,
