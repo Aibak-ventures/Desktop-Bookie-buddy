@@ -10,12 +10,12 @@ import 'package:bookie_buddy_shared/core/features/sales/domain/entities/sale_pay
 import 'package:bookie_buddy_shared/core/features/sales/domain/entities/sales_payment_request_entity/sales_payment_request_entity.dart';
 import 'package:bookie_buddy_shared/core/utils/extensions/string_extensions.dart';
 import 'package:bookie_buddy_web/core/ui/mixins/dirty_snapshot_mixin.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/controllers/sales_payment_controller.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/client_section_controller.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/product_cart_controller.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/staff_section_controller.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/helpers/tax_rules.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/field_error.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/controllers/save_sales_payment_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_client_section_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_product_cart_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_staff_section_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/helpers/order_tax_rules.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_field_error.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_type.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_selected_entity/product_selected_entity.dart';
 import 'package:bookie_buddy_web/features/sales/domain/entities/sales_request_entity/sales_request_entity.dart';
@@ -24,7 +24,7 @@ import 'package:material_ui/material_ui.dart';
 /// State + rules of the sales form, for both create and edit.
 ///
 /// Composed of the shared sections (client, staff, products) plus the
-/// sale's payment ([SalesPaymentController]). Its [values] is the full
+/// sale's payment ([SaveSalesPaymentController]). Its [values] is the full
 /// [SalesRequestEntity] the form currently describes — that same snapshot
 /// drives the discard check ([isDirty]), the create request and the edit
 /// diff ([buildRequest]).
@@ -36,8 +36,8 @@ class SaveSalesFormController extends ChangeNotifier
   /// New sale. Tax comes from the shop's live tax config, when enabled.
   SaveSalesFormController.create({required UserShopEntity? shop})
     : existing = null,
-      _taxRules = TaxRules.shop(shop),
-      staff = StaffSectionController() {
+      _taxRules = OrderTaxRules.shop(shop),
+      staff = OrderStaffSectionController() {
     _listenToTotals();
     captureInitialValues();
   }
@@ -45,27 +45,29 @@ class SaveSalesFormController extends ChangeNotifier
   /// Edit [sale]. Tax comes from the sale's frozen applied-tax snapshot.
   SaveSalesFormController.edit(SaleDetailsEntity sale)
     : existing = sale,
-      _taxRules = TaxRules.snapshot(sale.appliedTaxes),
+      _taxRules = OrderTaxRules.snapshot(sale.appliedTaxes),
       // A sale saved without staff can still be saved without staff.
-      staff = StaffSectionController(isRequired: sale.staffId != null) {
+      staff = OrderStaffSectionController(isRequired: sale.staffId != null) {
     _listenToTotals();
     _prefill(sale);
   }
 
   /// The sale being edited, or `null` when creating.
   final SaleDetailsEntity? existing;
-  final TaxRules _taxRules;
+  final OrderTaxRules _taxRules;
 
   bool get isEdit => existing != null;
 
   // Sales only ask for the client's phone (optional) and place.
-  final client = ClientSectionController(
+  final client = OrderClientSectionController(
     nameRequired: false,
     phone1Required: false,
   );
-  final StaffSectionController staff;
-  final cart = ProductCartController(type: OrderType.sales);
-  late final payment = SalesPaymentController(payableTotal: () => payableTotal);
+  final OrderStaffSectionController staff;
+  final cart = OrderProductCartController(type: OrderType.sales);
+  late final payment = SaveSalesPaymentController(
+    payableTotal: () => payableTotal,
+  );
   final discount = TextEditingController();
   final description = TextEditingController();
 
@@ -154,19 +156,19 @@ class SaveSalesFormController extends ChangeNotifier
     isTaxApplied: showTaxSwitch ? _isTaxApplied : null,
   );
 
-  List<FieldError> validate() {
+  List<OrderFieldError> validate() {
     final productTotal = cart.productTotal;
     return [
       ...cart.validate(),
       ...client.validate(),
       ...staff.validate(),
       if (discountAmount > 0 && discountAmount >= productTotal)
-        const FieldError(
+        const OrderFieldError(
           field: OrderField.discount,
           message: 'Discount cannot be greater than total amount',
         ),
       if (!cart.isEmpty && payableTotal <= 0)
-        const FieldError(
+        const OrderFieldError(
           field: OrderField.payment,
           message: 'Total amount must be greater than zero',
         ),

@@ -16,8 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SaleDetailsModel {
 
- int get id;@JsonKey(name: 'client') ClientModel? get client;/// Always E.164 — see [_readClientPhone].
-@JsonKey(name: 'client_phone_e164', readValue: SaleDetailsModel._readClientPhone) String? get clientPhone;@JsonKey(name: 'address', defaultValue: '') String get address;@JsonKey(name: 'description') String get description;@JsonKey(name: 'sale_date') String get saleDate;@JsonKey(name: 'created_at', defaultValue: '') String get createdAt;@JsonKey(name: 'total_amount_after_discount') int get totalAmount;@JsonKey(name: 'discount') int get discountAmount;@JsonKey(name: 'paid_amount') int get paidAmount;@JsonKey(name: 'items_subtotal', defaultValue: 0) int get productTotal;@JsonKey(name: 'shop_sale_id', defaultValue: '') String get invoiceId;@JsonKey(name: 'balance_due') int get balanceDueAmount;@JsonKey(name: 'items') List<ProductSaleInfoModel> get products;@JsonKey(name: 'staff_id') int? get staffId;@JsonKey(name: 'staff_name') String? get staffName;@JsonKey(name: 'payments') List<SaleDetailsPaymentHistoryModel> get paymentHistory;@JsonKey(name: 'tax', fromJson: AppliedTaxModel.listFromJson) List<AppliedTaxModel> get appliedTaxes;
+ int get id;@JsonKey(name: 'client') ClientModel? get client;@JsonKey(name: 'client_phone_e164', readValue: SaleDetailsModel._readClientPhone) String? get clientPhone;@JsonKey(name: 'address', defaultValue: '') String get address;@JsonKey(name: 'description') String get description;@JsonKey(name: 'sale_date') String get saleDate;@JsonKey(name: 'created_at', defaultValue: '') String get createdAt;@JsonKey(name: 'total_amount_after_discount') int get totalAmount;@JsonKey(name: 'discount') int get discountAmount;@JsonKey(name: 'paid_amount') int get paidAmount;@JsonKey(name: 'items_subtotal', defaultValue: 0) int get productTotal;@JsonKey(name: 'shop_sale_id', defaultValue: '') String get invoiceId;@JsonKey(name: 'balance_due') int get balanceDueAmount;@JsonKey(name: 'items') List<ProductSaleInfoModel> get products;@JsonKey(name: 'staff_id') int? get staffId;@JsonKey(name: 'staff_name') String? get staffName;@JsonKey(name: 'payments') List<SaleDetailsPaymentHistoryModel> get paymentHistory;@JsonKey(name: 'tax', fromJson: AppliedTaxModel.listFromJson) List<AppliedTaxModel> get appliedTaxes;
 /// Create a copy of SaleDetailsModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -250,7 +249,6 @@ class _SaleDetailsModel implements SaleDetailsModel {
 
 @override final  int id;
 @override@JsonKey(name: 'client') final  ClientModel? client;
-/// Always E.164 — see [_readClientPhone].
 @override@JsonKey(name: 'client_phone_e164', readValue: SaleDetailsModel._readClientPhone) final  String? clientPhone;
 @override@JsonKey(name: 'address', defaultValue: '') final  String address;
 @override@JsonKey(name: 'description') final  String description;

@@ -1,9 +1,7 @@
-import 'dart:developer';
-
 import 'package:bookie_buddy_web/core/constants/app_constants.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
+import 'package:bookie_buddy_web/core/theme/app_field_theme.dart';
 import 'package:bookie_buddy_web/utils/extensions/context_extensions.dart';
-import 'package:bookie_buddy_web/utils/extensions/number_extensions.dart';
 import 'package:bookie_buddy_web/utils/extensions/string_extensions.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phone_form_field/phone_form_field.dart';
@@ -24,6 +22,9 @@ class CustomPhoneNumberField extends StatelessWidget {
   /// When provided, pressing the keyboard "next" action moves focus here.
   final FocusNode? nextFocusNode;
 
+  /// Defaults to [AppFieldTheme.standard].
+  final AppFieldTheme? theme;
+
   const CustomPhoneNumberField({
     super.key,
     this.label,
@@ -37,11 +38,12 @@ class CustomPhoneNumberField extends StatelessWidget {
     this.isRequired = true,
     this.focusNode,
     this.nextFocusNode,
+    this.theme,
   });
 
   @override
   Widget build(BuildContext context) {
-    const borderRadius = 5.0;
+    final fieldTheme = theme ?? AppFieldTheme.standard;
     return PhoneFormField(
       controller: controller,
       focusNode: focusNode,
@@ -57,113 +59,64 @@ class CustomPhoneNumberField extends StatelessWidget {
         if (isRequired) PhoneValidator.required(context),
         PhoneValidator.validMobile(context),
       ]),
-      onChanged: (phoneNumber) => onChanged != null
-          ? onChanged!(phoneNumber)
-          : log('changed into $phoneNumber', name: 'CustomPhoneNumberField'),
+      onChanged: (phoneNumber) =>
+          onChanged != null ? onChanged!(phoneNumber) : null,
       onTapOutside: (_) => context.hideKeyboard(),
-      countryButtonStyle: const CountryButtonStyle(
+      countryButtonStyle: CountryButtonStyle(
         flagSize: 16,
         showFlag: false,
+        padding: fieldTheme.contentPadding == null
+            ? null
+            : const EdgeInsets.only(left: 12, right: 4),
+        textStyle: TextStyle(
+          fontWeight: FontWeight.w500,
+          fontSize: fieldTheme.textStyle.fontSize,
+        ),
       ),
       shouldLimitLengthByCountry: true,
       autofillHints: autofillHints,
       textInputAction:
           textInputAction ??
           (nextFocusNode != null ? TextInputAction.next : null),
-      countrySelectorNavigator: CountrySelectorNavigator.modalBottomSheet(
-        favorites: [
-          IsoCode.IN,
-          IsoCode.SA,
-          IsoCode.AE,
-          IsoCode.CA,
-          IsoCode.AU,
-          IsoCode.US,
-          IsoCode.QA,
-          IsoCode.KW,
-          IsoCode.OM,
-          IsoCode.BH,
-          IsoCode.GB,
-          IsoCode.DE,
-          IsoCode.SG,
-          IsoCode.LK,
-          IsoCode.IT,
-          IsoCode.FR,
+      countrySelectorNavigator: CountrySelectorNavigator.dialog(
+        favorites: const [
+          .IN,
+          .SA,
+          .AE,
+          .CA,
+          .AU,
+          .US,
+          .QA,
+          .KW,
+          .OM,
+          .BH,
+          .GB,
+          .DE,
+          .SG,
+          .LK,
+          .IT,
+          .FR,
         ],
+        backgroundColor: AppColors.white,
+        width: context.screenWidth * 0.4,
+        height: context.screenHeight * 0.7,
         noResultMessage: 'No country found with this name or dial code',
         searchBoxTextStyle: const TextStyle(fontWeight: FontWeight.w500),
-        searchBoxDecoration: InputDecoration(
+        searchBoxDecoration: AppFieldTheme.standard.decoration(
           labelText: 'Search Country',
           prefixIcon: const Icon(Icons.search),
-          border: OutlineInputBorder(
-            borderSide: BorderSide(color: AppColors.grey400),
-            borderRadius: borderRadius.radiusBorder,
-          ),
-          disabledBorder: OutlineInputBorder(
-            borderSide: BorderSide(color: AppColors.grey400),
-            borderRadius: borderRadius.radiusBorder,
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderSide: BorderSide(color: AppColors.grey400),
-            borderRadius: borderRadius.radiusBorder,
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: borderRadius.radiusBorder,
-          ),
-          errorBorder: OutlineInputBorder(
-            borderSide: const BorderSide(color: AppColors.redTomato),
-            borderRadius: borderRadius.radiusBorder,
-          ),
-          focusedErrorBorder: OutlineInputBorder(
-            borderSide: const BorderSide(color: AppColors.redTomato),
-            borderRadius: borderRadius.radiusBorder,
-          ),
-          hintStyle: const TextStyle(
-            color: AppColors.grey,
-            fontWeight: FontWeight.w500,
-          ),
-          labelStyle: const TextStyle(
-            color: AppColors.grey,
-            fontWeight: FontWeight.w500,
-          ),
         ),
       ),
       cursorColor: AppColors.grey600,
-      style: TextStyle(color: AppColors.grey600, fontWeight: FontWeight.w500),
+      style: fieldTheme.textStyle,
       readOnly: readOnly,
-      decoration: InputDecoration(
+      decoration: fieldTheme.decoration(
         labelText: label,
         hintText: hintText,
-        border: OutlineInputBorder(
-          borderRadius: borderRadius.radiusBorder,
-          borderSide: BorderSide(color: AppColors.grey400),
-        ),
-        disabledBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: AppColors.grey400),
-          borderRadius: borderRadius.radiusBorder,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: AppColors.grey400),
-          borderRadius: borderRadius.radiusBorder,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: borderRadius.radiusBorder,
-        ),
-        errorBorder: OutlineInputBorder(
-          borderSide: const BorderSide(color: AppColors.redTomato),
-          borderRadius: borderRadius.radiusBorder,
-        ),
-        focusedErrorBorder: OutlineInputBorder(
-          borderSide: const BorderSide(color: AppColors.redTomato),
-          borderRadius: borderRadius.radiusBorder,
-        ),
-        hintStyle: const TextStyle(
-          color: AppColors.grey,
-          fontWeight: FontWeight.w500,
-        ),
-        labelStyle: const TextStyle(
-          color: AppColors.grey,
-          fontWeight: FontWeight.w500,
-        ),
+        // Without this, the country button forces a 48px tall field.
+        prefixIconConstraints: fieldTheme.isDense
+            ? const BoxConstraints()
+            : null,
       ),
     );
   }

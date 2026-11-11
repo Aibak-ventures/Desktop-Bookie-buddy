@@ -1,7 +1,7 @@
 import 'package:bookie_buddy_shared/core/features/sales/domain/entities/sale_payment_entity/sale_payment_entity.dart';
 import 'package:bookie_buddy_shared/core/utils/extensions/string_extensions.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/split_payment_controller.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/field_error.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_split_payment_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_field_error.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// How a sale is paid. A sale has no partial payment: it is always paid in
@@ -15,8 +15,8 @@ import 'package:material_ui/material_ui.dart';
 /// untouched account picker still sends its account (the backend requires
 /// it) and the existing payment record is updated instead of a new one
 /// created. The split/single shape of a saved sale is locked.
-class SalesPaymentController extends SplitPaymentController {
-  SalesPaymentController({required this.payableTotal})
+class SaveSalesPaymentController extends OrderSplitPaymentController {
+  SaveSalesPaymentController({required this.payableTotal})
     : _lastTotal = payableTotal();
 
   /// The sale's payable total (products − discount + tax), never negative.
@@ -28,17 +28,17 @@ class SalesPaymentController extends SplitPaymentController {
   bool _isSplitLocked = false;
   bool get isSplitLocked => _isSplitLocked;
 
-  final _saved = <PaymentLegKind, SalePaymentEntity>{};
-
-  /// The account to preselect in a part's picker when editing.
-  int? initialAccountIdOf(PaymentLegKind leg) => _saved[leg]?.accountId;
+  final _saved = <OrderPaymentLegKind, SalePaymentEntity>{};
 
   @override
-  int? accountIdOf(PaymentLegKind leg) =>
+  int? initialAccountIdOf(OrderPaymentLegKind leg) => _saved[leg]?.accountId;
+
+  @override
+  int? accountIdOf(OrderPaymentLegKind leg) =>
       super.accountIdOf(leg) ?? _saved[leg]?.accountId;
 
   @override
-  int? paymentIdOf(PaymentLegKind leg) => _saved[leg]?.id;
+  int? paymentIdOf(OrderPaymentLegKind leg) => _saved[leg]?.id;
 
   @override
   void setSplit(bool split) {
@@ -76,9 +76,9 @@ class SalesPaymentController extends SplitPaymentController {
     _saved
       ..clear()
       ..addAll({
-        if (single != null) PaymentLegKind.single: single,
-        if (cash != null) PaymentLegKind.cash: cash,
-        if (bank != null) PaymentLegKind.bank: bank,
+        if (single != null) OrderPaymentLegKind.single: single,
+        if (cash != null) OrderPaymentLegKind.cash: cash,
+        if (bank != null) OrderPaymentLegKind.bank: bank,
       });
     if (cash != null || bank != null) {
       // Amounts first, while not yet split, so nothing is auto-filled.
@@ -91,10 +91,10 @@ class SalesPaymentController extends SplitPaymentController {
   }
 
   @override
-  List<FieldError> validate() {
+  List<OrderFieldError> validate() {
     if (!isSplit) {
       return [
-        if (accountIdOf(PaymentLegKind.single) == null)
+        if (accountIdOf(OrderPaymentLegKind.single) == null)
           paymentError('Please select a payment option'),
       ];
     }

@@ -1,8 +1,8 @@
 import 'package:bookie_buddy_shared/core/features/client/domain/entities/client_entity/client_entity.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/client_section_controller.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/product_cart_controller.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/staff_section_controller.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/field_error.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_client_section_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_product_cart_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_staff_section_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_field_error.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_type.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_variant_entity/product_variant_entity.dart';
@@ -27,28 +27,28 @@ ProductVariantEntity _variant({int id = 10, int stock = 2, int? salePrice}) =>
       salePrice: salePrice,
     );
 
-List<OrderField> _fields(List<FieldError> errors) =>
+List<OrderField> _fields(List<OrderFieldError> errors) =>
     errors.map((e) => e.field).toList();
 
 void main() {
-  group('ProductCartController', () {
+  group('OrderProductCartController', () {
     test('booking uses rental price; sales uses sale price', () {
-      final booking = ProductCartController(type: OrderType.booking)
+      final booking = OrderProductCartController(type: OrderType.booking)
         ..add(_product(), _variant());
-      final sales = ProductCartController(type: OrderType.sales)
+      final sales = OrderProductCartController(type: OrderType.sales)
         ..add(_product(), _variant());
       expect(booking.products.single.amount, 120);
       expect(sales.products.single.amount, 150); // product sale price
     });
 
     test('decimal sale price string is read as a whole number', () {
-      final cart = ProductCartController(type: OrderType.sales)
+      final cart = OrderProductCartController(type: OrderType.sales)
         ..add(_product(salePrice: '150.50'), _variant());
       expect(cart.products.single.amount, 150);
     });
 
     test('adding again increments, capped by stock', () {
-      final cart = ProductCartController(type: OrderType.booking);
+      final cart = OrderProductCartController(type: OrderType.booking);
       expect(cart.add(_product(), _variant()), isNull);
       expect(cart.add(_product(), _variant()), isNull);
       expect(cart.products.single.quantity, 2);
@@ -57,14 +57,14 @@ void main() {
     });
 
     test('old booking ignores stock', () {
-      final cart = ProductCartController(type: OrderType.oldBooking);
+      final cart = OrderProductCartController(type: OrderType.oldBooking);
       expect(cart.add(_product(), _variant(stock: 0)), isNull);
       expect(cart.setQuantity(cart.products.single, 50), isNull);
       expect(cart.products.single.quantity, 50);
     });
 
     test('out of stock refused; decrement to zero removes', () {
-      final cart = ProductCartController(type: OrderType.sales);
+      final cart = OrderProductCartController(type: OrderType.sales);
       expect(
         cart.add(_product(), _variant(stock: 0)),
         'This item is out of stock',
@@ -77,7 +77,7 @@ void main() {
 
     test('quantity/price guards, total, change notifications', () {
       var notified = 0;
-      final cart = ProductCartController(type: OrderType.booking)
+      final cart = OrderProductCartController(type: OrderType.booking)
         ..addListener(() => notified++)
         ..add(_product(), _variant(stock: 5));
       final line = cart.products.single;
@@ -92,18 +92,20 @@ void main() {
     });
 
     test('values compare by content', () {
-      final a = ProductCartController(type: OrderType.booking)
+      final a = OrderProductCartController(type: OrderType.booking)
         ..add(_product(), _variant());
-      final b = ProductCartController(type: OrderType.booking)
+      final b = OrderProductCartController(type: OrderType.booking)
         ..add(_product(), _variant());
       expect(a.values, b.values);
     });
   });
 
-  group('StaffSectionController', () {
+  group('OrderStaffSectionController', () {
     test('required unless turned off', () {
-      expect(_fields(StaffSectionController().validate()), [OrderField.staff]);
-      final staff = StaffSectionController(isRequired: false);
+      expect(_fields(OrderStaffSectionController().validate()), [
+        OrderField.staff,
+      ]);
+      final staff = OrderStaffSectionController(isRequired: false);
       expect(staff.validate(), isEmpty);
       staff.prefill(id: 4, name: 'Ravi');
       expect(staff.values, 4);
@@ -112,16 +114,16 @@ void main() {
     });
   });
 
-  group('ClientSectionController', () {
+  group('OrderClientSectionController', () {
     const client = ClientEntity(id: 9, name: 'Asha', phone1: '+919876543210');
 
     test('empty form: booking requires name + phone, sales requires none', () {
-      expect(_fields(ClientSectionController().validate()), [
+      expect(_fields(OrderClientSectionController().validate()), [
         OrderField.clientName,
         OrderField.phone1,
       ]);
       expect(
-        ClientSectionController(
+        OrderClientSectionController(
           nameRequired: false,
           phone1Required: false,
         ).validate(),
@@ -130,7 +132,7 @@ void main() {
     });
 
     test('phones: invalid rejected, any valid country accepted', () {
-      final section = ClientSectionController(nameRequired: false)
+      final section = OrderClientSectionController(nameRequired: false)
         ..prefill(phone1E164: '+911234', phone2E164: '+971501234567');
       expect(_fields(section.validate()), [OrderField.phone1]);
       section.prefill(phone1E164: '+14155552671');
@@ -139,7 +141,7 @@ void main() {
     });
 
     test('selecting a client fills fields and links it', () {
-      final section = ClientSectionController()..selectClient(client);
+      final section = OrderClientSectionController()..selectClient(client);
       expect(section.values.id, 9);
       expect(section.values.name, 'Asha');
       expect(section.values.phone1, '+919876543210');
@@ -148,7 +150,7 @@ void main() {
 
     test('editing name or phone unlinks the client once', () {
       var unlinked = 0;
-      final section = ClientSectionController(
+      final section = OrderClientSectionController(
         onClientUnlinked: () => unlinked++,
       )..selectClient(client);
       section.address.text = 'MG Road'; // not part of the client identity
@@ -160,7 +162,7 @@ void main() {
     });
 
     test('prefill for edit keeps the link and the address', () {
-      final section = ClientSectionController()
+      final section = OrderClientSectionController()
         ..prefill(
           clientId: 9,
           name: 'Asha',
@@ -169,7 +171,7 @@ void main() {
         );
       expect(section.values.id, 9);
       expect(section.addressValue, 'MG Road');
-      final same = ClientSectionController()
+      final same = OrderClientSectionController()
         ..prefill(
           clientId: 9,
           name: 'Asha',

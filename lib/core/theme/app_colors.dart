@@ -49,6 +49,7 @@ class AppColors {
   static final grey300 = Colors.grey.shade300;
   static final grey200 = Colors.grey.shade200;
   static final grey100 = Colors.grey.shade100;
+  static final grey50 = Colors.grey.shade50;
 
   // Background layers for dashboard sections
   static const background = Color(0xFFF7F8FA);

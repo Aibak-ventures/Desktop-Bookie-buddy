@@ -19,13 +19,13 @@ Rebuild create/edit for **Booking**, **Sales** and **Old Booking**. Keep the cur
    - Old Booking → create only (saved as completed; can only be deleted)
    - No custom work in web.
 3. **`SaveOrderScreen` shell:** type tabs on create; one form directly on edit.
-4. **Composition, not a mixin:** small section controllers with `values`, `validate()`, `prefill()`, `dispose()` (the `FormSection` contract). Forms combine only what they need. Values reuse existing entities — no extra wrapper classes.
+4. **Composition, not a mixin:** small section controllers with `values`, `validate()`, `prefill()`, `dispose()` (the `OrderFormSection` contract). Forms combine only what they need. Values reuse existing entities — no extra wrapper classes.
 5. **Typed data flow:** form values → entity → model (in repo) → JSON. Edit sends only changed fields (rules below).
 6. **Validation:** section rules in sections, cross-field rules in the form controller. Controllers return errors; the UI shows them.
 7. **Discard:** `DirtySnapshotMixin` + `DiscardOnPopMixin` (ported from mobile). One `isDirty` per form.
 8. **Tab switch on create:** reset the form; if dirty, show the discard prompt first.
 9. **Build new, don't edit old:**
-   - Presentation: new files under `features/order/`. Generic, parameter-only widgets (layout, app bar, search bar, phone/account/staff/client fields…) are reused as-is; coupled ones are rewritten.
+   - Presentation: new files under `features/order/`. Presentation code from other features is copied into `features/order/` instead of imported, so old and new can be compared (in progress; `OrderTextField` is done).
    - Data/domain: change existing code or add new methods. If that breaks an old screen, comment out the call site with `// TODO(order-refactor)`.
    - When everything works: delete the old code, then rename where needed.
 
@@ -33,9 +33,9 @@ Rebuild create/edit for **Booking**, **Sales** and **Old Booking**. Keep the cur
 
 | Piece | Where | Used by |
 | --- | --- | --- |
-| `ClientSectionController`, `StaffSectionController`, `ProductCartController` | `order/.../shared/controllers` | all forms |
-| `SplitPaymentController` → `SalesPaymentController`, `AdvancePaymentController` | `shared/`, `sales/`, `booking/` controllers | sales payment, booking advance |
-| `TaxRules` (`.shop` / `.snapshot` / `.none`) | `shared/helpers` | all forms |
+| `OrderClientSectionController`, `OrderStaffSectionController`, `OrderProductCartController` | `order/.../shared/controllers` | all forms |
+| `OrderSplitPaymentController` → `SaveSalesPaymentController`, `SaveBookingAdvancePaymentController` | `shared/`, `sales/`, `booking/` controllers | sales payment, booking advance |
+| `OrderTaxRules` (`.shop` / `.snapshot` / `.none`) | `shared/helpers` | all forms |
 | `OrderProductRules`, `OrderType` | `shared/` | product cart |
 | `DirtySnapshotMixin` (+ `changedOrNull`), `DiscardOnPopMixin` | `core/ui/mixins` | all forms, shell |
 | `ClockTimeEntity`, `CoolingPeriodDatesX`, `ProductSelectedListX.totalAmount` | `core/common/entities`, `utils/extensions`, product entity | booking, cart |
@@ -78,21 +78,24 @@ Tests under `test/features/order/` and `test/core/` run with `--platform chrome`
 
 ### Phase 2 — Shared sections ✅
 
-- [x] `FormSection`, `FieldError`, `OrderType`, `OrderProductRules`
+- [x] `OrderFormSection`, `OrderFieldError`, `OrderType`, `OrderProductRules`
 - [x] Client, staff and product cart controllers + tests
 
 ### Phase 3 — Sales (create + edit)
 
-- [x] Payment controllers, `TaxRules`, `SaveSalesFormController`, `SaveSalesFormCubit` + tests
+- [x] Payment controllers, `OrderTaxRules`, `SaveSalesFormController`, `SaveSalesFormCubit` + tests
 - [x] `ISalesRepository.createSale` returns the new sale id
-- [ ] Product search controller + product table (bound to `ProductCartController`)
-- [ ] Sales form widget
-- [ ] `SaveOrderScreen` shell with discard
+- [x] Product search (`OrderProductSearchCubit` + reused search bar/overlay) and product table bound to `OrderProductCartController`
+- [x] Sales form widget (generic widgets reused as-is), `OrderCreatedDialog` for every order type: View Invoice (PDF) and View details (opens the details drawer)
+- [x] `SaveOrderScreen` shell: tabs on create, scoped staff/search cubits, discard guard, save/success/failure handling
+- [x] Temporary sidebar entry "New Order (v2)" (`ShellTabId.newOrderV2`) to compare with the old screen
+- [ ] Search filters (service, price) — filter button is a no-op for now
+- [ ] Temporary "Edit (v2)" entry on sale details, to test edit side by side
 - [ ] Switch entry points + QA
 
 ### Phase 4 — Booking (create + edit)
 
-- [ ] Sections: dates + cooling, advance (`AdvancePaymentController`), security deposit (port mobile's `SecurityAmountController`), other details, additional charges, documents
+- [ ] Sections: dates + cooling, advance (`SaveBookingAdvancePaymentController`), security deposit (port mobile's `SecurityAmountController`), other details, additional charges, documents
 - [ ] `BookingCreateEntity` + model + create method/use case
 - [ ] Form controller (edit diff → `BookingUpdateEntity`), cubit, form + diff-rule tests
 - [ ] Switch entry points + QA
@@ -100,11 +103,11 @@ Tests under `test/features/order/` and `test/core/` run with `--platform chrome`
 ### Phase 5 — Old Booking (create only)
 
 - [ ] `OldBookingCreateEntity` + model + create method/use case
-- [ ] Form controller (`TaxRules.none`), cubit, form + QA
+- [ ] Form controller (`OrderTaxRules.none`), cubit, form + QA
 
 ### Phase 6 — Cleanup (after everything is verified)
 
-- [ ] Point every entry point to the new screen
+- [ ] Point every entry point to the new screen; remove the temporary "New Order (v2)" sidebar entry (`ShellTabId.newOrderV2`) and "Edit (v2)" buttons
 - [ ] Delete old presentation: `booking/presentation/new_booking/`, `booking/presentation/edit_new_booking/`, `sales/presentation/edit_sales/`, and `booking/presentation/common/` parts only the old screens use
 - [ ] Delete old helpers: `BookingFormMixin`, `BookingFormControllers`, `BookingRequestBuilder`, `booking_form_validator`, `booking_validation_helper`
 - [ ] Delete old data/domain: `updateBookingPartial` (Map) + use case, `BookingRequestEntity`/`Model`, booking's duplicate `createSale` + `CreateSaleBookingUseCase`, unused `RequestSalesModel`
@@ -112,5 +115,5 @@ Tests under `test/features/order/` and `test/core/` run with `--platform chrome`
 - [ ] Remove `customWork` from `BookingType` / `BookingTabType`
 - [ ] Resolve every `// TODO(order-refactor)`
 - [ ] Rename new files/classes where needed
-- [ ] Move to `bookie_buddy_shared`: discard mixins (add `changedOrNull` to mobile's copy), `ClockTimeEntity`, `CoolingPeriodDatesX`, `SplitPaymentController`, `TaxRules`
+- [ ] Move to `bookie_buddy_shared`: discard mixins (add `changedOrNull` to mobile's copy), `ClockTimeEntity`, `CoolingPeriodDatesX`, `OrderSplitPaymentController`, `OrderTaxRules`
 - [ ] Update `CLAUDE.md` (order feature, form/section/discard pattern; drop the stale "Known Violations" entry)

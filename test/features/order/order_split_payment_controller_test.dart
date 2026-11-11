@@ -2,9 +2,9 @@ import 'package:bookie_buddy_shared/core/core/constants/enums/account_type_enum.
 import 'package:bookie_buddy_shared/core/core/constants/enums/payment_method_enums.dart';
 import 'package:bookie_buddy_shared/core/features/accounts/domain/entities/account_entity/account_entity.dart';
 import 'package:bookie_buddy_shared/core/features/sales/domain/entities/sale_payment_entity/sale_payment_entity.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/advance_payment_controller.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/controllers/sales_payment_controller.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/split_payment_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_advance_payment_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/controllers/save_sales_payment_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_split_payment_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 AccountEntity _account(int id) => AccountEntity(
@@ -26,13 +26,13 @@ SalePaymentEntity _saved(int id, int amount, int accountId, PaymentMethod m) =>
       paymentMethod: m,
     );
 
-List<String> _messages(SplitPaymentController c) =>
+List<String> _messages(OrderSplitPaymentController c) =>
     c.validate().map((e) => e.message).toList();
 
 void main() {
-  group('AdvancePaymentController', () {
-    AdvancePaymentController advance() =>
-        AdvancePaymentController(maxAmount: () => 1000);
+  group('SaveBookingAdvancePaymentController', () {
+    SaveBookingAdvancePaymentController advance() =>
+        SaveBookingAdvancePaymentController(maxAmount: () => 1000);
 
     test('no advance is valid and sends nothing', () {
       final c = advance();
@@ -85,10 +85,10 @@ void main() {
     });
   });
 
-  group('SalesPaymentController', () {
+  group('SaveSalesPaymentController', () {
     var total = 1000;
-    SalesPaymentController sale() =>
-        SalesPaymentController(payableTotal: () => total)..setSplit(true);
+    SaveSalesPaymentController sale() =>
+        SaveSalesPaymentController(payableTotal: () => total)..setSplit(true);
 
     setUp(() => total = 1000);
 
@@ -115,14 +115,14 @@ void main() {
     });
 
     test('edit: untouched pickers fall back to the saved accounts', () {
-      final c = SalesPaymentController(payableTotal: () => 1000)
+      final c = SaveSalesPaymentController(payableTotal: () => 1000)
         ..prefill(
           cash: _saved(1, 400, 5, PaymentMethod.cash),
           bank: _saved(2, 600, 6, PaymentMethod.upi),
         );
       expect(c.isSplit, isTrue);
       expect(c.isSplitLocked, isTrue);
-      expect(c.initialAccountIdOf(PaymentLegKind.cash), 5);
+      expect(c.initialAccountIdOf(OrderPaymentLegKind.cash), 5);
       expect(c.validate(), isEmpty);
       expect(c.values, [
         (paymentId: 1, accountId: 5, amount: 400),

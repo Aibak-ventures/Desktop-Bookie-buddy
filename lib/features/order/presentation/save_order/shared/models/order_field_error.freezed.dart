@@ -3,7 +3,7 @@
 // ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
-part of 'field_error.dart';
+part of 'order_field_error.dart';
 
 // **************************************************************************
 // FreezedGenerator
@@ -13,42 +13,42 @@ part of 'field_error.dart';
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
-mixin _$FieldError {
+mixin _$OrderFieldError {
 
  OrderField get field; String get message;
-/// Create a copy of FieldError
+/// Create a copy of OrderFieldError
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$FieldErrorCopyWith<FieldError> get copyWith => _$FieldErrorCopyWithImpl<FieldError>(this as FieldError, _$identity);
+$OrderFieldErrorCopyWith<OrderFieldError> get copyWith => _$OrderFieldErrorCopyWithImpl<OrderFieldError>(this as OrderFieldError, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  final _this = this as FieldError;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is FieldError&&(identical(other.field, _this.field) || other.field == _this.field)&&(identical(other.message, _this.message) || other.message == _this.message));
+  final _this = this as OrderFieldError;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OrderFieldError&&(identical(other.field, _this.field) || other.field == _this.field)&&(identical(other.message, _this.message) || other.message == _this.message));
 }
 
 
 @override
 int get hashCode {
-  final _this = this as FieldError;
+  final _this = this as OrderFieldError;
   return Object.hash(runtimeType,_this.field,_this.message);
 }
 
 @override
 String toString() {
-  final _this = this as FieldError;
-  return 'FieldError(field: ${_this.field}, message: ${_this.message})';
+  final _this = this as OrderFieldError;
+  return 'OrderFieldError(field: ${_this.field}, message: ${_this.message})';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $FieldErrorCopyWith<$Res>  {
-  factory $FieldErrorCopyWith(FieldError value, $Res Function(FieldError) _then) = _$FieldErrorCopyWithImpl;
+abstract mixin class $OrderFieldErrorCopyWith<$Res>  {
+  factory $OrderFieldErrorCopyWith(OrderFieldError value, $Res Function(OrderFieldError) _then) = _$OrderFieldErrorCopyWithImpl;
 @useResult
 $Res call({
  OrderField field, String message
@@ -59,17 +59,17 @@ $Res call({
 
 }
 /// @nodoc
-class _$FieldErrorCopyWithImpl<$Res>
-    implements $FieldErrorCopyWith<$Res> {
-  _$FieldErrorCopyWithImpl(this._self, this._then);
+class _$OrderFieldErrorCopyWithImpl<$Res>
+    implements $OrderFieldErrorCopyWith<$Res> {
+  _$OrderFieldErrorCopyWithImpl(this._self, this._then);
 
-  final FieldError _self;
-  final $Res Function(FieldError) _then;
+  final OrderFieldError _self;
+  final $Res Function(OrderFieldError) _then;
 
-/// Create a copy of FieldError
+/// Create a copy of OrderFieldError
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? field = null,Object? message = null,}) {
-  return _then(FieldError(
+  return _then(OrderFieldError(
 field: null == field ? _self.field : field // ignore: cast_nullable_to_non_nullable
 as OrderField,message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
 as String,
@@ -79,8 +79,8 @@ as String,
 }
 
 
-/// Adds pattern-matching-related methods to [FieldError].
-extension FieldErrorPatterns on FieldError {
+/// Adds pattern-matching-related methods to [OrderFieldError].
+extension OrderFieldErrorPatterns on OrderFieldError {
 /// A variant of `map` that fallback to returning `orElse`.
 ///
 /// It is equivalent to doing:
@@ -212,14 +212,14 @@ return $default(_that.field,_that.message);case _:
 /// @nodoc
 
 
-class _FieldError implements FieldError {
+class _FieldError implements OrderFieldError {
   const _FieldError({required this.field, required this.message});
   
 
 @override final  OrderField field;
 @override final  String message;
 
-/// Create a copy of FieldError
+/// Create a copy of OrderFieldError
 /// with the given fields replaced by the non-null parameter values.
 @override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
@@ -240,14 +240,14 @@ int get hashCode {
 
 @override
 String toString() {
-    return 'FieldError(field: $field, message: $message)';
+    return 'OrderFieldError(field: $field, message: $message)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$FieldErrorCopyWith<$Res> implements $FieldErrorCopyWith<$Res> {
+abstract mixin class _$FieldErrorCopyWith<$Res> implements $OrderFieldErrorCopyWith<$Res> {
   factory _$FieldErrorCopyWith(_FieldError value, $Res Function(_FieldError) _then) = __$FieldErrorCopyWithImpl;
 @override @useResult
 $Res call({
@@ -266,7 +266,7 @@ class __$FieldErrorCopyWithImpl<$Res>
   final _FieldError _self;
   final $Res Function(_FieldError) _then;
 
-/// Create a copy of FieldError
+/// Create a copy of OrderFieldError
 /// with the given fields replaced by the non-null parameter values.
 @override @pragma('vm:prefer-inline') $Res call({Object? field = null,Object? message = null,}) {
   return _then(_FieldError(

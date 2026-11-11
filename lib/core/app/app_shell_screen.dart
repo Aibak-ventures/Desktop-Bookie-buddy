@@ -13,6 +13,7 @@ import 'package:bookie_buddy_web/features/auth/presentation/pages/login_screen.d
 import 'package:bookie_buddy_web/features/booking/presentation/all_booking/pages/all_bookings_screen.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/new_booking/pages/new_booking_screen.dart';
 import 'package:bookie_buddy_web/features/dashboard/presentation/bloc/dashboard_bloc/dashboard_bloc.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/pages/save_order_screen.dart';
 import 'package:bookie_buddy_web/features/printer/domain/usecases/check_print_bridge_available_usecase.dart';
 import 'package:bookie_buddy_web/utils/extensions/context_extensions.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -31,6 +32,7 @@ class AppShellScreenState extends State<AppShellScreen> {
   late final List<ShellNavItem> navItems;
 
   final GlobalKey<NewBookingScreenState> _newBookingKey = GlobalKey();
+  final GlobalKey<SaveOrderScreenState> _newOrderV2Key = GlobalKey();
   final GlobalKey<AllBookingsScreenState> _allBookingsKey = GlobalKey();
 
   /// Set by [_navigateToBookingsTab] just before the Orders screen's very
@@ -45,6 +47,7 @@ class AppShellScreenState extends State<AppShellScreen> {
       onNewOrderClosed: () => navigateTo(ShellTabId.dashboard),
       onNavigateToBookings: _navigateToBookingsTab,
       newBookingKey: _newBookingKey,
+      newOrderV2Key: _newOrderV2Key,
       allBookingsKey: _allBookingsKey,
       pendingOrdersFilter: () {
         final pending = _pendingOrdersFilter;
@@ -117,6 +120,11 @@ class AppShellScreenState extends State<AppShellScreen> {
   Future<void> navigateTo(ShellTabId tab) async {
     if (activeTab == ShellTabId.newOrder && tab != ShellTabId.newOrder) {
       final shouldNavigate = await _checkNavigationFromNewBooking();
+      if (!shouldNavigate) return;
+    }
+    if (activeTab == ShellTabId.newOrderV2 && tab != ShellTabId.newOrderV2) {
+      final shouldNavigate =
+          await _newOrderV2Key.currentState?.confirmLeave() ?? true;
       if (!shouldNavigate) return;
     }
     if (tab != activeTab) {
