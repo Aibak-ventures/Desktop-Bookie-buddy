@@ -91,8 +91,8 @@ Tests under `test/features/order/` and `test/core/` run with `--platform chrome`
 - [x] `SaveOrderScreen` shell: tabs on create, scoped staff/search cubits, discard guard, save/success/failure handling
 - [x] Temporary sidebar entry "New Order (v2)" (`ShellTabId.newOrderV2`) to compare with the old screen
 - [x] Search filters (service, search by, price) via `OrderProductFilter`
-- [ ] Temporary "Edit (v2)" entry on sale details, to test edit side by side
-- [ ] Switch entry points + QA
+- [x] Temporary "Edit (v2)" button on sale details (opens `SaveOrderScreen(editSale:)` with `OrderEditAppBar`), to test edit side by side
+- [ ] Manual QA of sales create (New Order (v2)) and edit (Edit (v2)) against the old screens — entry points switch in Phase 6, once booking is in the same screen
 
 ### Phase 4 — Booking (create + edit)
 

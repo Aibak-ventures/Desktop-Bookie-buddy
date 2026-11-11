@@ -1,5 +1,6 @@
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_type.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_top_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The top bar of the save-order screen: one tab per order type (create
@@ -17,20 +18,7 @@ class OrderTypeTabs extends StatelessWidget {
   final ValueChanged<OrderType> onSelected;
 
   @override
-  Widget build(BuildContext context) => Container(
-    height: 56,
-    padding: const EdgeInsets.symmetric(horizontal: 16),
-    alignment: Alignment.centerLeft,
-    decoration: BoxDecoration(
-      color: Colors.white,
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.05),
-          blurRadius: 4,
-          offset: const Offset(0, 2),
-        ),
-      ],
-    ),
+  Widget build(BuildContext context) => OrderTopBar(
     child: Container(
       height: 36,
       padding: const EdgeInsets.all(2),
