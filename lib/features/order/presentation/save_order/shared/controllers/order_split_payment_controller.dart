@@ -1,15 +1,15 @@
 import 'package:bookie_buddy_shared/core/features/accounts/domain/entities/account_entity/account_entity.dart';
 import 'package:bookie_buddy_shared/core/utils/extensions/string_extensions.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/form_section.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/field_error.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_form_section.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_field_error.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One payment to send: [amount] from [accountId]. [paymentId] is set when
 /// it updates an existing payment record (edit).
-typedef PaymentLeg = ({int? paymentId, int accountId, int amount});
+typedef OrderPaymentLeg = ({int? paymentId, int accountId, int amount});
 
 /// The parts a payment can be made of.
-enum PaymentLegKind { single, cash, bank }
+enum OrderPaymentLegKind { single, cash, bank }
 
 /// A payment from one account, or split between a cash and a bank/UPI
 /// account. Holds what both payment types share — the split toggle, the
@@ -17,11 +17,11 @@ enum PaymentLegKind { single, cash, bank }
 ///
 /// The concrete payments decide how much is paid ([total]) and what is
 /// valid:
-/// - `SalesPaymentController` — a sale, always paid in full.
-/// - `AdvancePaymentController` — a booking advance, typed by the user.
-abstract class SplitPaymentController extends ChangeNotifier
-    implements FormSection<List<PaymentLeg>?> {
-  SplitPaymentController() {
+/// - `SaveSalesPaymentController` — a sale, always paid in full.
+/// - `SaveBookingAdvancePaymentController` — a booking advance, typed by the user.
+abstract class OrderSplitPaymentController extends ChangeNotifier
+    implements OrderFormSection<List<OrderPaymentLeg>?> {
+  OrderSplitPaymentController() {
     amount.addListener(onAmountChanged);
     bankAmount.addListener(onBankAmountChanged);
   }
@@ -77,29 +77,29 @@ abstract class SplitPaymentController extends ChangeNotifier
   }
 
   /// The account a part is paid from.
-  int? accountIdOf(PaymentLegKind leg) => switch (leg) {
-    PaymentLegKind.single => _singleAccount?.id,
-    PaymentLegKind.cash => _cashAccount?.id,
-    PaymentLegKind.bank => _bankAccount?.id,
+  int? accountIdOf(OrderPaymentLegKind leg) => switch (leg) {
+    OrderPaymentLegKind.single => _singleAccount?.id,
+    OrderPaymentLegKind.cash => _cashAccount?.id,
+    OrderPaymentLegKind.bank => _bankAccount?.id,
   };
 
   /// The existing payment record a part updates. None unless editing.
-  int? paymentIdOf(PaymentLegKind leg) => null;
+  int? paymentIdOf(OrderPaymentLegKind leg) => null;
 
   /// The payments to send, or `null` when there is nothing to pay or a
   /// part has no account.
   @override
-  List<PaymentLeg>? get values {
+  List<OrderPaymentLeg>? get values {
     final parts = isSplit
         ? {
-            PaymentLegKind.cash: enteredAmount,
-            PaymentLegKind.bank: enteredBankAmount,
+            OrderPaymentLegKind.cash: enteredAmount,
+            OrderPaymentLegKind.bank: enteredBankAmount,
           }
-        : {PaymentLegKind.single: total};
+        : {OrderPaymentLegKind.single: total};
     final toPay = parts.entries.where((part) => part.value > 0).toList();
     if (toPay.isEmpty) return null;
 
-    final payments = <PaymentLeg>[];
+    final payments = <OrderPaymentLeg>[];
     for (final MapEntry(key: leg, value: amount) in toPay) {
       final accountId = accountIdOf(leg);
       if (accountId == null) return null;
@@ -118,6 +118,10 @@ abstract class SplitPaymentController extends ChangeNotifier
     bankAmount.dispose();
     super.dispose();
   }
+
+  /// The account to preselect in a part's picker when editing (none by
+  /// default).
+  int? initialAccountIdOf(OrderPaymentLegKind leg) => null;
 
   /// Runs after [setSplit] changed the mode (already applied).
   @protected
@@ -139,14 +143,14 @@ abstract class SplitPaymentController extends ChangeNotifier
   /// "Select an account" errors for split parts that have an amount but no
   /// account. [suffix] completes the message, e.g. " for the advance split".
   @protected
-  List<FieldError> missingSplitAccountErrors({String suffix = ''}) => [
-    if (enteredAmount > 0 && accountIdOf(PaymentLegKind.cash) == null)
+  List<OrderFieldError> missingSplitAccountErrors({String suffix = ''}) => [
+    if (enteredAmount > 0 && accountIdOf(OrderPaymentLegKind.cash) == null)
       paymentError('Please select a cash account$suffix'),
-    if (enteredBankAmount > 0 && accountIdOf(PaymentLegKind.bank) == null)
+    if (enteredBankAmount > 0 && accountIdOf(OrderPaymentLegKind.bank) == null)
       paymentError('Please select a bank/UPI account$suffix'),
   ];
 
   @protected
-  FieldError paymentError(String message) =>
-      FieldError(field: OrderField.payment, message: message);
+  OrderFieldError paymentError(String message) =>
+      OrderFieldError(field: OrderField.payment, message: message);
 }

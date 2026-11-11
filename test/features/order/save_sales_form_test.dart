@@ -6,7 +6,7 @@ import 'package:bookie_buddy_shared/core/features/sales/domain/entities/sale_det
 import 'package:bookie_buddy_shared/core/features/sales/domain/entities/sale_payment_entity/sale_payment_entity.dart';
 import 'package:bookie_buddy_shared/core/features/sales/domain/entities/sales_payment_request_entity/sales_payment_request_entity.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/controllers/save_sales_form_controller.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/field_error.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_field_error.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_variant_entity/product_variant_entity.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -70,7 +70,8 @@ SalePaymentEntity _paid(int id, int amount, int accountId, PaymentMethod m) =>
       paymentMethod: m,
     );
 
-List<OrderField> _fields(List<FieldError> e) => e.map((x) => x.field).toList();
+List<OrderField> _fields(List<OrderFieldError> e) =>
+    e.map((x) => x.field).toList();
 
 void main() {
   group('create', () {

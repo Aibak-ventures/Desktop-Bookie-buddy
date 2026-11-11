@@ -7,6 +7,15 @@ enum OrderType {
   sales,
   oldBooking;
 
+  String get label => switch (this) {
+    OrderType.booking => 'Booking',
+    OrderType.sales => 'Sales',
+    OrderType.oldBooking => 'Old Booking',
+  };
+
+  /// What the saved record is called ("Sale" or "Booking").
+  String get recordName => this == OrderType.sales ? 'Sale' : 'Booking';
+
   /// Old bookings record past orders, so stock is not checked for them.
   bool get enforcesStock => this != OrderType.oldBooking;
 

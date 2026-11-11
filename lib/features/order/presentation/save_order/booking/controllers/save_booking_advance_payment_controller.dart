@@ -1,5 +1,5 @@
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/split_payment_controller.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/field_error.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_split_payment_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_field_error.dart';
 
 /// A booking's advance: an optional amount typed by the user, at most the
 /// booking total, from one account or split between cash and bank/UPI.
@@ -9,8 +9,8 @@ import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/m
 ///
 /// Booking edit never resends the advance (payments are managed separately
 /// on a saved booking), so there is no edit prefill here.
-class AdvancePaymentController extends SplitPaymentController {
-  AdvancePaymentController({required this.maxAmount});
+class SaveBookingAdvancePaymentController extends OrderSplitPaymentController {
+  SaveBookingAdvancePaymentController({required this.maxAmount});
 
   /// The booking's payable total — the advance can't be more than this.
   final int Function() maxAmount;
@@ -27,13 +27,13 @@ class AdvancePaymentController extends SplitPaymentController {
   }
 
   @override
-  List<FieldError> validate() {
+  List<OrderFieldError> validate() {
     // The advance is optional.
     if (total <= 0) return const [];
     return [
       if (total > maxAmount())
         paymentError('Advance amount cannot be greater than total amount'),
-      if (!isSplit && accountIdOf(PaymentLegKind.single) == null)
+      if (!isSplit && accountIdOf(OrderPaymentLegKind.single) == null)
         paymentError('Please select a payment option for advance amount'),
       if (isSplit)
         ...missingSplitAccountErrors(suffix: ' for the advance split'),

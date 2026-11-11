@@ -1,4 +1,4 @@
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/field_error.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_field_error.dart';
 
 /// Contract every form section follows, so a form controller can be built
 /// by composing sections:
@@ -12,10 +12,10 @@ import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/m
 ///
 /// Each section also has its own `prefill(...)` for edit, with whatever
 /// input it needs.
-abstract interface class FormSection<V> {
+abstract interface class OrderFormSection<V> {
   V get values;
 
-  List<FieldError> validate();
+  List<OrderFieldError> validate();
 
   void dispose();
 }

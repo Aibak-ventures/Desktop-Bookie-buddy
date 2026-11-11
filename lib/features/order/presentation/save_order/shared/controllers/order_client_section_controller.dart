@@ -1,8 +1,8 @@
 import 'package:bookie_buddy_shared/core/features/client/domain/entities/client_entity/client_entity.dart';
 import 'package:bookie_buddy_shared/core/features/client/domain/entities/client_request_entity/client_request_entity.dart';
 import 'package:bookie_buddy_web/core/constants/app_constants.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/form_section.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/field_error.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_form_section.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_field_error.dart';
 import 'package:bookie_buddy_web/utils/app_input_validators.dart';
 import 'package:bookie_buddy_web/utils/extensions/string_extensions.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,8 +23,9 @@ import 'package:phone_form_field/phone_form_field.dart';
 /// client; editing the name or a phone afterwards unlinks it again (the
 /// order then creates/updates the client from the typed values), and
 /// [onClientUnlinked] fires so the search UI can clear its selection.
-class ClientSectionController implements FormSection<ClientRequestEntity> {
-  ClientSectionController({
+class OrderClientSectionController
+    implements OrderFormSection<ClientRequestEntity> {
+  OrderClientSectionController({
     this.nameRequired = true,
     this.phone1Required = true,
     this.onClientUnlinked,
@@ -88,7 +89,7 @@ class ClientSectionController implements FormSection<ClientRequestEntity> {
   void clear() => prefill(address: '');
 
   @override
-  List<FieldError> validate() {
+  List<OrderFieldError> validate() {
     final nameError = AppInputValidators.basicText(
       name.text,
       fieldName: 'Client name',
@@ -98,11 +99,11 @@ class ClientSectionController implements FormSection<ClientRequestEntity> {
     final phone2Error = _phoneError(phone2.value, isRequired: false);
     return [
       if (nameError != null)
-        FieldError(field: OrderField.clientName, message: nameError),
+        OrderFieldError(field: OrderField.clientName, message: nameError),
       if (phone1Error != null)
-        FieldError(field: OrderField.phone1, message: phone1Error),
+        OrderFieldError(field: OrderField.phone1, message: phone1Error),
       if (phone2Error != null)
-        FieldError(field: OrderField.phone2, message: phone2Error),
+        OrderFieldError(field: OrderField.phone2, message: phone2Error),
     ];
   }
 

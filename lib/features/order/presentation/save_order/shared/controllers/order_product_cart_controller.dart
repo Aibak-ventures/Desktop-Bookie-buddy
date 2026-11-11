@@ -1,7 +1,7 @@
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/person_measurements_entity/person_measurements_entity.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/form_section.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_form_section.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/helpers/order_product_rules.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/field_error.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_field_error.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_type.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_selected_entity/product_selected_entity.dart';
@@ -14,9 +14,9 @@ import 'package:material_ui/material_ui.dart';
 /// error message instead of showing it — the widget decides how to display
 /// it. `null` means the change was applied. Per-row UI state (quantity text
 /// fields, inline price editing) belongs to the row widgets, not here.
-class ProductCartController extends ChangeNotifier
-    implements FormSection<List<ProductSelectedEntity>> {
-  ProductCartController({required this.type});
+class OrderProductCartController extends ChangeNotifier
+    implements OrderFormSection<List<ProductSelectedEntity>> {
+  OrderProductCartController({required this.type});
 
   final OrderType type;
 
@@ -149,9 +149,9 @@ class ProductCartController extends ChangeNotifier
   }
 
   @override
-  List<FieldError> validate() => [
+  List<OrderFieldError> validate() => [
     if (_products.isEmpty)
-      const FieldError(
+      const OrderFieldError(
         field: OrderField.products,
         message: 'Select at least one product',
       ),

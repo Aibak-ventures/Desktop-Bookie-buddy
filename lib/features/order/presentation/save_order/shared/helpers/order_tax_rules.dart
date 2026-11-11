@@ -4,12 +4,12 @@ import 'package:bookie_buddy_shared/core/core/common/entities/user_shop_entity/u
 
 /// Where an order's tax comes from, behind one [summary] call:
 ///
-/// - [TaxRules.shop] — the shop's live tax config, for a new booking/sale.
+/// - [OrderTaxRules.shop] — the shop's live tax config, for a new booking/sale.
 ///   The user can switch it off ([canToggle]).
-/// - [TaxRules.snapshot] — the tax saved on an existing booking/sale, for
+/// - [OrderTaxRules.snapshot] — the tax saved on an existing booking/sale, for
 ///   edit. A shop-wide rate change made after the record was created never
 ///   leaks into it.
-/// - [TaxRules.none] — no calculated tax (e.g. old bookings, where the tax
+/// - [OrderTaxRules.none] — no calculated tax (e.g. old bookings, where the tax
 ///   amount is typed by hand).
 ///
 /// Built on the shared calculators (`UserShopEntityX.calculateTaxSummary`,
@@ -18,17 +18,17 @@ import 'package:bookie_buddy_shared/core/core/common/entities/user_shop_entity/u
 ///
 /// TODO(order-refactor): move to `bookie_buddy_shared` next to those
 /// calculators once the order refactor is verified.
-class TaxRules {
-  /// A shop without any enabled tax behaves like [TaxRules.none].
-  TaxRules.shop(UserShopEntity? shop)
+class OrderTaxRules {
+  /// A shop without any enabled tax behaves like [OrderTaxRules.none].
+  OrderTaxRules.shop(UserShopEntity? shop)
     : _shop = shop != null && shop.hasEnabledTax ? shop : null,
       _snapshot = null;
 
-  const TaxRules.snapshot(List<AppliedTaxEntity> taxes)
+  const OrderTaxRules.snapshot(List<AppliedTaxEntity> taxes)
     : _shop = null,
       _snapshot = taxes;
 
-  const TaxRules.none() : _shop = null, _snapshot = null;
+  const OrderTaxRules.none() : _shop = null, _snapshot = null;
 
   final UserShopEntity? _shop;
   final List<AppliedTaxEntity>? _snapshot;

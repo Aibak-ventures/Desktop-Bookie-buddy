@@ -42,7 +42,8 @@ class SalesInvoiceActions {
           shop: shop,
         ),
       ),
-      printPdfInvoice: () => SalesInvoiceActions.printInvoicePdf(context, sale),
+      printPdfInvoice: () =>
+          SalesInvoiceActions.printInvoicePdf(context, sale.id),
     );
   }
 
@@ -64,23 +65,20 @@ class SalesInvoiceActions {
     );
   }
 
-  /// Opens the invoice PDF for [sale] — a new browser tab on web, or the
-  /// OS's default PDF viewer via a temp file elsewhere.
-  static Future<void> openInvoicePdf(
-    BuildContext context,
-    SaleDetailsEntity sale,
-  ) async {
-    final pdfBytes = await _fetchInvoicePdfBytes(context, sale);
+  /// Opens the invoice PDF of sale [saleId] — a new browser tab on web, or
+  /// the OS's default PDF viewer via a temp file elsewhere.
+  static Future<void> openInvoicePdf(BuildContext context, int saleId) async {
+    final pdfBytes = await _fetchInvoicePdfBytes(context, saleId);
     if (pdfBytes == null) return;
 
     try {
       if (kIsWeb) {
-        openPdfInNewTab(pdfBytes, 'sales_invoice_${sale.id}.pdf');
+        openPdfInNewTab(pdfBytes, 'sales_invoice_$saleId.pdf');
         return;
       }
 
       final dir = await getTemporaryDirectory();
-      final file = File('${dir.path}/sales_invoice_${sale.id}.pdf');
+      final file = File('${dir.path}/sales_invoice_$saleId.pdf');
       await file.writeAsBytes(pdfBytes);
       await OpenFile.open(file.path);
     } catch (e) {
@@ -95,30 +93,27 @@ class SalesInvoiceActions {
   /// which opens the browser's native print dialog on web (and the OS
   /// print/share sheet on other platforms) for the PDF itself — one click
   /// instead of "open, then print from there".
-  static Future<void> printInvoicePdf(
-    BuildContext context,
-    SaleDetailsEntity sale,
-  ) async {
-    final pdfBytes = await _fetchInvoicePdfBytes(context, sale);
+  static Future<void> printInvoicePdf(BuildContext context, int saleId) async {
+    final pdfBytes = await _fetchInvoicePdfBytes(context, saleId);
     if (pdfBytes == null) return;
 
     await Printing.layoutPdf(
       onLayout: (_) async => pdfBytes,
-      name: 'sales_invoice_${sale.id}.pdf',
+      name: 'sales_invoice_$saleId.pdf',
     );
   }
 
-  /// Fetches the invoice PDF for [sale], wrapping the call with a loading
+  /// Fetches the invoice PDF of sale [saleId], wrapping the call with a loading
   /// overlay and a shared error snackbar — the bit [openInvoicePdf]
   /// and [printInvoicePdf] would otherwise duplicate. Returns `null`
   /// (after already showing the error) on failure, so callers can just bail.
   static Future<Uint8List?> _fetchInvoicePdfBytes(
     BuildContext context,
-    SaleDetailsEntity sale,
+    int saleId,
   ) async {
     GlobalLoadingOverlay.show(context, text: 'Preparing invoice...');
     try {
-      final pdfBytes = await getIt<GetSaleInvoicePdfUseCase>()(sale.id);
+      final pdfBytes = await getIt<GetSaleInvoicePdfUseCase>()(saleId);
       GlobalLoadingOverlay.hide();
       return pdfBytes;
     } catch (e) {

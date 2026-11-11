@@ -55,7 +55,7 @@ class SalesDetailsActionBar extends StatelessWidget {
             context,
             icon: Icons.share_outlined,
             color: AppColors.purple,
-            onTap: () => SalesInvoiceActions.openInvoicePdf(context, sale),
+            onTap: () => SalesInvoiceActions.openInvoicePdf(context, sale.id),
           ),
           const SizedBox(width: 12),
           // Print Invoice / Receipt / Preview
