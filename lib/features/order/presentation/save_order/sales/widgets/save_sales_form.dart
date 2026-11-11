@@ -10,8 +10,7 @@ import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/m
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_date_picker_field.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_details_side_panel.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_form_widgets.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_product_search.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_product_table.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_products_panel.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_staff_field.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_text_field.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_two_panel_layout.dart';
@@ -36,13 +35,7 @@ class SaveSalesForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => OrderTwoPanelLayout(
-    left: Column(
-      children: [
-        OrderProductSearch(isSales: true, onAdd: form.cart.add),
-        const SizedBox(height: 12),
-        Expanded(child: OrderProductTable(cart: form.cart)),
-      ],
-    ),
+    left: OrderProductsPanel(cart: form.cart, isSales: true),
     right: _DetailsPanel(form: form, errors: errors, onConfirm: onConfirm),
   );
 }
@@ -75,7 +68,10 @@ class _DetailsPanel extends StatelessWidget {
             label: 'Sale Date',
             value: form.saleDate,
             onChanged: form.setSaleDate,
-            firstDate: DateTime(2000),
+            // Like the old screens: a year back on create, 5 years on edit.
+            firstDate: form.isEdit
+                ? DateTime(DateTime.now().year - 5)
+                : DateTime.now().subtract(const Duration(days: 365)),
             lastDate: DateTime.now(),
           ),
         ),
