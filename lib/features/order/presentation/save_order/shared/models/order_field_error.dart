@@ -12,6 +12,8 @@ enum OrderField {
   products,
   discount,
   payment,
+  pickupDate,
+  security,
 }
 
 /// One validation failure, returned by a section's `validate()`. Sections

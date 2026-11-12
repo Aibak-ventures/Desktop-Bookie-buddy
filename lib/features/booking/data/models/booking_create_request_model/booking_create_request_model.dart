@@ -83,7 +83,8 @@ abstract class BookingCreateRequestModel with _$BookingCreateRequestModel {
       payments: payments.isEmpty
           ? null
           : payments.map(BookingPaymentRequestModel.fromEntity).toList(),
-      securityAmount: security?.amount,
+      // A new booking without a deposit sends none (0 means no deposit).
+      securityAmount: hasSecurity ? security.amount : null,
       isSecurityPaid: hasSecurity ? security.isPaid : null,
       securityPaidAt: hasSecurity && security.isPaid
           ? security.paidDate?.format()

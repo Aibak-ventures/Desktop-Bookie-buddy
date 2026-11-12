@@ -58,6 +58,8 @@ Rebuild create/edit for **Booking**, **Sales** and **Old Booking**. Keep the cur
 - Dates or cooling changed → dates/times + cooling fields
 - Client changed → full `client` + `client_address`
 - Staff / amounts / charges / delivery status → only if changed
+- Amount fields on edit (booking and sales: discount, security deposit, total product count): an empty field reads as 0, so clearing a saved amount is a change sent as `0`, and an empty or 0 field on a record without that amount is no change. Removing every charge sends `additional_charges: []`
+- Security deposit: an empty field and 0 both mean "no deposit". Clearing a saved deposit is a change and is sent as `security_amount: 0` (the old edit sent `null`); left empty on a booking without one, nothing is sent. Create sends no security fields without an amount
 - Always sent: `variants`, `purchase_mode`, `security_account_id` (when paid)
 - `description` if not empty; `send_invoice` if WhatsApp ticked
 - `details` → only changed keys, sent as a JSON string
@@ -96,9 +98,13 @@ Tests under `test/features/order/`, `test/features/booking/`, `test/features/sal
 
 ### Phase 4 — Booking (create + edit)
 
-- [ ] Sections: dates + cooling, advance (`SaveBookingAdvancePaymentController`), security deposit (port mobile's `SecurityAmountController`), other details, additional charges, documents
+- [x] Sections (`order/.../booking/controllers`): `SaveBookingScheduleController` (dates, times, cooling, booked date, rental + extra days, picker limits), `SaveBookingAdvancePaymentController`, `SaveBookingSecurityController` (ported from mobile; paid date, refunded minimum), `SaveBookingOtherDetailsController` (locations, product count; `createDetails` / `changesFrom`), running km per cart line (`OrderProductCartController.setRunningKilometers`), `SaveBookingChargesController`, `SaveBookingDocumentsController` (max 4, removed URLs). Time rules (no past time, return after pickup) stay create-only, as in the old screens
 - [x] `BookingCreateEntity` + `BookingCreateRequestModel` + `createBooking` / `CreateBookingUseCase`; parity test against the old create JSON. Schedule and variant are shared with update (`BookingScheduleEntity`, `BookingVariantEntity`, `booking_request_parts_model`). Create sends cooling only when days > 0 (update also sends 0) — as the old screens did
 - [ ] Form controller (edit diff → `BookingUpdateEntity`), cubit, form + diff-rule tests
+  - Dirty check: include `schedule.extraDays` (not part of `values`; the old create counted extra days as unsaved changes)
+  - Security edit: send `security_paid_at` only when the deposit became paid or its date was edited (old `_shouldSendSecurityPaidDate`), not on every amount change
+  - Running kilometers are per vehicle line (`ProductSelectedEntity.runningKilometers` → `BookingVariantEntity.runningKilometers`), like measurements; the old screens had one booking-wide field copied onto every line. Edit prefill reads each line's own `running_kilometers` value out of its measurements (keep it out of `peopleMeasurements`, or it is sent twice), falling back to the legacy `details.end` for vehicle lines; set `''` (not `null`) on vehicle lines without one, so the snapshot matches a cleared field
+  - UI: add and edit a vehicle line's running kilometers the same way as measurements: through the line's customization view (the old screens' customization panel, today only for dress/costume lines), with one value per vehicle line, on both create and edit. This replaces the old single booking-wide field. Saving goes through `cart.setRunningKilometers`, like `cart.setMeasurements`
 - [ ] QA: create with documents — `details` now goes as `details[key]` multipart fields (the old create sent the model's text); confirm the backend reads them
 - [ ] Switch entry points + QA
 

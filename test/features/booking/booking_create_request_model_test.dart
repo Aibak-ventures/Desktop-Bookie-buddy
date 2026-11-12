@@ -185,6 +185,28 @@ void main() {
     expect(created.containsKey('cooling_period_end'), isFalse);
   });
 
+  test('a deposit of 0 sends no security fields', () {
+    final created = newJson(
+      BookingCreateEntity(
+        schedule: BookingScheduleEntity(
+          pickupDate: pickup,
+          returnDate: ret,
+          coolingPeriodDays: 0,
+          coolingPeriodMode: CoolingPeriodMode.after,
+        ),
+        staffId: 3,
+        variants: const [newLine],
+        deliveryStatus: DeliveryStatus.booked,
+        security: const BookingSecurityEntity(
+          amount: 0,
+          isPaid: true,
+          accountId: 21,
+        ),
+      ),
+    );
+    expect(created.keys.where((k) => k.startsWith('security')), isEmpty);
+  });
+
   test('advance amount is the sum of the payments', () {
     final entity = BookingCreateEntity(
       schedule: BookingScheduleEntity(

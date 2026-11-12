@@ -136,7 +136,7 @@ void main() {
       });
     });
 
-    test('no deposit → paid flag omitted', () {
+    test('cleared deposit/discount → sent as 0, paid flag omitted', () {
       final out = json(
         const BookingUpdateEntity(
           amounts: BookingAmountsUpdateEntity(
@@ -146,6 +146,7 @@ void main() {
           ),
         ),
       );
+      expect(out['security_amount'], 0);
       expect(out.containsKey('security_amount_is_paid'), isFalse);
       expect(out['discount_amount'], 0);
     });
@@ -176,6 +177,12 @@ void main() {
     expect(out['purchase_mode'], PurchaseMode.normal.value);
     expect(out['delivery_status'], DeliveryStatus.booked.value);
     expect(out['description'], 'note');
+  });
+
+  test('all charges removed → empty list is sent', () {
+    final out = json(const BookingUpdateEntity(additionalCharges: []));
+    expect(out['additional_charges'], isEmpty);
+    expect(out.containsKey('additional_charges'), isTrue);
   });
 
   test('send_invoice only when true; empty entity sends nothing', () {

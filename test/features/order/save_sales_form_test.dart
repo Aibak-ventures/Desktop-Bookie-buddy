@@ -29,36 +29,38 @@ const _product = ProductEntity(
 );
 const _variant = ProductVariantEntity(id: 10, attribute: 'M', stock: 9);
 
-SaleDetailsEntity _sale({List<SalePaymentEntity> payments = const []}) =>
-    SaleDetailsEntity(
-      id: 77,
-      clientPhone: '+919876543210',
-      staffId: 3,
-      staffName: 'Ravi',
-      address: 'MG Road',
-      invoiceId: 'S-1',
-      description: 'note',
-      saleDate: '05-03-2026',
-      totalAmount: 1000,
-      discountAmount: 0,
-      paidAmount: 1000,
-      productTotal: 1000,
-      balanceDueAmount: 0,
-      createdAt: '',
-      products: const [
-        ProductSaleInfoEntity(
-          id: 10,
-          productId: 1,
-          variantId: 10,
-          name: 'Shirt',
-          quantity: 2,
-          fabricLength: 0,
-          price: 500,
-          subtotal: 1000,
-        ),
-      ],
-      payments: payments,
-    );
+SaleDetailsEntity _sale({
+  List<SalePaymentEntity> payments = const [],
+  int discount = 0,
+}) => SaleDetailsEntity(
+  id: 77,
+  clientPhone: '+919876543210',
+  staffId: 3,
+  staffName: 'Ravi',
+  address: 'MG Road',
+  invoiceId: 'S-1',
+  description: 'note',
+  saleDate: '05-03-2026',
+  totalAmount: 1000,
+  discountAmount: discount,
+  paidAmount: 1000,
+  productTotal: 1000,
+  balanceDueAmount: 0,
+  createdAt: '',
+  products: const [
+    ProductSaleInfoEntity(
+      id: 10,
+      productId: 1,
+      variantId: 10,
+      name: 'Shirt',
+      quantity: 2,
+      fabricLength: 0,
+      price: 500,
+      subtotal: 1000,
+    ),
+  ],
+  payments: payments,
+);
 
 SalePaymentEntity _paid(int id, int amount, int accountId, PaymentMethod m) =>
     SalePaymentEntity(
@@ -190,6 +192,29 @@ void main() {
       expect(req.discountAmount, 100);
       expect(req.payments!.single.amount, 900);
       expect(req.clientPhone, isNull);
+    });
+
+    test('cleared discount is sent as 0; empty stays unchanged', () {
+      final cleared = SaveSalesFormController.edit(
+        _sale(discount: 100, payments: [_paid(1, 900, 5, PaymentMethod.cash)]),
+      );
+      expect(cleared.discount.text, '100');
+      cleared.discount.clear();
+      expect(cleared.buildRequest()!.discountAmount, 0);
+
+      final typedZero = SaveSalesFormController.edit(
+        _sale(discount: 100, payments: [_paid(1, 900, 5, PaymentMethod.cash)]),
+      )..discount.text = '0';
+      expect(typedZero.buildRequest()!.discountAmount, 0);
+
+      final untouched = SaveSalesFormController.edit(
+        _sale(payments: [_paid(1, 1000, 5, PaymentMethod.cash)]),
+      )..discount.text = '0';
+      expect(
+        untouched.isDirty,
+        isFalse,
+        reason: 'no discount → 0 is no change',
+      );
     });
 
     test('create-only flags never make an edit dirty', () {

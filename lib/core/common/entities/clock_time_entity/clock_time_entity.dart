@@ -16,6 +16,21 @@ abstract class ClockTimeEntity with _$ClockTimeEntity {
   const factory ClockTimeEntity({required int hour, required int minute}) =
       _ClockTimeEntity;
 
+  /// Reads `HH:mm` or `HH:mm:ss` (as the API sends times); `null` when
+  /// empty or malformed.
+  static ClockTimeEntity? tryParse(String? value) {
+    final parts = (value ?? '').trim().split(':');
+    if (parts.length < 2) return null;
+    final hour = int.tryParse(parts[0]);
+    final minute = int.tryParse(parts[1]);
+    if (hour == null || minute == null) return null;
+    if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
+    return ClockTimeEntity(hour: hour, minute: minute);
+  }
+
+  /// Minutes since midnight, for comparing times.
+  int get minutesOfDay => hour * 60 + minute;
+
   /// `HH:mm`, e.g. `09:05`.
   String get hhmm =>
       '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
