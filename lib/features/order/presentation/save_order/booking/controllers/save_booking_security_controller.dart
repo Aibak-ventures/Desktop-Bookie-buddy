@@ -23,7 +23,7 @@ class SaveBookingSecurityController extends ChangeNotifier
     amount.addListener(notifyListeners);
   }
 
-  final ({DateTime first, DateTime last})? Function() paidDateRange;
+  final SaveBookingDateRange? Function() paidDateRange;
 
   final amount = TextEditingController();
 

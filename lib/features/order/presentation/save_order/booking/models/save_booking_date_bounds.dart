@@ -1,3 +1,6 @@
+/// Days a date may be picked from, both included.
+typedef SaveBookingDateRange = ({DateTime first, DateTime last});
+
 /// What a date picker may offer: any day from [first] to [last], opening on
 /// [initial] — the current value kept inside that range.
 class SaveBookingDateBounds {

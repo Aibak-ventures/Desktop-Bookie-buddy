@@ -3,7 +3,7 @@
 // ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
-part of 'save_sales_form_cubit.dart';
+part of 'order_save_cubit.dart';
 
 // **************************************************************************
 // FreezedGenerator
@@ -13,7 +13,7 @@ part of 'save_sales_form_cubit.dart';
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
-mixin _$SaveSalesFormState {
+mixin _$OrderSaveState {
 
 
 
@@ -21,7 +21,7 @@ mixin _$SaveSalesFormState {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is SaveSalesFormState);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is OrderSaveState);
 }
 
 
@@ -30,20 +30,20 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-    return 'SaveSalesFormState()';
+    return 'OrderSaveState()';
 }
 
 
 }
 
 /// @nodoc
-class $SaveSalesFormStateCopyWith<$Res>  {
-$SaveSalesFormStateCopyWith(SaveSalesFormState _, $Res Function(SaveSalesFormState) __);
+class $OrderSaveStateCopyWith<$Res>  {
+$OrderSaveStateCopyWith(OrderSaveState _, $Res Function(OrderSaveState) __);
 }
 
 
-/// Adds pattern-matching-related methods to [SaveSalesFormState].
-extension SaveSalesFormStatePatterns on SaveSalesFormState {
+/// Adds pattern-matching-related methods to [OrderSaveState].
+extension OrderSaveStatePatterns on OrderSaveState {
 /// A variant of `map` that fallback to returning `orElse`.
 ///
 /// It is equivalent to doing:
@@ -126,12 +126,12 @@ return failure(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  saving,TResult Function( int? saleId)?  saved,TResult Function( String message)?  failure,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  saving,TResult Function( int? id)?  saved,TResult Function( String message)?  failure,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Initial() when initial != null:
 return initial();case _Saving() when saving != null:
 return saving();case _Saved() when saved != null:
-return saved(_that.saleId);case _Failure() when failure != null:
+return saved(_that.id);case _Failure() when failure != null:
 return failure(_that.message);case _:
   return orElse();
 
@@ -150,12 +150,12 @@ return failure(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  saving,required TResult Function( int? saleId)  saved,required TResult Function( String message)  failure,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  saving,required TResult Function( int? id)  saved,required TResult Function( String message)  failure,}) {final _that = this;
 switch (_that) {
 case _Initial():
 return initial();case _Saving():
 return saving();case _Saved():
-return saved(_that.saleId);case _Failure():
+return saved(_that.id);case _Failure():
 return failure(_that.message);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -170,12 +170,12 @@ return failure(_that.message);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  saving,TResult? Function( int? saleId)?  saved,TResult? Function( String message)?  failure,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  saving,TResult? Function( int? id)?  saved,TResult? Function( String message)?  failure,}) {final _that = this;
 switch (_that) {
 case _Initial() when initial != null:
 return initial();case _Saving() when saving != null:
 return saving();case _Saved() when saved != null:
-return saved(_that.saleId);case _Failure() when failure != null:
+return saved(_that.id);case _Failure() when failure != null:
 return failure(_that.message);case _:
   return null;
 
@@ -187,7 +187,7 @@ return failure(_that.message);case _:
 /// @nodoc
 
 
-class _Initial extends SaveSalesFormState {
+class _Initial extends OrderSaveState {
   const _Initial(): super._();
   
 
@@ -207,7 +207,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-    return 'SaveSalesFormState.initial()';
+    return 'OrderSaveState.initial()';
 }
 
 
@@ -219,7 +219,7 @@ String toString() {
 /// @nodoc
 
 
-class _Saving extends SaveSalesFormState {
+class _Saving extends OrderSaveState {
   const _Saving(): super._();
   
 
@@ -239,7 +239,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-    return 'SaveSalesFormState.saving()';
+    return 'OrderSaveState.saving()';
 }
 
 
@@ -251,13 +251,13 @@ String toString() {
 /// @nodoc
 
 
-class _Saved extends SaveSalesFormState {
-  const _Saved({this.saleId}): super._();
+class _Saved extends OrderSaveState {
+  const _Saved({this.id}): super._();
   
 
- final  int? saleId;
+ final  int? id;
 
-/// Create a copy of SaveSalesFormState
+/// Create a copy of OrderSaveState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
@@ -267,29 +267,29 @@ _$SavedCopyWith<_Saved> get copyWith => __$SavedCopyWithImpl<_Saved>(this, _$ide
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Saved&&(identical(other.saleId, saleId) || other.saleId == saleId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Saved&&(identical(other.id, id) || other.id == id));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,saleId);
+    return Object.hash(runtimeType,id);
 }
 
 @override
 String toString() {
-    return 'SaveSalesFormState.saved(saleId: $saleId)';
+    return 'OrderSaveState.saved(id: $id)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$SavedCopyWith<$Res> implements $SaveSalesFormStateCopyWith<$Res> {
+abstract mixin class _$SavedCopyWith<$Res> implements $OrderSaveStateCopyWith<$Res> {
   factory _$SavedCopyWith(_Saved value, $Res Function(_Saved) _then) = __$SavedCopyWithImpl;
 @useResult
 $Res call({
- int? saleId
+ int? id
 });
 
 
@@ -304,11 +304,11 @@ class __$SavedCopyWithImpl<$Res>
   final _Saved _self;
   final $Res Function(_Saved) _then;
 
-/// Create a copy of SaveSalesFormState
+/// Create a copy of OrderSaveState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? saleId = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? id = freezed,}) {
   return _then(_Saved(
-saleId: freezed == saleId ? _self.saleId : saleId // ignore: cast_nullable_to_non_nullable
+id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,
   ));
 }
@@ -319,13 +319,13 @@ as int?,
 /// @nodoc
 
 
-class _Failure extends SaveSalesFormState {
+class _Failure extends OrderSaveState {
   const _Failure(this.message): super._();
   
 
  final  String message;
 
-/// Create a copy of SaveSalesFormState
+/// Create a copy of OrderSaveState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
@@ -346,14 +346,14 @@ int get hashCode {
 
 @override
 String toString() {
-    return 'SaveSalesFormState.failure(message: $message)';
+    return 'OrderSaveState.failure(message: $message)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$FailureCopyWith<$Res> implements $SaveSalesFormStateCopyWith<$Res> {
+abstract mixin class _$FailureCopyWith<$Res> implements $OrderSaveStateCopyWith<$Res> {
   factory _$FailureCopyWith(_Failure value, $Res Function(_Failure) _then) = __$FailureCopyWithImpl;
 @useResult
 $Res call({
@@ -372,7 +372,7 @@ class __$FailureCopyWithImpl<$Res>
   final _Failure _self;
   final $Res Function(_Failure) _then;
 
-/// Create a copy of SaveSalesFormState
+/// Create a copy of OrderSaveState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') $Res call({Object? message = null,}) {
   return _then(_Failure(
