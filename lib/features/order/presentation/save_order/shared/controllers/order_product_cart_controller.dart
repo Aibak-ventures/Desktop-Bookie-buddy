@@ -127,6 +127,15 @@ class OrderProductCartController extends ChangeNotifier
     );
   }
 
+  /// A vehicle line's running kilometers (per line, like measurements).
+  /// Cleared is stored as `''`, not `null`: when sent, `''` removes a saved
+  /// value while `null` would keep it.
+  void setRunningKilometers(ProductSelectedEntity product, String km) {
+    final index = _indexOf(product);
+    if (index == -1) return;
+    _replaceAt(index, _products[index].copyWith(runningKilometers: km.trim()));
+  }
+
   /// Refreshes stock on lines whose variant appears in [fresh] (e.g. after
   /// an availability check for new dates).
   void syncStock(List<ProductEntity> fresh) {

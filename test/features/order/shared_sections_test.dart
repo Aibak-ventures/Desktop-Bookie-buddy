@@ -32,6 +32,16 @@ List<OrderField> _fields(List<OrderFieldError> errors) =>
 
 void main() {
   group('OrderProductCartController', () {
+    test('running kilometers are kept per line', () {
+      final cart = OrderProductCartController(type: OrderType.booking)
+        ..add(_product(), _variant(id: 10))
+        ..add(_product(), _variant(id: 11));
+      cart.setRunningKilometers(cart.products.first, ' 1200 ');
+      expect(cart.products.map((p) => p.runningKilometers), ['1200', null]);
+      cart.setRunningKilometers(cart.products.first, '');
+      expect(cart.products.first.runningKilometers, '', reason: 'clears it');
+    });
+
     test('booking uses rental price; sales uses sale price', () {
       final booking = OrderProductCartController(type: OrderType.booking)
         ..add(_product(), _variant());
