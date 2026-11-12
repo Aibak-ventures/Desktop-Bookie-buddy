@@ -8,6 +8,7 @@ import 'package:bookie_buddy_shared/core/features/booking/domain/entities/bookin
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_payment_history_entity/booking_payment_history_entity.dart';
 import 'package:bookie_buddy_web/core/common/models/custom_response_model/custom_response_model.dart';
 import 'package:bookie_buddy_web/core/constants/enums/booking_list_filter_enum.dart';
+import 'package:bookie_buddy_web/features/booking/domain/entities/booking_create_entity/booking_create_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_entity/booking_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_report_request_entity/booking_report_request_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_request_entity/booking_request_entity.dart';
@@ -20,10 +21,12 @@ import 'package:bookie_buddy_web/features/sales/domain/entities/sales_request_en
 abstract interface class IBookingRepository {
   Future<BookingDetailsEntity> getBooking(int bookingId);
 
-  Future<int> addBooking(
+  Future<int?> addBooking(
     BookingRequestEntity bookingData, {
     List<DocumentFileEntity>? documents,
   });
+
+  Future<int?> createBooking(BookingCreateEntity booking);
 
   Future<int> createSale(SalesRequestEntity saleData);
 

@@ -17,7 +17,7 @@ _BookingUpdateRequestModel _$BookingUpdateRequestModelFromJson(
   coolingPeriodType: json['cooling_period_type'] as String?,
   client: json['client'] == null
       ? null
-      : BookingClientUpdateModel.fromJson(
+      : BookingClientRequestModel.fromJson(
           json['client'] as Map<String, dynamic>,
         ),
   clientAddress: json['client_address'] as String?,
@@ -29,11 +29,13 @@ _BookingUpdateRequestModel _$BookingUpdateRequestModelFromJson(
   securityAccountId: (json['security_account_id'] as num?)?.toInt(),
   variants: (json['variants'] as List<dynamic>?)
       ?.map(
-        (e) => BookingVariantUpdateModel.fromJson(e as Map<String, dynamic>),
+        (e) => BookingVariantRequestModel.fromJson(e as Map<String, dynamic>),
       )
       .toList(),
   additionalCharges: (json['additional_charges'] as List<dynamic>?)
-      ?.map((e) => BookingChargeUpdateModel.fromJson(e as Map<String, dynamic>))
+      ?.map(
+        (e) => AdditionalChargeRequestModel.fromJson(e as Map<String, dynamic>),
+      )
       .toList(),
   purchaseMode: json['purchase_mode'] as String?,
   deliveryStatus: json['delivery_status'] as String?,
@@ -66,56 +68,4 @@ Map<String, dynamic> _$BookingUpdateRequestModelToJson(
   'delivery_status': ?instance.deliveryStatus,
   'description': ?instance.description,
   'send_invoice': ?instance.sendInvoice,
-};
-
-_BookingClientUpdateModel _$BookingClientUpdateModelFromJson(
-  Map<String, dynamic> json,
-) => _BookingClientUpdateModel(
-  id: (json['id'] as num?)?.toInt(),
-  name: json['client_name'] as String?,
-  phone1E164: json['phone_1_e164'] as String?,
-  phone2E164: json['phone_2_e164'] as String?,
-);
-
-Map<String, dynamic> _$BookingClientUpdateModelToJson(
-  _BookingClientUpdateModel instance,
-) => <String, dynamic>{
-  'id': ?instance.id,
-  'client_name': ?instance.name,
-  'phone_1_e164': ?instance.phone1E164,
-  'phone_2_e164': ?instance.phone2E164,
-};
-
-_BookingVariantUpdateModel _$BookingVariantUpdateModelFromJson(
-  Map<String, dynamic> json,
-) => _BookingVariantUpdateModel(
-  id: (json['id'] as num).toInt(),
-  quantity: (json['quantity'] as num).toInt(),
-  amount: (json['amount'] as num).toInt(),
-  measurements: json['measurements'] as Map<String, dynamic>?,
-);
-
-Map<String, dynamic> _$BookingVariantUpdateModelToJson(
-  _BookingVariantUpdateModel instance,
-) => <String, dynamic>{
-  'id': instance.id,
-  'quantity': instance.quantity,
-  'amount': instance.amount,
-  'measurements': ?instance.measurements,
-};
-
-_BookingChargeUpdateModel _$BookingChargeUpdateModelFromJson(
-  Map<String, dynamic> json,
-) => _BookingChargeUpdateModel(
-  id: (json['id'] as num?)?.toInt(),
-  name: json['name'] as String?,
-  amount: (json['amount'] as num?)?.toInt(),
-);
-
-Map<String, dynamic> _$BookingChargeUpdateModelToJson(
-  _BookingChargeUpdateModel instance,
-) => <String, dynamic>{
-  'id': ?instance.id,
-  'name': ?instance.name,
-  'amount': ?instance.amount,
 };

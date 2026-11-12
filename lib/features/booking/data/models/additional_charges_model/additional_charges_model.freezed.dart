@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AdditionalChargesModel {
 
-@JsonKey(includeIfNull: false) int? get id; String? get name;@JsonKey(fromJson: _amountFromJson) int? get amount;
+@JsonKey(name: 'id', includeIfNull: false) int? get id;@JsonKey(name: 'name') String? get name;@JsonKey(name: 'amount', fromJson: StringNumberX.toIntFromString) int? get amount;
 /// Create a copy of AdditionalChargesModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -54,7 +54,7 @@ abstract mixin class $AdditionalChargesModelCopyWith<$Res>  {
   factory $AdditionalChargesModelCopyWith(AdditionalChargesModel value, $Res Function(AdditionalChargesModel) _then) = _$AdditionalChargesModelCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(includeIfNull: false) int? id, String? name,@JsonKey(fromJson: _amountFromJson) int? amount
+@JsonKey(name: 'id', includeIfNull: false) int? id,@JsonKey(name: 'name') String? name,@JsonKey(name: 'amount', fromJson: StringNumberX.toIntFromString) int? amount
 });
 
 
@@ -161,7 +161,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(includeIfNull: false)  int? id,  String? name, @JsonKey(fromJson: _amountFromJson)  int? amount)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'id', includeIfNull: false)  int? id, @JsonKey(name: 'name')  String? name, @JsonKey(name: 'amount', fromJson: StringNumberX.toIntFromString)  int? amount)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AdditionalChargesModel() when $default != null:
 return $default(_that.id,_that.name,_that.amount);case _:
@@ -182,7 +182,7 @@ return $default(_that.id,_that.name,_that.amount);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(includeIfNull: false)  int? id,  String? name, @JsonKey(fromJson: _amountFromJson)  int? amount)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'id', includeIfNull: false)  int? id, @JsonKey(name: 'name')  String? name, @JsonKey(name: 'amount', fromJson: StringNumberX.toIntFromString)  int? amount)  $default,) {final _that = this;
 switch (_that) {
 case _AdditionalChargesModel():
 return $default(_that.id,_that.name,_that.amount);case _:
@@ -202,7 +202,7 @@ return $default(_that.id,_that.name,_that.amount);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(includeIfNull: false)  int? id,  String? name, @JsonKey(fromJson: _amountFromJson)  int? amount)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'id', includeIfNull: false)  int? id, @JsonKey(name: 'name')  String? name, @JsonKey(name: 'amount', fromJson: StringNumberX.toIntFromString)  int? amount)?  $default,) {final _that = this;
 switch (_that) {
 case _AdditionalChargesModel() when $default != null:
 return $default(_that.id,_that.name,_that.amount);case _:
@@ -217,12 +217,12 @@ return $default(_that.id,_that.name,_that.amount);case _:
 @JsonSerializable()
 
 class _AdditionalChargesModel implements AdditionalChargesModel {
-  const _AdditionalChargesModel({@JsonKey(includeIfNull: false) this.id, this.name, @JsonKey(fromJson: _amountFromJson) this.amount});
+  const _AdditionalChargesModel({@JsonKey(name: 'id', includeIfNull: false) this.id, @JsonKey(name: 'name') this.name, @JsonKey(name: 'amount', fromJson: StringNumberX.toIntFromString) this.amount});
   factory _AdditionalChargesModel.fromJson(Map<String, dynamic> json) => _$AdditionalChargesModelFromJson(json);
 
-@override@JsonKey(includeIfNull: false) final  int? id;
-@override final  String? name;
-@override@JsonKey(fromJson: _amountFromJson) final  int? amount;
+@override@JsonKey(name: 'id', includeIfNull: false) final  int? id;
+@override@JsonKey(name: 'name') final  String? name;
+@override@JsonKey(name: 'amount', fromJson: StringNumberX.toIntFromString) final  int? amount;
 
 /// Create a copy of AdditionalChargesModel
 /// with the given fields replaced by the non-null parameter values.
@@ -259,7 +259,7 @@ abstract mixin class _$AdditionalChargesModelCopyWith<$Res> implements $Addition
   factory _$AdditionalChargesModelCopyWith(_AdditionalChargesModel value, $Res Function(_AdditionalChargesModel) _then) = __$AdditionalChargesModelCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(includeIfNull: false) int? id, String? name,@JsonKey(fromJson: _amountFromJson) int? amount
+@JsonKey(name: 'id', includeIfNull: false) int? id,@JsonKey(name: 'name') String? name,@JsonKey(name: 'amount', fromJson: StringNumberX.toIntFromString) int? amount
 });
 
 

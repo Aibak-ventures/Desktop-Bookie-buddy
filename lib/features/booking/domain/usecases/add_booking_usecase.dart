@@ -6,7 +6,7 @@ class AddBookingUseCase {
   final IBookingRepository _repository;
   AddBookingUseCase(this._repository);
 
-  Future<int> call(
+  Future<int?> call(
     BookingRequestEntity bookingData, {
     List<DocumentFileEntity>? documents,
   }) => _repository.addBooking(bookingData, documents: documents);

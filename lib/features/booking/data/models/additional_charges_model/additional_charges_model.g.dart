@@ -11,7 +11,7 @@ _AdditionalChargesModel _$AdditionalChargesModelFromJson(
 ) => _AdditionalChargesModel(
   id: (json['id'] as num?)?.toInt(),
   name: json['name'] as String?,
-  amount: _amountFromJson(json['amount']),
+  amount: StringNumberX.toIntFromString(json['amount']),
 );
 
 Map<String, dynamic> _$AdditionalChargesModelToJson(

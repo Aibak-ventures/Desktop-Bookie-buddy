@@ -1,7 +1,6 @@
 import 'package:bookie_buddy_shared/core/core/common/utils/date_time_extensions.dart';
-import 'package:bookie_buddy_shared/core/core/constants/enums/cooling_period_mode_enum.dart';
-import 'package:bookie_buddy_shared/core/core/constants/measurement_constants.dart';
-import 'package:bookie_buddy_shared/core/features/booking/data/models/person_measurements_model/person_measurements_model.dart';
+import 'package:bookie_buddy_web/features/booking/data/models/additional_charge_request_model/additional_charge_request_model.dart';
+import 'package:bookie_buddy_web/features/booking/data/models/booking_request_parts_model/booking_request_parts_model.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_update_entity/booking_update_entity.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -25,7 +24,7 @@ abstract class BookingUpdateRequestModel with _$BookingUpdateRequestModel {
     @JsonKey(name: 'return_time') String? returnTime,
     @JsonKey(name: 'cooling_period_end') String? coolingPeriodEnd,
     @JsonKey(name: 'cooling_period_type') String? coolingPeriodType,
-    BookingClientUpdateModel? client,
+    @JsonKey(name: 'client') BookingClientRequestModel? client,
     @JsonKey(name: 'client_address') String? clientAddress,
     @JsonKey(name: 'staff_id') int? staffId,
     @JsonKey(name: 'security_amount') int? securityAmount,
@@ -33,18 +32,14 @@ abstract class BookingUpdateRequestModel with _$BookingUpdateRequestModel {
     @JsonKey(name: 'security_paid_at') String? securityPaidAt,
     @JsonKey(name: 'discount_amount') int? discountAmount,
     @JsonKey(name: 'security_account_id') int? securityAccountId,
-    List<BookingVariantUpdateModel>? variants,
+    @JsonKey(name: 'variants') List<BookingVariantRequestModel>? variants,
     @JsonKey(name: 'additional_charges')
-    List<BookingChargeUpdateModel>? additionalCharges,
+    List<AdditionalChargeRequestModel>? additionalCharges,
     @JsonKey(name: 'purchase_mode') String? purchaseMode,
     @JsonKey(name: 'delivery_status') String? deliveryStatus,
-    String? description,
+    @JsonKey(name: 'description') String? description,
     @JsonKey(name: 'send_invoice') bool? sendInvoice,
   }) = _BookingUpdateRequestModel;
-
-  /// The backend's date-time shape: `dd-MM-yyyyTHH:mm:ss`.
-  static String _dateTime(DateTime date, String time24) =>
-      '${date.format()}T$time24';
 
   factory BookingUpdateRequestModel.fromJson(Map<String, dynamic> json) =>
       _$BookingUpdateRequestModelFromJson(json);
@@ -52,42 +47,19 @@ abstract class BookingUpdateRequestModel with _$BookingUpdateRequestModel {
   factory BookingUpdateRequestModel.fromEntity(BookingUpdateEntity entity) {
     final schedule = entity.schedule;
     final amounts = entity.amounts;
-    final client = entity.client;
-    final coolingEnd = schedule?.coolingPeriodEndDate;
+    final coolingEnd = schedule?.coolingEndDateTime;
     return BookingUpdateRequestModel(
-      // No picked time → start of day.
-      pickupDate: schedule != null && schedule.includePickupDate
-          ? _dateTime(
-              schedule.pickupDate,
-              schedule.pickupTime?.hhmmss ?? '00:00:00',
-            )
-          : null,
-      // No picked time → end of day.
-      returnDate: schedule == null
-          ? null
-          : _dateTime(
-              schedule.returnDate,
-              schedule.returnTime?.hhmmss ?? '23:59:00',
-            ),
+      pickupDate: entity.includePickupDate ? schedule?.pickupDateTime : null,
+      returnDate: schedule?.returnDateTime,
       pickupTime: schedule?.pickupTime?.hhmm,
       returnTime: schedule?.returnTime?.hhmm,
-      coolingPeriodEnd: coolingEnd == null
-          ? null
-          : _dateTime(
-              coolingEnd,
-              schedule!.coolingPeriodMode.coolingBoundaryTime,
-            ),
+      coolingPeriodEnd: coolingEnd,
       coolingPeriodType: coolingEnd == null
           ? null
           : schedule!.coolingPeriodMode.value,
-      client: client == null
+      client: entity.client == null
           ? null
-          : BookingClientUpdateModel(
-              id: client.id,
-              name: client.name,
-              phone1E164: client.phone1,
-              phone2E164: client.phone2,
-            ),
+          : BookingClientRequestModel.fromEntity(entity.client!),
       clientAddress: entity.clientAddress,
       staffId: entity.staffId,
       securityAmount: amounts?.securityAmount,
@@ -99,72 +71,17 @@ abstract class BookingUpdateRequestModel with _$BookingUpdateRequestModel {
       discountAmount: amounts?.discountAmount,
       securityAccountId: entity.securityAccountId,
       variants: entity.variants
-          ?.map(
-            (v) => BookingVariantUpdateModel(
-              id: v.variantId,
-              quantity: v.quantity,
-              amount: v.lineAmount,
-              measurements: v.peopleMeasurements.toMeasurementsJson(
-                runningKilometers: v.runningKilometers,
-              ),
-            ),
-          )
+          ?.map(BookingVariantRequestModel.fromEntity)
           .toList(),
-      additionalCharges: entity.additionalCharges
-          ?.map(
-            (c) => BookingChargeUpdateModel(
-              id: c.id,
-              name: c.name,
-              amount: c.amount,
+      additionalCharges: entity.additionalCharges == null
+          ? null
+          : AdditionalChargeRequestModel.fromEntities(
+              entity.additionalCharges!,
             ),
-          )
-          .toList(),
       purchaseMode: entity.purchaseMode?.value,
       deliveryStatus: entity.deliveryStatus?.value,
       description: entity.description,
       sendInvoice: entity.sendInvoice ? true : null,
     );
   }
-}
-
-@freezed
-abstract class BookingClientUpdateModel with _$BookingClientUpdateModel {
-  @JsonSerializable(includeIfNull: false)
-  const factory BookingClientUpdateModel({
-    int? id,
-    @JsonKey(name: 'client_name') String? name,
-    @JsonKey(name: 'phone_1_e164') String? phone1E164,
-    @JsonKey(name: 'phone_2_e164') String? phone2E164,
-  }) = _BookingClientUpdateModel;
-
-  factory BookingClientUpdateModel.fromJson(Map<String, dynamic> json) =>
-      _$BookingClientUpdateModelFromJson(json);
-}
-
-@freezed
-abstract class BookingVariantUpdateModel with _$BookingVariantUpdateModel {
-  @JsonSerializable(includeIfNull: false)
-  const factory BookingVariantUpdateModel({
-    required int id,
-    required int quantity,
-    required int amount,
-    @JsonKey(name: MeasurementConstants.jsonKey)
-    Map<String, dynamic>? measurements,
-  }) = _BookingVariantUpdateModel;
-
-  factory BookingVariantUpdateModel.fromJson(Map<String, dynamic> json) =>
-      _$BookingVariantUpdateModelFromJson(json);
-}
-
-@freezed
-abstract class BookingChargeUpdateModel with _$BookingChargeUpdateModel {
-  @JsonSerializable(includeIfNull: false)
-  const factory BookingChargeUpdateModel({
-    int? id,
-    String? name,
-    int? amount,
-  }) = _BookingChargeUpdateModel;
-
-  factory BookingChargeUpdateModel.fromJson(Map<String, dynamic> json) =>
-      _$BookingChargeUpdateModelFromJson(json);
 }
