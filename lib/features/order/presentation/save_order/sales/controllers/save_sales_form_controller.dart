@@ -14,6 +14,7 @@ import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/co
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_client_section_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_product_cart_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_staff_section_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_tax_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/helpers/order_tax_rules.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_field_error.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_type.dart';
@@ -36,7 +37,7 @@ class SaveSalesFormController extends ChangeNotifier
   /// New sale. Tax comes from the shop's live tax config, when enabled.
   SaveSalesFormController.create({required UserShopEntity? shop})
     : existing = null,
-      _taxRules = OrderTaxRules.shop(shop),
+      tax = OrderTaxController(OrderTaxRules.shop(shop), isEdit: false),
       staff = OrderStaffSectionController() {
     _listenToTotals();
     captureInitialValues();
@@ -45,7 +46,10 @@ class SaveSalesFormController extends ChangeNotifier
   /// Edit [sale]. Tax comes from the sale's frozen applied-tax snapshot.
   SaveSalesFormController.edit(SaleDetailsEntity sale)
     : existing = sale,
-      _taxRules = OrderTaxRules.snapshot(sale.appliedTaxes),
+      tax = OrderTaxController(
+        OrderTaxRules.snapshot(sale.appliedTaxes),
+        isEdit: true,
+      ),
       // A sale saved without staff can still be saved without staff.
       staff = OrderStaffSectionController(isRequired: sale.staffId != null) {
     _listenToTotals();
@@ -54,7 +58,10 @@ class SaveSalesFormController extends ChangeNotifier
 
   /// The sale being edited, or `null` when creating.
   final SaleDetailsEntity? existing;
-  final OrderTaxRules _taxRules;
+
+  /// The shop's live tax (with the "apply tax" toggle) on create; the
+  /// sale's saved tax on edit.
+  final OrderTaxController tax;
 
   bool get isEdit => existing != null;
 
@@ -81,18 +88,11 @@ class SaveSalesFormController extends ChangeNotifier
   bool _decreaseStockForPastDate = false;
   bool get decreaseStockForPastDate => _decreaseStockForPastDate;
 
-  bool _isTaxApplied = true;
-  bool get isTaxApplied => _isTaxApplied;
-
-  /// The tax toggle exists only when creating, for shops with tax enabled.
-  bool get showTaxSwitch => !isEdit && _taxRules.canToggle;
-
   bool get isPastDate => _saleDate.isBefore(DateTime.now().dateOnly);
 
   int get discountAmount => discount.text.toIntOrDefault();
 
-  TaxSummaryEntity get taxSummary => _taxRules.summary(
-    enabled: !showTaxSwitch || _isTaxApplied,
+  TaxSummaryEntity get taxSummary => tax.summary(
     productTotal: cart.productTotal,
     discountAmount: discountAmount,
   );
@@ -119,11 +119,6 @@ class SaveSalesFormController extends ChangeNotifier
   void setDecreaseStockForPastDate(bool value) {
     _decreaseStockForPastDate = value;
     notifyListeners();
-  }
-
-  void setTaxApplied(bool value) {
-    _isTaxApplied = value;
-    _onTotalInputsChanged();
   }
 
   /// What the form currently describes. On edit, the create-only flags
@@ -153,7 +148,7 @@ class SaveSalesFormController extends ChangeNotifier
         ? null
         : _decreaseStockForPastDate || !isPastDate,
     sendPdfToWhatsApp: !isEdit && _sendInvoice,
-    isTaxApplied: showTaxSwitch ? _isTaxApplied : null,
+    isTaxApplied: tax.requestValue,
   );
 
   List<OrderFieldError> validate() {
@@ -216,12 +211,14 @@ class SaveSalesFormController extends ChangeNotifier
     payment.dispose();
     discount.dispose();
     description.dispose();
+    tax.dispose();
     super.dispose();
   }
 
   void _listenToTotals() {
     cart.addListener(_onTotalInputsChanged);
     discount.addListener(_onTotalInputsChanged);
+    tax.addListener(_onTotalInputsChanged);
     for (final notifier in [staff, payment]) {
       notifier.addListener(notifyListeners);
     }

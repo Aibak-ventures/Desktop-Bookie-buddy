@@ -7,6 +7,7 @@ import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/co
 import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/cubit/save_sales_form_cubit.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/widgets/save_sales_form.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/cubit/order_product_search_cubit.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/cubit/order_save_cubit.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_field_error.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_type.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_created_dialog.dart';
@@ -133,7 +134,7 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
 
   Future<void> _onSalesSaveState(
     BuildContext context,
-    SaveSalesFormState state,
+    OrderSaveState state,
   ) async {
     if (state.isSaving) {
       GlobalLoadingOverlay.show(context, text: 'Saving...');
@@ -153,7 +154,7 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
     final openedDetails = await OrderCreatedDialog.show(
       context,
       type: OrderType.sales,
-      id: state.mapOrNull(saved: (s) => s.saleId),
+      id: state.mapOrNull(saved: (s) => s.id),
     );
     if (!mounted) return;
     _reset();
@@ -212,7 +213,7 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
         ),
       );
     }
-    return BlocListener<SaveSalesFormCubit, SaveSalesFormState>(
+    return BlocListener<SaveSalesFormCubit, OrderSaveState>(
       // The save cubit is replaced after a create; listen to the current one.
       key: ObjectKey(_saveSales),
       listener: _onSalesSaveState,

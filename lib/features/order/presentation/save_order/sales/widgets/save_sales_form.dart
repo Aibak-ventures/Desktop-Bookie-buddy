@@ -142,11 +142,11 @@ class _DetailsPanel extends StatelessWidget {
                   onChanged: form.setDecreaseStockForPastDate,
                 ),
               ],
-              if (form.showTaxSwitch) ...[
+              if (form.tax.showSwitch) ...[
                 OrderFormWidgets.standardGap,
                 ApplyTaxSwitch(
-                  value: form.isTaxApplied,
-                  onChanged: form.setTaxApplied,
+                  value: form.tax.isApplied,
+                  onChanged: form.tax.setApplied,
                   itemName: 'sale',
                 ),
               ],

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/cubit/save_sales_form_cubit.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/cubit/order_save_cubit.dart';
 import 'package:bookie_buddy_web/features/sales/domain/entities/sales_request_entity/sales_request_entity.dart';
 import 'package:bookie_buddy_web/features/sales/domain/usecases/create_sale_usecase.dart';
 import 'package:bookie_buddy_web/features/sales/domain/usecases/update_sale_usecase.dart';
@@ -34,8 +35,8 @@ void main() {
     final states = expectLater(
       cubit.stream,
       emitsInOrder(const [
-        SaveSalesFormState.saving(),
-        SaveSalesFormState.saved(saleId: 55),
+        OrderSaveState.saving(),
+        OrderSaveState.saved(id: 55),
       ]),
     );
     await cubit.save(const SalesRequestEntity());
@@ -52,7 +53,7 @@ void main() {
       );
       await cubit.save(const SalesRequestEntity(id: 7));
       expect(update.calls, 1);
-      expect(cubit.state, const SaveSalesFormState.saved());
+      expect(cubit.state, const OrderSaveState.saved());
     },
   );
 
@@ -81,7 +82,7 @@ void main() {
     await cubit.save(const SalesRequestEntity());
     expect(
       cubit.state,
-      const SaveSalesFormState.failure(
+      const OrderSaveState.failure(
         'Not enough stock for "Shirt". Please remove it from the sale or reduce the quantity.',
       ),
     );
