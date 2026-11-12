@@ -2,12 +2,10 @@ import 'package:bookie_buddy_shared/core/core/common/entities/additional_charges
 import 'package:bookie_buddy_shared/core/core/constants/enums/booking_status_enums.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/payment_method_enums.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_other_details_entity/booking_other_details_entity.dart';
-import 'package:bookie_buddy_shared/core/features/booking/domain/entities/person_measurements_entity/person_measurements_entity.dart';
 import 'package:bookie_buddy_shared/core/features/client/domain/entities/client_request_entity/client_request_entity.dart';
-import 'package:bookie_buddy_web/core/common/entities/clock_time_entity/clock_time_entity.dart';
-import 'package:bookie_buddy_web/core/constants/enums/shop_based_enums.dart';
+import 'package:bookie_buddy_web/features/booking/domain/entities/booking_schedule_entity/booking_schedule_entity.dart';
+import 'package:bookie_buddy_web/features/booking/domain/entities/booking_variant_entity/booking_variant_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/document_file_entity/document_file_entity.dart';
-import 'package:bookie_buddy_web/utils/extensions/cooling_period_mode_extensions.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'booking_update_entity.freezed.dart';
@@ -20,7 +18,13 @@ part 'booking_update_entity.freezed.dart';
 @freezed
 abstract class BookingUpdateEntity with _$BookingUpdateEntity {
   const factory BookingUpdateEntity({
-    BookingScheduleUpdateEntity? schedule,
+    /// Dates, times and cooling period — always sent together.
+    BookingScheduleEntity? schedule,
+
+    /// `false` when only the cooling settings changed: the backend then gets
+    /// `return_date` (+ times + cooling) but not `pickup_date`.
+    @Default(true) bool includePickupDate,
+
     /// Sent as one object whenever any part of the client changed.
     ClientRequestEntity? client,
 
@@ -29,7 +33,7 @@ abstract class BookingUpdateEntity with _$BookingUpdateEntity {
     int? staffId,
     BookingAmountsUpdateEntity? amounts,
     int? securityAccountId,
-    List<BookingVariantUpdateEntity>? variants,
+    List<BookingVariantEntity>? variants,
     List<AdditionalChargesEntity>? additionalCharges,
     PurchaseMode? purchaseMode,
     DeliveryStatus? deliveryStatus,
@@ -44,36 +48,6 @@ abstract class BookingUpdateEntity with _$BookingUpdateEntity {
   }) = _BookingUpdateEntity;
 }
 
-/// Dates, times and cooling period — always sent together.
-@freezed
-abstract class BookingScheduleUpdateEntity with _$BookingScheduleUpdateEntity {
-  const BookingScheduleUpdateEntity._();
-
-  const factory BookingScheduleUpdateEntity({
-    required DateTime pickupDate,
-    required DateTime returnDate,
-    ClockTimeEntity? pickupTime,
-    ClockTimeEntity? returnTime,
-
-    /// `false` when only the cooling settings changed: the backend then gets
-    /// `return_date` (+ times + cooling) but not `pickup_date`.
-    @Default(true) bool includePickupDate,
-    required int coolingPeriodDays,
-    required CoolingPeriodMode coolingPeriodMode,
-  }) = _BookingScheduleUpdateEntity;
-
-  /// The cooling-period boundary day, or `null` when the cooling period is
-  /// disabled (negative days). 0 days is sent: the boundary is the
-  /// return/pickup day itself.
-  DateTime? get coolingPeriodEndDate => coolingPeriodDays < 0
-      ? null
-      : coolingPeriodMode.boundaryDate(
-          pickupDate: pickupDate,
-          returnDate: returnDate,
-          days: coolingPeriodDays,
-        );
-}
-
 /// Security deposit + discount — sent as one group.
 @freezed
 abstract class BookingAmountsUpdateEntity with _$BookingAmountsUpdateEntity {
@@ -85,18 +59,4 @@ abstract class BookingAmountsUpdateEntity with _$BookingAmountsUpdateEntity {
     /// Absolute amount — a percentage discount is resolved by the form.
     required int discountAmount,
   }) = _BookingAmountsUpdateEntity;
-}
-
-/// One product line of the booking.
-@freezed
-abstract class BookingVariantUpdateEntity with _$BookingVariantUpdateEntity {
-  const factory BookingVariantUpdateEntity({
-    required int variantId,
-    required int quantity,
-
-    /// Line total (unit price × quantity × day multiplier).
-    required int lineAmount,
-    @Default([]) List<PersonMeasurementsEntity> peopleMeasurements,
-    String? runningKilometers,
-  }) = _BookingVariantUpdateEntity;
 }

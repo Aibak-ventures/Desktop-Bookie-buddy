@@ -66,7 +66,7 @@ Rebuild create/edit for **Booking**, **Sales** and **Old Booking**. Keep the cur
 
 ## Checklist
 
-Tests under `test/features/order/` and `test/core/` run with `--platform chrome`.
+Tests under `test/features/order/`, `test/features/booking/`, `test/features/sales/` and `test/core/` run with `--platform chrome`.
 
 ### Phase 0 — Groundwork ✅
 
@@ -81,7 +81,7 @@ Tests under `test/features/order/` and `test/core/` run with `--platform chrome`
 - [x] `OrderFormSection`, `OrderFieldError`, `OrderType`, `OrderProductRules`
 - [x] Client, staff and product cart controllers + tests
 
-### Phase 3 — Sales (create + edit)
+### Phase 3 — Sales (create + edit) ✅
 
 - [x] Payment controllers, `OrderTaxRules`, `SaveSalesFormController`, `SaveSalesFormCubit` + tests
 - [x] `ISalesRepository.createSale` returns the new sale id
@@ -92,13 +92,14 @@ Tests under `test/features/order/` and `test/core/` run with `--platform chrome`
 - [x] Temporary sidebar entry "New Order (v2)" (`ShellTabId.newOrderV2`) to compare with the old screen
 - [x] Search filters (service, search by, price) via `OrderProductFilter`
 - [x] Temporary "Edit (v2)" button on sale details (opens `SaveOrderScreen(editSale:)` with `OrderEditAppBar`), to test edit side by side
-- [ ] Manual QA of sales create (New Order (v2)) and edit (Edit (v2)) against the old screens — entry points switch in Phase 6, once booking is in the same screen
+- [x] Manual QA of sales create (New Order (v2)) and edit (Edit (v2)) against the old screens — entry points switch in Phase 6, once booking is in the same screen
 
 ### Phase 4 — Booking (create + edit)
 
 - [ ] Sections: dates + cooling, advance (`SaveBookingAdvancePaymentController`), security deposit (port mobile's `SecurityAmountController`), other details, additional charges, documents
-- [ ] `BookingCreateEntity` + model + create method/use case
+- [x] `BookingCreateEntity` + `BookingCreateRequestModel` + `createBooking` / `CreateBookingUseCase`; parity test against the old create JSON. Schedule and variant are shared with update (`BookingScheduleEntity`, `BookingVariantEntity`, `booking_request_parts_model`). Create sends cooling only when days > 0 (update also sends 0) — as the old screens did
 - [ ] Form controller (edit diff → `BookingUpdateEntity`), cubit, form + diff-rule tests
+- [ ] QA: create with documents — `details` now goes as `details[key]` multipart fields (the old create sent the model's text); confirm the backend reads them
 - [ ] Switch entry points + QA
 
 ### Phase 5 — Old Booking (create only)
@@ -117,4 +118,5 @@ Tests under `test/features/order/` and `test/core/` run with `--platform chrome`
 - [ ] Resolve every `// TODO(order-refactor)`
 - [ ] Rename new files/classes where needed
 - [ ] Move to `bookie_buddy_shared`: discard mixins (add `changedOrNull` to mobile's copy), `ClockTimeEntity`, `CoolingPeriodDatesX`, `OrderSplitPaymentController`, `OrderTaxRules`
+- [ ] Shared package: split `AdditionalChargesEntity` (response) and a new `AdditionalChargeRequestEntity` (non-null name/amount); build `AdditionalChargeRequestModel` from it
 - [ ] Update `CLAUDE.md` (order feature, form/section/discard pattern; drop the stale "Known Violations" entry)

@@ -10,6 +10,7 @@ import 'package:bookie_buddy_web/core/constants/endpoints/api_endpoints.dart';
 import 'package:bookie_buddy_web/core/constants/endpoints/bookings_endpoints.dart';
 import 'package:bookie_buddy_web/core/constants/endpoints/sales_endpoints.dart';
 import 'package:bookie_buddy_web/core/constants/enums/booking_list_filter_enum.dart';
+import 'package:bookie_buddy_web/features/booking/data/models/booking_create_request_model/booking_create_request_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/booking_report_request_model/booking_report_request_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/booking_request_model/booking_request_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/document_file_model.dart';
@@ -41,9 +42,21 @@ class BookingRemoteDatasource {
   Future<CustomResponseModel> addBooking(
     BookingRequestModel bookingData, {
     List<DocumentFileModel>? documents,
+  }) => _postBooking(bookingData.toBookingJson(), documents: documents);
+
+  /// Creates a booking from the order form's request.
+  Future<CustomResponseModel> createBooking(
+    BookingCreateRequestModel booking, {
+    required List<DocumentFileModel> documents,
+  }) => _postBooking(booking.toJson(), documents: documents);
+
+  /// Posts a new booking: plain JSON, or multipart when [documents] are
+  /// attached.
+  Future<CustomResponseModel> _postBooking(
+    Map<String, dynamic> data, {
+    List<DocumentFileModel>? documents,
   }) async {
     try {
-      final data = bookingData.toBookingJson();
       final hasDocuments = documents != null && documents.isNotEmpty;
 
       log(data.toString());

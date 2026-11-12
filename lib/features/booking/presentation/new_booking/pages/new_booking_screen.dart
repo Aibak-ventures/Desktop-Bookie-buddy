@@ -1264,7 +1264,7 @@ class NewBookingScreenState extends State<NewBookingScreen> {
     }
   }
 
-  void _showBookingResult(int id, BookingType type) {
+  void _showBookingResult(int? id, BookingType type) {
     if (!mounted) return;
     _bookingSavedSuccessfully = true;
     if (type == BookingType.oldBooking) {
@@ -1272,7 +1272,7 @@ class NewBookingScreenState extends State<NewBookingScreen> {
       selectedStaffId = null;
       context.read<StaffSearchCubit>().clearSelectedStaff();
     }
-    if (id != 0) {
+    if (id != null && id > 0) {
       showBookingSuccessDialog(
         context: context,
         id: id,

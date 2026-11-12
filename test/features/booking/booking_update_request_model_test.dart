@@ -5,7 +5,9 @@ import 'package:bookie_buddy_shared/core/features/client/domain/entities/client_
 import 'package:bookie_buddy_web/core/common/entities/clock_time_entity/clock_time_entity.dart';
 import 'package:bookie_buddy_web/core/constants/enums/shop_based_enums.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/booking_update_request_model/booking_update_request_model.dart';
+import 'package:bookie_buddy_web/features/booking/domain/entities/booking_schedule_entity/booking_schedule_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_update_entity/booking_update_entity.dart';
+import 'package:bookie_buddy_web/features/booking/domain/entities/booking_variant_entity/booking_variant_entity.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Pins `BookingUpdateRequestModel.toJson` to the wire format the old
@@ -21,7 +23,7 @@ void main() {
     test('dates with times + cooling after', () {
       final out = json(
         BookingUpdateEntity(
-          schedule: BookingScheduleUpdateEntity(
+          schedule: BookingScheduleEntity(
             pickupDate: pickup,
             returnDate: ret,
             pickupTime: const ClockTimeEntity(hour: 10, minute: 30),
@@ -44,7 +46,7 @@ void main() {
     test('no times → start/end of day, no *_time keys', () {
       final out = json(
         BookingUpdateEntity(
-          schedule: BookingScheduleUpdateEntity(
+          schedule: BookingScheduleEntity(
             pickupDate: pickup,
             returnDate: ret,
             coolingPeriodDays: 1,
@@ -63,10 +65,10 @@ void main() {
     test('cooling-only change omits pickup_date', () {
       final out = json(
         BookingUpdateEntity(
-          schedule: BookingScheduleUpdateEntity(
+          includePickupDate: false,
+          schedule: BookingScheduleEntity(
             pickupDate: pickup,
             returnDate: ret,
-            includePickupDate: false,
             coolingPeriodDays: 0,
             coolingPeriodMode: CoolingPeriodMode.after,
           ),
@@ -80,7 +82,7 @@ void main() {
     test('negative cooling days → no cooling keys', () {
       final out = json(
         BookingUpdateEntity(
-          schedule: BookingScheduleUpdateEntity(
+          schedule: BookingScheduleEntity(
             pickupDate: pickup,
             returnDate: ret,
             coolingPeriodDays: -1,
@@ -153,7 +155,7 @@ void main() {
     final out = json(
       const BookingUpdateEntity(
         variants: [
-          BookingVariantUpdateEntity(variantId: 11, quantity: 2, lineAmount: 600),
+          BookingVariantEntity(variantId: 11, quantity: 2, lineAmount: 600),
         ],
         additionalCharges: [
           AdditionalChargesEntity(id: 4, name: 'Delivery', amount: 100),
