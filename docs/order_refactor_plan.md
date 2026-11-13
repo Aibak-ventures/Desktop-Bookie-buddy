@@ -106,15 +106,17 @@ Tests under `test/features/order/`, `test/features/booking/`, `test/features/sal
   - Changed from the old screens: a percentage discount is taken from the day-multiplied products + charges, as the summary showed (the old create request used unit prices); a discount above the total is now an error; a cleared note is sent as `''`; the stock-error message matches the repository's actual text
 - [ ] Booking form UI, in sub-steps:
   - [x] 4a — Booking-aware product search and availability: search the available products for the booking's dates (cooling-adjusted window, past dates clamped to today, this booking excluded on edit); after a date change, refresh the cart lines' stock and list the lines no longer available (`SaveBookingScheduleController.availabilityWindow`, `OrderProductSearchCubit.setWindow` / `availabilityOf`, `OrderProductCartController.applyAvailability`). The UI (calling these on date changes, the unavailable-products dialog) comes with 4b
-  - [ ] 4b — Left panel: dates section (pickup/return dates and times, cooling, booked date link) and the products table's Days column with the +/- extra days
+  - [x] 4b — Left panel: dates section (pickup/return dates and times, cooling, booked date link) and the products table's Days column with the +/- extra days (`SaveBookingLeftPanel`, `SaveBookingDatesSection`, `SaveBookingTimeField`, `SaveBookingUnavailableProductsDialog`; shared `OrderPickerField` under the date/time fields, `OrderRentalDays` for the table's Days column, implemented by the schedule). Shown on screen with 4f
     - Same triggers as the old screens (`BookingProductLoader`): every change to the pickup/return date or time, the cooling days or the cooling mode → `setWindow(schedule.availabilityWindow)` + cart re-check (`availabilityOf` → `applyAvailability`); on edit, also once when the screen opens
     - The unavailable-products dialog shows the real pickup/return dates, not the availability window
-    - The booked date link has a clear (✕) → `clearBookedDate()`
-    - Deliberate changes from the old screens: the cart re-check sends only the dates, the booking id and the cart's variant ids (the old one also sent the service filter, which could flag lines from other services as unavailable) and reads every page; text search on edit also excludes the booking itself (the old edit search did not send `booking_id`)
+    - The booked date link (create only) opens a picker; it has no clear — the ✕ is on the old-booking tab's "Booked date (optional)" field (Phase 5)
+    - Days column as in the old table: the rental days on every row, − / + on create only (− disabled at no extra days), the total multiplied by the line's days; ↑/↓ on the day controls change them
+    - Deliberate changes from the old screens: an empty time shows `--:--` on edit too (the old edit showed nothing); dates show in the app's UI format; the table reads the active row control from focus, so Tab works like the arrows; the cart re-check sends only the dates, the booking id and the cart's variant ids (the old one also sent the service filter, which could flag lines from other services as unavailable) and reads every page; text search on edit also excludes the booking itself (the old edit search did not send `booking_id`)
   - [ ] 4c — Right panel, step 1 "Client details": client name search, phones, place, WhatsApp, documents, staff, notes, summary preview, Continue
   - [ ] 4d — Right panel, step 2 "Payment": purchase type, locations / product count, advance, security, discount (amount / %), additional charges, tax switch, summary + Confirm
   - [ ] 4e — Customization view: people's measurements and per-line running km (`cart.setRunningKilometers`, replacing the old single field); fit measurements to quantity before saving (old `SelectedMeasurementsFit`)
   - [ ] 4f — Shell: booking tab on create, booking edit entry, save handling through the shared `OrderSaveState`
+    - Done early, to see the UI while building it: the Booking tab of New Order (v2) and a temporary "Edit (v2)" button on booking details open `SaveOrderScreen` with the booking form; the product search cubit is created per form (its type and the edited booking's id); the right panel is a placeholder until 4c/4d. Left: save handling
 - [ ] QA: create with documents — `details` now goes as `details[key]` multipart fields (the old create sent the model's text); confirm the backend reads them
 - [ ] Switch entry points + QA
 
@@ -122,6 +124,7 @@ Tests under `test/features/order/`, `test/features/booking/`, `test/features/sal
 
 - [ ] `OldBookingCreateEntity` + model + create method/use case
 - [ ] Form controller (`OrderTaxRules.none`), cubit, form + QA
+  - The "Booked date (optional)" field has a clear (✕) that empties it and lets it follow the pickup date again
 
 ### Phase 6 — Cleanup (after everything is verified)
 

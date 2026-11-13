@@ -1,8 +1,12 @@
+import 'package:bookie_buddy_shared/core/core/constants/enums/cooling_period_mode_enum.dart';
+import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_details_entity/booking_details_entity.dart';
 import 'package:bookie_buddy_shared/core/features/sales/domain/entities/sale_details_entity/sale_details_entity.dart';
 import 'package:bookie_buddy_web/core/common/widgets/global_loading_overlay.dart';
 import 'package:bookie_buddy_web/core/di/app_dependencies.dart';
 import 'package:bookie_buddy_web/core/ui/mixins/discard_on_pop_mixin.dart';
 import 'package:bookie_buddy_web/features/auth/presentation/bloc/user_cubit/user_cubit.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_form_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/widgets/save_booking_left_panel.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/controllers/save_sales_form_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/cubit/save_sales_form_cubit.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/widgets/save_sales_form.dart';
@@ -11,7 +15,9 @@ import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/c
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_field_error.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_type.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_created_dialog.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_details_side_panel.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_edit_app_bar.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_two_panel_layout.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_type_tabs.dart';
 import 'package:bookie_buddy_web/features/staff/presentation/bloc/staff_search_cubit/staff_search_cubit.dart';
 import 'package:bookie_buddy_web/utils/extensions/context_extensions.dart';
@@ -20,14 +26,22 @@ import 'package:material_ui/material_ui.dart';
 
 /// Create or edit an order.
 ///
-/// - Create (no [editSale]): type tabs on top; switching type resets the
-///   form (after the discard prompt if it has changes).
+/// - Create (no [editSale] / [editBooking]): type tabs on top; switching
+///   type resets the form (after the discard prompt if it has changes).
 /// - Edit: opens the record's form directly, without tabs.
 ///
 /// The screen owns the active form controller and its own staff/product
 /// search cubits, so it never shares a selection with another open screen.
 class SaveOrderScreen extends StatefulWidget {
-  const SaveOrderScreen({this.onClose, this.editSale, super.key});
+  const SaveOrderScreen({
+    this.onClose,
+    this.editSale,
+    this.editBooking,
+    super.key,
+  }) : assert(
+         editSale == null || editBooking == null,
+         'Edit one record at a time',
+       );
 
   /// How a create screen hosted by the app shell leaves (instead of a pop).
   final VoidCallback? onClose;
@@ -35,35 +49,49 @@ class SaveOrderScreen extends StatefulWidget {
   /// The sale to edit.
   final SaleDetailsEntity? editSale;
 
+  /// The booking to edit.
+  final BookingDetailsEntity? editBooking;
+
   @override
   State<SaveOrderScreen> createState() => SaveOrderScreenState();
 }
 
 class SaveOrderScreenState extends State<SaveOrderScreen>
     with DiscardOnPopMixin {
-  // Booking and old booking arrive in phases 4 and 5.
-  static const _readyTypes = {OrderType.sales};
+  // Old booking arrives in phase 5.
+  static const _readyTypes = {OrderType.sales, OrderType.booking};
 
-  late OrderType _type = OrderType.sales;
+  late OrderType _type = !_isEdit ? .booking : _typeFromEdit;
+
+  OrderType get _typeFromEdit => widget.editBooking != null ? .booking : .sales;
+
   late final _staffSearch = StaffSearchCubit(getStaffs: getIt.get());
-  final _productSearch = OrderProductSearchCubit(type: OrderType.sales);
+
+  /// Searches the products of the current type (a booking searches what's
+  /// free on its dates), so it's replaced with each new form: whoever
+  /// replaces a form closes the old one first.
+  late OrderProductSearchCubit _productSearch;
 
   SaveSalesFormController? _salesForm;
+  SaveBookingFormController? _bookingForm;
   SaveSalesFormCubit _saveSales = SaveSalesFormCubit();
   List<OrderFieldError> _errors = const [];
 
-  bool get _isEdit => widget.editSale != null;
+  bool get _isEdit => widget.editSale != null || widget.editBooking != null;
 
   @override
   void initState() {
     super.initState();
-    _staffSearch.getAllStaffs(widget.editSale?.staffId);
+    _staffSearch.getAllStaffs(
+      widget.editSale?.staffId ?? widget.editBooking?.staffId,
+    );
     _startForm();
   }
 
   @override
   void dispose() {
     _salesForm?.dispose();
+    _bookingForm?.dispose();
     _saveSales.close();
     _staffSearch.close();
     _productSearch.close();
@@ -71,7 +99,8 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
   }
 
   @override
-  bool get isDirty => _salesForm?.isDirty ?? false;
+  bool get isDirty =>
+      (_salesForm?.isDirty ?? false) || (_bookingForm?.isDirty ?? false);
 
   @override
   bool get isBusy => _saveSales.state.isSaving;
@@ -87,16 +116,37 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
   void _startForm() {
     _salesForm?.dispose();
     _salesForm = null;
+    _bookingForm?.dispose();
+    _bookingForm = null;
     _errors = const [];
     _staffSearch.clearSelectedStaff();
-    if (_type == OrderType.sales) {
-      final sale = widget.editSale;
-      _salesForm = sale != null
-          ? SaveSalesFormController.edit(sale)
-          : SaveSalesFormController.create(
-              shop: context.read<UserCubit>().state?.shopDetails,
-            );
+    final user = context.read<UserCubit>().state;
+    switch (_type) {
+      case OrderType.sales:
+        final sale = widget.editSale;
+        _salesForm = sale != null
+            ? SaveSalesFormController.edit(sale)
+            : SaveSalesFormController.create(shop: user?.shopDetails);
+      case OrderType.booking:
+        final booking = widget.editBooking;
+        _bookingForm = booking != null
+            ? SaveBookingFormController.edit(
+                booking,
+                fallbackCoolingMode:
+                    user?.shopSettings.coolingPeriodMode ??
+                    CoolingPeriodMode.after,
+              )
+            : SaveBookingFormController.create(
+                shop: user?.shopDetails,
+                settings: user?.shopSettings,
+              );
+      case OrderType.oldBooking:
+        break;
     }
+    _productSearch = OrderProductSearchCubit(
+      type: _type,
+      bookingId: widget.editBooking?.id,
+    );
   }
 
   /// Starts over after a successful create (the screen stays alive in the
@@ -104,6 +154,7 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
   void _reset() => setState(() {
     _saveSales.close();
     _saveSales = SaveSalesFormCubit();
+    _productSearch.close();
     _startForm();
   });
 
@@ -111,6 +162,7 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
     if (type == _type || !await confirmLeave()) return;
     setState(() {
       _type = type;
+      _productSearch.close();
       _startForm();
     });
   }
@@ -185,7 +237,10 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
       if (_isEdit)
         OrderEditAppBar(
           recordName: _type.recordName,
-          reference: widget.editSale!.invoiceId,
+          reference:
+              widget.editBooking?.invoiceId ??
+              widget.editSale?.invoiceId ??
+              'N/A',
           onBack: requestPop,
         )
       else
@@ -204,6 +259,7 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
   );
 
   Widget _body() {
+    if (_bookingForm case final bookingForm?) return _bookingBody(bookingForm);
     final salesForm = _salesForm;
     if (!_readyTypes.contains(_type) || salesForm == null) {
       return Center(
@@ -225,4 +281,17 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
       ),
     );
   }
+
+  // TODO(order-refactor): client details (4c), payment and saving (4d, 4f).
+  Widget _bookingBody(SaveBookingFormController form) => OrderTwoPanelLayout(
+    left: SaveBookingLeftPanel(key: ObjectKey(form), form: form),
+    right: OrderDetailsSidePanel(
+      children: [
+        Text(
+          'Client details and payment come in the next steps.',
+          style: TextStyle(color: Colors.grey.shade600),
+        ),
+      ],
+    ),
+  );
 }

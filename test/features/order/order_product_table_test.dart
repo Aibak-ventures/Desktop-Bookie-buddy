@@ -1,8 +1,10 @@
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_product_cart_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_rental_days.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_type.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_product_table.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_variant_entity/product_variant_entity.dart';
+import 'package:bookie_buddy_web/utils/extensions/number_extensions.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,13 +18,42 @@ const _product = ProductEntity(
 );
 const _variant = ProductVariantEntity(id: 10, attribute: 'M', stock: 9);
 
+/// 3 rental days plus [extra]; every line is multiplied by them.
+class _Days extends ChangeNotifier implements OrderRentalDays {
+  _Days({required this.canChangeExtraDays});
+
+  @override
+  final bool canChangeExtraDays;
+  int extra = 0;
+
+  @override
+  int get effectiveRentalDays => 3 + extra;
+  @override
+  int daysFor(_) => effectiveRentalDays;
+  @override
+  bool get canRemoveExtraDay => extra > 0;
+  @override
+  void addExtraDay() {
+    extra++;
+    notifyListeners();
+  }
+
+  @override
+  void removeExtraDay() {
+    extra--;
+    notifyListeners();
+  }
+}
+
 Future<OrderProductCartController> _pumpTable(
   WidgetTester tester, {
   required double width,
   ValueNotifier<int?>? quantityFocusRequest,
+  OrderRentalDays? days,
 }) async {
-  final cart = OrderProductCartController(type: OrderType.sales)
-    ..add(_product, _variant);
+  final cart = OrderProductCartController(
+    type: days == null ? OrderType.sales : OrderType.booking,
+  )..add(_product, _variant);
   addTearDown(cart.dispose);
   await tester.pumpWidget(
     MaterialApp(
@@ -33,6 +64,7 @@ Future<OrderProductCartController> _pumpTable(
             height: 400,
             child: OrderProductTable(
               cart: cart,
+              days: days,
               quantityFocusRequest: quantityFocusRequest,
             ),
           ),
@@ -54,6 +86,79 @@ void main() {
       expect(rowTotal, greaterThan(header));
     });
   }
+
+  group('Days column', () {
+    FocusNode node(WidgetTester tester, String label) => tester
+        .widget<Focus>(
+          find.byWidgetPredicate(
+            (w) => w is Focus && w.focusNode?.debugLabel == label,
+          ),
+        )
+        .focusNode!;
+
+    testWidgets('− / + change the extra days and the total follows', (
+      tester,
+    ) async {
+      final days = _Days(canChangeExtraDays: true);
+      addTearDown(days.dispose);
+      final cart = await _pumpTable(tester, width: 1200, days: days);
+      final lineTotal = cart.products.single.amount * 3;
+      expect(find.text('Days'), findsOneWidget);
+      expect(find.text('3'), findsOneWidget);
+      expect(find.text(lineTotal.toCurrency()), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.add).last);
+      await tester.pump();
+      expect(days.extra, 1);
+      expect(find.text('4'), findsOneWidget);
+      expect(
+        find.text((cart.products.single.amount * 4).toCurrency()),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byIcon(Icons.remove).last);
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.remove).last);
+      await tester.pump();
+      expect(days.extra, 0, reason: '− stops at the rental days');
+    });
+
+    testWidgets('keys: Enter and up/down on the day controls', (tester) async {
+      final days = _Days(canChangeExtraDays: true);
+      addTearDown(days.dispose);
+      await _pumpTable(tester, width: 1200, days: days);
+
+      node(tester, 'daysPlus focus node').requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.pump();
+      expect(days.extra, 2);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      expect(days.extra, 1);
+
+      // Right from the day controls goes on to the price (it opens for
+      // editing, so its pencil is gone).
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+      await tester.pump();
+      expect(find.byIcon(Icons.edit_outlined), findsNothing);
+    });
+
+    testWidgets('edit shows the days only', (tester) async {
+      final days = _Days(canChangeExtraDays: false);
+      addTearDown(days.dispose);
+      await _pumpTable(tester, width: 1200, days: days);
+      expect(find.text('3'), findsOneWidget);
+      expect(find.byIcon(Icons.add), findsOneWidget, reason: 'quantity +');
+    });
+
+    testWidgets('sales has no Days column', (tester) async {
+      await _pumpTable(tester, width: 1200);
+      expect(find.text('Days'), findsNothing);
+    });
+  });
 
   testWidgets('+ adds one to the quantity', (tester) async {
     final cart = await _pumpTable(tester, width: 1200);

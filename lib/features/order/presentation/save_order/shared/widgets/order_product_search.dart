@@ -22,6 +22,7 @@ class OrderProductSearch extends StatefulWidget {
   const OrderProductSearch({
     required this.isSales,
     required this.onAdd,
+    this.focusNode,
     super.key,
   });
 
@@ -29,6 +30,9 @@ class OrderProductSearch extends StatefulWidget {
   final bool isSales;
   final String? Function(ProductEntity product, ProductVariantEntity variant)
   onAdd;
+
+  /// The search field's focus.
+  final FocusNode? focusNode;
 
   @override
   State<OrderProductSearch> createState() => _OrderProductSearchState();
@@ -171,6 +175,7 @@ class _OrderProductSearchState extends State<OrderProductSearch> {
           ),
           child: ProductListSearchBarWidget(
             controller: _query,
+            focusNode: widget.focusNode,
             layerLink: _layerLink,
             onFilterTap: _openFilter,
             onTap: _open,
