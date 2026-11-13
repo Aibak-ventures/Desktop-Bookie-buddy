@@ -1,8 +1,6 @@
 import 'package:bookie_buddy_web/core/common/widgets/apply_tax_switch.dart';
 import 'package:bookie_buddy_web/core/common/widgets/custom_phone_number_field.dart';
-import 'package:bookie_buddy_web/core/constants/enums/app_premium_features_enum.dart';
 import 'package:bookie_buddy_web/core/theme/app_field_theme.dart';
-import 'package:bookie_buddy_web/features/auth/presentation/bloc/user_cubit/user_cubit.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/controllers/save_sales_form_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/widgets/save_sales_payment_fields.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/widgets/save_sales_summary.dart';
@@ -14,7 +12,6 @@ import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/w
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_staff_field.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_text_field.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_two_panel_layout.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The sales form: products on the left, sale details on the right.
@@ -53,10 +50,6 @@ class _DetailsPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    //TODO: use a feature gate to handle the feature related hiding and showing for this whatsapp message feature
-    final canSendWhatsApp = context.read<UserCubit>().hasFeature(
-      AppPremiumFeatures.whatsappMessage,
-    );
     // Only the widgets that read form values listen to the form, so typing
     // in a field doesn't rebuild the whole panel.
     return OrderDetailsSidePanel(
@@ -125,14 +118,11 @@ class _DetailsPanel extends StatelessWidget {
           builder: (_, _) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (!form.isEdit && canSendWhatsApp) ...[
-                OrderFormWidgets.standardGap,
-                OrderFormWidgets.checkRow(
-                  label: 'Send invoice to WhatsApp',
+              if (!form.isEdit)
+                OrderFormWidgets.sendInvoiceOption(
                   value: form.sendInvoice,
                   onChanged: form.setSendInvoice,
                 ),
-              ],
               if (!form.isEdit && form.isPastDate) ...[
                 OrderFormWidgets.standardGap,
                 OrderFormWidgets.checkRow(

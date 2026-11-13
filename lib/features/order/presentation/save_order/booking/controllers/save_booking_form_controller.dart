@@ -159,6 +159,16 @@ class SaveBookingFormController extends ChangeNotifier
     return total > 0 ? total : 0;
   }
 
+  /// Paid so far: the advance being taken (create) or what the booking
+  /// already received (edit).
+  int get paidAmount => existing?.paidAmount ?? advance.total;
+
+  /// [payableTotal] − [paidAmount], never below zero.
+  int get balance {
+    final left = payableTotal - paidAmount;
+    return left > 0 ? left : 0;
+  }
+
   // ── Changes ────────────────────────────────────────────────────────────
 
   /// Switches between an amount and a percentage, converting what was
@@ -222,6 +232,14 @@ class SaveBookingFormController extends ChangeNotifier
     sendInvoice: _sendInvoice,
     isTaxApplied: tax.requestValue,
   );
+
+  /// The first step ("Client details"): products, client and staff — what
+  /// the old screens checked before moving on to payment.
+  List<OrderFieldError> validateClientStep() => [
+    ...cart.validate(),
+    ...client.validate(),
+    ...staff.validate(),
+  ];
 
   List<OrderFieldError> validate() {
     final booking = existing;

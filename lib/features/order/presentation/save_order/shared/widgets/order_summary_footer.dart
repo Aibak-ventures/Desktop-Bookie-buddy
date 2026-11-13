@@ -53,6 +53,13 @@ class OrderSummaryFooter extends StatelessWidget {
         color: const Color(0xFFD30000),
       );
 
+  /// A green row for what is already paid.
+  static SummaryField paid(int amount, {String label = 'Paid'}) => SummaryField(
+    label: label,
+    value: amount.toCurrency(),
+    color: const Color(0xFF1AB000),
+  );
+
   /// The bold last row of the breakdown.
   static SummaryField totalRow(int amount, {String label = 'Total'}) =>
       SummaryField(
