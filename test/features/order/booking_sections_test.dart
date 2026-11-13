@@ -197,6 +197,77 @@ void main() {
       expect(schedule.returnBounds.first, _day(4));
     });
 
+    test('availability window: cooling widens it, past days are today', () {
+      final schedule = create()
+        ..setPickupDate(_day(3))
+        ..setReturnDate(_day(5))
+        ..setPickupTime(const ClockTimeEntity(hour: 10, minute: 0))
+        ..setReturnTime(const ClockTimeEntity(hour: 18, minute: 0));
+      // "before" 2 days: the start moves 2 days earlier and loses its time.
+      var window = schedule.availabilityWindow;
+      expect(window.pickupDate, _day(1));
+      expect(window.pickupTime, isNull);
+      expect(window.returnDate, _day(5));
+      expect(window.returnTime, const ClockTimeEntity(hour: 18, minute: 0));
+
+      schedule.toggleCoolingMode(); // after
+      window = schedule.availabilityWindow;
+      expect(window.pickupDate, _day(3));
+      expect(window.pickupTime, const ClockTimeEntity(hour: 10, minute: 0));
+      expect(window.returnDate, _day(7));
+      expect(window.returnTime, isNull);
+
+      schedule
+        ..setCoolingDays(0)
+        ..setPickupDate(_day(-3))
+        ..setReturnDate(_day(-1));
+      window = schedule.availabilityWindow;
+      expect(window.pickupDate, _today);
+      expect(window.pickupTime, isNull);
+      expect(window.returnDate, _today);
+    });
+
+    test('availability window: a moved start keeps no time, even if it '
+        'lands back on the pickup day', () {
+      // Picked up today with 1 "before" cooling day: the start moves to
+      // yesterday, then back to today — it still moved, so no time.
+      final schedule = SaveBookingScheduleController.edit(
+        _booking(
+          pickup: _today,
+          returnDate: _day(2),
+          pickupTime: '10:00:00',
+          coolingEnd: _day(-1),
+          coolingType: CoolingPeriodMode.before,
+        ),
+        fallbackCoolingMode: CoolingPeriodMode.after,
+      );
+      var window = schedule.availabilityWindow;
+      expect(window.pickupDate, _today);
+      expect(window.pickupTime, isNull);
+
+      schedule.setCoolingDays(0);
+      window = schedule.availabilityWindow;
+      expect(window.pickupDate, _today);
+      expect(window.pickupTime, const ClockTimeEntity(hour: 10, minute: 0));
+    });
+
+    test('booked date follows a past pickup until picked; clearing it '
+        'follows again', () {
+      final schedule = create()..setPickupDate(_day(-5));
+      expect(schedule.bookedDateToSend, _day(-5));
+
+      schedule
+        ..setBookedDate(_day(-7))
+        ..setPickupDate(_day(-3));
+      expect(schedule.bookedDateToSend, _day(-7));
+
+      schedule.clearBookedDate();
+      expect(schedule.bookedDate, _today);
+      expect(schedule.bookedDateToSend, isNull);
+      schedule.setPickupDate(_day(-2));
+      expect(schedule.bookedDateToSend, _day(-2));
+    });
+
     test('edit restores dates, times and cooling days', () {
       final schedule = SaveBookingScheduleController.edit(
         _booking(

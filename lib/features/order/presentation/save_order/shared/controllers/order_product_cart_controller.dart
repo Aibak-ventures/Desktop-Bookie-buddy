@@ -157,6 +157,20 @@ class OrderProductCartController extends ChangeNotifier
     ]);
   }
 
+  /// Applies an availability check ([fresh], see [syncStock]) and returns
+  /// the lines it found unavailable: no stock left, or not returned at all.
+  List<ProductSelectedEntity> applyAvailability(List<ProductEntity> fresh) {
+    final stock = {
+      for (final product in fresh)
+        for (final v in product.variants) v.id: v.remainingStock ?? v.stock,
+    };
+    syncStock(fresh);
+    return [
+      for (final line in _products)
+        if ((stock[OrderProductRules.keyOf(line)] ?? 0) <= 0) line,
+    ];
+  }
+
   @override
   List<OrderFieldError> validate() => [
     if (_products.isEmpty)

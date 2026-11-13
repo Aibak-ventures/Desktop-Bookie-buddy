@@ -32,6 +32,25 @@ List<OrderField> _fields(List<OrderFieldError> errors) =>
 
 void main() {
   group('OrderProductCartController', () {
+    test('availability updates stock and lists unavailable lines', () {
+      final cart = OrderProductCartController(type: OrderType.booking)
+        ..add(_product(), _variant(id: 10))
+        ..add(_product(), _variant(id: 11))
+        ..add(_product(), _variant(id: 12));
+      final unavailable = cart.applyAvailability([
+        ProductEntity(
+          id: 1,
+          name: 'Shirt',
+          description: null,
+          price: 100,
+          salePrice: null,
+          variants: [_variant(id: 10, stock: 5), _variant(id: 11, stock: 0)],
+        ),
+      ]);
+      expect(cart.products.first.variant.stock, 5);
+      expect(unavailable.map((l) => l.variant.variantId), [11, 12]);
+    });
+
     test('running kilometers are kept per line', () {
       final cart = OrderProductCartController(type: OrderType.booking)
         ..add(_product(), _variant(id: 10))
