@@ -10,7 +10,6 @@ import 'package:bookie_buddy_shared/core/features/booking/domain/entities/bookin
 import 'package:bookie_buddy_shared/core/features/product/domain/entities/product_info_entity/product_info_entity.dart';
 import 'package:bookie_buddy_shared/core/utils/extensions/string_extensions.dart';
 import 'package:bookie_buddy_web/core/common/entities/shop_settings_entity/shop_settings_entity.dart';
-import 'package:bookie_buddy_web/core/ui/mixins/dirty_snapshot_mixin.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_create_entity/booking_create_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_payment_request_entity/booking_payment_request_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_update_entity/booking_update_entity.dart';
@@ -24,6 +23,7 @@ import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/models/save_booking_date_bounds.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/models/save_booking_form_values.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_client_section_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_form_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_product_cart_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_staff_section_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_tax_controller.dart';
@@ -43,8 +43,8 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Notifies listeners whenever anything the UI shows (totals, toggles,
 /// section state) may have changed.
-class SaveBookingFormController extends ChangeNotifier
-    with DirtySnapshotMixin<SaveBookingFormValues> {
+class SaveBookingFormController
+    extends OrderFormController<SaveBookingFormValues> {
   /// New booking: the shop's cooling period ([settings]) and live tax
   /// config ([shop]).
   SaveBookingFormController.create({
@@ -90,12 +90,17 @@ class SaveBookingFormController extends ChangeNotifier
 
   /// The shop's live tax (with the "apply tax" toggle) on create; the
   /// booking's saved tax on edit.
+  @override
   final OrderTaxController tax;
 
+  @override
   bool get isEdit => existing != null;
 
+  @override
   final client = OrderClientSectionController();
+  @override
   final OrderStaffSectionController staff;
+  @override
   final cart = OrderProductCartController(type: OrderType.booking);
   final SaveBookingScheduleController schedule;
   late final advance = SaveBookingAdvancePaymentController(
@@ -111,7 +116,9 @@ class SaveBookingFormController extends ChangeNotifier
   );
   final charges = SaveBookingChargesController();
   final documents = SaveBookingDocumentsController();
+  @override
   final discount = TextEditingController();
+  @override
   final description = TextEditingController();
 
   bool _isDiscountPercentage = false;
@@ -124,6 +131,7 @@ class SaveBookingFormController extends ChangeNotifier
   DeliveryStatus get deliveryStatus => _deliveryStatus;
 
   bool _sendInvoice = false;
+  @override
   bool get sendInvoice => _sendInvoice;
 
   // ── Totals ─────────────────────────────────────────────────────────────
@@ -140,11 +148,13 @@ class SaveBookingFormController extends ChangeNotifier
 
   /// The discount as an amount (a percentage resolved against
   /// [discountBase]).
+  @override
   int get discountAmount {
     final input = discount.text.toIntOrDefault();
     return _isDiscountPercentage ? (discountBase * input / 100).round() : input;
   }
 
+  @override
   TaxSummaryEntity get taxSummary => tax.summary(
     productTotal: productTotal,
     additionalCharges: charges.total,
@@ -152,6 +162,7 @@ class SaveBookingFormController extends ChangeNotifier
   );
 
   /// Products + charges − discount + exclusive tax, never below zero.
+  @override
   int get payableTotal {
     final total =
         (discountBase - discountAmount) +
@@ -196,6 +207,7 @@ class SaveBookingFormController extends ChangeNotifier
     notifyListeners();
   }
 
+  @override
   void setSendInvoice(bool value) {
     _sendInvoice = value;
     notifyListeners();
@@ -241,6 +253,7 @@ class SaveBookingFormController extends ChangeNotifier
     ...staff.validate(),
   ];
 
+  @override
   List<OrderFieldError> validate() {
     final booking = existing;
     return [
@@ -357,18 +370,12 @@ class SaveBookingFormController extends ChangeNotifier
 
   @override
   void dispose() {
-    client.dispose();
-    staff.dispose();
-    cart.dispose();
     schedule.dispose();
     advance.dispose();
     security.dispose();
     otherDetails.dispose();
     charges.dispose();
     documents.dispose();
-    discount.dispose();
-    description.dispose();
-    tax.dispose();
     super.dispose();
   }
 

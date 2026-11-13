@@ -40,6 +40,11 @@ Rebuild create/edit for **Booking**, **Sales** and **Old Booking**. Keep the cur
 | `OrderSaveCubit` + `OrderSaveState` (saving / saved(id) / failure, saves once) → `SaveSalesFormCubit`, `SaveBookingFormCubit` | `shared/cubit` | all forms, shell |
 | `OrderProductRules`, `OrderType` | `shared/` | product cart |
 | `DirtySnapshotMixin` (+ `changedOrNull`), `DiscardOnPopMixin` | `core/ui/mixins` | all forms, shell |
+| `OrderFormController<V>` (base of every form: shared sections, totals, `validate`, `DirtySnapshotMixin`, disposes the shared sections) → `SaveSalesFormController`, `SaveBookingFormController` | `shared/controllers` | all forms, shell (one `_form` + one `_save` cubit per form) |
+| `OrderPickerField` (→ `OrderDatePickerField`, `SaveBookingTimeField`), `OrderOnEnter` | `shared/widgets` | date/time fields, products table, cooling field |
+| `OrderClientNameField` (client search, screen-scoped `ClientCubit`), `OrderStaffField` | `shared/widgets` | booking (sales has no name) |
+| `OrderSummaryFooter` (`row` / `discount` / `paid` / `totalRow`), `OrderFormWidgets.sendInvoiceOption` | `shared/widgets` | sales, booking |
+| `OrderRentalDays` (the products table's Days column) ← `SaveBookingScheduleController` | `shared/models` | booking |
 | `ClockTimeEntity`, `CoolingPeriodDatesX`, `ProductSelectedListX.totalAmount` | `core/common/entities`, `utils/extensions`, product entity | booking, cart |
 
 ## Sales edit payload
@@ -118,7 +123,13 @@ Tests under `test/features/order/`, `test/features/booking/`, `test/features/sal
   - [ ] 4d — Right panel, step 2 "Payment": purchase type, locations / product count, advance, security, discount (amount / %), additional charges, tax switch, summary + Confirm
   - [ ] 4e — Customization view: people's measurements and per-line running km (`cart.setRunningKilometers`, replacing the old single field); fit measurements to quantity before saving (old `SelectedMeasurementsFit`)
   - [ ] 4f — Shell: booking tab on create, booking edit entry, save handling through the shared `OrderSaveState`
-    - Done early, to see the UI while building it: the Booking tab of New Order (v2) and a temporary "Edit (v2)" button on booking details open `SaveOrderScreen` with the booking form; the product search cubit is created per form (its type and the edited booking's id); the right panel is a placeholder until 4c/4d. Left: save handling
+    - [x] Done early, to see the UI while building it: the Booking tab of New Order (v2) and a temporary "Edit (v2)" button on booking details open `SaveOrderScreen` with the booking form; the product search cubit is created per form (its type and the edited booking's id)
+    - [x] The screen holds one `OrderFormController? _form` and one `OrderSaveCubit? _save`, made and closed together in `_startForm` (sales → `SaveSalesFormCubit`, booking → `SaveBookingFormCubit`); `_body()` matches the pair, so each body gets its typed form and cubit
+    - [ ] Booking Confirm: `validate()` → `buildCreate()` / `buildUpdate()` ("Nothing to change" when `null`) → `create` / `update`; generalize `_onSalesSaveState` to any `OrderSaveState` (loading overlay, failure snackbar, "updated" + close on edit, `OrderCreatedDialog` + reset on create)
+- [ ] Open items found while building the UI:
+  - [ ] Returned (read-only) rows in the products table on edit (TODO in `order_product_table.dart`; the old table showed a ✓ and blocked changes)
+  - [ ] Enter-key chain through the client step's fields to Continue (the old create screen had one; Tab works now) — with 4d, which needs the same for the payment fields
+  - [ ] Days column on lines not charged by day (anything but vehicle, equipment, gadget, costume): kept as the old table (the booking's days, total not multiplied) — decide whether to show 1 / greyed out instead
 - [ ] QA: create with documents — `details` now goes as `details[key]` multipart fields (the old create sent the model's text); confirm the backend reads them
 - [ ] Switch entry points + QA
 
