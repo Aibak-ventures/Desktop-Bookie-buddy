@@ -9,9 +9,9 @@ import 'package:bookie_buddy_shared/core/features/sales/domain/entities/sale_det
 import 'package:bookie_buddy_shared/core/features/sales/domain/entities/sale_payment_entity/sale_payment_entity.dart';
 import 'package:bookie_buddy_shared/core/features/sales/domain/entities/sales_payment_request_entity/sales_payment_request_entity.dart';
 import 'package:bookie_buddy_shared/core/utils/extensions/string_extensions.dart';
-import 'package:bookie_buddy_web/core/ui/mixins/dirty_snapshot_mixin.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/controllers/save_sales_payment_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_client_section_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_form_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_product_cart_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_staff_section_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_tax_controller.dart';
@@ -32,8 +32,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Notifies listeners whenever anything the UI shows (totals, toggles,
 /// payment state) may have changed.
-class SaveSalesFormController extends ChangeNotifier
-    with DirtySnapshotMixin<SalesRequestEntity> {
+class SaveSalesFormController extends OrderFormController<SalesRequestEntity> {
   /// New sale. Tax comes from the shop's live tax config, when enabled.
   SaveSalesFormController.create({required UserShopEntity? shop})
     : existing = null,
@@ -61,27 +60,35 @@ class SaveSalesFormController extends ChangeNotifier
 
   /// The shop's live tax (with the "apply tax" toggle) on create; the
   /// sale's saved tax on edit.
+  @override
   final OrderTaxController tax;
 
+  @override
   bool get isEdit => existing != null;
 
   // Sales only ask for the client's phone (optional) and place.
+  @override
   final client = OrderClientSectionController(
     nameRequired: false,
     phone1Required: false,
   );
+  @override
   final OrderStaffSectionController staff;
+  @override
   final cart = OrderProductCartController(type: OrderType.sales);
   late final payment = SaveSalesPaymentController(
     payableTotal: () => payableTotal,
   );
+  @override
   final discount = TextEditingController();
+  @override
   final description = TextEditingController();
 
   DateTime _saleDate = DateTime.now().dateOnly;
   DateTime get saleDate => _saleDate;
 
   bool _sendInvoice = false;
+  @override
   bool get sendInvoice => _sendInvoice;
 
   /// Only asked for back-dated sales; today's sales always decrease stock.
@@ -90,14 +97,17 @@ class SaveSalesFormController extends ChangeNotifier
 
   bool get isPastDate => _saleDate.isBefore(DateTime.now().dateOnly);
 
+  @override
   int get discountAmount => discount.text.toIntOrDefault();
 
+  @override
   TaxSummaryEntity get taxSummary => tax.summary(
     productTotal: cart.productTotal,
     discountAmount: discountAmount,
   );
 
   /// Products − discount + exclusive tax, never below zero.
+  @override
   int get payableTotal {
     final total =
         cart.productTotal -
@@ -111,6 +121,7 @@ class SaveSalesFormController extends ChangeNotifier
     notifyListeners();
   }
 
+  @override
   void setSendInvoice(bool value) {
     _sendInvoice = value;
     notifyListeners();
@@ -151,6 +162,7 @@ class SaveSalesFormController extends ChangeNotifier
     isTaxApplied: tax.requestValue,
   );
 
+  @override
   List<OrderFieldError> validate() {
     final productTotal = cart.productTotal;
     return [
@@ -205,13 +217,7 @@ class SaveSalesFormController extends ChangeNotifier
 
   @override
   void dispose() {
-    client.dispose();
-    staff.dispose();
-    cart.dispose();
     payment.dispose();
-    discount.dispose();
-    description.dispose();
-    tax.dispose();
     super.dispose();
   }
 

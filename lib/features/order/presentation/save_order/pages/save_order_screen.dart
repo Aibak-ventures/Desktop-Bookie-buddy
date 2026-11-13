@@ -6,10 +6,12 @@ import 'package:bookie_buddy_web/core/ui/mixins/discard_on_pop_mixin.dart';
 import 'package:bookie_buddy_web/features/auth/presentation/bloc/user_cubit/user_cubit.dart';
 import 'package:bookie_buddy_web/features/client/presentation/bloc/client_cubit/client_cubit.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_form_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/cubit/save_booking_form_cubit.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/widgets/save_booking_form.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/controllers/save_sales_form_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/cubit/save_sales_form_cubit.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/widgets/save_sales_form.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_form_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/cubit/order_product_search_cubit.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/cubit/order_save_cubit.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_field_error.dart';
@@ -68,9 +70,12 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
   /// replaces a form closes the old one first.
   late OrderProductSearchCubit _productSearch;
 
-  SaveSalesFormController? _salesForm;
-  SaveBookingFormController? _bookingForm;
-  SaveSalesFormCubit _saveSales = SaveSalesFormCubit();
+  /// The current type's form; `null` only for old booking (phase 5).
+  OrderFormController? _form;
+
+  /// Saves [_form]: made with it (its type's cubit) and closed with it, so
+  /// a new form never sees the last one's saved/failed state.
+  OrderSaveCubit? _save;
   List<OrderFieldError> _errors = const [];
 
   bool get _isEdit => widget.editSale != null || widget.editBooking != null;
@@ -86,9 +91,8 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
 
   @override
   void dispose() {
-    _salesForm?.dispose();
-    _bookingForm?.dispose();
-    _saveSales.close();
+    _form?.dispose();
+    _save?.close();
     _staffSearch.close();
     _clientSearch.close();
     _productSearch.close();
@@ -96,11 +100,10 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
   }
 
   @override
-  bool get isDirty =>
-      (_salesForm?.isDirty ?? false) || (_bookingForm?.isDirty ?? false);
+  bool get isDirty => _form?.isDirty ?? false;
 
   @override
-  bool get isBusy => _saveSales.state.isSaving;
+  bool get isBusy => _save?.state.isSaving ?? false;
 
   @override
   String get busyPopMessage => 'Please wait, the order is being saved.';
@@ -111,23 +114,23 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
 
   /// A fresh form for the current type (create), or the record (edit).
   void _startForm() {
-    _salesForm?.dispose();
-    _salesForm = null;
-    _bookingForm?.dispose();
-    _bookingForm = null;
+    _form?.dispose();
+    _save?.close();
     _errors = const [];
     _staffSearch.clearSelectedStaff();
     _clientSearch.clearSelected();
     final user = context.read<UserCubit>().state;
-    switch (_type) {
-      case OrderType.sales:
-        final sale = widget.editSale;
-        _salesForm = sale != null
+    final sale = widget.editSale;
+    final booking = widget.editBooking;
+    final (OrderFormController? form, OrderSaveCubit? save) = switch (_type) {
+      OrderType.sales => (
+        sale != null
             ? SaveSalesFormController.edit(sale)
-            : SaveSalesFormController.create(shop: user?.shopDetails);
-      case OrderType.booking:
-        final booking = widget.editBooking;
-        _bookingForm = booking != null
+            : SaveSalesFormController.create(shop: user?.shopDetails),
+        SaveSalesFormCubit(),
+      ),
+      OrderType.booking => (
+        booking != null
             ? SaveBookingFormController.edit(
                 booking,
                 fallbackCoolingMode:
@@ -137,10 +140,13 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
             : SaveBookingFormController.create(
                 shop: user?.shopDetails,
                 settings: user?.shopSettings,
-              );
-      case OrderType.oldBooking:
-        break;
-    }
+              ),
+        SaveBookingFormCubit(),
+      ),
+      OrderType.oldBooking => (null, null),
+    };
+    _form = form;
+    _save = save;
     _productSearch = OrderProductSearchCubit(
       type: _type,
       bookingId: widget.editBooking?.id,
@@ -150,8 +156,6 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
   /// Starts over after a successful create (the screen stays alive in the
   /// shell, so it must not keep the saved order on screen).
   void _reset() => setState(() {
-    _saveSales.close();
-    _saveSales = SaveSalesFormCubit();
     _productSearch.close();
     _startForm();
   });
@@ -165,8 +169,7 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
     });
   }
 
-  void _confirmSales() {
-    final form = _salesForm!;
+  void _confirmSales(SaveSalesFormController form, SaveSalesFormCubit save) {
     final errors = form.validate();
     setState(() => _errors = errors);
     if (errors.isNotEmpty) {
@@ -179,7 +182,7 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
       closeScreen();
       return;
     }
-    _saveSales.save(request);
+    save.save(request);
   }
 
   Future<void> _onSalesSaveState(
@@ -219,7 +222,6 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
         BlocProvider.value(value: _staffSearch),
         BlocProvider.value(value: _clientSearch),
         BlocProvider.value(value: _productSearch),
-        BlocProvider.value(value: _saveSales),
       ],
       // Edit opens as its own page, so it brings its Scaffold (fields need a
       // Material ancestor); create lives inside the shell's.
@@ -257,13 +259,13 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
     ],
   );
 
-  /// The current type's form. `_startForm` always creates the form for
-  /// [_type] before a build, so the `!` can't fail; old booking has no form
-  /// until phase 5.
-  Widget _body() => switch (_type) {
-    OrderType.sales => _salesBody(_salesForm!),
-    OrderType.booking => _bookingBody(_bookingForm!),
-    OrderType.oldBooking => Center(
+  /// The current form, matched by its type; old booking has no form until
+  /// phase 5.
+  Widget _body() => switch ((_form, _save)) {
+    (final SaveSalesFormController form, final SaveSalesFormCubit save) =>
+      _salesBody(form, save),
+    (final SaveBookingFormController form, _) => _bookingBody(form),
+    _ => Center(
       child: Text(
         '${_type.label} is coming in the next phase of the refactor.',
         style: TextStyle(color: Colors.grey.shade600),
@@ -271,16 +273,17 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
     ),
   };
 
-  Widget _salesBody(SaveSalesFormController form) =>
+  Widget _salesBody(SaveSalesFormController form, SaveSalesFormCubit save) =>
       BlocListener<SaveSalesFormCubit, OrderSaveState>(
-        // The save cubit is replaced after a create; listen to the current one.
-        key: ObjectKey(_saveSales),
+        // A new form brings a new save cubit; listen to the current one.
+        key: ObjectKey(save),
+        bloc: save,
         listener: _onSalesSaveState,
         child: SaveSalesForm(
           key: ObjectKey(form),
           form: form,
           errors: _errors,
-          onConfirm: _confirmSales,
+          onConfirm: () => _confirmSales(form, save),
         ),
       );
 
