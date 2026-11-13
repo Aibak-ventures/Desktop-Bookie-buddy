@@ -1,7 +1,7 @@
 import 'dart:developer';
 
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_form_controller.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/widgets/save_booking_dates_section.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/widgets/save_booking_schedule_section.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/widgets/save_booking_unavailable_products_dialog.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/cubit/order_product_search_cubit.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_products_panel.dart';
@@ -93,7 +93,7 @@ class _SaveBookingLeftPanelState extends State<SaveBookingLeftPanel> {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      SaveBookingDatesSection(
+      SaveBookingScheduleSection(
         schedule: _form.schedule,
         onDone: _searchFocus.requestFocus,
       ),

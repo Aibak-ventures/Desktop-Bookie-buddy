@@ -7,6 +7,7 @@ import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/wi
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_field_error.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_date_picker_field.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_details_side_panel.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_discount_field.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_form_widgets.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_products_panel.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_staff_field.dart';
@@ -14,7 +15,8 @@ import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/w
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_two_panel_layout.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The sales form: products on the left, sale details on the right.
+/// The sales form: products on the left; the sale details on the right, in
+/// one panel (sales has no steps).
 ///
 /// All state lives in [form]; [errors] are the last validation errors (to
 /// highlight fields) and [onConfirm] saves.
@@ -33,12 +35,12 @@ class SaveSalesForm extends StatelessWidget {
   @override
   Widget build(BuildContext context) => OrderTwoPanelLayout(
     left: OrderProductsPanel(cart: form.cart, isSales: true),
-    right: _DetailsPanel(form: form, errors: errors, onConfirm: onConfirm),
+    right: _RightPanel(form: form, errors: errors, onConfirm: onConfirm),
   );
 }
 
-class _DetailsPanel extends StatelessWidget {
-  const _DetailsPanel({
+class _RightPanel extends StatelessWidget {
+  const _RightPanel({
     required this.form,
     required this.errors,
     required this.onConfirm,
@@ -102,11 +104,8 @@ class _DetailsPanel extends StatelessWidget {
 
         OrderFormWidgets.standardGap,
 
-        OrderTextField(
+        OrderDiscountField(
           controller: form.discount,
-          hintText: 'Discount amount',
-          label: 'Discount amount',
-          digitsOnly: true,
           errorText: errors.messageFor(OrderField.discount),
         ),
 

@@ -245,9 +245,9 @@ class SaveBookingFormController
     isTaxApplied: tax.requestValue,
   );
 
-  /// The first step ("Client details"): products, client and staff — what
-  /// the old screens checked before moving on to payment.
-  List<OrderFieldError> validateClientStep() => [
+  /// What Continue on the first step checks: products, client and staff —
+  /// what the old screens checked before their payment step.
+  List<OrderFieldError> validateFirstStep() => [
     ...cart.validate(),
     ...client.validate(),
     ...staff.validate(),

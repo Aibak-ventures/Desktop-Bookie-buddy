@@ -185,10 +185,33 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
     save.save(request);
   }
 
-  Future<void> _onSalesSaveState(
-    BuildContext context,
-    OrderSaveState state,
-  ) async {
+  void _confirmBooking(
+    SaveBookingFormController form,
+    SaveBookingFormCubit save,
+  ) {
+    final errors = form.validate();
+    setState(() => _errors = errors);
+    if (errors.isNotEmpty) {
+      context.showSnackBar(errors.first.message, isError: true);
+      return;
+    }
+    final booking = widget.editBooking;
+    if (booking == null) {
+      save.create(form.buildCreate());
+      return;
+    }
+    final changes = form.buildUpdate();
+    if (changes == null) {
+      context.showSnackBar('Nothing to change');
+      closeScreen();
+      return;
+    }
+    save.update(booking.id, changes);
+  }
+
+  /// Shows the save: a loading overlay, the failure, then on edit
+  /// "updated" and close; on create the "created" dialog and a fresh form.
+  Future<void> _onSaveState(BuildContext context, OrderSaveState state) async {
     if (state.isSaving) {
       GlobalLoadingOverlay.show(context, text: 'Saving...');
       return;
@@ -200,13 +223,13 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
     if (!state.isSaved) return;
 
     if (_isEdit) {
-      context.showSnackBar('Sale updated successfully');
+      context.showSnackBar('${_type.recordName} updated successfully');
       closeScreen(true);
       return;
     }
     final openedDetails = await OrderCreatedDialog.show(
       context,
-      type: OrderType.sales,
+      type: _type,
       id: state.mapOrNull(saved: (s) => s.id),
     );
     if (!mounted) return;
@@ -264,7 +287,8 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
   Widget _body() => switch ((_form, _save)) {
     (final SaveSalesFormController form, final SaveSalesFormCubit save) =>
       _salesBody(form, save),
-    (final SaveBookingFormController form, _) => _bookingBody(form),
+    (final SaveBookingFormController form, final SaveBookingFormCubit save) =>
+      _bookingBody(form, save),
     _ => Center(
       child: Text(
         '${_type.label} is coming in the next phase of the refactor.',
@@ -278,7 +302,7 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
         // A new form brings a new save cubit; listen to the current one.
         key: ObjectKey(save),
         bloc: save,
-        listener: _onSalesSaveState,
+        listener: _onSaveState,
         child: SaveSalesForm(
           key: ObjectKey(form),
           form: form,
@@ -287,7 +311,18 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
         ),
       );
 
-  // TODO(order-refactor): payment and saving (4d, 4f).
-  Widget _bookingBody(SaveBookingFormController form) =>
-      SaveBookingForm(key: ObjectKey(form), form: form);
+  Widget _bookingBody(
+    SaveBookingFormController form,
+    SaveBookingFormCubit save,
+  ) => BlocListener<SaveBookingFormCubit, OrderSaveState>(
+    key: ObjectKey(save),
+    bloc: save,
+    listener: _onSaveState,
+    child: SaveBookingForm(
+      key: ObjectKey(form),
+      form: form,
+      errors: _errors,
+      onConfirm: () => _confirmBooking(form, save),
+    ),
+  );
 }

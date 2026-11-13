@@ -9,7 +9,7 @@ import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/w
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_on_enter.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The booking's dates card: pickup and return dates and times, the
+/// The booking's schedule card: pickup and return dates and times, the
 /// cooling period, and (create only) the booked date link. Everything is
 /// read from and written to [schedule], which also holds the pickers'
 /// limits and the time rules.
@@ -17,8 +17,8 @@ import 'package:material_ui/material_ui.dart';
 /// Keyboard: Enter on a field opens its picker, then moves to the next
 /// field; Enter on the cooling period (or picking one) calls [onDone] —
 /// e.g. to move on to the product search.
-class SaveBookingDatesSection extends StatefulWidget {
-  const SaveBookingDatesSection({
+class SaveBookingScheduleSection extends StatefulWidget {
+  const SaveBookingScheduleSection({
     required this.schedule,
     this.onDone,
     super.key,
@@ -28,11 +28,12 @@ class SaveBookingDatesSection extends StatefulWidget {
   final VoidCallback? onDone;
 
   @override
-  State<SaveBookingDatesSection> createState() =>
-      _SaveBookingDatesSectionState();
+  State<SaveBookingScheduleSection> createState() =>
+      _SaveBookingScheduleSectionState();
 }
 
-class _SaveBookingDatesSectionState extends State<SaveBookingDatesSection> {
+class _SaveBookingScheduleSectionState
+    extends State<SaveBookingScheduleSection> {
   final _pickupDate = FocusNode(debugLabel: 'pickup date');
   final _pickupTime = FocusNode(debugLabel: 'pickup time');
   final _returnDate = FocusNode(debugLabel: 'return date');

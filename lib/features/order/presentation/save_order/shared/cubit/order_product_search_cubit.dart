@@ -78,11 +78,12 @@ class OrderProductSearchCubit extends Cubit<OrderProductSearchState> {
   Future<void> search(String query) async {
     _query = query.trim();
     _page = 1;
+    final window = _window;
     emit(const OrderProductSearchState.loading());
     try {
       final result = await _fetch(page: 1);
-      // A newer search may have started while this one was loading.
-      if (query.trim() != _query) return;
+      // A newer search, or new dates, may have come while this one loaded.
+      if (query.trim() != _query || window != _window) return;
       emit(
         OrderProductSearchState.loaded(
           products: result.data,
@@ -95,11 +96,13 @@ class OrderProductSearchCubit extends Cubit<OrderProductSearchState> {
     }
   }
 
-  /// Sets the booking's dates; shown results are searched again for them.
+  /// Sets the booking's dates. Results for the old dates are dropped, not
+  /// searched again: the next time the search opens it finds none and
+  /// searches for these dates — so changing dates costs no call by itself.
   void setWindow(OrderAvailabilityWindow window) {
     if (window == _window) return;
     _window = window;
-    if (state.hasSearched) search(_query);
+    if (state.hasSearched) emit(const OrderProductSearchState.idle());
   }
 
   /// The [variantIds]' products with their stock for the booking's dates

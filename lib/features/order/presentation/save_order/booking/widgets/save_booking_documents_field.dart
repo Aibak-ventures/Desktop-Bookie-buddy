@@ -1,6 +1,7 @@
 import 'dart:developer';
 import 'dart:typed_data';
 
+import 'package:bookie_buddy_web/core/constants/enums/image_file_type_enum.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/document_file_entity/document_file_entity.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_documents_controller.dart';
@@ -9,7 +10,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// "Upload documents" (copied from the old booking screen), bound to
-/// [documents]: images and PDF/Word files up to 10 MB each, at most
+/// [documents]: images only ([ImageFileType]) up to 10 MB each, at most
 /// [SaveBookingDocumentsController.maxCount].
 class SaveBookingDocumentsField extends StatelessWidget {
   const SaveBookingDocumentsField({required this.documents, super.key});
@@ -17,15 +18,6 @@ class SaveBookingDocumentsField extends StatelessWidget {
   final SaveBookingDocumentsController documents;
 
   static const _maxBytes = 10 * 1024 * 1024;
-  //TODO: only allo images.
-  static const _allowedExtensions = [
-    'jpg',
-    'jpeg',
-    'png',
-    'pdf',
-    'doc',
-    'docx',
-  ];
 
   Future<void> _pick(BuildContext context) async {
     if (documents.isFull) {
@@ -38,10 +30,20 @@ class SaveBookingDocumentsField extends StatelessWidget {
     try {
       final picked = await FilePicker.pickFiles(
         type: FileType.custom,
-        allowedExtensions: _allowedExtensions,
+        allowedExtensions: ImageFileType.extensions,
       );
       final files = <DocumentFileEntity>[];
       for (final file in picked) {
+        if (!ImageFileType.isImage(file.name)) {
+          if (context.mounted) {
+            context.showSnackBar(
+              '${file.name} is not an image. Only '
+              '${ImageFileType.extensions.join(', ').toUpperCase()} are allowed.',
+              isError: true,
+            );
+          }
+          continue;
+        }
         final bytes = await file.readAsBytes();
         if (bytes.length > _maxBytes) {
           if (context.mounted) {
@@ -165,24 +167,18 @@ class _EmptyState extends StatelessWidget {
   );
 }
 
-/// A 70×70 preview: the image itself, or a file icon and name; a red ✕
-/// removes it.
+/// A 70×70 preview: the image itself, or a file icon and name (a document
+/// saved before uploads were limited to images); a red ✕ removes it.
 class _Thumbnail extends StatelessWidget {
   const _Thumbnail({required this.document, required this.onRemove});
 
   final DocumentFileEntity document;
   final VoidCallback onRemove;
 
-  static const _imageExtensions = {'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'};
-
-  String get _extension => document.name.toLowerCase().split('.').last;
-
-  IconData get _fileIcon => switch (_extension) {
-    'pdf' => Icons.picture_as_pdf,
-    'doc' || 'docx' => Icons.description,
-    'xls' || 'xlsx' => Icons.table_chart,
-    _ => Icons.insert_drive_file,
-  };
+  /// The icon of a saved non-image document (PDF, Word…).
+  IconData get _fileIcon => ImageFileType.isImage(document.name)
+      ? Icons.image
+      : Icons.insert_drive_file;
 
   @override
   Widget build(BuildContext context) {
@@ -191,6 +187,7 @@ class _Thumbnail extends StatelessWidget {
       child: Icon(Icons.broken_image, color: Colors.grey.shade500, size: 24),
     );
     return Stack(
+      clipBehavior: .none,
       children: [
         Container(
           width: 70,
@@ -200,7 +197,7 @@ class _Thumbnail extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
             border: Border.all(color: Colors.grey.shade200),
           ),
-          child: _imageExtensions.contains(_extension)
+          child: ImageFileType.isImage(document.name)
               ? ClipRRect(
                   borderRadius: BorderRadius.circular(7),
                   child: bytes != null

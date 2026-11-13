@@ -14,8 +14,10 @@ abstract final class OrderFormWidgets {
   // A larger vertical gap.
   static const largeGap = SizedBox(height: 20);
 
-  /// A section title above a group of fields.
-  static Widget label(String text) => _Label(text);
+  /// A section title above a group of fields; [optional] adds a grey
+  /// "(optional)" after it.
+  static Widget label(String text, {bool optional = false}) =>
+      _Label(text, optional: optional);
 
   /// A checkbox with a label and an optional hint below it.
   static Widget checkRow({
@@ -61,16 +63,27 @@ class _SendInvoiceOption extends StatelessWidget {
 }
 
 class _Label extends StatelessWidget {
-  const _Label(this.text);
+  const _Label(this.text, {required this.optional});
 
   final String text;
+  final bool optional;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 7),
-    child: Text(
-      text,
-      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+    child: Row(
+      spacing: 4,
+      children: [
+        Text(
+          text,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        ),
+        if (optional)
+          Text(
+            '(optional)',
+            style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
+          ),
+      ],
     ),
   );
 }

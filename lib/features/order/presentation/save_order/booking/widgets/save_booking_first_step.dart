@@ -11,13 +11,14 @@ import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/w
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_text_field.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Step 1 of the booking's right panel, "Client details": the client (name
-/// search, phones, place), the WhatsApp invoice option, documents, staff and
-/// notes, with the totals and Continue at the bottom.
+/// The first step of the booking's right panel (ends with Continue). Today:
+/// the client (name search, phones, place), the WhatsApp invoice option,
+/// documents, staff and notes, with the totals at the bottom. Fields may
+/// move between the steps; the step's name stays.
 ///
 /// [errors] highlight fields; [onContinue] checks this step and moves on.
-class SaveBookingClientStep extends StatelessWidget {
-  const SaveBookingClientStep({
+class SaveBookingFirstStep extends StatelessWidget {
+  const SaveBookingFirstStep({
     required this.form,
     required this.errors,
     required this.onContinue,
