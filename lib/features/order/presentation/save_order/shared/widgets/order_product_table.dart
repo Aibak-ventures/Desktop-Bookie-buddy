@@ -63,6 +63,7 @@ enum _Column {
   items('items', min: 200, flex: 18, alignStart: true),
   available('Available', min: 90, flex: 4),
   quantity('Quantity', min: 90, flex: 4),
+  //TODO: move this days column from this product table to selected dates section or somewhere else like that apply to all products instead for individual
   days('Days', min: 90, flex: 4),
   price('Price / item', min: 90, flex: 4),
   total('Total', min: 90, flex: 4);

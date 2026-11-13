@@ -16,6 +16,7 @@ import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_field_error.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_selected_entity/product_selected_entity.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phone_form_field/phone_form_field.dart';
 
 final _today = DateTime.now().dateOnly;
 DateTime _day(int offset) => _today.add(Duration(days: offset));
@@ -176,6 +177,31 @@ void main() {
       expect(_fields(form.validate()), contains(OrderField.discount));
     });
 
+    test('Continue checks only products, client and staff', () {
+      final form = create()..discount.text = '999';
+      expect(_fields(form.validateClientStep()), [
+        OrderField.products,
+        OrderField.clientName,
+        OrderField.phone1,
+        OrderField.staff,
+      ]);
+
+      form
+        ..cart.prefill([_line(MainServiceType.jewellery, 100)])
+        ..client.name.text = 'Ravi'
+        ..client.phone1.value = PhoneNumber.parse('+919876543210');
+      form.staff.prefill(id: 3, name: 'Staff');
+      expect(form.validateClientStep(), isEmpty, reason: 'discount is step 2');
+    });
+
+    test('balance is the payable total less the advance', () {
+      final form = create()
+        ..cart.prefill([_line(MainServiceType.jewellery, 500)])
+        ..advance.amount.text = '200';
+      expect(form.paidAmount, 200);
+      expect(form.balance, 300);
+    });
+
     test('extra days alone make the form dirty', () {
       final form = create()..schedule.addExtraDay();
       expect(form.isDirty, isTrue);
@@ -300,6 +326,12 @@ void main() {
       expect(update.clientAddress, 'Kochi');
       expect(update.client?.id, 9);
       expect(update.client?.phone1, '+919876543210');
+    });
+
+    test('paid is what the booking already received', () {
+      final form = _edit(_booking(paidAmount: 400));
+      expect(form.paidAmount, 400);
+      expect(form.balance, 500);
     });
 
     test('paid amount above the new total is an error', () {

@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:bookie_buddy_shared/core/features/client/domain/entities/client_entity/client_entity.dart';
 import 'package:bookie_buddy_shared/core/features/client/domain/usecases/get_client_details_usecase.dart';
 import 'package:bookie_buddy_shared/core/features/client/domain/usecases/get_clients_usecase.dart';
+import 'package:bookie_buddy_web/core/di/app_dependencies.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,10 +16,10 @@ class ClientCubit extends Cubit<ClientState> {
   final GetClientDetailsUseCase _getClientDetails;
 
   ClientCubit({
-    required GetClientsUseCase getClients,
-    required GetClientDetailsUseCase getClientDetails,
-  }) : _getClients = getClients,
-       _getClientDetails = getClientDetails,
+    GetClientsUseCase? getClients,
+    GetClientDetailsUseCase? getClientDetails,
+  }) : _getClients = getClients ?? getIt(),
+       _getClientDetails = getClientDetails ?? getIt(),
        super(
          const ClientState(
            selectedClient: null,

@@ -2,11 +2,11 @@ import 'package:bookie_buddy_shared/core/core/constants/enums/cooling_period_mod
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_details_entity/booking_details_entity.dart';
 import 'package:bookie_buddy_shared/core/features/sales/domain/entities/sale_details_entity/sale_details_entity.dart';
 import 'package:bookie_buddy_web/core/common/widgets/global_loading_overlay.dart';
-import 'package:bookie_buddy_web/core/di/app_dependencies.dart';
 import 'package:bookie_buddy_web/core/ui/mixins/discard_on_pop_mixin.dart';
 import 'package:bookie_buddy_web/features/auth/presentation/bloc/user_cubit/user_cubit.dart';
+import 'package:bookie_buddy_web/features/client/presentation/bloc/client_cubit/client_cubit.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_form_controller.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/widgets/save_booking_left_panel.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/widgets/save_booking_form.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/controllers/save_sales_form_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/cubit/save_sales_form_cubit.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/widgets/save_sales_form.dart';
@@ -15,9 +15,7 @@ import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/c
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_field_error.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_type.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_created_dialog.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_details_side_panel.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_edit_app_bar.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_two_panel_layout.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_type_tabs.dart';
 import 'package:bookie_buddy_web/features/staff/presentation/bloc/staff_search_cubit/staff_search_cubit.dart';
 import 'package:bookie_buddy_web/utils/extensions/context_extensions.dart';
@@ -58,14 +56,12 @@ class SaveOrderScreen extends StatefulWidget {
 
 class SaveOrderScreenState extends State<SaveOrderScreen>
     with DiscardOnPopMixin {
-  // Old booking arrives in phase 5.
-  static const _readyTypes = {OrderType.sales, OrderType.booking};
-
   late OrderType _type = !_isEdit ? .booking : _typeFromEdit;
 
   OrderType get _typeFromEdit => widget.editBooking != null ? .booking : .sales;
 
-  late final _staffSearch = StaffSearchCubit(getStaffs: getIt.get());
+  late final _staffSearch = StaffSearchCubit();
+  late final _clientSearch = ClientCubit();
 
   /// Searches the products of the current type (a booking searches what's
   /// free on its dates), so it's replaced with each new form: whoever
@@ -94,6 +90,7 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
     _bookingForm?.dispose();
     _saveSales.close();
     _staffSearch.close();
+    _clientSearch.close();
     _productSearch.close();
     super.dispose();
   }
@@ -120,6 +117,7 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
     _bookingForm = null;
     _errors = const [];
     _staffSearch.clearSelectedStaff();
+    _clientSearch.clearSelected();
     final user = context.read<UserCubit>().state;
     switch (_type) {
       case OrderType.sales:
@@ -219,6 +217,7 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
     child: MultiBlocProvider(
       providers: [
         BlocProvider.value(value: _staffSearch),
+        BlocProvider.value(value: _clientSearch),
         BlocProvider.value(value: _productSearch),
         BlocProvider.value(value: _saveSales),
       ],
@@ -258,40 +257,34 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
     ],
   );
 
-  Widget _body() {
-    if (_bookingForm case final bookingForm?) return _bookingBody(bookingForm);
-    final salesForm = _salesForm;
-    if (!_readyTypes.contains(_type) || salesForm == null) {
-      return Center(
-        child: Text(
-          '${_type.label} is coming in the next phase of the refactor.',
-          style: TextStyle(color: Colors.grey.shade600),
+  /// The current type's form. `_startForm` always creates the form for
+  /// [_type] before a build, so the `!` can't fail; old booking has no form
+  /// until phase 5.
+  Widget _body() => switch (_type) {
+    OrderType.sales => _salesBody(_salesForm!),
+    OrderType.booking => _bookingBody(_bookingForm!),
+    OrderType.oldBooking => Center(
+      child: Text(
+        '${_type.label} is coming in the next phase of the refactor.',
+        style: TextStyle(color: Colors.grey.shade600),
+      ),
+    ),
+  };
+
+  Widget _salesBody(SaveSalesFormController form) =>
+      BlocListener<SaveSalesFormCubit, OrderSaveState>(
+        // The save cubit is replaced after a create; listen to the current one.
+        key: ObjectKey(_saveSales),
+        listener: _onSalesSaveState,
+        child: SaveSalesForm(
+          key: ObjectKey(form),
+          form: form,
+          errors: _errors,
+          onConfirm: _confirmSales,
         ),
       );
-    }
-    return BlocListener<SaveSalesFormCubit, OrderSaveState>(
-      // The save cubit is replaced after a create; listen to the current one.
-      key: ObjectKey(_saveSales),
-      listener: _onSalesSaveState,
-      child: SaveSalesForm(
-        key: ObjectKey(salesForm),
-        form: salesForm,
-        errors: _errors,
-        onConfirm: _confirmSales,
-      ),
-    );
-  }
 
-  // TODO(order-refactor): client details (4c), payment and saving (4d, 4f).
-  Widget _bookingBody(SaveBookingFormController form) => OrderTwoPanelLayout(
-    left: SaveBookingLeftPanel(key: ObjectKey(form), form: form),
-    right: OrderDetailsSidePanel(
-      children: [
-        Text(
-          'Client details and payment come in the next steps.',
-          style: TextStyle(color: Colors.grey.shade600),
-        ),
-      ],
-    ),
-  );
+  // TODO(order-refactor): payment and saving (4d, 4f).
+  Widget _bookingBody(SaveBookingFormController form) =>
+      SaveBookingForm(key: ObjectKey(form), form: form);
 }
