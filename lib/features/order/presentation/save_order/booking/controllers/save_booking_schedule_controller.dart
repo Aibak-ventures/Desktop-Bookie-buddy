@@ -6,6 +6,7 @@ import 'package:bookie_buddy_web/core/common/entities/clock_time_entity/clock_ti
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_schedule_entity/booking_schedule_entity.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/models/save_booking_date_bounds.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_form_section.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_availability_window.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_field_error.dart';
 import 'package:bookie_buddy_web/utils/extensions/cooling_period_mode_extensions.dart';
 import 'package:material_ui/material_ui.dart';
@@ -103,6 +104,35 @@ class SaveBookingScheduleController extends ChangeNotifier
   /// [rentalDays] plus the days added by hand.
   int get effectiveRentalDays => rentalDays + _extraDays;
 
+  /// The window the products must be free for, as the availability search
+  /// checks it (the old `BookingDateCalculator` rules):
+  ///
+  /// - The cooling period widens it: "before" moves the start earlier,
+  ///   "after" moves the end later.
+  /// - Availability is only known from today on, so a past day is checked
+  ///   as today (the real dates are still what is saved).
+  /// - A time only belongs to the day it was picked for: once a day moves,
+  ///   its time is dropped (start or end of day is checked instead).
+  OrderAvailabilityWindow get availabilityWindow {
+    final today = _today;
+    final boundary = _coolingMode.boundaryDate(
+      pickupDate: _pickupDate,
+      returnDate: _returnDate,
+      days: _coolingDays,
+    );
+    final pickup = _coolingMode.isBefore ? boundary : _pickupDate;
+    final ret = _coolingMode.isAfter ? boundary : _returnDate;
+    final returnDate = ret.isBefore(today) ? today : ret;
+    return (
+      pickupDate: pickup.isBefore(today) ? today : pickup,
+      pickupTime: pickup == _pickupDate && !_pickupDate.isBefore(today)
+          ? _pickupTime
+          : null,
+      returnDate: returnDate,
+      returnTime: returnDate == _returnDate ? _returnTime : null,
+    );
+  }
+
   @override
   BookingScheduleEntity get values => BookingScheduleEntity(
     pickupDate: _pickupDate,
@@ -172,6 +202,14 @@ class SaveBookingScheduleController extends ChangeNotifier
   void setBookedDate(DateTime date) {
     _bookedDate = date.dateOnly;
     _isBookedDateManuallySet = true;
+    notifyListeners();
+  }
+
+  /// Drops the picked booked date (today again); the next pickup change
+  /// sets it from the pickup date once more.
+  void clearBookedDate() {
+    _bookedDate = null;
+    _isBookedDateManuallySet = false;
     notifyListeners();
   }
 
