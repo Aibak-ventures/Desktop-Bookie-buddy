@@ -128,16 +128,9 @@ class SaveBookingFormController extends ChangeNotifier
 
   // ── Totals ─────────────────────────────────────────────────────────────
 
-  /// Days a product's price is multiplied by: the rental days for services
-  /// rented by date range, else 1.
-  int daysFor(ProductSelectedEntity line) =>
-      line.variant.mainServiceType.requiresDateRange
-      ? schedule.effectiveRentalDays
-      : 1;
-
   /// A line's total: unit price × quantity × days.
   int lineTotal(ProductSelectedEntity line) =>
-      line.amount * line.quantity * daysFor(line);
+      line.amount * line.quantity * schedule.daysFor(line);
 
   /// Σ [lineTotal].
   int get productTotal => cart.products.sum(lineTotal);

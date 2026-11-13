@@ -251,8 +251,7 @@ void main() {
       expect(window.pickupTime, const ClockTimeEntity(hour: 10, minute: 0));
     });
 
-    test('booked date follows a past pickup until picked; clearing it '
-        'follows again', () {
+    test('booked date follows a past pickup until picked', () {
       final schedule = create()..setPickupDate(_day(-5));
       expect(schedule.bookedDateToSend, _day(-5));
 
@@ -260,12 +259,6 @@ void main() {
         ..setBookedDate(_day(-7))
         ..setPickupDate(_day(-3));
       expect(schedule.bookedDateToSend, _day(-7));
-
-      schedule.clearBookedDate();
-      expect(schedule.bookedDate, _today);
-      expect(schedule.bookedDateToSend, isNull);
-      schedule.setPickupDate(_day(-2));
-      expect(schedule.bookedDateToSend, _day(-2));
     });
 
     test('edit restores dates, times and cooling days', () {

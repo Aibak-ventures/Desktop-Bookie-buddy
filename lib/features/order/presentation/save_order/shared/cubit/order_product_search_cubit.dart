@@ -2,7 +2,6 @@ import 'dart:developer';
 
 import 'package:bookie_buddy_shared/core/core/common/models/pagination_model/pagination_model.dart';
 import 'package:bookie_buddy_shared/core/core/common/utils/date_time_extensions.dart';
-import 'package:bookie_buddy_web/core/common/entities/clock_time_entity/clock_time_entity.dart';
 import 'package:bookie_buddy_web/core/di/app_dependencies.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_availability_window.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_product_filter.dart';
@@ -10,9 +9,9 @@ import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/m
 import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
 import 'package:bookie_buddy_web/features/product/domain/usecases/get_available_products_paginated_usecase.dart';
 import 'package:bookie_buddy_web/features/product/domain/usecases/search_and_filter_products_usecase.dart';
+import 'package:bookie_buddy_web/utils/extensions/clock_time_extensions.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:material_ui/material_ui.dart';
 
 part 'order_product_search_cubit.freezed.dart';
 
@@ -121,8 +120,8 @@ class OrderProductSearchCubit extends Cubit<OrderProductSearchState> {
         nextPageUrl: nextPageUrl,
         pickupDate: window.pickupDate.format(),
         returnDate: window.returnDate.format(),
-        pickupTime: _timeOfDay(window.pickupTime),
-        returnTime: _timeOfDay(window.returnTime),
+        pickupTime: window.pickupTime?.timeOfDay,
+        returnTime: window.returnTime?.timeOfDay,
         bookingId: bookingId,
         variantIds: variantIds,
       );
@@ -186,8 +185,8 @@ class OrderProductSearchCubit extends Cubit<OrderProductSearchState> {
     page: page,
     pickupDate: window.pickupDate.format(),
     returnDate: window.returnDate.format(),
-    pickupTime: _timeOfDay(window.pickupTime),
-    returnTime: _timeOfDay(window.returnTime),
+    pickupTime: window.pickupTime?.timeOfDay,
+    returnTime: window.returnTime?.timeOfDay,
     nextPageUrl: null,
     query: _query.isEmpty ? null : _query,
     type: _query.isEmpty ? null : _filter.apiSearchType,
@@ -195,7 +194,4 @@ class OrderProductSearchCubit extends Cubit<OrderProductSearchState> {
     endPrice: _filter.priceRange?.end.round(),
     bookingId: bookingId,
   );
-
-  static TimeOfDay? _timeOfDay(ClockTimeEntity? time) =>
-      time == null ? null : TimeOfDay(hour: time.hour, minute: time.minute);
 }

@@ -10,6 +10,7 @@ import 'package:bookie_buddy_web/features/booking/presentation/booking_details/w
 import 'package:bookie_buddy_web/features/booking/presentation/common/extensions/booking_details_entity_web_extensions.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/edit_new_booking/pages/edit_new_booking_screen.dart';
 import 'package:bookie_buddy_web/features/client/presentation/bloc/client_cubit/client_cubit.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/pages/save_order_screen.dart';
 import 'package:bookie_buddy_web/features/product/presentation/common/bloc/selected_products_cubit/selected_products_cubit.dart';
 import 'package:bookie_buddy_web/features/shop/presentation/bloc/service_bloc/service_bloc.dart';
 import 'package:bookie_buddy_web/features/staff/presentation/bloc/staff_search_cubit/staff_search_cubit.dart';
@@ -42,6 +43,35 @@ class BookingDetailsActionBar extends StatelessWidget {
         ],
       ),
       child: _buildActionButtons(context),
+    );
+  }
+
+  void _onEditV2(BuildContext context) {
+    performSecureActionDialog(
+      context,
+      SecretPasswordLocations.bookingEdit,
+      onSuccess: () async {
+        // As the old edit: read the list bloc before the drawer closes and
+        // this context goes away.
+        final allBookingBloc = context.read<AllBookingBloc>();
+        context.read<DetailsDrawerCubit>().closeDrawer();
+        final saved = await Navigator.of(context).push<bool>(
+          MaterialPageRoute(
+            builder: (_) => SaveOrderScreen(editBooking: booking),
+          ),
+        );
+        if (saved != true) return;
+        allBookingBloc.state.mapOrNull(
+          loaded: (s) => allBookingBloc.add(
+            AllBookingEvent.loadBookings(
+              status: s.status,
+              startDate: s.startDate,
+              endDate: s.endDate,
+              searchQuery: s.searchQuery,
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -157,6 +187,18 @@ class BookingDetailsActionBar extends StatelessWidget {
                 },
               );
             },
+          ),
+          const SizedBox(width: 12),
+          // TODO(order-refactor): temporary, to compare the new edit screen
+          // with the old one; remove in phase 6.
+          Tooltip(
+            message: 'Edit (v2)',
+            child: _buildIconActionButton(
+              context,
+              icon: Icons.edit_note,
+              color: Colors.orange,
+              onTap: () => _onEditV2(context),
+            ),
           ),
           const SizedBox(width: 12),
         ],

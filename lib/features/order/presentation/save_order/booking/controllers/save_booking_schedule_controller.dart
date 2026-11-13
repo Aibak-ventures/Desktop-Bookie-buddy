@@ -1,6 +1,7 @@
 import 'package:bookie_buddy_shared/core/core/common/utils/date_time_extensions.dart';
 import 'package:bookie_buddy_shared/core/core/common/utils/string_date_extensions.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/cooling_period_mode_enum.dart';
+import 'package:bookie_buddy_shared/core/core/constants/enums/main_service_type_enums.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_details_entity/booking_details_entity.dart';
 import 'package:bookie_buddy_web/core/common/entities/clock_time_entity/clock_time_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_schedule_entity/booking_schedule_entity.dart';
@@ -8,6 +9,8 @@ import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_form_section.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_availability_window.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_field_error.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_rental_days.dart';
+import 'package:bookie_buddy_web/features/product/domain/entities/product_selected_entity/product_selected_entity.dart';
 import 'package:bookie_buddy_web/utils/extensions/cooling_period_mode_extensions.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,7 +22,7 @@ import 'package:material_ui/material_ui.dart';
 /// The pickers' limits ([pickupBounds], [returnBounds], [bookedBounds]) and
 /// the time rules live here, so the date fields only show and pick.
 class SaveBookingScheduleController extends ChangeNotifier
-    implements OrderFormSection<BookingScheduleEntity> {
+    implements OrderFormSection<BookingScheduleEntity>, OrderRentalDays {
   /// New booking: pickup today, return tomorrow, the shop's cooling period.
   SaveBookingScheduleController.create({
     required int coolingDays,
@@ -102,7 +105,21 @@ class SaveBookingScheduleController extends ChangeNotifier
   }
 
   /// [rentalDays] plus the days added by hand.
+  @override
   int get effectiveRentalDays => rentalDays + _extraDays;
+
+  /// Days a product's price is multiplied by: the rental days for services
+  /// rented by date range, else 1.
+  @override
+  int daysFor(ProductSelectedEntity line) =>
+      line.variant.mainServiceType.requiresDateRange ? effectiveRentalDays : 1;
+
+  /// Days can be added by hand on create only.
+  @override
+  bool get canChangeExtraDays => !isEdit;
+
+  @override
+  bool get canRemoveExtraDay => _extraDays > 0;
 
   /// The window the products must be free for, as the availability search
   /// checks it (the old `BookingDateCalculator` rules):
@@ -204,15 +221,6 @@ class SaveBookingScheduleController extends ChangeNotifier
     _isBookedDateManuallySet = true;
     notifyListeners();
   }
-
-  /// Drops the picked booked date (today again); the next pickup change
-  /// sets it from the pickup date once more.
-  void clearBookedDate() {
-    _bookedDate = null;
-    _isBookedDateManuallySet = false;
-    notifyListeners();
-  }
-
   /// Sets the pickup time and returns a message to show, if any. On
   /// create, a past time today is refused, and a same-day return time that
   /// is no longer after it is cleared.
@@ -262,12 +270,14 @@ class SaveBookingScheduleController extends ChangeNotifier
   }
 
   /// Create only — the edit screen has no day controls.
+  @override
   void addExtraDay() {
     if (isEdit) return;
     _extraDays++;
     notifyListeners();
   }
 
+  @override
   void removeExtraDay() {
     if (_extraDays == 0) return;
     _extraDays--;

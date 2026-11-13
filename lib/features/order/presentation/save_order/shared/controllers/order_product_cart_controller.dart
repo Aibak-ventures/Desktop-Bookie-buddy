@@ -159,6 +159,7 @@ class OrderProductCartController extends ChangeNotifier
 
   /// Applies an availability check ([fresh], see [syncStock]) and returns
   /// the lines it found unavailable: no stock left, or not returned at all.
+  /// Lines without a variant id can't be checked, so they never are.
   List<ProductSelectedEntity> applyAvailability(List<ProductEntity> fresh) {
     final stock = {
       for (final product in fresh)
@@ -167,9 +168,17 @@ class OrderProductCartController extends ChangeNotifier
     syncStock(fresh);
     return [
       for (final line in _products)
-        if ((stock[OrderProductRules.keyOf(line)] ?? 0) <= 0) line,
+        if (line.variant.variantId case final id?)
+          if ((stock[id] ?? 0) <= 0) line,
     ];
   }
+
+  /// The variant ids an availability check asks for (see
+  /// [applyAvailability]).
+  List<int> get variantIds => [
+    for (final line in _products)
+      if (line.variant.variantId case final id?) id,
+  ];
 
   @override
   List<OrderFieldError> validate() => [

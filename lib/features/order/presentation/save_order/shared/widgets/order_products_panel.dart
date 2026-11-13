@@ -1,4 +1,5 @@
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_product_cart_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_rental_days.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_product_search.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_product_table.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
@@ -14,6 +15,8 @@ class OrderProductsPanel extends StatefulWidget {
   const OrderProductsPanel({
     required this.cart,
     required this.isSales,
+    this.days,
+    this.searchFocusNode,
     super.key,
   });
 
@@ -21,6 +24,12 @@ class OrderProductsPanel extends StatefulWidget {
 
   /// Shows sale prices in the search results.
   final bool isSales;
+
+  /// The table's Days column (bookings).
+  final OrderRentalDays? days;
+
+  /// The search field's focus, e.g. to move to it from the dates.
+  final FocusNode? searchFocusNode;
 
   @override
   State<OrderProductsPanel> createState() => _OrderProductsPanelState();
@@ -76,11 +85,16 @@ class _OrderProductsPanelState extends State<OrderProductsPanel> {
           ),
         ),
         const SizedBox(height: 5),
-        OrderProductSearch(isSales: widget.isSales, onAdd: _add),
+        OrderProductSearch(
+          isSales: widget.isSales,
+          onAdd: _add,
+          focusNode: widget.searchFocusNode,
+        ),
         const SizedBox(height: 5),
         Expanded(
           child: OrderProductTable(
             cart: widget.cart,
+            days: widget.days,
             quantityFocusRequest: _quantityFocusRequest,
           ),
         ),

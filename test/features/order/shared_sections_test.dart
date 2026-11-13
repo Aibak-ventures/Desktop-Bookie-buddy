@@ -51,6 +51,18 @@ void main() {
       expect(unavailable.map((l) => l.variant.variantId), [11, 12]);
     });
 
+    test('lines without a variant id are never checked', () {
+      final cart = OrderProductCartController(type: OrderType.booking)
+        ..add(_product(), _variant(id: 10));
+      final line = cart.products.single;
+      cart.prefill([
+        line,
+        line.copyWith(variant: line.variant.copyWith(id: 99, variantId: null)),
+      ]);
+      expect(cart.variantIds, [10]);
+      expect(cart.applyAvailability(const []), [line]);
+    });
+
     test('running kilometers are kept per line', () {
       final cart = OrderProductCartController(type: OrderType.booking)
         ..add(_product(), _variant(id: 10))
