@@ -15,8 +15,13 @@ class OrderSplitPaymentFields extends StatelessWidget {
     required this.payment,
     this.cashAmountLabel = 'Amount (Cash)',
     this.cashAmountHint = 'Enter cash amount',
+    this.bankAmountLabel = 'Amount (Bank/UPI)',
+    this.bankAmountHint = 'Enter bank/UPI amount',
     this.amountLabel,
     this.amountHint,
+    this.amountSuffix,
+    this.singleAccountLabel = 'Payment Option',
+    this.showAccounts = true,
     super.key,
   });
 
@@ -26,10 +31,23 @@ class OrderSplitPaymentFields extends StatelessWidget {
   final String cashAmountLabel;
   final String cashAmountHint;
 
+  /// The amount field while split, where it holds the bank/UPI part.
+  final String bankAmountLabel;
+  final String bankAmountHint;
+
   /// The amount field while not split. When null, the field shows only while
   /// split (sales); when set, it always shows (booking advance).
   final String? amountLabel;
   final String? amountHint;
+
+  /// Shown at the end of the amount field (e.g. the booking's split menu).
+  final Widget? amountSuffix;
+
+  /// The account picker's label while not split.
+  final String singleAccountLabel;
+
+  /// Whether the account pickers show (booking: only once there's an amount).
+  final bool showAccounts;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -41,10 +59,11 @@ class OrderSplitPaymentFields extends StatelessWidget {
           label: payment.isSplit ? cashAmountLabel : amountLabel,
           hintText: payment.isSplit ? cashAmountHint : amountHint ?? '',
           digitsOnly: true,
+          suffix: amountSuffix,
         ),
-        OrderFormWidgets.standardGap,
+        if (showAccounts) OrderFormWidgets.standardGap,
       ],
-      _accounts(),
+      if (showAccounts) _accounts(),
     ],
   );
 
@@ -56,7 +75,7 @@ class OrderSplitPaymentFields extends StatelessWidget {
         initialAccountId: payment.initialAccountIdOf(
           OrderPaymentLegKind.single,
         ),
-        label: 'Payment Option',
+        label: singleAccountLabel,
       );
     }
     return Column(
@@ -74,8 +93,8 @@ class OrderSplitPaymentFields extends StatelessWidget {
         OrderFormWidgets.largeGap,
         OrderTextField(
           controller: payment.bankAmount,
-          hintText: 'Enter bank/UPI amount',
-          label: 'Amount (Bank/UPI)',
+          hintText: bankAmountHint,
+          label: bankAmountLabel,
           digitsOnly: true,
         ),
         OrderFormWidgets.standardGap,

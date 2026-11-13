@@ -186,19 +186,35 @@ void main() {
       });
     });
 
-    test('new dates search the shown results again', () async {
+    test('new dates drop the results without a call; the next search '
+        'uses them', () async {
       cubit.setWindow(window);
-      cubit.setWindow(window);
-      expect(available.calls, isEmpty, reason: 'nothing shown yet');
       await cubit.search('');
+      expect(available.calls, hasLength(1));
       cubit.setWindow((
         pickupDate: DateTime(2026, 3, 6),
         pickupTime: null,
         returnDate: DateTime(2026, 3, 8),
         returnTime: null,
       ));
-      await Future<void>.delayed(Duration.zero);
+      expect(cubit.state.hasSearched, isFalse);
+      expect(available.calls, hasLength(1), reason: 'no call for new dates');
+
+      await cubit.search('');
       expect(available.calls.last['pickupDate'], '06-03-2026');
+    });
+
+    test('a search still loading for old dates is dropped', () async {
+      cubit.setWindow(window);
+      final loading = cubit.search('');
+      cubit.setWindow((
+        pickupDate: DateTime(2026, 3, 6),
+        pickupTime: null,
+        returnDate: DateTime(2026, 3, 8),
+        returnTime: null,
+      ));
+      await loading;
+      expect(cubit.state.hasSearched, isFalse);
     });
 
     test('checks the cart lines for the dates, whatever is searched', () async {

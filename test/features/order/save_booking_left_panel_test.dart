@@ -11,8 +11,8 @@ import 'package:bookie_buddy_shared/core/features/booking/domain/entities/bookin
 import 'package:bookie_buddy_shared/core/features/client/domain/entities/client_entity/client_entity.dart';
 import 'package:bookie_buddy_shared/core/features/product/domain/entities/product_info_entity/product_info_entity.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_form_controller.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/widgets/save_booking_dates_section.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/widgets/save_booking_left_panel.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/widgets/save_booking_schedule_section.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/cubit/order_product_search_cubit.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_type.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
@@ -219,7 +219,7 @@ void main() {
     expect(available.checks, isEmpty);
   });
 
-  group('dates section', () {
+  group('schedule section', () {
     Future<List<String>> pumpSection(
       WidgetTester tester, {
       required SaveBookingFormController form,
@@ -231,7 +231,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: SaveBookingDatesSection(
+            body: SaveBookingScheduleSection(
               schedule: form.schedule,
               onDone: () => done.add('done'),
             ),

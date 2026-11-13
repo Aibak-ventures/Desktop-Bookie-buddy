@@ -179,7 +179,7 @@ void main() {
 
     test('Continue checks only products, client and staff', () {
       final form = create()..discount.text = '999';
-      expect(_fields(form.validateClientStep()), [
+      expect(_fields(form.validateFirstStep()), [
         OrderField.products,
         OrderField.clientName,
         OrderField.phone1,
@@ -191,7 +191,7 @@ void main() {
         ..client.name.text = 'Ravi'
         ..client.phone1.value = PhoneNumber.parse('+919876543210');
       form.staff.prefill(id: 3, name: 'Staff');
-      expect(form.validateClientStep(), isEmpty, reason: 'discount is step 2');
+      expect(form.validateFirstStep(), isEmpty, reason: 'discount is step 2');
     });
 
     test('balance is the payable total less the advance', () {
