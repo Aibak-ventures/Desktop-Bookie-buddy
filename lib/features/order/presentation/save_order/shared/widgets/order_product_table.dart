@@ -5,7 +5,8 @@ import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/c
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/helpers/order_product_rules.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_rental_days.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_type.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_on_enter.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_key_actions.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_step_button.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_selected_entity/product_selected_entity.dart';
 import 'package:bookie_buddy_web/utils/extensions/context_extensions.dart';
 import 'package:bookie_buddy_web/utils/extensions/number_extensions.dart';
@@ -19,14 +20,13 @@ import 'package:material_ui/material_ui.dart';
 
 /// The selected products table of an order form, bound to [cart].
 ///
-/// With [days] (bookings) a Days column shows the rental days, with − / +
-/// for the extra days where they can be changed, and each total is
-/// multiplied by its line's days.
+/// With [days] (bookings) each total is multiplied by its line's rental
+/// days; the days themselves are shown and changed with the booking's
+/// schedule, not here.
 ///
 /// Keyboard: arrows move between a row's controls and between rows (up/down
-/// change the quantity, or the days, while those are active), Enter on the
-/// quantity moves to the price, and Enter on the price saves it and
-/// finishes.
+/// change the quantity while its input is active), Enter on the quantity
+/// moves to the price, and Enter on the price saves it and finishes.
 ///
 /// To add or change a column, edit [_Column] and its cell in
 /// `_OrderProductTableState._cell`.
@@ -41,7 +41,7 @@ class OrderProductTable extends StatefulWidget {
 
   final OrderProductCartController cart;
 
-  /// The Days column; none when `null` (sales).
+  /// What each line's total is multiplied by; 1 when `null` (sales).
   final OrderRentalDays? days;
 
   /// Set to a line's [OrderProductRules.keyOf] to focus (and select) that
@@ -63,8 +63,6 @@ enum _Column {
   items('items', min: 200, flex: 18, alignStart: true),
   available('Available', min: 90, flex: 4),
   quantity('Quantity', min: 90, flex: 4),
-  //TODO: move this days column from this product table to selected dates section or somewhere else like that apply to all products instead for individual
-  days('Days', min: 90, flex: 4),
   price('Price / item', min: 90, flex: 4),
   total('Total', min: 90, flex: 4);
 
@@ -82,30 +80,15 @@ enum _Column {
   final int flex;
   final bool alignStart;
 
-  /// The columns shown for [type]: stock only where it's checked, days only
-  /// when the table has them.
-  static List<_Column> visibleFor(OrderType type, {required bool hasDays}) => [
+  /// The columns shown for [type]: stock is only shown where it's checked.
+  static List<_Column> visibleFor(OrderType type) => [
     for (final column in values)
-      if (switch (column) {
-        available => type.enforcesStock,
-        days => hasDays,
-        _ => true,
-      })
-        column,
+      if (column != available || type.enforcesStock) column,
   ];
 }
 
 /// The focusable controls of a row, left to right.
-enum _RowElement {
-  qtyMinus,
-  qtyInput,
-  qtyPlus,
-  daysMinus,
-  daysPlus,
-  price;
-
-  bool get isDayControl => this == daysMinus || this == daysPlus;
-}
+enum _RowElement { qtyMinus, qtyInput, qtyPlus, price }
 
 /// The editable fields and focus nodes of one table row.
 class _RowState {
@@ -155,16 +138,6 @@ class _OrderProductTableState extends State<OrderProductTable> {
   List<ProductSelectedEntity> get _products => _cart.products;
   OrderRentalDays? get _days => widget.days;
 
-  /// The row controls that exist, left to right: the days' − / + only
-  /// where the days can be changed.
-  List<_RowElement> get _elements {
-    final hasDayControls = _days?.canChangeExtraDays ?? false;
-    return [
-      for (final e in _RowElement.values)
-        if (hasDayControls || !e.isDayControl) e,
-    ];
-  }
-
   @override
   void initState() {
     super.initState();
@@ -196,7 +169,7 @@ class _OrderProductTableState extends State<OrderProductTable> {
     builder: (context, constraints) {
       final layout = _TableLayout(
         constraints.maxWidth,
-        _Column.visibleFor(_cart.type, hasDays: _days != null),
+        _Column.visibleFor(_cart.type),
       );
       return Scrollbar(
         controller: _horizontalScroll,
@@ -244,9 +217,12 @@ class _OrderProductTableState extends State<OrderProductTable> {
   Widget _row(_TableLayout layout, int index) {
     final line = _products[index];
     final state = _stateOf(line);
-    return Focus(
+    return OrderKeyActions(
       focusNode: state.row,
-      onKeyEvent: (_, event) => _onRowKey(index, event),
+      onRight: () => _moveRight(index),
+      onLeft: () => _moveLeft(index),
+      onDown: () => _moveDown(index),
+      onUp: () => _moveUp(index),
       child: Container(
         padding: const EdgeInsets.symmetric(
           horizontal: _TableLayout.sidePadding,
@@ -293,7 +269,6 @@ class _OrderProductTableState extends State<OrderProductTable> {
         _Column.items => _ItemCell(line: line),
         _Column.available => Center(child: _AvailabilityBadge(line: line)),
         _Column.quantity => _quantityCell(line),
-        _Column.days => _daysCell(line),
         _Column.price => _priceCell(line),
         _Column.total => Center(
           child: Text(
@@ -303,37 +278,6 @@ class _OrderProductTableState extends State<OrderProductTable> {
           ),
         ),
       };
-
-  /// The rental days (the same on every row, as in the old screens), with
-  /// − / + for the extra days where they can be changed.
-  Widget _daysCell(ProductSelectedEntity line) {
-    final days = _days!;
-    final count = Text('${days.effectiveRentalDays}', style: _Styles.days);
-    if (!days.canChangeExtraDays) return Center(child: count);
-    final state = _stateOf(line);
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      mainAxisSize: MainAxisSize.min,
-      spacing: 6,
-      children: [
-        OrderOnEnter(
-          focusNode: state.elements[_RowElement.daysMinus]!,
-          onEnter: _removeDay,
-          child: _StepButton(
-            icon: Icons.remove,
-            onTap: _removeDay,
-            isDisabled: !days.canRemoveExtraDay,
-          ),
-        ),
-        count,
-        OrderOnEnter(
-          focusNode: state.elements[_RowElement.daysPlus]!,
-          onEnter: _addDay,
-          child: _StepButton(icon: Icons.add, onTap: _addDay),
-        ),
-      ],
-    );
-  }
 
   Widget _quantityCell(ProductSelectedEntity line) {
     final state = _stateOf(line);
@@ -345,10 +289,13 @@ class _OrderProductTableState extends State<OrderProductTable> {
       mainAxisSize: MainAxisSize.min,
       spacing: 3,
       children: [
-        OrderOnEnter(
+        OrderKeyActions(
           focusNode: state.elements[_RowElement.qtyMinus]!,
           onEnter: () => _decrement(line),
-          child: _StepButton(icon: Icons.remove, onTap: () => _decrement(line)),
+          child: OrderStepButton(
+            icon: Icons.remove,
+            onTap: line.quantity <= 1 ? null : () => _decrement(line),
+          ),
         ),
         SizedBox(
           width: 25,
@@ -366,13 +313,12 @@ class _OrderProductTableState extends State<OrderProductTable> {
             onTapOutside: (_) => _saveTypedQuantity(line, state.quantity.text),
           ),
         ),
-        OrderOnEnter(
+        OrderKeyActions(
           focusNode: state.elements[_RowElement.qtyPlus]!,
           onEnter: () => _increment(line),
-          child: _StepButton(
+          child: OrderStepButton(
             icon: Icons.add,
-            onTap: () => _increment(line),
-            isDisabled: atStockLimit,
+            onTap: atStockLimit ? null : () => _increment(line),
           ),
         ),
       ],
@@ -400,7 +346,7 @@ class _OrderProductTableState extends State<OrderProductTable> {
         ),
       );
     }
-    return OrderOnEnter(
+    return OrderKeyActions(
       focusNode: state.priceFocus,
       onEnter: () => _startEditingPrice(line),
       child: GestureDetector(
@@ -445,12 +391,6 @@ class _OrderProductTableState extends State<OrderProductTable> {
 
   void _showError(String? error) {
     if (error != null) context.showSnackBar(error, isError: true);
-  }
-
-  void _addDay() => _days?.addExtraDay();
-
-  void _removeDay() {
-    if (_days?.canRemoveExtraDay ?? false) _days!.removeExtraDay();
   }
 
   void _increment(ProductSelectedEntity line) =>
@@ -563,10 +503,7 @@ class _OrderProductTableState extends State<OrderProductTable> {
           extentOffset: state.quantity.text.length,
         );
         state.quantityFocus.requestFocus();
-      case _RowElement.qtyMinus ||
-          _RowElement.qtyPlus ||
-          _RowElement.daysMinus ||
-          _RowElement.daysPlus:
+      case _RowElement.qtyMinus || _RowElement.qtyPlus:
         state.elements[element]!.requestFocus();
     }
     _scrollTo(state);
@@ -609,52 +546,50 @@ class _OrderProductTableState extends State<OrderProductTable> {
         );
       });
 
-  /// Left/right move between a row's controls, wrapping to the previous or
-  /// next row; up/down move between rows in the same column, or change the
-  /// quantity (or the days) while its control is active.
-  KeyEventResult _onRowKey(int index, KeyEvent event) {
-    if (event is! KeyDownEvent) return KeyEventResult.ignored;
-    final line = _products[index];
-    final state = _stateOf(line);
-    final elements = _elements;
-    // The focused control, however focus got there (arrows, Tab); else the
-    // last one the arrows moved to (e.g. while the price input is open).
-    final active =
-        elements.where((e) => state.elements[e]!.hasFocus).firstOrNull ??
-        (elements.contains(state.active) ? state.active : elements.first);
-    final onQuantity = active == _RowElement.qtyInput;
+  // Arrow keys on a row: left/right move between its controls, wrapping to
+  // the previous or next row; up/down move between rows in the same column,
+  // or change the quantity while its input is active.
 
-    switch (event.logicalKey) {
-      case LogicalKeyboardKey.arrowRight:
-        active == elements.last
-            ? _focusRow(index + 1, elements.first)
-            : _focusRow(index, elements[elements.indexOf(active) + 1]);
-      case LogicalKeyboardKey.arrowLeft:
-        if (active != elements.first) {
-          _focusRow(index, elements[elements.indexOf(active) - 1]);
-        } else if (index > 0) {
-          _focusRow(index - 1, elements.last);
-        }
-      case LogicalKeyboardKey.arrowDown:
-        if (onQuantity) {
-          _decrement(line);
-        } else if (active.isDayControl) {
-          _removeDay();
-        } else {
-          _focusRow(index + 1, active);
-        }
-      case LogicalKeyboardKey.arrowUp:
-        if (onQuantity) {
-          _increment(line);
-        } else if (active.isDayControl) {
-          _addDay();
-        } else {
-          _focusRow(index - 1, active);
-        }
-      default:
-        return KeyEventResult.ignored;
+  /// The row's focused control, however focus got there (arrows, Tab); else
+  /// the last one the arrows moved to (e.g. while the price input is open).
+  _RowElement _activeIn(int index) {
+    final state = _stateOf(_products[index]);
+    return _RowElement.values
+            .where((e) => state.elements[e]!.hasFocus)
+            .firstOrNull ??
+        state.active;
+  }
+
+  void _moveRight(int index) {
+    const elements = _RowElement.values;
+    final active = _activeIn(index);
+    active == elements.last
+        ? _focusRow(index + 1, elements.first)
+        : _focusRow(index, elements[active.index + 1]);
+  }
+
+  void _moveLeft(int index) {
+    const elements = _RowElement.values;
+    final active = _activeIn(index);
+    if (active != elements.first) {
+      _focusRow(index, elements[active.index - 1]);
+    } else if (index > 0) {
+      _focusRow(index - 1, elements.last);
     }
-    return KeyEventResult.handled;
+  }
+
+  void _moveDown(int index) {
+    final active = _activeIn(index);
+    active == _RowElement.qtyInput
+        ? _decrement(_products[index])
+        : _focusRow(index + 1, active);
+  }
+
+  void _moveUp(int index) {
+    final active = _activeIn(index);
+    active == _RowElement.qtyInput
+        ? _increment(_products[index])
+        : _focusRow(index - 1, active);
   }
 }
 
@@ -725,11 +660,6 @@ abstract final class _Styles {
     fontSize: 14,
     fontWeight: FontWeight.w500,
     color: AppColors.charcoal,
-  );
-  static const days = TextStyle(
-    fontSize: 14,
-    fontWeight: FontWeight.w600,
-    color: Colors.black87,
   );
   static const total = TextStyle(
     fontSize: 14,
@@ -998,36 +928,4 @@ class _AvailabilityBadge extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The small purple − / + button.
-class _StepButton extends StatelessWidget {
-  const _StepButton({
-    required this.icon,
-    required this.onTap,
-    this.isDisabled = false,
-  });
-
-  final IconData icon;
-  final VoidCallback onTap;
-  final bool isDisabled;
-
-  @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: isDisabled ? null : onTap,
-    borderRadius: BorderRadius.circular(4),
-    child: Container(
-      width: 20,
-      height: 20,
-      decoration: BoxDecoration(
-        color: isDisabled ? Colors.grey.shade300 : const Color(0xFFF3F0FF),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Icon(
-        icon,
-        size: 12,
-        color: isDisabled ? Colors.grey.shade500 : AppColors.purple,
-      ),
-    ),
-  );
 }

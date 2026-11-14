@@ -105,7 +105,6 @@ class SaveBookingScheduleController extends ChangeNotifier
   }
 
   /// [rentalDays] plus the days added by hand.
-  @override
   int get effectiveRentalDays => rentalDays + _extraDays;
 
   /// Days a product's price is multiplied by: the rental days for services
@@ -115,10 +114,8 @@ class SaveBookingScheduleController extends ChangeNotifier
       line.variant.mainServiceType.requiresDateRange ? effectiveRentalDays : 1;
 
   /// Days can be added by hand on create only.
-  @override
   bool get canChangeExtraDays => !isEdit;
 
-  @override
   bool get canRemoveExtraDay => _extraDays > 0;
 
   /// The window the products must be free for, as the availability search
@@ -270,14 +267,12 @@ class SaveBookingScheduleController extends ChangeNotifier
   }
 
   /// Create only — the edit screen has no day controls.
-  @override
   void addExtraDay() {
     if (isEdit) return;
     _extraDays++;
     notifyListeners();
   }
 
-  @override
   void removeExtraDay() {
     if (_extraDays == 0) return;
     _extraDays--;

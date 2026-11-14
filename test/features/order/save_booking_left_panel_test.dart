@@ -247,16 +247,67 @@ void main() {
       expect(find.text('None'), findsOneWidget);
     });
 
-    testWidgets('Enter on the cooling period moves on', (tester) async {
+    FocusNode node(WidgetTester tester, String label) => tester
+        .widget<Focus>(
+          find.byWidgetPredicate(
+            (w) => w is Focus && w.focusNode?.debugLabel == label,
+          ),
+        )
+        .focusNode!;
+
+    testWidgets('Enter on the cooling period moves to the days, Enter on '
+        'the days moves on', (tester) async {
       final done = await pumpSection(tester, form: form);
-      tester
-          .widget<Focus>(
-            find.byWidgetPredicate(
-              (w) => w is Focus && w.focusNode?.debugLabel == 'cooling period',
-            ),
-          )
-          .focusNode!
-          .requestFocus();
+      node(tester, 'cooling period').requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(node(tester, 'rental days').hasFocus, isTrue);
+      expect(done, isEmpty);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      expect(done, ['done']);
+    });
+
+    testWidgets('days: − / + and up / down change the added days', (
+      tester,
+    ) async {
+      await pumpSection(tester, form: form);
+      final schedule = form.schedule;
+      final base = schedule.effectiveRentalDays;
+
+      await tester.tap(find.byIcon(Icons.add));
+      await tester.pump();
+      expect(schedule.extraDays, 1);
+      expect(find.text('(+1 added)'), findsOneWidget);
+
+      node(tester, 'rental days').requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.pump();
+      expect(schedule.effectiveRentalDays, base + 2);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.tap(find.byIcon(Icons.remove));
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.remove));
+      await tester.pump();
+      expect(schedule.extraDays, 0, reason: '− stops at none added');
+    });
+
+    testWidgets('edit shows the days only; the cooling period moves on', (
+      tester,
+    ) async {
+      form.dispose();
+      form = SaveBookingFormController.edit(
+        _booking(),
+        fallbackCoolingMode: CoolingPeriodMode.after,
+      );
+      final done = await pumpSection(tester, form: form);
+      expect(find.byIcon(Icons.add), findsNothing);
+      expect(find.text('2 days'), findsOneWidget);
+
+      node(tester, 'cooling period').requestFocus();
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       expect(done, ['done']);

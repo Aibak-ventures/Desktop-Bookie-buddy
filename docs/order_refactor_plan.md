@@ -41,11 +41,11 @@ Rebuild create/edit for **Booking**, **Sales** and **Old Booking**. Keep the cur
 | `OrderProductRules`, `OrderType` | `shared/` | product cart |
 | `DirtySnapshotMixin` (+ `changedOrNull`), `DiscardOnPopMixin` | `core/ui/mixins` | all forms, shell |
 | `OrderFormController<V>` (base of every form: shared sections, totals, `validate`, `DirtySnapshotMixin`, disposes the shared sections) → `SaveSalesFormController`, `SaveBookingFormController` | `shared/controllers` | all forms, shell (one `_form` + one `_save` cubit per form) |
-| `OrderPickerField` (→ `OrderDatePickerField`, `SaveBookingTimeField`), `OrderOnEnter` | `shared/widgets` | date/time fields, products table, cooling field |
+| `OrderPickerField` (→ `OrderDatePickerField`, `SaveBookingTimeField`), `OrderKeyActions` (Enter + arrows, one optional callback each), `OrderStepButton` (the small − / +, never a focus stop itself) | `shared/widgets` | date/time fields, products table (quantity), schedule (days), cooling field |
 | `OrderClientNameField` (client search, screen-scoped `ClientCubit`), `OrderStaffField` | `shared/widgets` | booking (sales has no name) |
 | `OrderSummaryFooter` (`row` / `discount` / `paid` / `totalRow`), `OrderFormWidgets.sendInvoiceOption` | `shared/widgets` | sales, booking |
 | `OrderDiscountField` (amount; with `onPercentageChanged` also % + "≈" equivalent) | `shared/widgets` | sales (amount only), booking |
-| `OrderRentalDays` (the products table's Days column) ← `SaveBookingScheduleController` | `shared/models` | booking |
+| `OrderRentalDays` (what the products table multiplies each total by) ← `SaveBookingScheduleController` | `shared/models` | booking |
 | `ClockTimeEntity`, `CoolingPeriodDatesX`, `ProductSelectedListX.totalAmount` | `core/common/entities`, `utils/extensions`, product entity | booking, cart |
 
 ## Sales edit payload
@@ -112,11 +112,11 @@ Tests under `test/features/order/`, `test/features/booking/`, `test/features/sal
   - Changed from the old screens: a percentage discount is taken from the day-multiplied products + charges, as the summary showed (the old create request used unit prices); a discount above the total is now an error; a cleared note is sent as `''`; the stock-error message matches the repository's actual text
 - [ ] Booking form UI, in sub-steps:
   - [x] 4a — Booking-aware product search and availability: search the available products for the booking's dates (cooling-adjusted window, past dates clamped to today, this booking excluded on edit); after a date change, refresh the cart lines' stock and list the lines no longer available (`SaveBookingScheduleController.availabilityWindow`, `OrderProductSearchCubit.setWindow` / `availabilityOf`, `OrderProductCartController.applyAvailability`). The UI (calling these on date changes, the unavailable-products dialog) comes with 4b
-  - [x] 4b — Left panel: dates section (pickup/return dates and times, cooling, booked date link) and the products table's Days column with the +/- extra days (`SaveBookingLeftPanel`, `SaveBookingScheduleSection`, `SaveBookingTimeField`, `SaveBookingUnavailableProductsDialog`; shared `OrderPickerField` under the date/time fields, `OrderRentalDays` for the table's Days column, implemented by the schedule). Shown on screen with 4f
+  - [x] 4b — Left panel: dates section (pickup/return dates and times, cooling, booked date link) and the products table's Days column with the +/- extra days (`SaveBookingLeftPanel`, `SaveBookingScheduleSection`, `SaveBookingTimeField`, `SaveBookingUnavailableProductsDialog`; shared `OrderPickerField` under the date/time fields, `OrderRentalDays` for the table's day-multiplied totals, implemented by the schedule). Shown on screen with 4f
     - Same triggers as the old screens (`BookingProductLoader`): every change to the pickup/return date or time, the cooling days or the cooling mode → `setWindow(schedule.availabilityWindow)` + cart re-check (`availabilityOf` → `applyAvailability`); on edit, also once when the screen opens
     - The unavailable-products dialog shows the real pickup/return dates, not the availability window
     - The booked date link (create only) opens a picker; it has no clear — the ✕ is on the old-booking tab's "Booked date (optional)" field (Phase 5)
-    - Days column as in the old table: the rental days on every row, − / + on create only (− disabled at no extra days), the total multiplied by the line's days; ↑/↓ on the day controls change them
+    - Days in the schedule card, not the products table (changed from the old screens, which repeated them on every row): "Days" after the cooling period shows the booking's rental days; on create − / + (or ↑ / ↓ while focused) change the days added by hand, − stops at none, "(+N added)" shows them; on edit the count only. Each line's total is still multiplied by the days for services rented by date. Keys: cooling period → Enter → days → Enter → product search (edit: cooling → search)
     - A date change makes no product-list call by itself: the search drops results for the old dates and searches again when it's next opened (the old screens reloaded the list on every change); the cart check skips an empty cart
     - Deliberate changes from the old screens: an empty time shows `--:--` on edit too (the old edit showed nothing); dates show in the app's UI format; the table reads the active row control from focus, so Tab works like the arrows; the cart re-check sends only the dates, the booking id and the cart's variant ids (the old one also sent the service filter, which could flag lines from other services as unavailable) and reads every page; text search on edit also excludes the booking itself (the old edit search did not send `booking_id`)
   - [x] 4c — Right panel, step 1 "Client details": client name search, phones, place, WhatsApp, documents, staff, notes, summary preview, Continue (`SaveBookingForm` with the two steps, `SaveBookingFirstStep`, `SaveBookingDocumentsField`, `SaveBookingSummary` on the shared `OrderSummaryFooter` (+ `paid` row), shared `OrderClientNameField` with a screen-scoped `ClientCubit`; `form.validateFirstStep()`, `paidAmount`, `balance`)
@@ -134,7 +134,6 @@ Tests under `test/features/order/`, `test/features/booking/`, `test/features/sal
 - [ ] Open items found while building the UI:
   - [ ] Returned (read-only) rows in the products table on edit (TODO in `order_product_table.dart`; the old table showed a ✓ and blocked changes)
   - [ ] Enter-key chain through the client and payment steps' fields to Continue / Confirm (the old create screen had one; Tab works now) — with 4d, which needs the same for the payment fields
-  - [ ] Days column on lines not charged by day (anything but vehicle, equipment, gadget, costume): kept as the old table (the booking's days, total not multiplied) — decide whether to show 1 / greyed out instead
 - [ ] QA: create with documents — `details` now goes as `details[key]` multipart fields (the old create sent the model's text); confirm the backend reads them
 - [ ] Switch entry points + QA
 
