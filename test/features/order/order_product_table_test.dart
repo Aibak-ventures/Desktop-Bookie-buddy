@@ -18,29 +18,15 @@ const _product = ProductEntity(
 );
 const _variant = ProductVariantEntity(id: 10, attribute: 'M', stock: 9);
 
-/// 3 rental days plus [extra]; every line is multiplied by them.
+/// [days] rental days for every line.
 class _Days extends ChangeNotifier implements OrderRentalDays {
-  _Days({required this.canChangeExtraDays});
+  int days = 3;
 
   @override
-  final bool canChangeExtraDays;
-  int extra = 0;
+  int daysFor(_) => days;
 
-  @override
-  int get effectiveRentalDays => 3 + extra;
-  @override
-  int daysFor(_) => effectiveRentalDays;
-  @override
-  bool get canRemoveExtraDay => extra > 0;
-  @override
-  void addExtraDay() {
-    extra++;
-    notifyListeners();
-  }
-
-  @override
-  void removeExtraDay() {
-    extra--;
+  void set(int value) {
+    days = value;
     notifyListeners();
   }
 }
@@ -87,76 +73,25 @@ void main() {
     });
   }
 
-  group('Days column', () {
-    FocusNode node(WidgetTester tester, String label) => tester
-        .widget<Focus>(
-          find.byWidgetPredicate(
-            (w) => w is Focus && w.focusNode?.debugLabel == label,
-          ),
-        )
-        .focusNode!;
-
-    testWidgets('− / + change the extra days and the total follows', (
-      tester,
-    ) async {
-      final days = _Days(canChangeExtraDays: true);
+  group('rental days', () {
+    testWidgets('multiply the total and follow its changes', (tester) async {
+      final days = _Days();
       addTearDown(days.dispose);
       final cart = await _pumpTable(tester, width: 1200, days: days);
-      final lineTotal = cart.products.single.amount * 3;
-      expect(find.text('Days'), findsOneWidget);
-      expect(find.text('3'), findsOneWidget);
-      expect(find.text(lineTotal.toCurrency()), findsOneWidget);
+      final amount = cart.products.single.amount;
+      expect(find.text((amount * 3).toCurrency()), findsOneWidget);
 
-      await tester.tap(find.byIcon(Icons.add).last);
+      days.set(5);
       await tester.pump();
-      expect(days.extra, 1);
-      expect(find.text('4'), findsOneWidget);
-      expect(
-        find.text((cart.products.single.amount * 4).toCurrency()),
-        findsOneWidget,
-      );
-
-      await tester.tap(find.byIcon(Icons.remove).last);
-      await tester.pump();
-      await tester.tap(find.byIcon(Icons.remove).last);
-      await tester.pump();
-      expect(days.extra, 0, reason: '− stops at the rental days');
+      expect(find.text((amount * 5).toCurrency()), findsOneWidget);
     });
 
-    testWidgets('keys: Enter and up/down on the day controls', (tester) async {
-      final days = _Days(canChangeExtraDays: true);
+    testWidgets('the table has no Days column', (tester) async {
+      final days = _Days();
       addTearDown(days.dispose);
       await _pumpTable(tester, width: 1200, days: days);
-
-      node(tester, 'daysPlus focus node').requestFocus();
-      await tester.pump();
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
-      await tester.pump();
-      expect(days.extra, 2);
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-      await tester.pump();
-      expect(days.extra, 1);
-
-      // Right from the day controls goes on to the price (it opens for
-      // editing, so its pencil is gone).
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-      await tester.pump();
-      await tester.pump();
-      expect(find.byIcon(Icons.edit_outlined), findsNothing);
-    });
-
-    testWidgets('edit shows the days only', (tester) async {
-      final days = _Days(canChangeExtraDays: false);
-      addTearDown(days.dispose);
-      await _pumpTable(tester, width: 1200, days: days);
-      expect(find.text('3'), findsOneWidget);
-      expect(find.byIcon(Icons.add), findsOneWidget, reason: 'quantity +');
-    });
-
-    testWidgets('sales has no Days column', (tester) async {
-      await _pumpTable(tester, width: 1200);
       expect(find.text('Days'), findsNothing);
+      expect(find.byIcon(Icons.add), findsOneWidget, reason: 'quantity +');
     });
   });
 

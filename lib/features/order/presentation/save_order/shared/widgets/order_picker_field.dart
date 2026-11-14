@@ -1,5 +1,5 @@
 import 'package:bookie_buddy_web/core/theme/app_field_theme.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_on_enter.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_key_actions.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A field of the order forms that opens a picker: shows [text] under
@@ -56,7 +56,7 @@ class OrderPickerField extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        OrderOnEnter(
+        OrderKeyActions(
           focusNode: focusNode,
           autofocus: autofocus,
           onEnter: () => _pick(context),

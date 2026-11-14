@@ -6,17 +6,19 @@ import 'package:bookie_buddy_web/core/theme/app_field_theme.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_schedule_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/widgets/save_booking_time_field.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_date_picker_field.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_on_enter.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_key_actions.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_step_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The booking's schedule card: pickup and return dates and times, the
-/// cooling period, and (create only) the booked date link. Everything is
-/// read from and written to [schedule], which also holds the pickers'
-/// limits and the time rules.
+/// cooling period, the rental days, and (create only) the booked date link.
+/// Everything is read from and written to [schedule], which also holds the
+/// pickers' limits and the time rules.
 ///
 /// Keyboard: Enter on a field opens its picker, then moves to the next
-/// field; Enter on the cooling period (or picking one) calls [onDone] —
-/// e.g. to move on to the product search.
+/// field; Enter on the cooling period (or picking one) moves to the days
+/// (create) or calls [onDone] (edit, where the days can't change); Enter on
+/// the days calls [onDone] — e.g. to move on to the product search.
 class SaveBookingScheduleSection extends StatefulWidget {
   const SaveBookingScheduleSection({
     required this.schedule,
@@ -39,6 +41,7 @@ class _SaveBookingScheduleSectionState
   final _returnDate = FocusNode(debugLabel: 'return date');
   final _returnTime = FocusNode(debugLabel: 'return time');
   final _cooling = FocusNode(debugLabel: 'cooling period');
+  final _days = FocusNode(debugLabel: 'rental days');
 
   SaveBookingScheduleController get _schedule => widget.schedule;
 
@@ -50,6 +53,7 @@ class _SaveBookingScheduleSectionState
       _returnDate,
       _returnTime,
       _cooling,
+      _days,
     ]) {
       node.dispose();
     }
@@ -122,13 +126,24 @@ class _SaveBookingScheduleSectionState
                   nextFocusNode: _cooling,
                 ),
               ),
+              const SizedBox(width: 12),
+              Expanded(
+                flex: 2,
+                child: _DaysField(
+                  schedule: _schedule,
+                  focusNode: _days,
+                  onDone: widget.onDone,
+                ),
+              ),
               const _Divider(),
               Expanded(
                 flex: 2,
                 child: _CoolingField(
                   schedule: _schedule,
                   focusNode: _cooling,
-                  onDone: widget.onDone,
+                  onDone: _schedule.canChangeExtraDays
+                      ? _days.requestFocus
+                      : widget.onDone,
                 ),
               ),
             ],
@@ -286,7 +301,7 @@ class _CoolingField extends StatelessWidget {
             border: Border.all(color: Colors.grey.shade300),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: OrderOnEnter(
+          child: OrderKeyActions(
             focusNode: focusNode,
             onEnter: onDone,
             child: DropdownButtonHideUnderline(
@@ -319,4 +334,93 @@ class _CoolingField extends StatelessWidget {
       ],
     );
   }
+}
+
+/// "Days": the booking's rental days (from the dates and times, plus the
+/// days added by hand). On create, − / + (or ↑ / ↓ while focused) change
+/// the added days; − stops at none. On edit it only shows the count.
+class _DaysField extends StatelessWidget {
+  const _DaysField({
+    required this.schedule,
+    required this.focusNode,
+    required this.onDone,
+  });
+
+  final SaveBookingScheduleController schedule;
+  final FocusNode focusNode;
+  final VoidCallback? onDone;
+
+  @override
+  Widget build(BuildContext context) {
+    final days = schedule.effectiveRentalDays;
+    final count = Text(
+      '$days day${days > 1 ? 's' : ''}',
+      style: AppFieldTheme.order.textStyle.copyWith(
+        fontWeight: FontWeight.w600,
+      ),
+    );
+    final canChange = schedule.canChangeExtraDays;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Days',
+          style: TextStyle(
+            fontSize: 12,
+            color: Colors.grey.shade600,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        // Same height as the cooling label (two lines) so the boxes line up.
+        if (schedule.extraDays > 0)
+          Text(
+            schedule.extraDays > 0 ? '(+${schedule.extraDays} added)' : '',
+            style: TextStyle(fontSize: 10, color: Colors.grey.shade400),
+          ),
+        const SizedBox(height: 8),
+        // On edit the box only shows the count, so it isn't a focus stop.
+        if (canChange)
+          OrderKeyActions(
+            focusNode: focusNode,
+            onUp: schedule.addExtraDay,
+            onDown: schedule.removeExtraDay,
+            onEnter: onDone,
+            child: _box(
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  OrderStepButton(
+                    icon: Icons.remove,
+                    onTap: schedule.canRemoveExtraDay
+                        ? schedule.removeExtraDay
+                        : null,
+                  ),
+                  Flexible(child: FittedBox(child: count)),
+                  OrderStepButton(icon: Icons.add, onTap: schedule.addExtraDay),
+                ],
+              ),
+            ),
+          )
+        else
+          _box(Align(alignment: Alignment.centerLeft, child: count)),
+      ],
+    );
+  }
+
+  /// The bordered box, purple while focused (like the other fields).
+  Widget _box(Widget child) => ListenableBuilder(
+    listenable: focusNode,
+    builder: (_, child) => Container(
+      height: 42,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      decoration: BoxDecoration(
+        border: Border.all(
+          color: focusNode.hasFocus ? AppColors.purple : Colors.grey.shade300,
+        ),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: child,
+    ),
+    child: child,
+  );
 }
