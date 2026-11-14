@@ -62,6 +62,10 @@ class OrderClientSectionController
 
   String get addressValue => address.text.trim();
 
+  /// The client to create with a new order: [values] when no saved client
+  /// is linked ([linkedClientId] is sent instead), else `null`.
+  ClientRequestEntity? get newClient => _linkedClient == null ? values : null;
+
   /// Fills the fields from a client picked in search and links to it.
   void selectClient(ClientEntity client) => _fill(
     name: client.name,

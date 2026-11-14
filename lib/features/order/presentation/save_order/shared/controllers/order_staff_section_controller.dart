@@ -39,9 +39,16 @@ class OrderStaffSectionController extends ChangeNotifier
 
   void clear() => prefill(id: null);
 
+  /// A name typed without picking a staff member is an error even when
+  /// staff is optional (it would be dropped silently otherwise).
   @override
   List<OrderFieldError> validate() => [
-    if (isRequired && _staffId == null)
+    if (_staffId == null && name.text.trim().isNotEmpty)
+      const OrderFieldError(
+        field: OrderField.staff,
+        message: 'Select a staff from the list',
+      )
+    else if (isRequired && _staffId == null)
       const OrderFieldError(
         field: OrderField.staff,
         message: 'Please select a staff member',
