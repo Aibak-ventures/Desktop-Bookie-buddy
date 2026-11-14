@@ -1,9 +1,9 @@
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
+import 'package:bookie_buddy_web/core/ui/mixins/suggestions_highlight_mixin.dart';
 import 'package:bookie_buddy_web/features/staff/domain/entities/staff_entity/staff_entity.dart';
 import 'package:bookie_buddy_web/features/staff/presentation/bloc/staff_search_cubit/staff_search_cubit.dart';
 import 'package:bookie_buddy_web/utils/app_input_validators.dart';
 import 'package:bookie_buddy_web/utils/extensions/number_extensions.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_typeahead/flutter_typeahead.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,22 +27,17 @@ class StaffSearchNameField extends StatefulWidget {
   State<StaffSearchNameField> createState() => _StaffSearchNameFieldState();
 }
 
-class _StaffSearchNameFieldState extends State<StaffSearchNameField> {
-  late final SuggestionsController<StaffEntity> _suggestionsController;
-  int _highlightedIndex = -1;
-  List<StaffEntity> _currentSuggestions = [];
-
+class _StaffSearchNameFieldState extends State<StaffSearchNameField>
+    with SuggestionsHighlightMixin<StaffEntity, StaffSearchNameField> {
   @override
   void initState() {
     super.initState();
-    _suggestionsController = SuggestionsController<StaffEntity>();
     widget.focusNode?.addListener(_handleFocusChange);
   }
 
   @override
   void dispose() {
     widget.focusNode?.removeListener(_handleFocusChange);
-    _suggestionsController.dispose();
     super.dispose();
   }
 
@@ -53,110 +48,53 @@ class _StaffSearchNameFieldState extends State<StaffSearchNameField> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted &&
           (widget.focusNode?.hasFocus ?? false) &&
-          !_suggestionsController.isOpen) {
-        _suggestionsController.open();
+          !suggestionsController.isOpen) {
+        suggestionsController.open();
       }
     });
   }
 
-  void _handleKeyEvent(KeyEvent event) {
-    if (event is! KeyDownEvent) return;
-
-    if (event.logicalKey == LogicalKeyboardKey.arrowDown ||
-        event.logicalKey == LogicalKeyboardKey.numpad2) {
-      if (_suggestionsController.isOpen) {
-        setState(() {
-          if (_highlightedIndex < _currentSuggestions.length - 1) {
-            _highlightedIndex++;
-          }
-        });
-      } else {
-        _suggestionsController.open();
-      }
-    } else if (event.logicalKey == LogicalKeyboardKey.arrowUp ||
-        event.logicalKey == LogicalKeyboardKey.numpad8) {
-      if (_suggestionsController.isOpen) {
-        setState(() {
-          if (_highlightedIndex > 0) {
-            _highlightedIndex--;
-          }
-        });
-      }
-    } else if (event.logicalKey == LogicalKeyboardKey.enter ||
-        event.logicalKey == LogicalKeyboardKey.numpadEnter) {
-      if (_suggestionsController.isOpen &&
-          _highlightedIndex >= 0 &&
-          _highlightedIndex < _currentSuggestions.length) {
-        final staff = _currentSuggestions[_highlightedIndex];
-        context.read<StaffSearchCubit>().selectStaff(staff);
-        widget.nameController.text = staff.name;
-        _suggestionsController.close();
-        setState(() {
-          _highlightedIndex = -1;
-        });
-        // Advance to the next field (e.g. notes) after picking a staff.
-        widget.nextFocusNode?.requestFocus();
-      }
-    } else if (event.logicalKey == LogicalKeyboardKey.escape) {
-      _suggestionsController.close();
-      setState(() {
-        _highlightedIndex = -1;
-      });
-    }
+  @override
+  void onHighlightedSelected(StaffEntity staff) {
+    context.read<StaffSearchCubit>().selectStaff(staff);
+    widget.nameController.text = staff.name;
+    suggestionsController.close();
+    // Advance to the next field (e.g. notes) after picking a staff.
+    widget.nextFocusNode?.requestFocus();
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<StaffSearchCubit, StaffSearchState>(
       builder: (context, state) {
-        return Focus(
-          skipTraversal: true,
-          canRequestFocus: false,
-          onKeyEvent: (_, event) {
-            if (event is! KeyDownEvent) return KeyEventResult.ignored;
-            final key = event.logicalKey;
-            final isHandled =
-                key == LogicalKeyboardKey.arrowDown ||
-                key == LogicalKeyboardKey.arrowUp ||
-                key == LogicalKeyboardKey.escape ||
-                (key == LogicalKeyboardKey.enter &&
-                    _suggestionsController.isOpen &&
-                    _highlightedIndex >= 0) ||
-                (key == LogicalKeyboardKey.numpadEnter &&
-                    _suggestionsController.isOpen &&
-                    _highlightedIndex >= 0);
-            if (isHandled) _handleKeyEvent(event);
-            return isHandled ? KeyEventResult.handled : KeyEventResult.ignored;
+        return TypeAheadField<StaffEntity>(
+          controller: widget.nameController,
+          focusNode: widget.focusNode,
+          suggestionsController: suggestionsController,
+          debounceDuration: const Duration(milliseconds: 150),
+          hideOnUnfocus: true,
+          hideOnSelect: true,
+          suggestionsCallback: (search) {
+            final staffs = state.staffs;
+            currentSuggestions = search.isEmpty
+                ? staffs
+                : staffs
+                      .where(
+                        (s) =>
+                            s.name.toLowerCase().contains(search.toLowerCase()),
+                      )
+                      .toList();
+            return currentSuggestions;
           },
-          child: TypeAheadField<StaffEntity>(
-            controller: widget.nameController,
-            focusNode: widget.focusNode,
-            suggestionsController: _suggestionsController,
-            debounceDuration: const Duration(milliseconds: 150),
-            hideOnUnfocus: true,
-            hideOnSelect: true,
-            suggestionsCallback: (search) {
-              final staffs = state.staffs;
-              _currentSuggestions = search.isEmpty
-                  ? staffs
-                  : staffs
-                        .where(
-                          (s) => s.name.toLowerCase().contains(
-                            search.toLowerCase(),
-                          ),
-                        )
-                        .toList();
-              return _currentSuggestions;
-            },
-            onSelected: (staff) {
-              setState(() {
-                _highlightedIndex = -1;
-              });
-              context.read<StaffSearchCubit>().selectStaff(staff);
-              widget.nameController.text = staff.name;
-              widget.nextFocusNode?.requestFocus();
-            },
-            builder: (context, controller, fieldFocusNode) => TextFormField(
+          onSelected: (staff) {
+            context.read<StaffSearchCubit>().selectStaff(staff);
+            widget.nameController.text = staff.name;
+            widget.nextFocusNode?.requestFocus();
+          },
+          // The key handler sits inside the builder so it gets the keys
+          // before the TypeAheadField's own shortcuts (see SuggestionsHighlightMixin).
+          builder: (context, controller, fieldFocusNode) => withHighlightKeys(
+            TextFormField(
               focusNode: fieldFocusNode,
               controller: controller,
               keyboardType: TextInputType.name,
@@ -239,56 +177,56 @@ class _StaffSearchNameFieldState extends State<StaffSearchNameField> {
                         ? 'Select a staff from the list'
                         : null,
             ),
-            itemBuilder: (context, staff) {
-              final index = _currentSuggestions.indexOf(staff);
-              return Material(
-                color: _highlightedIndex == index
-                    ? AppColors.purple.withValues(alpha: 0.1)
-                    : Colors.transparent,
-                child: ListTile(
-                  dense: true,
-                  title: Text(staff.name, style: const TextStyle(fontSize: 14)),
-                  subtitle: Text(
-                    staff.phoneNumber,
-                    style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
-                  ),
-                ),
-              );
-            },
-            decorationBuilder: (context, child) => DecoratedBox(
-              decoration: BoxDecoration(
-                color: AppColors.white,
-                borderRadius: 8.radiusBorder,
-                border: BoxBorder.all(color: AppColors.grey300),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Colors.black12,
-                    blurRadius: 4,
-                    offset: Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: child,
-            ),
-            emptyBuilder: (_) => const SizedBox(
-              height: 70,
-              child: Center(
-                child: Text('No staff found', style: TextStyle(fontSize: 11)),
-              ),
-            ),
-            errorBuilder: (_, error) => SizedBox(
-              height: 70,
-              child: Center(
-                child: Text(
-                  error.toString(),
-                  style: const TextStyle(fontSize: 11),
+          ),
+          itemBuilder: (context, staff) {
+            final index = currentSuggestions.indexOf(staff);
+            return Material(
+              color: highlightedIndex == index
+                  ? AppColors.purple.withValues(alpha: 0.1)
+                  : Colors.transparent,
+              child: ListTile(
+                dense: true,
+                title: Text(staff.name, style: const TextStyle(fontSize: 14)),
+                subtitle: Text(
+                  staff.phoneNumber,
+                  style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
                 ),
               ),
+            );
+          },
+          decorationBuilder: (context, child) => DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              borderRadius: 8.radiusBorder,
+              border: BoxBorder.all(color: AppColors.grey300),
+              boxShadow: const [
+                BoxShadow(
+                  color: Colors.black12,
+                  blurRadius: 4,
+                  offset: Offset(0, 2),
+                ),
+              ],
             ),
-            loadingBuilder: (_) => const Padding(
-              padding: EdgeInsets.all(4),
-              child: CircularProgressIndicator(strokeWidth: 2),
+            child: child,
+          ),
+          emptyBuilder: (_) => const SizedBox(
+            height: 70,
+            child: Center(
+              child: Text('No staff found', style: TextStyle(fontSize: 11)),
             ),
+          ),
+          errorBuilder: (_, error) => SizedBox(
+            height: 70,
+            child: Center(
+              child: Text(
+                error.toString(),
+                style: const TextStyle(fontSize: 11),
+              ),
+            ),
+          ),
+          loadingBuilder: (_) => const Padding(
+            padding: EdgeInsets.all(4),
+            child: CircularProgressIndicator(strokeWidth: 2),
           ),
         );
       },
