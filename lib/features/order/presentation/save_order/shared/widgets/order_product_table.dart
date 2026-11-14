@@ -1,11 +1,11 @@
 import 'package:bookie_buddy_shared/core/core/constants/enums/main_service_type_enums.dart';
+import 'package:bookie_buddy_web/core/common/widgets/key_actions.dart';
 import 'package:bookie_buddy_web/core/common/widgets/zoomable_image_dialog.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_product_cart_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/helpers/order_product_rules.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_rental_days.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_type.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_key_actions.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_step_button.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_selected_entity/product_selected_entity.dart';
 import 'package:bookie_buddy_web/utils/extensions/context_extensions.dart';
@@ -218,7 +218,7 @@ class _OrderProductTableState extends State<OrderProductTable> {
   Widget _row(_TableLayout layout, int index) {
     final line = _products[index];
     final state = _stateOf(line);
-    return OrderKeyActions(
+    return KeyActions(
       focusNode: state.row,
       onRight: () => _moveRight(index),
       onLeft: () => _moveLeft(index),
@@ -306,7 +306,7 @@ class _OrderProductTableState extends State<OrderProductTable> {
       mainAxisSize: MainAxisSize.min,
       spacing: 3,
       children: [
-        OrderKeyActions(
+        KeyActions(
           focusNode: state.elements[_RowElement.qtyMinus]!,
           onEnter: () => _decrement(line),
           child: OrderStepButton(
@@ -330,7 +330,7 @@ class _OrderProductTableState extends State<OrderProductTable> {
             onTapOutside: (_) => _saveTypedQuantity(line, state.quantity.text),
           ),
         ),
-        OrderKeyActions(
+        KeyActions(
           focusNode: state.elements[_RowElement.qtyPlus]!,
           onEnter: () => _increment(line),
           child: OrderStepButton(
@@ -366,7 +366,7 @@ class _OrderProductTableState extends State<OrderProductTable> {
         ),
       );
     }
-    return OrderKeyActions(
+    return KeyActions(
       focusNode: state.priceFocus,
       onEnter: () => _startEditingPrice(line),
       child: GestureDetector(

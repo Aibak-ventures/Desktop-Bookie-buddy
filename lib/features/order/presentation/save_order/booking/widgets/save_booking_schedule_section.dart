@@ -1,12 +1,12 @@
 import 'package:bookie_buddy_shared/core/core/common/utils/date_time_pattern_extensions.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/cooling_period_mode_enum.dart';
+import 'package:bookie_buddy_web/core/common/widgets/key_actions.dart';
 import 'package:bookie_buddy_web/core/common/widgets/keyboard_navigable_date_picker.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/core/theme/app_field_theme.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_schedule_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/widgets/save_booking_time_field.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_date_picker_field.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_key_actions.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_step_button.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -342,7 +342,7 @@ class _CoolingField extends StatelessWidget {
             border: Border.all(color: Colors.grey.shade300),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: OrderKeyActions(
+          child: KeyActions(
             focusNode: focusNode,
             onEnter: onDone,
             child: DropdownButtonHideUnderline(
@@ -421,7 +421,7 @@ class _DaysField extends StatelessWidget {
         const SizedBox(height: 8),
         // On edit the box only shows the count, so it isn't a focus stop.
         if (canChange)
-          OrderKeyActions(
+          KeyActions(
             focusNode: focusNode,
             onUp: schedule.addExtraDay,
             onDown: schedule.removeExtraDay,
