@@ -218,6 +218,7 @@ class SaveBookingScheduleController extends ChangeNotifier
     _isBookedDateManuallySet = true;
     notifyListeners();
   }
+
   /// Sets the pickup time and returns a message to show, if any. On
   /// create, a past time today is refused, and a same-day return time that
   /// is no longer after it is cleared.

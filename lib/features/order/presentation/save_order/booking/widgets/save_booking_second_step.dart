@@ -28,7 +28,11 @@ import 'package:material_ui/material_ui.dart';
 /// the totals at the bottom.
 ///
 /// Each part listens only to the controller it shows.
-class SaveBookingSecondStep extends StatelessWidget {
+///
+/// As in the old create screen, the step opens on the advance (edit: the
+/// security amount) and Enter moves on: advance → its bank/UPI part while
+/// split → security → discount → Confirm.
+class SaveBookingSecondStep extends StatefulWidget {
   const SaveBookingSecondStep({
     required this.form,
     required this.errors,
@@ -48,18 +52,54 @@ class SaveBookingSecondStep extends StatelessWidget {
   final VoidCallback onCustomize;
 
   @override
+  State<SaveBookingSecondStep> createState() => _SaveBookingSecondStepState();
+}
+
+class _SaveBookingSecondStepState extends State<SaveBookingSecondStep> {
+  final _advance = FocusNode();
+  final _advanceBank = FocusNode();
+  final _security = FocusNode();
+  final _discount = FocusNode();
+  final _confirm = FocusNode();
+
+  SaveBookingFormController get form => widget.form;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) (form.isEdit ? _security : _advance).requestFocus();
+    });
+  }
+
+  @override
+  void dispose() {
+    for (final node in [
+      _advance,
+      _advanceBank,
+      _security,
+      _discount,
+      _confirm,
+    ]) {
+      node.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => OrderDetailsSidePanel(
     footer: SaveBookingSummary(
       form: form,
       buttonLabel: form.isEdit ? 'Save Change' : 'Confirm Booking',
-      onPressed: onConfirm,
-      aboveButton: _CustomizeButton(form: form, onPressed: onCustomize),
+      onPressed: widget.onConfirm,
+      buttonFocusNode: _confirm,
+      aboveButton: _CustomizeButton(form: form, onPressed: widget.onCustomize),
     ),
     children: [
       Align(
         alignment: Alignment.centerLeft,
         child: TextButton.icon(
-          onPressed: onBack,
+          onPressed: widget.onBack,
           icon: const Icon(Icons.arrow_back, size: 20),
           label: const Text('Back'),
         ),
@@ -84,16 +124,27 @@ class SaveBookingSecondStep extends StatelessWidget {
       _OtherDetailsFields(form: form),
       OrderFormWidgets.label('Payment details', optional: true),
       if (!form.isEdit) ...[
-        _AdvanceFields(advance: form.advance),
+        _AdvanceFields(
+          advance: form.advance,
+          focusNode: _advance,
+          bankFocusNode: _advanceBank,
+          nextFocusNode: _security,
+        ),
         OrderFormWidgets.standardGap,
       ],
-      _SecurityFields(security: form.security),
+      _SecurityFields(
+        security: form.security,
+        focusNode: _security,
+        nextFocusNode: _discount,
+      ),
       OrderFormWidgets.standardGap,
       ListenableBuilder(
         listenable: form,
         builder: (_, _) => OrderDiscountField(
           controller: form.discount,
-          errorText: errors.messageFor(OrderField.discount),
+          errorText: widget.errors.messageFor(OrderField.discount),
+          focusNode: _discount,
+          nextFocusNode: _confirm,
           isPercentage: form.isDiscountPercentage,
           onPercentageChanged: form.setDiscountPercentage,
           base: form.discountBase,
@@ -170,9 +221,17 @@ class _OtherDetailsFields extends StatelessWidget {
 /// The advance amount with its split menu; the accounts show once there's
 /// an amount.
 class _AdvanceFields extends StatelessWidget {
-  const _AdvanceFields({required this.advance});
+  const _AdvanceFields({
+    required this.advance,
+    required this.focusNode,
+    required this.bankFocusNode,
+    required this.nextFocusNode,
+  });
 
   final SaveBookingAdvancePaymentController advance;
+  final FocusNode focusNode;
+  final FocusNode bankFocusNode;
+  final FocusNode nextFocusNode;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -187,6 +246,9 @@ class _AdvanceFields extends StatelessWidget {
       bankAmountHint: 'Enter advance bank/UPI amount',
       singleAccountLabel: 'Advance Payment Option',
       showAccounts: advance.total > 0,
+      amountFocusNode: focusNode,
+      bankAmountFocusNode: bankFocusNode,
+      nextFocusNode: nextFocusNode,
       amountSuffix: PopupMenuButton<bool>(
         tooltip: 'Advance amount options',
         iconSize: 20,
@@ -215,9 +277,15 @@ class _AdvanceFields extends StatelessWidget {
 /// while paid, its account and (when there's a choice) the paid date show
 /// below — so ticking it never moves the box itself.
 class _SecurityFields extends StatelessWidget {
-  const _SecurityFields({required this.security});
+  const _SecurityFields({
+    required this.security,
+    required this.focusNode,
+    required this.nextFocusNode,
+  });
 
   final SaveBookingSecurityController security;
+  final FocusNode focusNode;
+  final FocusNode nextFocusNode;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -232,6 +300,8 @@ class _SecurityFields extends StatelessWidget {
             hintText: 'Security amount',
             label: 'Security amount',
             digitsOnly: true,
+            focusNode: focusNode,
+            nextFocusNode: nextFocusNode,
             suffix: security.hasAmount ? _PaidCheck(security: security) : null,
           ),
           if (security.needsAccount) ...[

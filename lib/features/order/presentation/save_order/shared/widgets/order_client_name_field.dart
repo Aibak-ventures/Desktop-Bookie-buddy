@@ -13,12 +13,22 @@ class OrderClientNameField extends StatelessWidget {
     required this.client,
     required this.hintText,
     this.errorText,
+    this.focusNode,
+    this.onSubmitName,
+    this.onClientSelected,
     super.key,
   });
 
   final OrderClientSectionController client;
   final String hintText;
   final String? errorText;
+  final FocusNode? focusNode;
+
+  /// Enter on a typed name, without picking a client.
+  final VoidCallback? onSubmitName;
+
+  /// A client was picked from the list.
+  final VoidCallback? onClientSelected;
 
   @override
   Widget build(BuildContext context) => BlocListener<ClientCubit, ClientState>(
@@ -34,6 +44,11 @@ class OrderClientNameField extends StatelessWidget {
       hitText: hintText,
       errorText: errorText,
       onClear: client.clear,
+      focusNode: focusNode,
+      onSubmitName: onSubmitName,
+      onClientSelected: onClientSelected == null
+          ? null
+          : (_) => onClientSelected!(),
     ),
   );
 }

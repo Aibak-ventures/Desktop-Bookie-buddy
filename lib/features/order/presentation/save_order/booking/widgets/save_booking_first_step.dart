@@ -17,7 +17,11 @@ import 'package:material_ui/material_ui.dart';
 /// move between the steps; the step's name stays.
 ///
 /// [errors] highlight fields; [onContinue] checks this step and moves on.
-class SaveBookingFirstStep extends StatelessWidget {
+///
+/// Enter moves down the fields to Continue, as in the old create screen:
+/// name → phone → phone 2 → place → staff → notes → Continue. Picking a
+/// client skips its phones: to the place, or to staff when it has one.
+class SaveBookingFirstStep extends StatefulWidget {
   const SaveBookingFirstStep({
     required this.form,
     required this.errors,
@@ -30,13 +34,52 @@ class SaveBookingFirstStep extends StatelessWidget {
   final VoidCallback onContinue;
 
   @override
+  State<SaveBookingFirstStep> createState() => _SaveBookingFirstStepState();
+}
+
+class _SaveBookingFirstStepState extends State<SaveBookingFirstStep> {
+  final _name = FocusNode();
+  final _phone1 = FocusNode();
+  final _phone2 = FocusNode();
+  final _place = FocusNode();
+  final _staff = FocusNode();
+  final _notes = FocusNode();
+  final _continue = FocusNode();
+
+  SaveBookingFormController get form => widget.form;
+  List<OrderFieldError> get errors => widget.errors;
+
+  /// After a pick, once its details are filled in.
+  void _onClientSelected() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted) return;
+    (form.client.address.text.trim().isEmpty ? _place : _staff).requestFocus();
+  });
+
+  @override
+  void dispose() {
+    for (final node in [
+      _name,
+      _phone1,
+      _phone2,
+      _place,
+      _staff,
+      _notes,
+      _continue,
+    ]) {
+      node.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final client = form.client;
     return OrderDetailsSidePanel(
       footer: SaveBookingSummary(
         form: form,
         buttonLabel: 'Continue',
-        onPressed: onContinue,
+        onPressed: widget.onContinue,
+        buttonFocusNode: _continue,
       ),
       children: [
         OrderFormWidgets.label('Client details'),
@@ -47,12 +90,17 @@ class SaveBookingFirstStep extends StatelessWidget {
               ? 'Search client by name'
               : 'Type or Search name',
           errorText: errors.messageFor(OrderField.clientName),
+          focusNode: _name,
+          onSubmitName: _phone1.requestFocus,
+          onClientSelected: _onClientSelected,
         ),
         OrderFormWidgets.standardGap,
         CustomPhoneNumberField(
           controller: client.phone1,
           hintText: form.isEdit ? 'Phone' : 'Whatsapp number',
           textInputAction: TextInputAction.next,
+          focusNode: _phone1,
+          nextFocusNode: _phone2,
           theme: AppFieldTheme.order,
         ),
         OrderFormWidgets.standardGap,
@@ -61,6 +109,8 @@ class SaveBookingFirstStep extends StatelessWidget {
           hintText: 'Phone 2',
           isRequired: false,
           textInputAction: TextInputAction.next,
+          focusNode: _phone2,
+          nextFocusNode: _place,
           theme: AppFieldTheme.order,
         ),
         OrderFormWidgets.standardGap,
@@ -68,6 +118,8 @@ class SaveBookingFirstStep extends StatelessWidget {
           controller: client.address,
           hintText: 'place',
           prefixIcon: Icons.location_on,
+          focusNode: _place,
+          nextFocusNode: _staff,
         ),
         ListenableBuilder(
           listenable: form,
@@ -82,12 +134,16 @@ class SaveBookingFirstStep extends StatelessWidget {
         OrderStaffField(
           staff: form.staff,
           errorText: errors.messageFor(OrderField.staff),
+          focusNode: _staff,
+          nextFocusNode: _notes,
         ),
         OrderFormWidgets.standardGap,
         OrderTextField(
           controller: form.description,
           hintText: 'Notes',
           maxLines: 3,
+          focusNode: _notes,
+          nextFocusNode: _continue,
         ),
       ],
     );

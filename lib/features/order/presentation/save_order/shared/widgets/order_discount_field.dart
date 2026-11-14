@@ -18,6 +18,8 @@ class OrderDiscountField extends StatelessWidget {
     this.isPercentage = false,
     this.onPercentageChanged,
     this.base = 0,
+    this.focusNode,
+    this.nextFocusNode,
     super.key,
   });
 
@@ -28,6 +30,10 @@ class OrderDiscountField extends StatelessWidget {
 
   /// What a percentage is taken from.
   final int base;
+  final FocusNode? focusNode;
+
+  /// Focused on Enter.
+  final FocusNode? nextFocusNode;
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +44,8 @@ class OrderDiscountField extends StatelessWidget {
       label: label,
       digitsOnly: true,
       errorText: errorText,
+      focusNode: focusNode,
+      nextFocusNode: nextFocusNode,
       suffix: onPercentageChanged == null ? null : _equivalent,
     );
     final onChanged = onPercentageChanged;

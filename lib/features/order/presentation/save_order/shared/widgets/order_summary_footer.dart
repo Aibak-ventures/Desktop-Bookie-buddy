@@ -16,6 +16,7 @@ class OrderSummaryFooter extends StatelessWidget {
     this.totalLabel = 'Total Payable Amount',
     this.subLabel,
     this.aboveButton,
+    this.confirmFocusNode,
     super.key,
   });
 
@@ -35,6 +36,10 @@ class OrderSummaryFooter extends StatelessWidget {
   /// Shown between the total and the button (e.g. booking's "Add
   /// customization").
   final Widget? aboveButton;
+
+  /// The confirm button's node, so a field's Enter can move to it; Enter
+  /// on the button presses it. It shows a purple border while focused.
+  final FocusNode? confirmFocusNode;
 
   static const _totalStyle = TextStyle(
     fontWeight: FontWeight.w600,
@@ -74,6 +79,12 @@ class OrderSummaryFooter extends StatelessWidget {
         valueStyle: _totalStyle.copyWith(fontWeight: FontWeight.w700),
       );
 
+  static final _focusBorder = WidgetStateProperty.resolveWith(
+    (states) => states.contains(WidgetState.focused)
+        ? const BorderSide(color: AppColors.purple, width: 2)
+        : null,
+  );
+
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
@@ -102,13 +113,15 @@ class OrderSummaryFooter extends StatelessWidget {
             height: 42,
             child: ElevatedButton(
               onPressed: onConfirm,
-              // Colours come from the app theme; only the shape differs here.
+              focusNode: confirmFocusNode,
+              // Colours come from the app theme; only the shape and the
+              // focus border (as the old screens) differ here.
               style: ElevatedButton.styleFrom(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
                 elevation: 0,
-              ),
+              ).copyWith(side: _focusBorder),
               child: Text(
                 confirmLabel,
                 style: const TextStyle(

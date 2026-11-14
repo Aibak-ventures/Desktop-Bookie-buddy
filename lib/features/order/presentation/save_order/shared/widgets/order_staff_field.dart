@@ -8,10 +8,20 @@ import 'package:material_ui/material_ui.dart';
 /// The "Staff" picker of an order form, bound to [staff]. Reads
 /// [StaffSearchCubit] from the context.
 class OrderStaffField extends StatelessWidget {
-  const OrderStaffField({required this.staff, this.errorText, super.key});
+  const OrderStaffField({
+    required this.staff,
+    this.errorText,
+    this.focusNode,
+    this.nextFocusNode,
+    super.key,
+  });
 
   final OrderStaffSectionController staff;
   final String? errorText;
+  final FocusNode? focusNode;
+
+  /// Focused after a staff member is picked, or on Enter.
+  final FocusNode? nextFocusNode;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -28,6 +38,8 @@ class OrderStaffField extends StatelessWidget {
           nameController: staff.name,
           errorText: errorText,
           isRequired: staff.isRequired,
+          focusNode: focusNode,
+          nextFocusNode: nextFocusNode,
         ),
       ),
     ],
