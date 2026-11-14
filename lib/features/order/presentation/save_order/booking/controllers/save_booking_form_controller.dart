@@ -13,7 +13,6 @@ import 'package:bookie_buddy_web/core/common/entities/shop_settings_entity/shop_
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_create_entity/booking_create_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_payment_request_entity/booking_payment_request_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_update_entity/booking_update_entity.dart';
-import 'package:bookie_buddy_web/features/booking/domain/entities/booking_variant_entity/booking_variant_entity.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_advance_payment_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_charges_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_documents_controller.dart';
@@ -136,12 +135,8 @@ class SaveBookingFormController
 
   // ── Totals ─────────────────────────────────────────────────────────────
 
-  /// A line's total: unit price × quantity × days.
-  int lineTotal(ProductSelectedEntity line) =>
-      line.amount * line.quantity * schedule.daysFor(line);
-
-  /// Σ [lineTotal].
-  int get productTotal => cart.products.sum(lineTotal);
+  /// Σ line totals (unit price × quantity × days).
+  int get productTotal => cart.products.sum(schedule.lineTotal);
 
   /// What a discount is taken from: products + charges.
   int get discountBase => productTotal + charges.total;
@@ -224,7 +219,7 @@ class SaveBookingFormController
     client: client.values,
     clientAddress: client.addressValue,
     staffId: staff.values,
-    variants: [for (final line in cart.products) _variantOf(line)],
+    variants: [for (final line in cart.products) schedule.variantOf(line)],
     additionalCharges: charges.values,
     discountAmount: discountAmount,
     advanceAmount: advance.total,
@@ -283,12 +278,11 @@ class SaveBookingFormController
   /// The new booking. Call after [validate] found nothing.
   BookingCreateEntity buildCreate() {
     final now = values;
-    final linked = client.linkedClientId;
     return BookingCreateEntity(
       schedule: now.schedule,
       bookedDate: now.bookedDate,
-      clientId: linked,
-      newClient: linked == null ? now.client : null,
+      clientId: client.linkedClientId,
+      newClient: client.newClient,
       clientAddress: now.clientAddress,
       staffId: now.staffId!,
       variants: now.variants,
@@ -396,15 +390,6 @@ class SaveBookingFormController
       notifier.addListener(notifyListeners);
     }
   }
-
-  BookingVariantEntity _variantOf(ProductSelectedEntity line) =>
-      BookingVariantEntity(
-        variantId: line.variant.variantId ?? line.variant.id,
-        quantity: line.quantity,
-        lineAmount: lineTotal(line),
-        peopleMeasurements: line.peopleMeasurements,
-        runningKilometers: line.runningKilometers,
-      );
 
   /// Create: from a past booked date to today. Edit: the saved booking's
   /// allowed days, when there is more than one.

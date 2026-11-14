@@ -5,6 +5,7 @@ import 'package:bookie_buddy_shared/core/core/constants/enums/main_service_type_
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_details_entity/booking_details_entity.dart';
 import 'package:bookie_buddy_web/core/common/entities/clock_time_entity/clock_time_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_schedule_entity/booking_schedule_entity.dart';
+import 'package:bookie_buddy_web/features/booking/domain/entities/booking_variant_entity/booking_variant_entity.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/models/save_booking_date_bounds.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_form_section.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_availability_window.dart';
@@ -16,6 +17,9 @@ import 'package:material_ui/material_ui.dart';
 
 /// A booking's dates: pickup and return dates with optional times, the
 /// cooling period, the rental days and (create only) the booked date.
+///
+/// An old booking ([SaveBookingScheduleController.oldBooking]) uses the
+/// dates, the days and the booked date only, all in the past.
 ///
 /// Values = the [BookingScheduleEntity] to send.
 ///
@@ -31,7 +35,18 @@ class SaveBookingScheduleController extends ChangeNotifier
        _pickupDate = _today,
        _returnDate = _today.add(const Duration(days: 1)),
        _coolingDays = coolingDays,
-       _coolingMode = coolingMode;
+       _coolingMode = coolingMode,
+       _isOldBooking = false;
+
+  /// An old booking: picked up and returned today until changed, both
+  /// dates no later than today; no times or cooling period.
+  SaveBookingScheduleController.oldBooking()
+    : _existing = null,
+      _pickupDate = _today,
+      _returnDate = _today,
+      _coolingDays = 0,
+      _coolingMode = CoolingPeriodMode.after,
+      _isOldBooking = true;
 
   /// Edit [booking]'s dates. [fallbackCoolingMode] (the shop's) is used when
   /// the booking has a cooling period saved without its mode.
@@ -42,11 +57,15 @@ class SaveBookingScheduleController extends ChangeNotifier
        _returnDate = booking.returnDate.parseToDateTime().dateOnly,
        _pickupDate = _today,
        _coolingDays = 0,
-       _coolingMode = CoolingPeriodMode.after {
+       _coolingMode = CoolingPeriodMode.after,
+       _isOldBooking = false {
     _prefill(booking, fallbackCoolingMode);
   }
 
   final BookingDetailsEntity? _existing;
+
+  /// Past dates only, and the return may be the pickup day.
+  final bool _isOldBooking;
 
   bool get isEdit => _existing != null;
 
@@ -75,6 +94,10 @@ class SaveBookingScheduleController extends ChangeNotifier
 
   /// The booked date to show: picked, derived from the pickup date, or today.
   DateTime get bookedDate => _bookedDate ?? _today;
+
+  /// The booked date, or `null` while there is none (the old booking's
+  /// optional field shows "Select booked date").
+  DateTime? get bookedDateOrNull => _bookedDate;
 
   /// The booked date to send: only a past one says anything (a booking made
   /// today needs none). Never sent on edit.
@@ -112,6 +135,20 @@ class SaveBookingScheduleController extends ChangeNotifier
   @override
   int daysFor(ProductSelectedEntity line) =>
       line.variant.mainServiceType.requiresDateRange ? effectiveRentalDays : 1;
+
+  /// A line's total: unit price × quantity × [daysFor].
+  int lineTotal(ProductSelectedEntity line) =>
+      line.amount * line.quantity * daysFor(line);
+
+  /// [line] as a request line, at its [lineTotal].
+  BookingVariantEntity variantOf(ProductSelectedEntity line) =>
+      BookingVariantEntity(
+        variantId: line.variant.variantId ?? line.variant.id,
+        quantity: line.quantity,
+        lineAmount: lineTotal(line),
+        peopleMeasurements: line.peopleMeasurements,
+        runningKilometers: line.runningKilometers,
+      );
 
   /// Days can be added by hand on create only.
   bool get canChangeExtraDays => !isEdit;
@@ -160,8 +197,15 @@ class SaveBookingScheduleController extends ChangeNotifier
   // ── Picker limits ──────────────────────────────────────────────────────
 
   /// Create: a year back to a year ahead. Edit: from the booked date (the
-  /// pickup can't move before it) to two years ahead.
-  SaveBookingDateBounds get pickupBounds => isEdit
+  /// pickup can't move before it) to two years ahead. Old booking: 2015 to
+  /// today.
+  SaveBookingDateBounds get pickupBounds => _isOldBooking
+      ? SaveBookingDateBounds(
+          current: _pickupDate,
+          first: DateTime(2015),
+          last: _today,
+        )
+      : isEdit
       ? SaveBookingDateBounds(
           current: _pickupDate,
           first: _existing!.bookedDateOnly,
@@ -173,8 +217,15 @@ class SaveBookingScheduleController extends ChangeNotifier
           last: _today.add(const Duration(days: 365)),
         );
 
-  /// From the pickup date (and, on create, not before today).
-  SaveBookingDateBounds get returnBounds => isEdit
+  /// From the pickup date (and, on create, not before today; on an old
+  /// booking, not after today).
+  SaveBookingDateBounds get returnBounds => _isOldBooking
+      ? SaveBookingDateBounds(
+          current: _returnDate,
+          first: _pickupDate,
+          last: _today,
+        )
+      : isEdit
       ? SaveBookingDateBounds(
           current: _returnDate,
           first: _pickupDate,
@@ -195,12 +246,15 @@ class SaveBookingScheduleController extends ChangeNotifier
 
   // ── Changes ────────────────────────────────────────────────────────────
 
-  /// A return date before the new pickup moves to the day after it. Until
-  /// the user picks a booked date, it follows a past pickup date.
+  /// A return date before the new pickup moves to the day after it (old
+  /// booking: to the pickup day). Until the user picks a booked date, it
+  /// follows a past pickup date.
   void setPickupDate(DateTime date) {
     _pickupDate = date.dateOnly;
     if (_returnDate.isBefore(_pickupDate)) {
-      _returnDate = _pickupDate.add(const Duration(days: 1));
+      _returnDate = _isOldBooking
+          ? _pickupDate
+          : _pickupDate.add(const Duration(days: 1));
     }
     if (!isEdit && !_isBookedDateManuallySet) {
       _bookedDate = _pickupDate.isBefore(_today) ? _pickupDate : _today;
@@ -216,6 +270,14 @@ class SaveBookingScheduleController extends ChangeNotifier
   void setBookedDate(DateTime date) {
     _bookedDate = date.dateOnly;
     _isBookedDateManuallySet = true;
+    notifyListeners();
+  }
+
+  /// Empties the booked date; it follows the pickup date again (the old
+  /// booking's ✕).
+  void clearBookedDate() {
+    _bookedDate = null;
+    _isBookedDateManuallySet = false;
     notifyListeners();
   }
 

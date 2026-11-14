@@ -146,8 +146,10 @@ Tests under `test/features/order/`, `test/features/booking/`, `test/features/sal
 
 - [x] `OldBookingCreateEntity` + `OldBookingCreateRequestModel` + `recordOldBooking` / `RecordOldBookingUseCase` (returns the new id, for `OrderCreatedDialog`; the old `createOldBooking` stays for the old screen); parity test against the old old-booking JSON. Reuses `BookingScheduleEntity` (dates only) and `BookingVariantEntity`. Paid in full: `advance_amount` = lines − discount + typed tax, into `account_id`; always `returned` / `completed`
   - Changed from the old screen: a discount or tax of 0 is left out (the old one sent a typed `0`)
-- [ ] Form controller (`OrderTaxRules.none`), cubit, form + QA
-  - The "Booked date (optional)" field has a clear (✕) that empties it and lets it follow the pickup date again
+- [x] `SaveOldBookingFormController` (`OrderTaxRules.none`; typed `taxAmount`; account; snapshot `SaveOldBookingFormValues`) and `SaveOldBookingFormCubit`, with form tests. Reuses `SaveBookingScheduleController.oldBooking()` (2015 → today, a return may be the pickup day, no times or cooling; extra days and the booked date as on create; `clearBookedDate` for the ✕), and the schedule's `lineTotal` / `variantOf`, now shared with booking
+  - As the old screen: client name required, phone and staff optional, an account required; pickup can't be before the booked date
+  - Changed: a discount above the products is an error; a typed but unpicked staff name is an error on every form (`OrderStaffSectionController`), as the old screens' "Select a staff from the list"
+- [ ] Old-booking form UI (dates card with "Booked date (optional)" + ✕, products, client / staff / notes, discount, tax, account, summary) + shell wiring + QA
 
 ### Phase 6 — Cleanup (after everything is verified)
 
