@@ -13,13 +13,19 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Mutations that can be refused (stock, invalid quantity/price) return an
 /// error message instead of showing it — the widget decides how to display
-/// it. `null` means the change was applied. Per-row UI state (quantity text
-/// fields, inline price editing) belongs to the row widgets, not here.
+/// it. `null` means the change was applied. Returned lines
+/// ([OrderProductRules.isReturned], booking edit) refuse every change to
+/// their quantity and price, and can't be removed. Per-row UI state
+/// (quantity text fields, inline price editing) belongs to the row widgets,
+/// not here.
 class OrderProductCartController extends ChangeNotifier
     implements OrderFormSection<List<ProductSelectedEntity>> {
   OrderProductCartController({required this.type});
 
   final OrderType type;
+
+  /// Why a change to a returned line was refused.
+  static const returnedError = 'Returned items can no longer be edited';
 
   List<ProductSelectedEntity> _products = const [];
   List<ProductSelectedEntity> get products => _products;
@@ -41,6 +47,9 @@ class OrderProductCartController extends ChangeNotifier
   String? add(ProductEntity product, ProductVariantEntity variant) {
     final stock = variant.remainingStock ?? variant.stock;
     final index = _indexOfKey(variant.id);
+    if (index != -1 && OrderProductRules.isReturned(_products[index])) {
+      return returnedError;
+    }
     if (index == -1) {
       if (!OrderProductRules.canHaveQuantity(type, 1, stock)) {
         return 'This item is out of stock';
@@ -60,6 +69,7 @@ class OrderProductCartController extends ChangeNotifier
   }
 
   String? increment(ProductSelectedEntity product) {
+    if (OrderProductRules.isReturned(product)) return returnedError;
     final index = _indexOf(product);
     if (index == -1) return null;
     return _addOneAt(index, stock: OrderProductRules.availableStockOf(product));
@@ -77,6 +87,7 @@ class OrderProductCartController extends ChangeNotifier
 
   /// One less; removes the line when it reaches zero.
   void decrement(ProductSelectedEntity product) {
+    if (OrderProductRules.isReturned(product)) return;
     final index = _indexOf(product);
     if (index == -1) return;
     final current = _products[index];
@@ -88,6 +99,7 @@ class OrderProductCartController extends ChangeNotifier
   }
 
   String? setQuantity(ProductSelectedEntity product, int quantity) {
+    if (OrderProductRules.isReturned(product)) return returnedError;
     if (quantity <= 0) return 'Quantity must be greater than 0';
     final stock = OrderProductRules.availableStockOf(product);
     if (!OrderProductRules.canHaveQuantity(type, quantity, stock)) {
@@ -101,6 +113,7 @@ class OrderProductCartController extends ChangeNotifier
   }
 
   String? setPrice(ProductSelectedEntity product, int price) {
+    if (OrderProductRules.isReturned(product)) return returnedError;
     if (price < 0) return 'Please enter a valid product price';
     final index = _indexOf(product);
     if (index != -1)
@@ -109,6 +122,7 @@ class OrderProductCartController extends ChangeNotifier
   }
 
   void remove(ProductSelectedEntity product) {
+    if (OrderProductRules.isReturned(product)) return;
     final key = OrderProductRules.keyOf(product);
     _set([
       for (final p in _products)

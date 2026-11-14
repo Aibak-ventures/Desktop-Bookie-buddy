@@ -134,7 +134,7 @@ Tests under `test/features/order/`, `test/features/booking/`, `test/features/sal
     - [x] Booking Confirm: `validate()` → `buildCreate()` / `buildUpdate()` ("Nothing to change" when `null`) → `create` / `update`; `_onSaveState` (was `_onSalesSaveState`) handles any type: loading overlay, failure snackbar, "<Sale/Booking> updated" + close on edit, `OrderCreatedDialog` + reset on create
     - [x] Fit measurements to quantity before Confirm and when opening the customization (old `SelectedMeasurementsFit`); a snackbar says who was removed
 - [ ] Open items found while building the UI:
-  - [ ] Returned (read-only) rows in the products table on edit (TODO in `order_product_table.dart`; the old table showed a ✓ and blocked changes)
+  - [x] Returned (read-only) rows in the products table on edit: `OrderProductRules.isReturned`; the cart refuses quantity/price changes and removal (`returnedError`); the table shows quantity and price as text and a ✓ (tooltip) instead of ✕, as the old table did, and the arrows skip the row
   - [ ] Enter-key chain through the client and payment steps' fields to Continue / Confirm (the old create screen had one; Tab works now) — with 4d, which needs the same for the payment fields
 - [ ] QA: create with documents — `details` now goes as `details[key]` multipart fields (the old create sent the model's text); confirm the backend reads them
 - [ ] Switch entry points + QA

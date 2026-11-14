@@ -15,9 +15,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-// TODO(order-refactor): returned (read-only) rows with booking edit
-// (phase 4).
-
 /// The selected products table of an order form, bound to [cart].
 ///
 /// With [days] (bookings) each total is multiplied by its line's rental
@@ -27,6 +24,10 @@ import 'package:material_ui/material_ui.dart';
 /// Keyboard: arrows move between a row's controls and between rows (up/down
 /// change the quantity while its input is active), Enter on the quantity
 /// moves to the price, and Enter on the price saves it and finishes.
+///
+/// Returned lines (booking edit, [OrderProductRules.isReturned]) are read
+/// only: their quantity and price show as text, a ✓ replaces the remove
+/// button, and the arrows skip them.
 ///
 /// To add or change a column, edit [_Column] and its cell in
 /// `_OrderProductTableState._cell`.
@@ -235,10 +236,23 @@ class _OrderProductTableState extends State<OrderProductTable> {
         child: _line(
           layout,
           cell: (column) => _cell(column, line, index),
-          trailing: IconButton(
-            icon: const Icon(Icons.close, size: 20, color: Colors.black87),
-            onPressed: () => _remove(line),
-          ),
+          trailing: OrderProductRules.isReturned(line)
+              ? const Tooltip(
+                  message: OrderProductCartController.returnedError,
+                  child: Icon(
+                    Icons.check_circle,
+                    size: 20,
+                    color: Colors.green,
+                  ),
+                )
+              : IconButton(
+                  icon: const Icon(
+                    Icons.close,
+                    size: 20,
+                    color: Colors.black87,
+                  ),
+                  onPressed: () => _remove(line),
+                ),
         ),
       ),
     );
@@ -280,6 +294,9 @@ class _OrderProductTableState extends State<OrderProductTable> {
       };
 
   Widget _quantityCell(ProductSelectedEntity line) {
+    if (OrderProductRules.isReturned(line)) {
+      return Center(child: Text('${line.quantity}', style: _Styles.quantity));
+    }
     final state = _stateOf(line);
     final atStockLimit =
         _cart.type.enforcesStock &&
@@ -326,6 +343,9 @@ class _OrderProductTableState extends State<OrderProductTable> {
   }
 
   Widget _priceCell(ProductSelectedEntity line) {
+    if (OrderProductRules.isReturned(line)) {
+      return Center(child: Text('${line.amount}', style: _Styles.price));
+    }
     final state = _stateOf(line);
     if (state.isEditingPrice) {
       return Center(
@@ -473,13 +493,24 @@ class _OrderProductTableState extends State<OrderProductTable> {
 
   /// Focuses [element] of the row at [index]; past the last row it calls
   /// [OrderProductTable.onNavigatePastEnd]. Indexes below 0 are ignored.
-  void _focusRow(int index, _RowElement element, {bool isRetry = false}) {
+  /// A returned row has nothing to focus, so the next row in [direction]
+  /// (1 down, -1 up) is focused instead.
+  void _focusRow(
+    int index,
+    _RowElement element, {
+    int direction = 1,
+    bool isRetry = false,
+  }) {
     if (index < 0) return;
     if (index >= _products.length) {
       widget.onNavigatePastEnd?.call();
       return;
     }
     final line = _products[index];
+    if (OrderProductRules.isReturned(line)) {
+      _focusRow(index + direction, element, direction: direction);
+      return;
+    }
     final state = _stateOf(line)..active = element;
 
     // The list only builds rows near the visible area, so a far row (e.g. a
@@ -488,7 +519,9 @@ class _OrderProductTableState extends State<OrderProductTable> {
     if (state.row.context == null && !isRetry) {
       _jumpNear(index);
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _focusRow(index, element, isRetry: true);
+        if (mounted) {
+          _focusRow(index, element, direction: direction, isRetry: true);
+        }
       });
       return;
     }
@@ -574,7 +607,7 @@ class _OrderProductTableState extends State<OrderProductTable> {
     if (active != elements.first) {
       _focusRow(index, elements[active.index - 1]);
     } else if (index > 0) {
-      _focusRow(index - 1, elements.last);
+      _focusRow(index - 1, elements.last, direction: -1);
     }
   }
 
@@ -589,7 +622,7 @@ class _OrderProductTableState extends State<OrderProductTable> {
     final active = _activeIn(index);
     active == _RowElement.qtyInput
         ? _increment(_products[index])
-        : _focusRow(index - 1, active);
+        : _focusRow(index - 1, active, direction: -1);
   }
 }
 
