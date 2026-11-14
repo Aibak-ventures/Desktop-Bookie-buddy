@@ -14,6 +14,7 @@ import 'package:bookie_buddy_web/features/booking/data/models/booking_create_req
 import 'package:bookie_buddy_web/features/booking/data/models/booking_report_request_model/booking_report_request_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/booking_request_model/booking_request_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/document_file_model.dart';
+import 'package:bookie_buddy_web/features/booking/data/models/old_booking_create_request_model/old_booking_create_request_model.dart';
 import 'package:bookie_buddy_web/utils/download_file.dart';
 import 'package:bookie_buddy_web/utils/extensions/string_extensions.dart';
 import 'package:bookie_buddy_web/utils/network/report/pdf_report_downloader.dart';
@@ -489,11 +490,17 @@ class BookingRemoteDatasource {
     }
   }
 
+  /// Saves an old booking from the order form's request.
+  Future<CustomResponseModel> recordOldBooking(
+    OldBookingCreateRequestModel booking,
+  ) => _postOldBooking(booking.toJson());
+
   Future<CustomResponseModel> createOldBooking(
     BookingRequestModel bookingData,
-  ) async {
+  ) => _postOldBooking(bookingData.toBookingJson());
+
+  Future<CustomResponseModel> _postOldBooking(Map<String, dynamic> data) async {
     try {
-      final data = bookingData.toBookingJson();
       log('request old booking data: $data');
       final response = await _dio.post(_endpoint.oldBookings, data: data);
 

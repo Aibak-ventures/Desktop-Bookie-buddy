@@ -20,6 +20,7 @@ import 'package:bookie_buddy_web/features/booking/domain/usecases/get_booking_us
 import 'package:bookie_buddy_web/features/booking/domain/usecases/get_payment_history_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/load_bookings_pagination_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/load_desktop_bookings_pagination_usecase.dart';
+import 'package:bookie_buddy_web/features/booking/domain/usecases/record_old_booking_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/send_invoice_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_booking_fields_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_booking_partial_usecase.dart';
@@ -83,6 +84,11 @@ class BookingDependencies implements IAppDependency {
     if (!getIt.isRegistered<UpdateBookingPartialUseCase>()) {
       getIt.registerLazySingleton(
         () => UpdateBookingPartialUseCase(getIt<IBookingRepository>()),
+      );
+    }
+    if (!getIt.isRegistered<RecordOldBookingUseCase>()) {
+      getIt.registerLazySingleton(
+        () => RecordOldBookingUseCase(getIt<IBookingRepository>()),
       );
     }
     if (!getIt.isRegistered<CreateBookingUseCase>()) {

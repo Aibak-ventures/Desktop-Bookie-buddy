@@ -144,7 +144,8 @@ Tests under `test/features/order/`, `test/features/booking/`, `test/features/sal
 
 ### Phase 5 — Old Booking (create only)
 
-- [ ] `OldBookingCreateEntity` + model + create method/use case
+- [x] `OldBookingCreateEntity` + `OldBookingCreateRequestModel` + `recordOldBooking` / `RecordOldBookingUseCase` (returns the new id, for `OrderCreatedDialog`; the old `createOldBooking` stays for the old screen); parity test against the old old-booking JSON. Reuses `BookingScheduleEntity` (dates only) and `BookingVariantEntity`. Paid in full: `advance_amount` = lines − discount + typed tax, into `account_id`; always `returned` / `completed`
+  - Changed from the old screen: a discount or tax of 0 is left out (the old one sent a typed `0`)
 - [ ] Form controller (`OrderTaxRules.none`), cubit, form + QA
   - The "Booked date (optional)" field has a clear (✕) that empties it and lets it follow the pickup date again
 

@@ -15,6 +15,7 @@ import 'package:bookie_buddy_web/features/booking/domain/entities/booking_reques
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_update_entity/booking_update_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/desktop_booking_item_entity/desktop_booking_item_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/document_file_entity/document_file_entity.dart';
+import 'package:bookie_buddy_web/features/booking/domain/entities/old_booking_create_entity/old_booking_create_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/status_counts_entity/status_counts_entity.dart';
 import 'package:bookie_buddy_web/features/sales/domain/entities/sales_request_entity/sales_request_entity.dart';
 
@@ -31,6 +32,10 @@ abstract interface class IBookingRepository {
   Future<int> createSale(SalesRequestEntity saleData);
 
   Future<void> createOldBooking(BookingRequestEntity bookingData);
+
+  /// Saves an old booking (typed replacement for [createOldBooking]; used
+  /// by the new order screens). Returns its id when the backend sends one.
+  Future<int?> recordOldBooking(OldBookingCreateEntity booking);
 
   Future<void> updatePayment({
     required int bookingId,
