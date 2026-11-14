@@ -1,11 +1,11 @@
 import 'package:bookie_buddy_shared/core/core/constants/enums/main_service_type_enums.dart';
 import 'package:bookie_buddy_shared/core/features/service/domain/entities/service_entity/service_entity.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/common/widgets/product_filter_dialog.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/common/widgets/product_list_search_bar.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/common/widgets/product_search_overlay_popup.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/common/widgets/search_overlay_result_widget.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/cubit/order_product_search_cubit.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_product_filter.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_product_filter_dialog.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_product_search_bar.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_product_search_item.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_product_search_popup.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_variant_entity/product_variant_entity.dart';
 import 'package:bookie_buddy_web/features/shop/presentation/bloc/service_bloc/service_bloc.dart';
@@ -100,7 +100,7 @@ class _OrderProductSearchState extends State<OrderProductSearch> {
 
     showDialog<void>(
       context: context,
-      builder: (_) => ProductFilterDialog(
+      builder: (_) => OrderProductFilterDialog(
         services: services.toList(),
         searchTypes: filter.searchTypes,
         initialServiceId: filter.service?.id,
@@ -161,19 +161,19 @@ class _OrderProductSearchState extends State<OrderProductSearch> {
         },
         child: OverlayPortal(
           controller: _popup,
-          overlayChildBuilder: (_) => ProductSearchOverlayPopup(
+          overlayChildBuilder: (_) => OrderProductSearchPopup(
             layerLink: _layerLink,
             isLoading: _isLoading,
             products: _products,
             scrollController: _scroll,
             onDismiss: _popup.hide,
-            itemBuilder: (product, _, _) => OverlaySearchItem(
+            itemBuilder: (product, _, _) => OrderProductSearchItem(
               product: product,
               isSales: widget.isSales,
               onAddProduct: (variant) => _add(product, variant),
             ),
           ),
-          child: ProductListSearchBarWidget(
+          child: OrderProductSearchBar(
             controller: _query,
             focusNode: widget.focusNode,
             layerLink: _layerLink,

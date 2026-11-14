@@ -10,12 +10,16 @@ class SaveBookingSummary extends StatelessWidget {
     required this.form,
     required this.buttonLabel,
     required this.onPressed,
+    this.aboveButton,
     super.key,
   });
 
   final SaveBookingFormController form;
   final String buttonLabel;
   final VoidCallback onPressed;
+
+  /// See [OrderSummaryFooter.aboveButton].
+  final Widget? aboveButton;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -29,6 +33,7 @@ class SaveBookingSummary extends StatelessWidget {
         totalLabel: days > 1 ? 'Total ($days days)' : 'Total amount',
         confirmLabel: buttonLabel,
         onConfirm: onPressed,
+        aboveButton: aboveButton,
         fields: [
           OrderSummaryFooter.row('Product total', form.productTotal),
           if (charges > 0)

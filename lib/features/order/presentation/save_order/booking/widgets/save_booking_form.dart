@@ -32,6 +32,7 @@ class SaveBookingForm extends StatefulWidget {
 
 class _SaveBookingFormState extends State<SaveBookingForm> {
   bool _isSecondStep = false;
+  bool _isCustomizing = false;
   List<OrderFieldError> _continueErrors = const [];
 
   void _continue() {
@@ -44,9 +45,21 @@ class _SaveBookingFormState extends State<SaveBookingForm> {
     setState(() => _isSecondStep = true);
   }
 
+  /// Opens the customization, first fitting measurements to the quantities
+  /// (as the old screens did).
+  void _customize() {
+    final removed = widget.form.cart.fitMeasurementsToQuantity();
+    if (removed != null) context.showSnackBar(removed);
+    setState(() => _isCustomizing = true);
+  }
+
   @override
   Widget build(BuildContext context) => OrderTwoPanelLayout(
-    left: SaveBookingLeftPanel(form: widget.form),
+    left: SaveBookingLeftPanel(
+      form: widget.form,
+      isCustomizing: _isCustomizing,
+      onCloseCustomization: () => setState(() => _isCustomizing = false),
+    ),
     right: AnimatedSwitcher(
       duration: const Duration(milliseconds: 300),
       child: _isSecondStep
@@ -56,6 +69,7 @@ class _SaveBookingFormState extends State<SaveBookingForm> {
               errors: widget.errors,
               onBack: () => setState(() => _isSecondStep = false),
               onConfirm: widget.onConfirm,
+              onCustomize: _customize,
             )
           : SaveBookingFirstStep(
               key: const ValueKey('first'),

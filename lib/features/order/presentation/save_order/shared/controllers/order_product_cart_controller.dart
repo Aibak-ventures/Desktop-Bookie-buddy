@@ -1,3 +1,4 @@
+import 'package:bookie_buddy_shared/core/features/booking/domain/entities/person_measurements_entity/person_measurement_rules.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/person_measurements_entity/person_measurements_entity.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_form_section.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/helpers/order_product_rules.dart';
@@ -125,6 +126,45 @@ class OrderProductCartController extends ChangeNotifier
       index,
       _products[index].copyWith(peopleMeasurements: peopleMeasurements),
     );
+  }
+
+  /// One person per unit: a line whose quantity is now lower than its
+  /// people loses the trailing ones. Returns what was removed, to tell the
+  /// user ("Dress (M): John, Mary; Gown: Person 3"), or `null`.
+  ///
+  /// Run when leaving the product list (to customize, or to save), not on
+  /// every quantity change, so lowering and raising a quantity again keeps
+  /// everyone (the old screens' `SelectedMeasurementsFit`).
+  String? fitMeasurementsToQuantity() {
+    final removed = <String>[];
+    final fitted = <ProductSelectedEntity>[];
+    for (final line in _products) {
+      final people = line.peopleMeasurements;
+      if (people.length <= line.quantity) {
+        fitted.add(line);
+        continue;
+      }
+      final names = [
+        for (var i = line.quantity; i < people.length; i++)
+          PersonMeasurementRules.displayName(people[i].name, i),
+      ];
+      removed.add('${_labelOf(line)}: ${names.join(', ')}');
+      fitted.add(
+        line.copyWith(peopleMeasurements: people.limitedTo(line.quantity)),
+      );
+    }
+    if (removed.isEmpty) return null;
+    _set(fitted);
+    return 'The quantity is lower than the number of people, so these '
+        'measurements were removed. ${removed.join('; ')}';
+  }
+
+  /// "Dress (M)", or just "Dress" when the variant has no attribute.
+  static String _labelOf(ProductSelectedEntity line) {
+    final attribute = line.variant.variantAttribute?.trim() ?? '';
+    return attribute.isEmpty
+        ? line.variant.name
+        : '${line.variant.name} ($attribute)';
   }
 
   /// A vehicle line's running kilometers (per line, like measurements).
