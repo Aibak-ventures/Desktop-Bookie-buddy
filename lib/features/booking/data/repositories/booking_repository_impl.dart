@@ -23,6 +23,7 @@ import 'package:bookie_buddy_web/features/booking/data/models/booking_update_req
 import 'package:bookie_buddy_web/features/booking/data/models/desktop_booking_model/desktop_booking_item_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/desktop_booking_model/status_counts_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/document_file_model.dart';
+import 'package:bookie_buddy_web/features/booking/data/models/old_booking_create_request_model/old_booking_create_request_model.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_create_entity/booking_create_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_entity/booking_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_report_request_entity/booking_report_request_entity.dart';
@@ -30,6 +31,7 @@ import 'package:bookie_buddy_web/features/booking/domain/entities/booking_reques
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_update_entity/booking_update_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/desktop_booking_item_entity/desktop_booking_item_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/document_file_entity/document_file_entity.dart';
+import 'package:bookie_buddy_web/features/booking/domain/entities/old_booking_create_entity/old_booking_create_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/status_counts_entity/status_counts_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/repositories/i_booking_repository.dart';
 import 'package:bookie_buddy_web/features/sales/domain/entities/sales_request_entity/sales_request_entity.dart';
@@ -164,6 +166,21 @@ class BookingRepositoryImpl implements IBookingRepository {
       throw response.message ?? 'Failed to create sale';
     } catch (e, stack) {
       log('Error creating sale: $e', stackTrace: stack);
+      rethrow;
+    }
+  }
+
+  @override
+  Future<int?> recordOldBooking(OldBookingCreateEntity booking) async {
+    try {
+      final response = await safeApiCall(
+        () => _datasource.recordOldBooking(
+          OldBookingCreateRequestModel.fromEntity(booking),
+        ),
+      );
+      return _newBookingId(response);
+    } catch (e, stack) {
+      log('Error recording old booking: $e', stackTrace: stack);
       rethrow;
     }
   }
