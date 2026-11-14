@@ -189,6 +189,10 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
     SaveBookingFormController form,
     SaveBookingFormCubit save,
   ) {
+    // One person per unit: drop measurements beyond a lowered quantity
+    // before saving (as the old screens did), and say so.
+    final removed = form.cart.fitMeasurementsToQuantity();
+    if (removed != null) context.showSnackBar(removed);
     final errors = form.validate();
     setState(() => _errors = errors);
     if (errors.isNotEmpty) {

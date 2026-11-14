@@ -1,3 +1,4 @@
+import 'package:bookie_buddy_shared/core/core/constants/enums/main_service_type_enums.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/payment_method_enums.dart';
 import 'package:bookie_buddy_web/core/common/widgets/apply_tax_switch.dart';
 import 'package:bookie_buddy_web/core/common/widgets/custom_drop_down_field.dart';
@@ -5,6 +6,7 @@ import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/features/accounts/presentation/common/widgets/account_selection_field.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_advance_payment_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_charges_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_customization_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_form_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_security_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/widgets/save_booking_add_charge_dialog.dart';
@@ -32,6 +34,7 @@ class SaveBookingSecondStep extends StatelessWidget {
     required this.errors,
     required this.onBack,
     required this.onConfirm,
+    required this.onCustomize,
     super.key,
   });
 
@@ -40,12 +43,17 @@ class SaveBookingSecondStep extends StatelessWidget {
   final VoidCallback onBack;
   final VoidCallback onConfirm;
 
+  /// Opens the customization view (shown while the cart has a line to
+  /// customize).
+  final VoidCallback onCustomize;
+
   @override
   Widget build(BuildContext context) => OrderDetailsSidePanel(
     footer: SaveBookingSummary(
       form: form,
       buttonLabel: form.isEdit ? 'Save Change' : 'Confirm Booking',
       onPressed: onConfirm,
+      aboveButton: _CustomizeButton(form: form, onPressed: onCustomize),
     ),
     children: [
       Align(
@@ -407,4 +415,54 @@ class _ChargesField extends StatelessWidget {
       ),
     ],
   );
+}
+
+/// "Add customization (Optional)" for dresses and costumes, "Add more
+/// details (Optional)" for vehicles (as on mobile), both when the cart has
+/// both; "Edit …" once a line has some. Shown only while the cart has a
+/// dress, costume or vehicle.
+class _CustomizeButton extends StatelessWidget {
+  const _CustomizeButton({required this.form, required this.onPressed});
+
+  final SaveBookingFormController form;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) =>
+      ListenableBuilder(listenable: form.cart, builder: (_, _) => _button());
+
+  Widget _button() {
+    final lines = SaveBookingCustomizationController.customizableIn(
+      form.cart.products,
+    );
+    if (lines.isEmpty) return const SizedBox.shrink();
+    final hasAny = lines.any(SaveBookingCustomizationController.isCustomized);
+    final hasVehicles = lines.any((l) => l.variant.mainServiceType.isVehicle);
+    final hasDresses = lines.any((l) => !l.variant.mainServiceType.isVehicle);
+    final what = hasVehicles && hasDresses
+        ? 'customization & details'
+        : hasVehicles
+        ? 'more details'
+        : 'customization';
+    final color = hasAny ? AppColors.purple : Colors.grey.shade600;
+    return SizedBox(
+      height: 36,
+      child: OutlinedButton.icon(
+        onPressed: onPressed,
+        icon: Icon(hasAny ? Icons.edit_outlined : Icons.add, size: 16),
+        label: Text(
+          hasAny ? 'Edit $what' : 'Add $what (Optional)',
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+        ),
+        style: OutlinedButton.styleFrom(
+          backgroundColor: hasAny ? const Color(0xFFF3F0FF) : null,
+          foregroundColor: color,
+          side: BorderSide(
+            color: hasAny ? AppColors.purple : Colors.grey.shade300,
+          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+        ),
+      ),
+    );
+  }
 }

@@ -1,6 +1,7 @@
 import 'dart:developer';
 
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_form_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/widgets/save_booking_customization_view.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/widgets/save_booking_schedule_section.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/widgets/save_booking_unavailable_products_dialog.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/cubit/order_product_search_cubit.dart';
@@ -20,15 +21,26 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Reads [OrderProductSearchCubit] from the context.
 class SaveBookingLeftPanel extends StatefulWidget {
-  const SaveBookingLeftPanel({required this.form, super.key});
+  const SaveBookingLeftPanel({
+    required this.form,
+    this.isCustomizing = false,
+    this.onCloseCustomization,
+    super.key,
+  });
 
   final SaveBookingFormController form;
+
+  /// Shows the customization view in place of the products.
+  final bool isCustomizing;
+  final VoidCallback? onCloseCustomization;
 
   @override
   State<SaveBookingLeftPanel> createState() => _SaveBookingLeftPanelState();
 }
 
 class _SaveBookingLeftPanelState extends State<SaveBookingLeftPanel> {
+  static const _customizationKey = ValueKey('customization');
+
   final _searchFocus = FocusNode(debugLabel: 'product search');
 
   /// Waits for the dates to settle before checking the cart (as the old
@@ -90,22 +102,39 @@ class _SaveBookingLeftPanelState extends State<SaveBookingLeftPanel> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      SaveBookingScheduleSection(
-        schedule: _form.schedule,
-        onDone: _searchFocus.requestFocus,
-      ),
-      const SizedBox(height: 16),
-      Expanded(
-        child: OrderProductsPanel(
-          cart: _form.cart,
-          isSales: false,
-          days: _form.schedule,
-          searchFocusNode: _searchFocus,
-        ),
-      ),
-    ],
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    duration: const Duration(milliseconds: 400),
+    transitionBuilder: (child, animation) => SlideTransition(
+      position: Tween<Offset>(
+        begin: Offset(child.key == _customizationKey ? 1 : -1, 0),
+        end: Offset.zero,
+      ).animate(CurvedAnimation(parent: animation, curve: Curves.easeInOut)),
+      child: child,
+    ),
+    child: widget.isCustomizing
+        ? SaveBookingCustomizationView(
+            key: _customizationKey,
+            cart: _form.cart,
+            onBack: () => widget.onCloseCustomization?.call(),
+          )
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SaveBookingScheduleSection(
+                schedule: _form.schedule,
+                onDone: _searchFocus.requestFocus,
+              ),
+              const SizedBox(height: 16),
+              Expanded(
+                child: OrderProductsPanel(
+                  key: const ValueKey('products'),
+                  cart: _form.cart,
+                  isSales: false,
+                  days: _form.schedule,
+                  searchFocusNode: _searchFocus,
+                ),
+              ),
+            ],
+          ),
   );
 }

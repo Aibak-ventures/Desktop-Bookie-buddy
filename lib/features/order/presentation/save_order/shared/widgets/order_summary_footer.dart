@@ -15,6 +15,7 @@ class OrderSummaryFooter extends StatelessWidget {
     required this.onConfirm,
     this.totalLabel = 'Total Payable Amount',
     this.subLabel,
+    this.aboveButton,
     super.key,
   });
 
@@ -30,6 +31,10 @@ class OrderSummaryFooter extends StatelessWidget {
   final List<SummaryField> fields;
   final String confirmLabel;
   final VoidCallback onConfirm;
+
+  /// Shown between the total and the button (e.g. booking's "Add
+  /// customization").
+  final Widget? aboveButton;
 
   static const _totalStyle = TextStyle(
     fontWeight: FontWeight.w600,
@@ -89,6 +94,10 @@ class OrderSummaryFooter extends StatelessWidget {
             fields: fields,
           ),
           OrderFormWidgets.standardGap,
+          if (aboveButton case final widget?) ...[
+            widget,
+            OrderFormWidgets.standardGap,
+          ],
           SizedBox(
             height: 42,
             child: ElevatedButton(
