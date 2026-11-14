@@ -79,78 +79,119 @@ class _SaveBookingScheduleSectionState
       builder: (context, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              const Text(
-                'Select dates',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87,
+          // The booked date link moves under the title when they don't fit
+          // side by side.
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              runSpacing: 4,
+              children: [
+                const Text(
+                  'Select dates',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                  ),
                 ),
-              ),
-              // De-emphasized: the booked date matters far less than the
-              // pickup/return dates (as in the old screen and on mobile).
-              if (!_schedule.isEdit) ...[
-                const Spacer(),
-                _BookedDateLink(schedule: _schedule),
+                // De-emphasized: the booked date matters far less than the
+                // pickup/return dates (as in the old screen and on mobile).
+                if (!_schedule.isEdit) _BookedDateLink(schedule: _schedule),
               ],
-            ],
+            ),
           ),
           const SizedBox(height: 7),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(flex: 3, child: _dateField(isPickup: true)),
-              const SizedBox(width: 12),
-              Expanded(
-                flex: 2,
-                child: SaveBookingTimeField(
-                  label: 'Pickup time',
-                  value: _schedule.pickupTime,
-                  onChanged: _schedule.setPickupTime,
-                  focusNode: _pickupTime,
-                  nextFocusNode: _returnDate,
-                ),
-              ),
-              const _Divider(),
-              Expanded(flex: 3, child: _dateField(isPickup: false)),
-              const SizedBox(width: 12),
-              Expanded(
-                flex: 2,
-                child: SaveBookingTimeField(
-                  label: 'Return time',
-                  value: _schedule.returnTime,
-                  onChanged: _schedule.setReturnTime,
-                  focusNode: _returnTime,
-                  nextFocusNode: _cooling,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                flex: 2,
-                child: _DaysField(
-                  schedule: _schedule,
-                  focusNode: _days,
-                  onDone: widget.onDone,
-                ),
-              ),
-              const _Divider(),
-              Expanded(
-                flex: 2,
-                child: _CoolingField(
-                  schedule: _schedule,
-                  focusNode: _cooling,
-                  onDone: _schedule.canChangeExtraDays
-                      ? _days.requestFocus
-                      : widget.onDone,
-                ),
-              ),
-            ],
+          LayoutBuilder(
+            builder: (_, constraints) => _fields(constraints.maxWidth),
           ),
         ],
       ),
     ),
+  );
+
+  /// At least this wide, the three groups share one row with dividers.
+  static const _oneRowWidth = 850.0;
+
+  /// At least this wide, two groups share a row; below it, one each.
+  static const _twoPerRowWidth = 680.0;
+
+  /// Pickup | return + days | cooling: one row when wide; narrower, the
+  /// groups move to the next line instead of squeezing their fields.
+  Widget _fields(double width) {
+    final pickup = _group([
+      (3, _dateField(isPickup: true)),
+      (
+        2,
+        SaveBookingTimeField(
+          label: 'Pickup time',
+          value: _schedule.pickupTime,
+          onChanged: _schedule.setPickupTime,
+          focusNode: _pickupTime,
+          nextFocusNode: _returnDate,
+        ),
+      ),
+    ]);
+    final ret = _group([
+      (3, _dateField(isPickup: false)),
+      (
+        2,
+        SaveBookingTimeField(
+          label: 'Return time',
+          value: _schedule.returnTime,
+          onChanged: _schedule.setReturnTime,
+          focusNode: _returnTime,
+          nextFocusNode: _cooling,
+        ),
+      ),
+      (
+        2,
+        _DaysField(
+          schedule: _schedule,
+          focusNode: _days,
+          onDone: widget.onDone,
+        ),
+      ),
+    ]);
+    final cooling = _CoolingField(
+      schedule: _schedule,
+      focusNode: _cooling,
+      onDone: _schedule.canChangeExtraDays ? _days.requestFocus : widget.onDone,
+    );
+
+    if (width >= _oneRowWidth) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(flex: 5, child: pickup),
+          const _Divider(),
+          Expanded(flex: 7, child: ret),
+          const _Divider(),
+          Expanded(flex: 2, child: cooling),
+        ],
+      );
+    }
+    const gap = 16.0;
+    final perRow = width >= _twoPerRowWidth ? 2 : 1;
+    final groupWidth = (width - gap * (perRow - 1)) / perRow;
+    return Wrap(
+      spacing: gap,
+      runSpacing: 12,
+      children: [
+        for (final group in [pickup, ret, cooling])
+          SizedBox(width: groupWidth, child: group),
+      ],
+    );
+  }
+
+  /// Fields side by side, sharing the width by their flex.
+  static Widget _group(List<(int, Widget)> fields) => Row(
+    crossAxisAlignment: CrossAxisAlignment.end,
+    spacing: 12,
+    children: [
+      for (final (flex, field) in fields) Expanded(flex: flex, child: field),
+    ],
   );
 
   Widget _dateField({required bool isPickup}) {

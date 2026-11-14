@@ -220,6 +220,26 @@ void main() {
   });
 
   group('schedule section', () {
+    for (final width in [400.0, 800.0, 1300.0]) {
+      testWidgets('lays out without overflow at ${width}px', (tester) async {
+        tester.view.physicalSize = Size(width, 600);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: SaveBookingScheduleSection(schedule: form.schedule),
+              ),
+            ),
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.text('Pickup date'), findsOneWidget);
+        expect(find.text('Cooling period'), findsOneWidget);
+      });
+    }
+
     Future<List<String>> pumpSection(
       WidgetTester tester, {
       required SaveBookingFormController form,
