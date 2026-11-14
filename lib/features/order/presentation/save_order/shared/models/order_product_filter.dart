@@ -36,10 +36,7 @@ class OrderProductFilter {
     'Name',
     type.categoryFieldLabel,
     if (type == null) 'Model' else type.secondaryAttributeLabel ?? 'Color',
-    if (type.isMultiVariantProductType)
-      type.variantAttributeLabel
-    else
-      'Color',
+    if (type.isMultiVariantProductType) type.variantAttributeLabel else 'Color',
   ];
 
   /// The API search type for [searchTypeIndex].

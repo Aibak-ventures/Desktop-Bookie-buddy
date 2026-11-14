@@ -11,6 +11,7 @@ class SaveBookingSummary extends StatelessWidget {
     required this.buttonLabel,
     required this.onPressed,
     this.aboveButton,
+    this.buttonFocusNode,
     super.key,
   });
 
@@ -20,6 +21,9 @@ class SaveBookingSummary extends StatelessWidget {
 
   /// See [OrderSummaryFooter.aboveButton].
   final Widget? aboveButton;
+
+  /// See [OrderSummaryFooter.confirmFocusNode].
+  final FocusNode? buttonFocusNode;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -34,6 +38,7 @@ class SaveBookingSummary extends StatelessWidget {
         confirmLabel: buttonLabel,
         onConfirm: onPressed,
         aboveButton: aboveButton,
+        confirmFocusNode: buttonFocusNode,
         fields: [
           OrderSummaryFooter.row('Product total', form.productTotal),
           if (charges > 0)

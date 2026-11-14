@@ -22,6 +22,9 @@ class OrderSplitPaymentFields extends StatelessWidget {
     this.amountSuffix,
     this.singleAccountLabel = 'Payment Option',
     this.showAccounts = true,
+    this.amountFocusNode,
+    this.bankAmountFocusNode,
+    this.nextFocusNode,
     super.key,
   });
 
@@ -49,6 +52,15 @@ class OrderSplitPaymentFields extends StatelessWidget {
   /// Whether the account pickers show (booking: only once there's an amount).
   final bool showAccounts;
 
+  /// Enter moves from the amount to the bank/UPI amount (while it shows),
+  /// then to [nextFocusNode].
+  final FocusNode? amountFocusNode;
+  final FocusNode? bankAmountFocusNode;
+  final FocusNode? nextFocusNode;
+
+  /// The bank/UPI amount shows with the split accounts.
+  bool get _showsBankAmount => payment.isSplit && showAccounts;
+
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -60,6 +72,8 @@ class OrderSplitPaymentFields extends StatelessWidget {
           hintText: payment.isSplit ? cashAmountHint : amountHint ?? '',
           digitsOnly: true,
           suffix: amountSuffix,
+          focusNode: amountFocusNode,
+          nextFocusNode: _showsBankAmount ? bankAmountFocusNode : nextFocusNode,
         ),
         if (showAccounts) OrderFormWidgets.standardGap,
       ],
@@ -96,6 +110,8 @@ class OrderSplitPaymentFields extends StatelessWidget {
           hintText: bankAmountHint,
           label: bankAmountLabel,
           digitsOnly: true,
+          focusNode: bankAmountFocusNode,
+          nextFocusNode: nextFocusNode,
         ),
         OrderFormWidgets.standardGap,
         AccountSelectionField(

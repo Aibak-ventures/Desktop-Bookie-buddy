@@ -41,7 +41,9 @@ Rebuild create/edit for **Booking**, **Sales** and **Old Booking**. Keep the cur
 | `OrderProductRules`, `OrderType` | `shared/` | product cart |
 | `DirtySnapshotMixin` (+ `changedOrNull`), `DiscardOnPopMixin` | `core/ui/mixins` | all forms, shell |
 | `OrderFormController<V>` (base of every form: shared sections, totals, `validate`, `DirtySnapshotMixin`, disposes the shared sections) → `SaveSalesFormController`, `SaveBookingFormController` | `shared/controllers` | all forms, shell (one `_form` + one `_save` cubit per form) |
-| `OrderPickerField` (→ `OrderDatePickerField`, `SaveBookingTimeField`), `OrderKeyActions` (Enter + arrows, one optional callback each), `OrderStepButton` (the small − / +, never a focus stop itself) | `shared/widgets` | date/time fields, products table (quantity), schedule (days), cooling field |
+| `OrderPickerField` (→ `OrderDatePickerField`, `SaveBookingTimeField`), `OrderStepButton` (the small − / +, never a focus stop itself) | `shared/widgets` | date/time fields, products table (quantity), schedule (days), cooling field |
+| `KeyActions` (Enter, Escape, arrows; one optional callback each; without a node only listens, never a focus stop) | `core/common/widgets` | the order widgets above, client and staff search fields |
+| `SuggestionsHighlightMixin` (keyboard highlight of a `TypeAheadField`: ↑ / ↓ / Escape / Enter, kept off the package's own highlight, which made the screen jerk) | `core/ui/mixins` | client and staff search fields |
 | `OrderClientNameField` (client search, screen-scoped `ClientCubit`), `OrderStaffField` | `shared/widgets` | booking (sales has no name) |
 | `OrderSummaryFooter` (`row` / `discount` / `paid` / `totalRow`), `OrderFormWidgets.sendInvoiceOption` | `shared/widgets` | sales, booking |
 | `OrderDiscountField` (amount; with `onPercentageChanged` also % + "≈" equivalent) | `shared/widgets` | sales (amount only), booking |
@@ -135,7 +137,8 @@ Tests under `test/features/order/`, `test/features/booking/`, `test/features/sal
     - [x] Fit measurements to quantity before Confirm and when opening the customization (old `SelectedMeasurementsFit`); a snackbar says who was removed
 - [ ] Open items found while building the UI:
   - [x] Returned (read-only) rows in the products table on edit: `OrderProductRules.isReturned`; the cart refuses quantity/price changes and removal (`returnedError`); the table shows quantity and price as text and a ✓ (tooltip) instead of ✕, as the old table did, and the arrows skip the row
-  - [ ] Enter-key chain through the client and payment steps' fields to Continue / Confirm (the old create screen had one; Tab works now) — with 4d, which needs the same for the payment fields
+  - [x] Enter-key chain to Continue / Confirm, as the old create screen: step 1 name → phone → phone 2 → place → staff → notes → Continue (picking a client skips to the place, or to staff when it has one); step 2 opens on the advance (edit: security) → its bank/UPI part while shown → security → discount → Confirm. Each step owns its focus nodes; the shared fields take `focusNode` / `nextFocusNode`, `OrderSummaryFooter` a `confirmFocusNode` (Enter presses it; purple border while focused, as the old buttons)
+    - Notes: with a next field, Enter moves on instead of adding a line (as the old notes field)
 - [ ] QA: create with documents — `details` now goes as `details[key]` multipart fields (the old create sent the model's text); confirm the backend reads them
 - [ ] Switch entry points + QA
 
