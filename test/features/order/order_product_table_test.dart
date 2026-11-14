@@ -1,8 +1,11 @@
+import 'package:bookie_buddy_shared/core/core/constants/enums/booking_status_enums.dart';
+import 'package:bookie_buddy_shared/core/features/product/domain/entities/product_info_entity/product_info_entity.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_product_cart_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_rental_days.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_type.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_product_table.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
+import 'package:bookie_buddy_web/features/product/domain/entities/product_selected_entity/product_selected_entity.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_variant_entity/product_variant_entity.dart';
 import 'package:bookie_buddy_web/utils/extensions/number_extensions.dart';
 import 'package:flutter/services.dart';
@@ -325,5 +328,76 @@ void main() {
     }
     await tester.pump();
     expect(cart.products.single.quantity, 1);
+  });
+
+  group('returned lines', () {
+    ProductSelectedEntity line(int id, {bool returned = false}) =>
+        ProductSelectedEntity(
+          variant: ProductInfoEntity(
+            id: id,
+            productId: id,
+            variantId: id,
+            name: 'Item $id',
+            thumbnailImage: null,
+            quantity: 2,
+            fabricLength: 0,
+            amount: 0,
+            stock: 9,
+            deliveryStatus: returned
+                ? ProductDeliveryStatus.returned
+                : ProductDeliveryStatus.notReturned,
+          ),
+          quantity: 2,
+          amount: 300,
+        );
+
+    test('the cart refuses every change to them', () {
+      final returned = line(1, returned: true);
+      final cart = OrderProductCartController(type: OrderType.booking)
+        ..prefill([returned]);
+      addTearDown(cart.dispose);
+      const error = OrderProductCartController.returnedError;
+      expect(cart.increment(returned), error);
+      expect(cart.setQuantity(returned, 5), error);
+      expect(cart.setPrice(returned, 10), error);
+      cart
+        ..decrement(returned)
+        ..remove(returned);
+      expect(cart.products.single, returned);
+    });
+
+    testWidgets('show as text with a check, and the arrows skip them', (
+      tester,
+    ) async {
+      final cart = OrderProductCartController(type: OrderType.booking)
+        ..prefill([line(1), line(2, returned: true), line(3)]);
+      addTearDown(cart.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SizedBox(
+              width: 1200,
+              height: 400,
+              child: OrderProductTable(cart: cart),
+            ),
+          ),
+        ),
+      );
+      expect(find.byIcon(Icons.check_circle), findsOneWidget);
+      expect(find.byIcon(Icons.close), findsNWidgets(2));
+      expect(find.byType(TextField), findsNWidgets(2), reason: 'quantities');
+
+      // From the first row's price, down goes to the third row.
+      await tester.tap(find.byIcon(Icons.edit_outlined).first);
+      await tester.pump();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      await tester.pump();
+      final third = tester.widget<TextField>(
+        find.widgetWithText(TextField, '300').last,
+      );
+      expect(third.focusNode!.hasFocus, isTrue);
+    });
   });
 }
