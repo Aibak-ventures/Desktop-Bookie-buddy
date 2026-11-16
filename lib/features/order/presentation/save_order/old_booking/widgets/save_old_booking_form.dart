@@ -1,5 +1,6 @@
 import 'package:bookie_buddy_web/core/common/widgets/custom_phone_number_field.dart';
 import 'package:bookie_buddy_web/core/theme/app_field_theme.dart';
+import 'package:bookie_buddy_web/core/ui/focus_chain.dart';
 import 'package:bookie_buddy_web/features/accounts/presentation/common/widgets/account_selection_field.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/widgets/save_booking_schedule_section.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/old_booking/controllers/save_old_booking_form_controller.dart';
@@ -20,6 +21,9 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// All state lives in [form]; [errors] are the last validation errors (to
 /// highlight fields) and [onConfirm] saves.
+/// This panel's fields, in Enter order (see [FocusChain]).
+enum _Field { staff, name, phone1, phone2, place, discount, tax, notes, save }
+
 class SaveOldBookingForm extends StatefulWidget {
   const SaveOldBookingForm({
     required this.form,
@@ -99,15 +103,7 @@ class _RightPanel extends StatefulWidget {
 }
 
 class _RightPanelState extends State<_RightPanel> {
-  final _staff = FocusNode();
-  final _name = FocusNode();
-  final _phone1 = FocusNode();
-  final _phone2 = FocusNode();
-  final _place = FocusNode();
-  final _notes = FocusNode();
-  final _discount = FocusNode();
-  final _tax = FocusNode();
-  final _save = FocusNode();
+  final _focus = FocusChain(_Field.values);
 
   SaveOldBookingFormController get form => widget.form;
   List<OrderFieldError> get errors => widget.errors;
@@ -115,25 +111,15 @@ class _RightPanelState extends State<_RightPanel> {
   /// After a pick, once its details are filled in.
   void _onClientSelected() => WidgetsBinding.instance.addPostFrameCallback((_) {
     if (!mounted) return;
-    (form.client.address.text.trim().isEmpty ? _place : _discount)
+    (form.client.address.text.trim().isEmpty
+            ? _focus[.place]
+            : _focus[.discount])
         .requestFocus();
   });
 
   @override
   void dispose() {
-    for (final node in [
-      _staff,
-      _name,
-      _phone1,
-      _phone2,
-      _place,
-      _notes,
-      _discount,
-      _tax,
-      _save,
-    ]) {
-      node.dispose();
-    }
+    _focus.dispose();
     super.dispose();
   }
 
@@ -144,14 +130,14 @@ class _RightPanelState extends State<_RightPanel> {
       footer: _Summary(
         form: form,
         onConfirm: widget.onConfirm,
-        focusNode: _save,
+        focusNode: _focus[.save],
       ),
       children: [
         OrderStaffField(
           staff: form.staff,
           errorText: errors.messageFor(OrderField.staff),
-          focusNode: _staff,
-          nextFocusNode: _name,
+          focusNode: _focus[.staff],
+          nextFocusNode: _focus.next(.staff),
         ),
         OrderFormWidgets.largeGap,
 
@@ -160,8 +146,8 @@ class _RightPanelState extends State<_RightPanel> {
           client: client,
           hintText: 'Type or search name',
           errorText: errors.messageFor(OrderField.clientName),
-          focusNode: _name,
-          onSubmitName: _phone1.requestFocus,
+          focusNode: _focus[.name],
+          onSubmitName: _focus[.phone1].requestFocus,
           onClientSelected: _onClientSelected,
         ),
         OrderFormWidgets.standardGap,
@@ -170,8 +156,8 @@ class _RightPanelState extends State<_RightPanel> {
           hintText: 'Client Phone',
           isRequired: false,
           textInputAction: TextInputAction.next,
-          focusNode: _phone1,
-          nextFocusNode: _phone2,
+          focusNode: _focus[.phone1],
+          nextFocusNode: _focus.next(.phone1),
           theme: AppFieldTheme.order,
         ),
         OrderFormWidgets.standardGap,
@@ -180,8 +166,8 @@ class _RightPanelState extends State<_RightPanel> {
           hintText: 'Client Phone 2 (Optional)',
           isRequired: false,
           textInputAction: TextInputAction.next,
-          focusNode: _phone2,
-          nextFocusNode: _place,
+          focusNode: _focus[.phone2],
+          nextFocusNode: _focus.next(.phone2),
           theme: AppFieldTheme.order,
         ),
         OrderFormWidgets.standardGap,
@@ -189,8 +175,8 @@ class _RightPanelState extends State<_RightPanel> {
           controller: client.address,
           hintText: 'Place / Address',
           prefixIcon: Icons.location_on,
-          focusNode: _place,
-          nextFocusNode: _discount,
+          focusNode: _focus[.place],
+          nextFocusNode: _focus.next(.place),
         ),
         OrderFormWidgets.largeGap,
 
@@ -201,8 +187,8 @@ class _RightPanelState extends State<_RightPanel> {
           hintText: 'Discount amount (Optional)',
           digitsOnly: true,
           errorText: errors.messageFor(OrderField.discount),
-          focusNode: _discount,
-          nextFocusNode: _tax,
+          focusNode: _focus[.discount],
+          nextFocusNode: _focus.next(.discount),
         ),
         OrderFormWidgets.standardGap,
         OrderTextField(
@@ -211,8 +197,8 @@ class _RightPanelState extends State<_RightPanel> {
           hintText: 'Tax Amount (Optional)',
           prefixIcon: Icons.currency_rupee_sharp,
           digitsOnly: true,
-          focusNode: _tax,
-          nextFocusNode: _notes,
+          focusNode: _focus[.tax],
+          nextFocusNode: _focus.next(.tax),
         ),
         OrderFormWidgets.standardGap,
         ListenableBuilder(
@@ -230,8 +216,8 @@ class _RightPanelState extends State<_RightPanel> {
           controller: form.description,
           hintText: 'Notes / Description',
           maxLines: 3,
-          focusNode: _notes,
-          nextFocusNode: _save,
+          focusNode: _focus[.notes],
+          nextFocusNode: _focus.next(.notes),
         ),
         OrderFormWidgets.largeGap,
       ],

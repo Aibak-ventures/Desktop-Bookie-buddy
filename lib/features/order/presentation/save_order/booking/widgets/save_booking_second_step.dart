@@ -2,6 +2,7 @@ import 'package:bookie_buddy_shared/core/core/constants/enums/main_service_type_
 import 'package:bookie_buddy_shared/core/core/constants/enums/payment_method_enums.dart';
 import 'package:bookie_buddy_web/core/common/widgets/custom_drop_down_field.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
+import 'package:bookie_buddy_web/core/ui/focus_chain.dart';
 import 'package:bookie_buddy_web/features/accounts/presentation/common/widgets/account_selection_field.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_advance_payment_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_customization_controller.dart';
@@ -29,6 +30,9 @@ import 'package:material_ui/material_ui.dart';
 /// As in the old create screen, the step opens on the advance (edit: the
 /// security amount) and Enter moves on: advance → its bank/UPI part while
 /// split → security → discount → Confirm.
+/// This panel's fields, in Enter order (see [FocusChain]).
+enum _Field { advance, advanceBank, security, discount, confirm }
+
 class SaveBookingSecondStep extends StatefulWidget {
   const SaveBookingSecondStep({
     required this.form,
@@ -53,11 +57,7 @@ class SaveBookingSecondStep extends StatefulWidget {
 }
 
 class _SaveBookingSecondStepState extends State<SaveBookingSecondStep> {
-  final _advance = FocusNode();
-  final _advanceBank = FocusNode();
-  final _security = FocusNode();
-  final _discount = FocusNode();
-  final _confirm = FocusNode();
+  final _focus = FocusChain(_Field.values);
 
   SaveBookingFormController get form => widget.form;
 
@@ -65,21 +65,14 @@ class _SaveBookingSecondStepState extends State<SaveBookingSecondStep> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) (form.isEdit ? _security : _advance).requestFocus();
+      if (mounted)
+        (form.isEdit ? _focus[.security] : _focus[.advance]).requestFocus();
     });
   }
 
   @override
   void dispose() {
-    for (final node in [
-      _advance,
-      _advanceBank,
-      _security,
-      _discount,
-      _confirm,
-    ]) {
-      node.dispose();
-    }
+    _focus.dispose();
     super.dispose();
   }
 
@@ -89,7 +82,7 @@ class _SaveBookingSecondStepState extends State<SaveBookingSecondStep> {
       form: form,
       buttonLabel: form.isEdit ? 'Save Change' : 'Confirm Booking',
       onPressed: widget.onConfirm,
-      buttonFocusNode: _confirm,
+      buttonFocusNode: _focus[.confirm],
       aboveButton: _CustomizeButton(form: form, onPressed: widget.onCustomize),
     ),
     children: [
@@ -134,17 +127,17 @@ class _SaveBookingSecondStepState extends State<SaveBookingSecondStep> {
       if (!form.isEdit) ...[
         _AdvanceFields(
           advance: form.advance,
-          focusNode: _advance,
-          bankFocusNode: _advanceBank,
-          nextFocusNode: _security,
+          focusNode: _focus[.advance],
+          bankFocusNode: _focus[.advanceBank],
+          nextFocusNode: _focus[.security],
         ),
         OrderFormWidgets.standardGap,
       ],
 
       _SecurityFields(
         security: form.security,
-        focusNode: _security,
-        nextFocusNode: _discount,
+        focusNode: _focus[.security],
+        nextFocusNode: _focus[.discount],
       ),
       OrderFormWidgets.standardGap,
 
@@ -153,8 +146,8 @@ class _SaveBookingSecondStepState extends State<SaveBookingSecondStep> {
         builder: (_, _) => OrderDiscountField(
           controller: form.discount,
           errorText: widget.errors.messageFor(OrderField.discount),
-          focusNode: _discount,
-          nextFocusNode: _confirm,
+          focusNode: _focus[.discount],
+          nextFocusNode: _focus.next(.discount),
           isPercentage: form.isDiscountPercentage,
           onPercentageChanged: form.setDiscountPercentage,
           base: form.discountBase,
