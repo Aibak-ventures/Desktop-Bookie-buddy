@@ -2,14 +2,15 @@ import 'dart:developer';
 import 'dart:typed_data';
 
 import 'package:bookie_buddy_web/core/constants/enums/image_file_type_enum.dart';
-import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/document_file_entity/document_file_entity.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_documents_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_form_widgets.dart';
 import 'package:bookie_buddy_web/utils/extensions/context_extensions.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// "Upload documents" (copied from the old booking screen), bound to
+/// "Upload documents": the form's section label with a + at its end and
+/// the documents below it (empty: a "click to upload" box). Bound to
 /// [documents]: images only ([ImageFileType]) up to 10 MB each, at most
 /// [SaveBookingDocumentsController.maxCount].
 class SaveBookingDocumentsField extends StatelessWidget {
@@ -71,65 +72,34 @@ class SaveBookingDocumentsField extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(5),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.05),
-          blurRadius: 10,
-          offset: const Offset(0, 4),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      OrderFormWidgets.label(
+        'Upload documents',
+        optional: true,
+        trailing: OrderFormWidgets.addButton(
+          onPressed: () => _pick(context),
+          tooltip: 'Add documents',
         ),
-      ],
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const Text(
-              'Upload documents',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: Colors.black87,
+      ),
+      ListenableBuilder(
+        listenable: documents,
+        builder: (context, _) => documents.documents.isEmpty
+            ? _EmptyState(onTap: () => _pick(context))
+            : Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final doc in documents.documents)
+                    _Thumbnail(
+                      document: doc,
+                      onRemove: () => documents.remove(doc),
+                    ),
+                ],
               ),
-            ),
-            InkWell(
-              onTap: () => _pick(context),
-              child: Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: AppColors.purple.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: const Icon(Icons.add, color: AppColors.purple, size: 18),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        ListenableBuilder(
-          listenable: documents,
-          builder: (context, _) => documents.documents.isEmpty
-              ? _EmptyState(onTap: () => _pick(context))
-              : Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final doc in documents.documents)
-                      _Thumbnail(
-                        document: doc,
-                        onRemove: () => documents.remove(doc),
-                      ),
-                  ],
-                ),
-        ),
-      ],
-    ),
+      ),
+    ],
   );
 }
 

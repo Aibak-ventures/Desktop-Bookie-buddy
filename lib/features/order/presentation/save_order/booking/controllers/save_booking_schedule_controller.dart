@@ -67,6 +67,9 @@ class SaveBookingScheduleController extends ChangeNotifier
   /// Past dates only, and the return may be the pickup day.
   final bool _isOldBooking;
 
+  /// Made with [SaveBookingScheduleController.oldBooking].
+  bool get isOldBooking => _isOldBooking;
+
   bool get isEdit => _existing != null;
 
   DateTime _pickupDate;

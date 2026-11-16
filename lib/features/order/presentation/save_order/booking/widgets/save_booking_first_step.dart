@@ -12,15 +12,15 @@ import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/w
 import 'package:material_ui/material_ui.dart';
 
 /// The first step of the booking's right panel (ends with Continue). Today:
-/// the client (name search, phones, place), the WhatsApp invoice option,
-/// documents, staff and notes, with the totals at the bottom. Fields may
-/// move between the steps; the step's name stays.
+/// staff, the client (name search, phones, place), documents and notes,
+/// with the totals at the bottom. Fields may move between the steps; the
+/// step's name stays.
 ///
 /// [errors] highlight fields; [onContinue] checks this step and moves on.
 ///
-/// Enter moves down the fields to Continue, as in the old create screen:
-/// name → phone → phone 2 → place → staff → notes → Continue. Picking a
-/// client skips its phones: to the place, or to staff when it has one.
+/// Enter moves down the fields to Continue: staff → name → phone → phone 2
+/// → place → notes → Continue. Picking a client skips its phones: to the
+/// place, or to the notes when it has one.
 class SaveBookingFirstStep extends StatefulWidget {
   const SaveBookingFirstStep({
     required this.form,
@@ -52,7 +52,7 @@ class _SaveBookingFirstStepState extends State<SaveBookingFirstStep> {
   /// After a pick, once its details are filled in.
   void _onClientSelected() => WidgetsBinding.instance.addPostFrameCallback((_) {
     if (!mounted) return;
-    (form.client.address.text.trim().isEmpty ? _place : _staff).requestFocus();
+    (form.client.address.text.trim().isEmpty ? _place : _notes).requestFocus();
   });
 
   @override
@@ -82,6 +82,14 @@ class _SaveBookingFirstStepState extends State<SaveBookingFirstStep> {
         buttonFocusNode: _continue,
       ),
       children: [
+        OrderStaffField(
+          staff: form.staff,
+          errorText: errors.messageFor(OrderField.staff),
+          focusNode: _staff,
+          nextFocusNode: _name,
+        ),
+        OrderFormWidgets.largeGap,
+
         OrderFormWidgets.label('Client details'),
         OrderClientNameField(
           client: client,
@@ -95,6 +103,7 @@ class _SaveBookingFirstStepState extends State<SaveBookingFirstStep> {
           onClientSelected: _onClientSelected,
         ),
         OrderFormWidgets.standardGap,
+
         CustomPhoneNumberField(
           controller: client.phone1,
           hintText: form.isEdit ? 'Phone' : 'Whatsapp number',
@@ -104,6 +113,7 @@ class _SaveBookingFirstStepState extends State<SaveBookingFirstStep> {
           theme: AppFieldTheme.order,
         ),
         OrderFormWidgets.standardGap,
+
         CustomPhoneNumberField(
           controller: client.phone2,
           hintText: 'Phone 2',
@@ -114,29 +124,17 @@ class _SaveBookingFirstStepState extends State<SaveBookingFirstStep> {
           theme: AppFieldTheme.order,
         ),
         OrderFormWidgets.standardGap,
+
         OrderTextField(
           controller: client.address,
           hintText: 'place',
           prefixIcon: Icons.location_on,
           focusNode: _place,
-          nextFocusNode: _staff,
-        ),
-        ListenableBuilder(
-          listenable: form,
-          builder: (_, _) => OrderFormWidgets.sendInvoiceOption(
-            value: form.sendInvoice,
-            onChanged: form.setSendInvoice,
-          ),
-        ),
-        OrderFormWidgets.standardGap,
-        SaveBookingDocumentsField(documents: form.documents),
-        OrderFormWidgets.standardGap,
-        OrderStaffField(
-          staff: form.staff,
-          errorText: errors.messageFor(OrderField.staff),
-          focusNode: _staff,
           nextFocusNode: _notes,
         ),
+        OrderFormWidgets.largeGap,
+        SaveBookingDocumentsField(documents: form.documents),
+
         OrderFormWidgets.standardGap,
         OrderTextField(
           controller: form.description,

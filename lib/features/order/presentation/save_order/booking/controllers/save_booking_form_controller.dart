@@ -240,10 +240,10 @@ class SaveBookingFormController
     isTaxApplied: tax.requestValue,
   );
 
-  /// What Continue on the first step checks: products, client and staff —
-  /// what the old screens checked before their payment step.
+  /// What Continue on the first step checks: only that step's fields
+  /// (client and staff). The products are checked on Confirm, by
+  /// [validate].
   List<OrderFieldError> validateFirstStep() => [
-    ...cart.validate(),
     ...client.validate(),
     ...staff.validate(),
   ];

@@ -26,6 +26,7 @@ class AppColors {
   static const greenLight = Color(0xFFA7FF8F);
 
   // Neutrals / Backgrounds
+  static const transparent = Colors.transparent;
   static const white = Colors.white;
   static const black = Colors.black;
   static const black54 = Colors.black54;

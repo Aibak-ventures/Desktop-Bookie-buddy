@@ -8,6 +8,9 @@ import 'package:bookie_buddy_web/features/client/presentation/bloc/client_cubit/
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_form_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/cubit/save_booking_form_cubit.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/widgets/save_booking_form.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/old_booking/controllers/save_old_booking_form_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/old_booking/cubit/save_old_booking_form_cubit.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/old_booking/widgets/save_old_booking_form.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/controllers/save_sales_form_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/cubit/save_sales_form_cubit.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/widgets/save_sales_form.dart';
@@ -70,12 +73,12 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
   /// replaces a form closes the old one first.
   late OrderProductSearchCubit _productSearch;
 
-  /// The current type's form; `null` only for old booking (phase 5).
-  OrderFormController? _form;
+  /// The current type's form.
+  late OrderFormController _form;
 
   /// Saves [_form]: made with it (its type's cubit) and closed with it, so
   /// a new form never sees the last one's saved/failed state.
-  OrderSaveCubit? _save;
+  late OrderSaveCubit _save;
   List<OrderFieldError> _errors = const [];
 
   bool get _isEdit => widget.editSale != null || widget.editBooking != null;
@@ -91,8 +94,8 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
 
   @override
   void dispose() {
-    _form?.dispose();
-    _save?.close();
+    _form.dispose();
+    _save.close();
     _staffSearch.close();
     _clientSearch.close();
     _productSearch.close();
@@ -100,10 +103,10 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
   }
 
   @override
-  bool get isDirty => _form?.isDirty ?? false;
+  bool get isDirty => _form.isDirty;
 
   @override
-  bool get isBusy => _save?.state.isSaving ?? false;
+  bool get isBusy => _save.state.isSaving;
 
   @override
   String get busyPopMessage => 'Please wait, the order is being saved.';
@@ -113,16 +116,18 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
       widget.onClose != null ? widget.onClose!() : super.closeScreen(result);
 
   /// A fresh form for the current type (create), or the record (edit).
-  void _startForm() {
-    _form?.dispose();
-    _save?.close();
+  void _startForm({bool replacing = false}) {
+    if (replacing) {
+      _form.dispose();
+      _save.close();
+    }
     _errors = const [];
     _staffSearch.clearSelectedStaff();
     _clientSearch.clearSelected();
     final user = context.read<UserCubit>().state;
     final sale = widget.editSale;
     final booking = widget.editBooking;
-    final (OrderFormController? form, OrderSaveCubit? save) = switch (_type) {
+    final (OrderFormController form, OrderSaveCubit save) = switch (_type) {
       OrderType.sales => (
         sale != null
             ? SaveSalesFormController.edit(sale)
@@ -143,7 +148,10 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
               ),
         SaveBookingFormCubit(),
       ),
-      OrderType.oldBooking => (null, null),
+      OrderType.oldBooking => (
+        SaveOldBookingFormController(),
+        SaveOldBookingFormCubit(),
+      ),
     };
     _form = form;
     _save = save;
@@ -157,7 +165,7 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
   /// shell, so it must not keep the saved order on screen).
   void _reset() => setState(() {
     _productSearch.close();
-    _startForm();
+    _startForm(replacing: true);
   });
 
   Future<void> _switchType(OrderType type) async {
@@ -165,17 +173,22 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
     setState(() {
       _type = type;
       _productSearch.close();
-      _startForm();
+      _startForm(replacing: true);
     });
   }
 
-  void _confirmSales(SaveSalesFormController form, SaveSalesFormCubit save) {
+  /// Validates [form] and shows what's wrong (highlighted fields and the
+  /// first message); `true` when there's nothing.
+  bool _isValid(OrderFormController form) {
     final errors = form.validate();
     setState(() => _errors = errors);
-    if (errors.isNotEmpty) {
-      context.showSnackBar(errors.first.message, isError: true);
-      return;
-    }
+    if (errors.isEmpty) return true;
+    context.showSnackBar(errors.first.message, isError: true);
+    return false;
+  }
+
+  void _confirmSales(SaveSalesFormController form, SaveSalesFormCubit save) {
+    if (!_isValid(form)) return;
     final request = form.buildRequest();
     if (request == null) {
       context.showSnackBar('Nothing to change');
@@ -193,12 +206,7 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
     // before saving (as the old screens did), and say so.
     final removed = form.cart.fitMeasurementsToQuantity();
     if (removed != null) context.showSnackBar(removed);
-    final errors = form.validate();
-    setState(() => _errors = errors);
-    if (errors.isNotEmpty) {
-      context.showSnackBar(errors.first.message, isError: true);
-      return;
-    }
+    if (!_isValid(form)) return;
     final booking = widget.editBooking;
     if (booking == null) {
       save.create(form.buildCreate());
@@ -211,6 +219,13 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
       return;
     }
     save.update(booking.id, changes);
+  }
+
+  void _confirmOldBooking(
+    SaveOldBookingFormController form,
+    SaveOldBookingFormCubit save,
+  ) {
+    if (_isValid(form)) save.create(form.buildCreate());
   }
 
   /// Shows the save: a loading overlay, the failure, then on edit
@@ -286,19 +301,19 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
     ],
   );
 
-  /// The current form, matched by its type; old booking has no form until
-  /// phase 5.
+  /// The current form, matched by its type.
   Widget _body() => switch ((_form, _save)) {
     (final SaveSalesFormController form, final SaveSalesFormCubit save) =>
       _salesBody(form, save),
     (final SaveBookingFormController form, final SaveBookingFormCubit save) =>
       _bookingBody(form, save),
-    _ => Center(
-      child: Text(
-        '${_type.label} is coming in the next phase of the refactor.',
-        style: TextStyle(color: Colors.grey.shade600),
-      ),
-    ),
+    (
+      final SaveOldBookingFormController form,
+      final SaveOldBookingFormCubit save,
+    ) =>
+      _oldBookingBody(form, save),
+    // _startForm always pairs a form with its own type's cubit.
+    _ => throw StateError('No body for ${_form.runtimeType}'),
   };
 
   Widget _salesBody(SaveSalesFormController form, SaveSalesFormCubit save) =>
@@ -327,6 +342,21 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
       form: form,
       errors: _errors,
       onConfirm: () => _confirmBooking(form, save),
+    ),
+  );
+
+  Widget _oldBookingBody(
+    SaveOldBookingFormController form,
+    SaveOldBookingFormCubit save,
+  ) => BlocListener<SaveOldBookingFormCubit, OrderSaveState>(
+    key: ObjectKey(save),
+    bloc: save,
+    listener: _onSaveState,
+    child: SaveOldBookingForm(
+      key: ObjectKey(form),
+      form: form,
+      errors: _errors,
+      onConfirm: () => _confirmOldBooking(form, save),
     ),
   );
 }

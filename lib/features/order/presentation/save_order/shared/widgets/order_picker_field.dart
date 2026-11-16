@@ -1,5 +1,6 @@
 import 'package:bookie_buddy_web/core/common/widgets/key_actions.dart';
 import 'package:bookie_buddy_web/core/theme/app_field_theme.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_form_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A field of the order forms that opens a picker: shows [text] under
@@ -14,6 +15,8 @@ class OrderPickerField extends StatelessWidget {
     this.focusNode,
     this.nextFocusNode,
     this.autofocus = false,
+    this.isPlaceholder = false,
+    this.onClear,
     super.key,
   });
 
@@ -28,6 +31,12 @@ class OrderPickerField extends StatelessWidget {
   final FocusNode? focusNode;
   final FocusNode? nextFocusNode;
   final bool autofocus;
+
+  /// [text] is a hint (e.g. "Select booked date"), shown grey.
+  final bool isPlaceholder;
+
+  /// Shows a ✕ in place of the arrow that empties the field.
+  final VoidCallback? onClear;
 
   /// The old date fields' light fill, so the field reads as a picker.
   static const _fillColor = Color(0xFFF9F9FC);
@@ -47,15 +56,7 @@ class OrderPickerField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 12,
-            color: Colors.grey.shade600,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        const SizedBox(height: 8),
+        OrderFormWidgets.fieldLabel(label),
         KeyActions(
           focusNode: focusNode,
           autofocus: autofocus,
@@ -70,18 +71,31 @@ class OrderPickerField extends StatelessWidget {
                         ? null
                         : Icon(icon, size: 16, color: const Color(0xFF9A76E8)),
                     prefixIconConstraints: const BoxConstraints(minWidth: 36),
-                    suffixIcon: Icon(
-                      Icons.keyboard_arrow_down,
-                      size: 18,
-                      color: Colors.grey.shade500,
-                    ),
+                    suffixIcon: onClear == null
+                        ? Icon(
+                            Icons.keyboard_arrow_down,
+                            size: 18,
+                            color: Colors.grey.shade500,
+                          )
+                        : IconButton(
+                            tooltip: 'Clear',
+                            onPressed: onClear,
+                            icon: Icon(
+                              Icons.close,
+                              size: 16,
+                              color: Colors.grey.shade600,
+                            ),
+                          ),
                   )
                   .copyWith(fillColor: _fillColor),
               child: Text(
                 text,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textStyle.copyWith(fontWeight: FontWeight.w500),
+                style: theme.textStyle.copyWith(
+                  fontWeight: FontWeight.w500,
+                  color: isPlaceholder ? Colors.grey.shade500 : null,
+                ),
               ),
             ),
           ),
