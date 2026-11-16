@@ -4,6 +4,7 @@ import 'package:bookie_buddy_web/core/common/widgets/key_actions.dart';
 import 'package:bookie_buddy_web/core/common/widgets/keyboard_navigable_date_picker.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/core/theme/app_field_theme.dart';
+import 'package:bookie_buddy_web/core/ui/focus_chain.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_schedule_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/widgets/save_booking_time_field.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_date_picker_field.dart';
@@ -24,6 +25,19 @@ import 'package:material_ui/material_ui.dart';
 /// An old booking ([SaveBookingScheduleController.isOldBooking]) shows only
 /// "Booked date (optional)" (with a ✕), the pickup and return dates and the
 /// days, in that order and that Enter order.
+/// The card's fields (see [FocusChain]); create goes pickup date → time →
+/// return date → time → cooling period → days, an old booking booked date
+/// → pickup → return → days.
+enum _Field {
+  pickupDate,
+  pickupTime,
+  returnDate,
+  returnTime,
+  coolingPeriod,
+  rentalDays,
+  bookedDate,
+}
+
 class SaveBookingScheduleSection extends StatefulWidget {
   const SaveBookingScheduleSection({
     required this.schedule,
@@ -41,29 +55,13 @@ class SaveBookingScheduleSection extends StatefulWidget {
 
 class _SaveBookingScheduleSectionState
     extends State<SaveBookingScheduleSection> {
-  final _pickupDate = FocusNode(debugLabel: 'pickup date');
-  final _pickupTime = FocusNode(debugLabel: 'pickup time');
-  final _returnDate = FocusNode(debugLabel: 'return date');
-  final _returnTime = FocusNode(debugLabel: 'return time');
-  final _cooling = FocusNode(debugLabel: 'cooling period');
-  final _days = FocusNode(debugLabel: 'rental days');
-  final _booked = FocusNode(debugLabel: 'booked date');
+  final _focus = FocusChain(_Field.values);
 
   SaveBookingScheduleController get _schedule => widget.schedule;
 
   @override
   void dispose() {
-    for (final node in [
-      _pickupDate,
-      _pickupTime,
-      _returnDate,
-      _returnTime,
-      _cooling,
-      _days,
-      _booked,
-    ]) {
-      node.dispose();
-    }
+    _focus.dispose();
     super.dispose();
   }
 
@@ -138,8 +136,8 @@ class _SaveBookingScheduleSectionState
           label: 'Pickup time',
           value: _schedule.pickupTime,
           onChanged: _schedule.setPickupTime,
-          focusNode: _pickupTime,
-          nextFocusNode: _returnDate,
+          focusNode: _focus[.pickupTime],
+          nextFocusNode: _focus.next(.pickupTime),
         ),
       ),
     ]);
@@ -151,23 +149,25 @@ class _SaveBookingScheduleSectionState
           label: 'Return time',
           value: _schedule.returnTime,
           onChanged: _schedule.setReturnTime,
-          focusNode: _returnTime,
-          nextFocusNode: _cooling,
+          focusNode: _focus[.returnTime],
+          nextFocusNode: _focus.next(.returnTime),
         ),
       ),
       (
         2,
         _DaysField(
           schedule: _schedule,
-          focusNode: _days,
+          focusNode: _focus[.rentalDays],
           onDone: widget.onDone,
         ),
       ),
     ]);
     final cooling = _CoolingField(
       schedule: _schedule,
-      focusNode: _cooling,
-      onDone: _schedule.canChangeExtraDays ? _days.requestFocus : widget.onDone,
+      focusNode: _focus[.coolingPeriod],
+      onDone: _schedule.canChangeExtraDays
+          ? _focus[.rentalDays].requestFocus
+          : widget.onDone,
     );
 
     if (width >= _oneRowWidth) {
@@ -199,14 +199,20 @@ class _SaveBookingScheduleSectionState
   /// per row.
   Widget _oldBookingFields(double width) {
     final fields = [
-      (3, _OptionalBookedDateField(schedule: _schedule, focusNode: _booked)),
+      (
+        3,
+        _OptionalBookedDateField(
+          schedule: _schedule,
+          focusNode: _focus[.bookedDate],
+        ),
+      ),
       (3, _dateField(isPickup: true)),
       (3, _dateField(isPickup: false)),
       (
         2,
         _DaysField(
           schedule: _schedule,
-          focusNode: _days,
+          focusNode: _focus[.rentalDays],
           onDone: widget.onDone,
         ),
       ),
@@ -242,10 +248,10 @@ class _SaveBookingScheduleSectionState
       initialDate: bounds.initial,
       firstDate: bounds.first,
       lastDate: bounds.last,
-      focusNode: isPickup ? _pickupDate : _returnDate,
+      focusNode: isPickup ? _focus[.pickupDate] : _focus[.returnDate],
       nextFocusNode: _schedule.isOldBooking
-          ? (isPickup ? _returnDate : _days)
-          : (isPickup ? _pickupTime : _returnTime),
+          ? (isPickup ? _focus[.returnDate] : _focus[.rentalDays])
+          : (isPickup ? _focus[.pickupTime] : _focus[.returnTime]),
       autofocus: isPickup && !_schedule.isEdit,
     );
   }

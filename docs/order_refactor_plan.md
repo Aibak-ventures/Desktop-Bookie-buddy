@@ -49,6 +49,7 @@ Rebuild create/edit for **Booking**, **Sales** and **Old Booking**. Keep the cur
 | `OrderDiscountField` (amount; with `onPercentageChanged` also % + "≈" equivalent) | `shared/widgets` | sales (amount only), booking |
 | `OrderRentalDays` (what the products table multiplies each total by) ← `SaveBookingScheduleController` | `shared/models` | booking |
 | `ClockTimeEntity`, `CoolingPeriodDatesX`, `ProductSelectedListX.totalAmount` | `core/common/entities`, `utils/extensions`, product entity | booking, cart |
+| `FocusChain` (a panel's focus nodes from one enum in Enter order: `_focus[.field]`, `_focus.next(.field)`, one `dispose()`) | `core/ui` | every order panel, dates card |
 | `BookingDateRules` + `BookingDatesEntity` (every booking date rule in one pure-Dart place: rental/extra days, availability window, picker limits per mode — create / edit / old booking — what a change does, time rules as `BookingDateIssue`, booked-date check; injectable `now`) ← `SaveBookingScheduleController` (state only) | `booking/domain/rules`, `booking/domain/entities` | booking, old booking; mobile later — moved to the shared package only when mobile migrates to it, not in Phase 6 |
 
 ## Sales edit payload

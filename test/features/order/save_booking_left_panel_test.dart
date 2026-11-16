@@ -278,11 +278,11 @@ void main() {
     testWidgets('Enter on the cooling period moves to the days, Enter on '
         'the days moves on', (tester) async {
       final done = await pumpSection(tester, form: form);
-      node(tester, 'cooling period').requestFocus();
+      node(tester, 'coolingPeriod').requestFocus();
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pump();
-      expect(node(tester, 'rental days').hasFocus, isTrue);
+      expect(node(tester, 'rentalDays').hasFocus, isTrue);
       expect(done, isEmpty);
 
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
@@ -301,7 +301,7 @@ void main() {
       expect(schedule.extraDays, 1);
       expect(find.text('(+1 added)'), findsOneWidget);
 
-      node(tester, 'rental days').requestFocus();
+      node(tester, 'rentalDays').requestFocus();
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
       await tester.pump();
@@ -327,7 +327,7 @@ void main() {
       expect(find.byIcon(Icons.add), findsNothing);
       expect(find.text('2 days'), findsOneWidget);
 
-      node(tester, 'cooling period').requestFocus();
+      node(tester, 'coolingPeriod').requestFocus();
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       expect(done, ['done']);

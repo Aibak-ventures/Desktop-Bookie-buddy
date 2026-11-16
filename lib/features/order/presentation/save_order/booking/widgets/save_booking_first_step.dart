@@ -1,5 +1,6 @@
 import 'package:bookie_buddy_web/core/common/widgets/custom_phone_number_field.dart';
 import 'package:bookie_buddy_web/core/theme/app_field_theme.dart';
+import 'package:bookie_buddy_web/core/ui/focus_chain.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_form_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/widgets/save_booking_documents_field.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/widgets/save_booking_summary.dart';
@@ -21,6 +22,9 @@ import 'package:material_ui/material_ui.dart';
 /// Enter moves down the fields to Continue: staff → name → phone → phone 2
 /// → place → notes → Continue. Picking a client skips its phones: to the
 /// place, or to the notes when it has one.
+/// This panel's fields, in Enter order (see [FocusChain]).
+enum _Field { staff, name, phone1, phone2, place, notes, continueButton }
+
 class SaveBookingFirstStep extends StatefulWidget {
   const SaveBookingFirstStep({
     required this.form,
@@ -38,13 +42,7 @@ class SaveBookingFirstStep extends StatefulWidget {
 }
 
 class _SaveBookingFirstStepState extends State<SaveBookingFirstStep> {
-  final _name = FocusNode();
-  final _phone1 = FocusNode();
-  final _phone2 = FocusNode();
-  final _place = FocusNode();
-  final _staff = FocusNode();
-  final _notes = FocusNode();
-  final _continue = FocusNode();
+  final _focus = FocusChain(_Field.values);
 
   SaveBookingFormController get form => widget.form;
   List<OrderFieldError> get errors => widget.errors;
@@ -52,22 +50,13 @@ class _SaveBookingFirstStepState extends State<SaveBookingFirstStep> {
   /// After a pick, once its details are filled in.
   void _onClientSelected() => WidgetsBinding.instance.addPostFrameCallback((_) {
     if (!mounted) return;
-    (form.client.address.text.trim().isEmpty ? _place : _notes).requestFocus();
+    (form.client.address.text.trim().isEmpty ? _focus[.place] : _focus[.notes])
+        .requestFocus();
   });
 
   @override
   void dispose() {
-    for (final node in [
-      _name,
-      _phone1,
-      _phone2,
-      _place,
-      _staff,
-      _notes,
-      _continue,
-    ]) {
-      node.dispose();
-    }
+    _focus.dispose();
     super.dispose();
   }
 
@@ -79,14 +68,14 @@ class _SaveBookingFirstStepState extends State<SaveBookingFirstStep> {
         form: form,
         buttonLabel: 'Continue',
         onPressed: widget.onContinue,
-        buttonFocusNode: _continue,
+        buttonFocusNode: _focus[.continueButton],
       ),
       children: [
         OrderStaffField(
           staff: form.staff,
           errorText: errors.messageFor(OrderField.staff),
-          focusNode: _staff,
-          nextFocusNode: _name,
+          focusNode: _focus[.staff],
+          nextFocusNode: _focus.next(.staff),
         ),
         OrderFormWidgets.largeGap,
 
@@ -98,8 +87,8 @@ class _SaveBookingFirstStepState extends State<SaveBookingFirstStep> {
               ? 'Search client by name'
               : 'Type or Search name',
           errorText: errors.messageFor(OrderField.clientName),
-          focusNode: _name,
-          onSubmitName: _phone1.requestFocus,
+          focusNode: _focus[.name],
+          onSubmitName: _focus[.phone1].requestFocus,
           onClientSelected: _onClientSelected,
         ),
         OrderFormWidgets.standardGap,
@@ -108,8 +97,8 @@ class _SaveBookingFirstStepState extends State<SaveBookingFirstStep> {
           controller: client.phone1,
           hintText: form.isEdit ? 'Phone' : 'Whatsapp number',
           textInputAction: TextInputAction.next,
-          focusNode: _phone1,
-          nextFocusNode: _phone2,
+          focusNode: _focus[.phone1],
+          nextFocusNode: _focus.next(.phone1),
           theme: AppFieldTheme.order,
         ),
         OrderFormWidgets.standardGap,
@@ -119,8 +108,8 @@ class _SaveBookingFirstStepState extends State<SaveBookingFirstStep> {
           hintText: 'Phone 2',
           isRequired: false,
           textInputAction: TextInputAction.next,
-          focusNode: _phone2,
-          nextFocusNode: _place,
+          focusNode: _focus[.phone2],
+          nextFocusNode: _focus.next(.phone2),
           theme: AppFieldTheme.order,
         ),
         OrderFormWidgets.standardGap,
@@ -129,8 +118,8 @@ class _SaveBookingFirstStepState extends State<SaveBookingFirstStep> {
           controller: client.address,
           hintText: 'place',
           prefixIcon: Icons.location_on,
-          focusNode: _place,
-          nextFocusNode: _notes,
+          focusNode: _focus[.place],
+          nextFocusNode: _focus.next(.place),
         ),
         OrderFormWidgets.largeGap,
         SaveBookingDocumentsField(documents: form.documents),
@@ -140,8 +129,8 @@ class _SaveBookingFirstStepState extends State<SaveBookingFirstStep> {
           controller: form.description,
           hintText: 'Notes',
           maxLines: 3,
-          focusNode: _notes,
-          nextFocusNode: _continue,
+          focusNode: _focus[.notes],
+          nextFocusNode: _focus.next(.notes),
         ),
       ],
     );

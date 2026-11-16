@@ -1,5 +1,6 @@
 import 'package:bookie_buddy_web/core/common/widgets/custom_phone_number_field.dart';
 import 'package:bookie_buddy_web/core/theme/app_field_theme.dart';
+import 'package:bookie_buddy_web/core/ui/focus_chain.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/controllers/save_sales_form_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/widgets/save_sales_payment_fields.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/widgets/save_sales_summary.dart';
@@ -19,6 +20,9 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// All state lives in [form]; [errors] are the last validation errors (to
 /// highlight fields) and [onConfirm] saves.
+/// This panel's fields, in Enter order (see [FocusChain]).
+enum _Field { staff, date, phone, place, discount, cash, bank, notes, confirm }
+
 class SaveSalesForm extends StatelessWidget {
   const SaveSalesForm({
     required this.form,
@@ -54,34 +58,14 @@ class _RightPanel extends StatefulWidget {
 }
 
 class _RightPanelState extends State<_RightPanel> {
-  final _staff = FocusNode();
-  final _date = FocusNode();
-  final _phone = FocusNode();
-  final _place = FocusNode();
-  final _discount = FocusNode();
-  final _cash = FocusNode();
-  final _bank = FocusNode();
-  final _notes = FocusNode();
-  final _confirm = FocusNode();
+  final _focus = FocusChain(_Field.values);
 
   SaveSalesFormController get form => widget.form;
   List<OrderFieldError> get errors => widget.errors;
 
   @override
   void dispose() {
-    for (final node in [
-      _staff,
-      _date,
-      _phone,
-      _place,
-      _discount,
-      _cash,
-      _bank,
-      _notes,
-      _confirm,
-    ]) {
-      node.dispose();
-    }
+    _focus.dispose();
     super.dispose();
   }
 
@@ -93,15 +77,15 @@ class _RightPanelState extends State<_RightPanel> {
       footer: SaveSalesSummary(
         form: form,
         onConfirm: widget.onConfirm,
-        confirmFocusNode: _confirm,
+        confirmFocusNode: _focus[.confirm],
       ),
       children: [
         // 1. The sale
         OrderStaffField(
           staff: form.staff,
           errorText: errors.messageFor(OrderField.staff),
-          focusNode: _staff,
-          nextFocusNode: _date,
+          focusNode: _focus[.staff],
+          nextFocusNode: _focus.next(.staff),
         ),
         OrderFormWidgets.standardGap,
         ListenableBuilder(
@@ -115,8 +99,8 @@ class _RightPanelState extends State<_RightPanel> {
                 ? DateTime(DateTime.now().year - 5)
                 : DateTime.now().subtract(const Duration(days: 365)),
             lastDate: DateTime.now(),
-            focusNode: _date,
-            nextFocusNode: _phone,
+            focusNode: _focus[.date],
+            nextFocusNode: _focus.next(.date),
           ),
         ),
         OrderFormWidgets.largeGap,
@@ -128,8 +112,8 @@ class _RightPanelState extends State<_RightPanel> {
           hintText: 'Client Phone (WP)',
           isRequired: false,
           textInputAction: TextInputAction.next,
-          focusNode: _phone,
-          nextFocusNode: _place,
+          focusNode: _focus[.phone],
+          nextFocusNode: _focus.next(.phone),
           theme: AppFieldTheme.order,
         ),
         OrderFormWidgets.standardGap,
@@ -137,8 +121,8 @@ class _RightPanelState extends State<_RightPanel> {
           controller: form.client.address,
           hintText: 'Place',
           prefixIcon: Icons.location_on,
-          focusNode: _place,
-          nextFocusNode: _discount,
+          focusNode: _focus[.place],
+          nextFocusNode: _focus.next(.place),
         ),
         OrderFormWidgets.largeGap,
 
@@ -150,17 +134,19 @@ class _RightPanelState extends State<_RightPanel> {
           builder: (_, _) => OrderDiscountField(
             controller: form.discount,
             errorText: errors.messageFor(OrderField.discount),
-            focusNode: _discount,
-            nextFocusNode: form.payment.isSplit ? _cash : _notes,
+            focusNode: _focus[.discount],
+            nextFocusNode: form.payment.isSplit
+                ? _focus[.cash]
+                : _focus[.notes],
           ),
         ),
 
         OrderFormWidgets.smallGap,
         SaveSalesPaymentFields(
           payment: form.payment,
-          amountFocusNode: _cash,
-          bankAmountFocusNode: _bank,
-          nextFocusNode: _notes,
+          amountFocusNode: _focus[.cash],
+          bankAmountFocusNode: _focus[.bank],
+          nextFocusNode: _focus[.notes],
         ),
         OrderFormWidgets.largeGap,
 
@@ -170,8 +156,8 @@ class _RightPanelState extends State<_RightPanel> {
           controller: form.description,
           hintText: 'Notes',
           maxLines: 3,
-          focusNode: _notes,
-          nextFocusNode: _confirm,
+          focusNode: _focus[.notes],
+          nextFocusNode: _focus.next(.notes),
         ),
         ListenableBuilder(
           listenable: form,
