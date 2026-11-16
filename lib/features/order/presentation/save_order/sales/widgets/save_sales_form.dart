@@ -1,4 +1,3 @@
-import 'package:bookie_buddy_web/core/common/widgets/apply_tax_switch.dart';
 import 'package:bookie_buddy_web/core/common/widgets/custom_phone_number_field.dart';
 import 'package:bookie_buddy_web/core/theme/app_field_theme.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/controllers/save_sales_form_controller.dart';
@@ -39,7 +38,7 @@ class SaveSalesForm extends StatelessWidget {
   );
 }
 
-class _RightPanel extends StatelessWidget {
+class _RightPanel extends StatefulWidget {
   const _RightPanel({
     required this.form,
     required this.errors,
@@ -51,16 +50,64 @@ class _RightPanel extends StatelessWidget {
   final VoidCallback onConfirm;
 
   @override
+  State<_RightPanel> createState() => _RightPanelState();
+}
+
+class _RightPanelState extends State<_RightPanel> {
+  final _staff = FocusNode();
+  final _date = FocusNode();
+  final _phone = FocusNode();
+  final _place = FocusNode();
+  final _discount = FocusNode();
+  final _cash = FocusNode();
+  final _bank = FocusNode();
+  final _notes = FocusNode();
+  final _confirm = FocusNode();
+
+  SaveSalesFormController get form => widget.form;
+  List<OrderFieldError> get errors => widget.errors;
+
+  @override
+  void dispose() {
+    for (final node in [
+      _staff,
+      _date,
+      _phone,
+      _place,
+      _discount,
+      _cash,
+      _bank,
+      _notes,
+      _confirm,
+    ]) {
+      node.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     // Only the widgets that read form values listen to the form, so typing
     // in a field doesn't rebuild the whole panel.
     return OrderDetailsSidePanel(
-      footer: SaveSalesSummary(form: form, onConfirm: onConfirm),
+      footer: SaveSalesSummary(
+        form: form,
+        onConfirm: widget.onConfirm,
+        confirmFocusNode: _confirm,
+      ),
       children: [
+        // 1. The sale
+        OrderStaffField(
+          staff: form.staff,
+          errorText: errors.messageFor(OrderField.staff),
+          focusNode: _staff,
+          nextFocusNode: _date,
+        ),
+        OrderFormWidgets.standardGap,
         ListenableBuilder(
           listenable: form,
           builder: (_, _) => OrderDatePickerField(
-            label: 'Sale Date',
+            label: 'Sale date',
             value: form.saleDate,
             onChanged: form.setSaleDate,
             // Like the old screens: a year back on create, 5 years on edit.
@@ -68,55 +115,70 @@ class _RightPanel extends StatelessWidget {
                 ? DateTime(DateTime.now().year - 5)
                 : DateTime.now().subtract(const Duration(days: 365)),
             lastDate: DateTime.now(),
+            focusNode: _date,
+            nextFocusNode: _phone,
           ),
         ),
+        OrderFormWidgets.largeGap,
 
-        OrderFormWidgets.standardGap,
-
+        // 2. Client
+        OrderFormWidgets.label('Client details'),
         CustomPhoneNumberField(
           controller: form.client.phone1,
           hintText: 'Client Phone (WP)',
           isRequired: false,
+          textInputAction: TextInputAction.next,
+          focusNode: _phone,
+          nextFocusNode: _place,
           theme: AppFieldTheme.order,
         ),
-
         OrderFormWidgets.standardGap,
-
         OrderTextField(
           controller: form.client.address,
           hintText: 'Place',
           prefixIcon: Icons.location_on,
+          focusNode: _place,
+          nextFocusNode: _discount,
+        ),
+        OrderFormWidgets.largeGap,
+
+        // 3. Payment
+        OrderFormWidgets.label('Payment details'),
+        ListenableBuilder(
+          // The cash amount only shows while split.
+          listenable: form.payment,
+          builder: (_, _) => OrderDiscountField(
+            controller: form.discount,
+            errorText: errors.messageFor(OrderField.discount),
+            focusNode: _discount,
+            nextFocusNode: form.payment.isSplit ? _cash : _notes,
+          ),
         ),
 
-        OrderFormWidgets.standardGap,
-
-        OrderStaffField(
-          staff: form.staff,
-          errorText: errors.messageFor(OrderField.staff),
+        OrderFormWidgets.smallGap,
+        SaveSalesPaymentFields(
+          payment: form.payment,
+          amountFocusNode: _cash,
+          bankAmountFocusNode: _bank,
+          nextFocusNode: _notes,
         ),
-        OrderFormWidgets.standardGap,
+        OrderFormWidgets.largeGap,
 
+        // 4. Other
+        OrderFormWidgets.label('Other details', optional: true),
         OrderTextField(
           controller: form.description,
           hintText: 'Notes',
           maxLines: 3,
+          focusNode: _notes,
+          nextFocusNode: _confirm,
         ),
-
-        OrderFormWidgets.standardGap,
-
-        OrderDiscountField(
-          controller: form.discount,
-          errorText: errors.messageFor(OrderField.discount),
-        ),
-
-        OrderFormWidgets.largeGap,
-
-        SaveSalesPaymentFields(payment: form.payment),
         ListenableBuilder(
           listenable: form,
           builder: (_, _) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Adds its own gap, and nothing for shops without WhatsApp.
               if (!form.isEdit)
                 OrderFormWidgets.sendInvoiceOption(
                   value: form.sendInvoice,
@@ -126,21 +188,29 @@ class _RightPanel extends StatelessWidget {
                 OrderFormWidgets.standardGap,
                 OrderFormWidgets.checkRow(
                   label: 'Decrease stock quantity',
-                  hint: 'If unchecked, the stock quantity will not be decreased from the inventory',
+                  icon: Icons.inventory_2_outlined,
+                  hint:
+                      'If unchecked, the stock quantity will not be '
+                      'decreased from the inventory',
                   value: form.decreaseStockForPastDate,
                   onChanged: form.setDecreaseStockForPastDate,
                 ),
               ],
-              if (form.tax.showSwitch) ...[
-                OrderFormWidgets.standardGap,
-                ApplyTaxSwitch(
-                  value: form.tax.isApplied,
-                  onChanged: form.tax.setApplied,
-                  itemName: 'sale',
-                ),
-              ],
             ],
           ),
+        ),
+        ListenableBuilder(
+          listenable: form.tax,
+          builder: (_, _) => form.tax.showSwitch
+              ? Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: OrderFormWidgets.taxOption(
+                    value: form.tax.isApplied,
+                    onChanged: form.tax.setApplied,
+                    itemName: 'sale',
+                  ),
+                )
+              : const SizedBox.shrink(),
         ),
       ],
     );

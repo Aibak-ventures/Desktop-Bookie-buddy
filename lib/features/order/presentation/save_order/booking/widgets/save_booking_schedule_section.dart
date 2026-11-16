@@ -7,6 +7,7 @@ import 'package:bookie_buddy_web/core/theme/app_field_theme.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_schedule_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/widgets/save_booking_time_field.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_date_picker_field.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_picker_field.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_step_button.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,6 +20,10 @@ import 'package:material_ui/material_ui.dart';
 /// field; Enter on the cooling period (or picking one) moves to the days
 /// (create) or calls [onDone] (edit, where the days can't change); Enter on
 /// the days calls [onDone] — e.g. to move on to the product search.
+///
+/// An old booking ([SaveBookingScheduleController.isOldBooking]) shows only
+/// "Booked date (optional)" (with a ✕), the pickup and return dates and the
+/// days, in that order and that Enter order.
 class SaveBookingScheduleSection extends StatefulWidget {
   const SaveBookingScheduleSection({
     required this.schedule,
@@ -42,6 +47,7 @@ class _SaveBookingScheduleSectionState
   final _returnTime = FocusNode(debugLabel: 'return time');
   final _cooling = FocusNode(debugLabel: 'cooling period');
   final _days = FocusNode(debugLabel: 'rental days');
+  final _booked = FocusNode(debugLabel: 'booked date');
 
   SaveBookingScheduleController get _schedule => widget.schedule;
 
@@ -54,6 +60,7 @@ class _SaveBookingScheduleSectionState
       _returnTime,
       _cooling,
       _days,
+      _booked,
     ]) {
       node.dispose();
     }
@@ -98,13 +105,16 @@ class _SaveBookingScheduleSectionState
                 ),
                 // De-emphasized: the booked date matters far less than the
                 // pickup/return dates (as in the old screen and on mobile).
-                if (!_schedule.isEdit) _BookedDateLink(schedule: _schedule),
+                if (!_schedule.isEdit && !_schedule.isOldBooking)
+                  _BookedDateLink(schedule: _schedule),
               ],
             ),
           ),
           const SizedBox(height: 7),
           LayoutBuilder(
-            builder: (_, constraints) => _fields(constraints.maxWidth),
+            builder: (_, constraints) => _schedule.isOldBooking
+                ? _oldBookingFields(constraints.maxWidth)
+                : _fields(constraints.maxWidth),
           ),
         ],
       ),
@@ -185,6 +195,35 @@ class _SaveBookingScheduleSectionState
     );
   }
 
+  /// Booked date | pickup | return | days: one row when wide, else two
+  /// per row.
+  Widget _oldBookingFields(double width) {
+    final fields = [
+      (3, _OptionalBookedDateField(schedule: _schedule, focusNode: _booked)),
+      (3, _dateField(isPickup: true)),
+      (3, _dateField(isPickup: false)),
+      (
+        2,
+        _DaysField(
+          schedule: _schedule,
+          focusNode: _days,
+          onDone: widget.onDone,
+        ),
+      ),
+    ];
+    if (width >= _twoPerRowWidth) return _group(fields);
+    const gap = 12.0;
+    final fieldWidth = (width - gap) / 2;
+    return Wrap(
+      spacing: gap,
+      runSpacing: 12,
+      children: [
+        for (final (_, field) in fields)
+          SizedBox(width: fieldWidth, child: field),
+      ],
+    );
+  }
+
   /// Fields side by side, sharing the width by their flex.
   static Widget _group(List<(int, Widget)> fields) => Row(
     crossAxisAlignment: CrossAxisAlignment.end,
@@ -204,7 +243,9 @@ class _SaveBookingScheduleSectionState
       firstDate: bounds.first,
       lastDate: bounds.last,
       focusNode: isPickup ? _pickupDate : _returnDate,
-      nextFocusNode: isPickup ? _pickupTime : _returnTime,
+      nextFocusNode: _schedule.isOldBooking
+          ? (isPickup ? _returnDate : _days)
+          : (isPickup ? _pickupTime : _returnTime),
       autofocus: isPickup && !_schedule.isEdit,
     );
   }
@@ -272,6 +313,44 @@ class _BookedDateLink extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// The old booking's "Booked date (optional)": "Select booked date" until
+/// one is picked (or follows a past pickup date); ✕ empties it again.
+class _OptionalBookedDateField extends StatelessWidget {
+  const _OptionalBookedDateField({
+    required this.schedule,
+    required this.focusNode,
+  });
+
+  final SaveBookingScheduleController schedule;
+  final FocusNode focusNode;
+
+  Future<void> _pick(BuildContext context) async {
+    final bounds = schedule.bookedBounds;
+    final picked = await showKeyboardDatePicker(
+      context: context,
+      initialDate: bounds.initial,
+      firstDate: bounds.first,
+      lastDate: bounds.last,
+      selectedColor: AppColors.purple,
+    );
+    if (picked != null) schedule.setBookedDate(picked);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final date = schedule.bookedDateOrNull;
+    return OrderPickerField(
+      label: 'Booked date (optional)',
+      text: date?.uiFormat() ?? 'Select booked date',
+      isPlaceholder: date == null,
+      icon: Icons.calendar_today_outlined,
+      onPick: () => _pick(context),
+      onClear: date == null ? null : schedule.clearBookedDate,
+      focusNode: focusNode,
+    );
+  }
 }
 
 /// "Cooling period (after|before)" with the mode toggle, and the days

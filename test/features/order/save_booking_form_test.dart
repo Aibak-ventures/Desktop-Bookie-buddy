@@ -177,21 +177,24 @@ void main() {
       expect(_fields(form.validate()), contains(OrderField.discount));
     });
 
-    test('Continue checks only products, client and staff', () {
+    test('Continue checks only the client and staff; Confirm the products', () {
       final form = create()..discount.text = '999';
       expect(_fields(form.validateFirstStep()), [
-        OrderField.products,
         OrderField.clientName,
         OrderField.phone1,
         OrderField.staff,
       ]);
 
       form
-        ..cart.prefill([_line(MainServiceType.jewellery, 100)])
         ..client.name.text = 'Ravi'
         ..client.phone1.value = PhoneNumber.parse('+919876543210');
       form.staff.prefill(id: 3, name: 'Staff');
       expect(form.validateFirstStep(), isEmpty, reason: 'discount is step 2');
+      expect(
+        _fields(form.validate()),
+        contains(OrderField.products),
+        reason: 'no products: Confirm still stops',
+      );
     });
 
     test('balance is the payable total less the advance', () {

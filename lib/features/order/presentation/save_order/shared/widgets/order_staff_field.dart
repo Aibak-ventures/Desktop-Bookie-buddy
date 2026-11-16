@@ -27,7 +27,8 @@ class OrderStaffField extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      OrderFormWidgets.label('Staff'),
+      // A single field, so a field title (not a section title).
+      OrderFormWidgets.fieldLabel('Staff', optional: !staff.isRequired),
       BlocListener<StaffSearchCubit, StaffSearchState>(
         listenWhen: (a, b) => a.selectedStaff != b.selectedStaff,
         listener: (_, state) {

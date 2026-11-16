@@ -7,11 +7,15 @@ class SaveSalesSummary extends StatelessWidget {
   const SaveSalesSummary({
     required this.form,
     required this.onConfirm,
+    this.confirmFocusNode,
     super.key,
   });
 
   final SaveSalesFormController form;
   final VoidCallback onConfirm;
+
+  /// See [OrderSummaryFooter.confirmFocusNode].
+  final FocusNode? confirmFocusNode;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -20,6 +24,7 @@ class SaveSalesSummary extends StatelessWidget {
       total: form.payableTotal,
       confirmLabel: form.isEdit ? 'Update Sale' : 'Confirm Sales',
       onConfirm: onConfirm,
+      confirmFocusNode: confirmFocusNode,
       fields: [
         OrderSummaryFooter.row('Product total', form.cart.productTotal),
 
