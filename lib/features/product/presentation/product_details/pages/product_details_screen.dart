@@ -84,14 +84,13 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
             loading: () => const Center(
               child: CircularProgressIndicator(color: AppColors.purple),
             ),
-            loaded:
-                (
-                  product,
-                  bookings,
-                  monthlySummary,
-                  nextPageUrl,
-                  isPaginatingBookings,
-                ) => _buildContent(context, product, bookings, monthlySummary),
+            loaded: (
+              product,
+              bookings,
+              monthlySummary,
+              nextPageUrl,
+              isPaginatingBookings,
+            ) => _buildContent(context, product, bookings, monthlySummary),
             error: (message) => Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,

@@ -121,9 +121,7 @@ class ProductDetailsLeftPanel extends StatelessWidget {
                       builder: (context) {
                         int? salePrice;
                         if (product.variants.isNotEmpty) {
-                          salePrice = double.parse(
-                            product.salePrice ?? '0',
-                          ).toInt();
+                          salePrice = product.salePrice?.toIntOrDefault() ;
                         }
                         return Text.rich(
                           TextSpan(
@@ -138,6 +136,7 @@ class ProductDetailsLeftPanel extends StatelessWidget {
                                 ),
                               ),
                               TextSpan(
+                                //TODO: refactor the number format to be consistent and to a shared file
                                 text: salePrice != null
                                     ? ' ₹${NumberFormat('#,###').format(salePrice)}'
                                     : ' -',

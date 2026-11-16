@@ -32,9 +32,9 @@ class GlobalSearchRepositoryImpl implements IGlobalSearchRepository {
       if (response.status.isSuccess) {
         return PaginationModel<GlobalSearchEntity>.fromJson(
           response.data,
-          (json) => GlobalSearchModel.fromJson(
-            json as Map<String, dynamic>,
-          ).toEntity(),
+          (json) =>
+              GlobalSearchModel.fromJson(json as Map<String, dynamic>)
+                  .toEntity(),
         );
       }
 

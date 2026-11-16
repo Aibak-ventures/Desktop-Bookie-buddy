@@ -721,25 +721,8 @@ class _EditSalesScreenState extends State<EditSalesScreen> {
 
   void _showProductFilterDialog() {
     // Calculate max price from current product list
-    final currentProducts = _selectProductBloc.state.maybeWhen(
-      loaded:
-          (
-            products,
-            p1,
-            p2,
-            p3,
-            p4,
-            p5,
-            p6,
-            p7,
-            p8,
-            p9,
-            p10,
-            p11,
-            p12,
-            p13,
-            p14,
-          ) => products,
+    final currentProducts = _selectProductBloc.state.maybeMap(
+      loaded: (values) => values.products,
       orElse: () => <ProductEntity>[],
     );
 

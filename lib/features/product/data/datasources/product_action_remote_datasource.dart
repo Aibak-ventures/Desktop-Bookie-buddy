@@ -268,9 +268,7 @@ class ProductActionRemoteDatasource {
         data: {
           'from_variant_id': fromVariantId,
           'to_shop_id': toShopId,
-          if (toProductId != null)
-            'to_product_id':
-                toProductId, //destination product id, if null, a new product will create in the destination
+          if (toProductId != null) 'to_product_id': toProductId, //destination product id, if null, a new product will create in the destination
           'transfer_quantity': transferQuantity,
         },
       );

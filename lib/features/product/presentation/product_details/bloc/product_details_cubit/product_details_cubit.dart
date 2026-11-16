@@ -1,4 +1,5 @@
 import 'dart:developer';
+
 import 'package:bookie_buddy_shared/core/core/common/models/pagination_model/pagination_model.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_entity/booking_entity.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
@@ -52,12 +53,12 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState> {
           log('Error loading bookings: $e');
           return null;
         }),
-        _getProductGrowthData(productId).then<dynamic>((v) => v).catchError((
-          e,
-        ) {
-          log('Error loading monthly summary: $e');
-          return <ProductMonthlyDataEntity>[];
-        }),
+        _getProductGrowthData(productId)
+            .then<dynamic>((v) => v)
+            .catchError((e) {
+              log('Error loading monthly summary: $e');
+              return <ProductMonthlyDataEntity>[];
+            }),
       ]);
 
       final product = results[0] as ProductEntity;
