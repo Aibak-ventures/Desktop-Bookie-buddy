@@ -13,13 +13,13 @@ import 'package:bookie_buddy_web/core/common/entities/shop_settings_entity/shop_
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_create_entity/booking_create_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_payment_request_entity/booking_payment_request_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_update_entity/booking_update_entity.dart';
+import 'package:bookie_buddy_web/features/booking/domain/rules/booking_date_rules.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_advance_payment_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_charges_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_documents_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_other_details_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_schedule_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_security_controller.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/models/save_booking_date_bounds.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/models/save_booking_form_values.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_client_section_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_form_controller.dart';
@@ -393,7 +393,7 @@ class SaveBookingFormController
 
   /// Create: from a past booked date to today. Edit: the saved booking's
   /// allowed days, when there is more than one.
-  SaveBookingDateRange? _securityPaidDateRange() {
+  BookingDateRange? _securityPaidDateRange() {
     final booking = existing;
     if (booking != null) {
       return booking.canEditSecurityPaidDate()

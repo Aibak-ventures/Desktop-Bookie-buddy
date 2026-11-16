@@ -3,7 +3,7 @@ import 'package:bookie_buddy_shared/core/features/accounts/domain/entities/accou
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_details_entity/booking_details_entity.dart';
 import 'package:bookie_buddy_shared/core/utils/extensions/string_extensions.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_create_entity/booking_create_entity.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/models/save_booking_date_bounds.dart';
+import 'package:bookie_buddy_web/features/booking/domain/rules/booking_date_rules.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_form_section.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_field_error.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,7 +23,7 @@ class SaveBookingSecurityController extends ChangeNotifier
     amount.addListener(notifyListeners);
   }
 
-  final SaveBookingDateRange? Function() paidDateRange;
+  final BookingDateRange? Function() paidDateRange;
 
   final amount = TextEditingController();
 
@@ -54,10 +54,10 @@ class SaveBookingSecurityController extends ChangeNotifier
   int? get accountId => _account?.id ?? _savedAccountId;
 
   /// The paid date picker's limits, or `null` when it isn't shown.
-  SaveBookingDateBounds? get paidDateBounds {
+  BookingDateBounds? get paidDateBounds {
     final range = paidDateRange();
     if (!needsAccount || range == null) return null;
-    return SaveBookingDateBounds(
+    return BookingDateBounds(
       current: _paidDate ?? range.last,
       first: range.first,
       last: range.last,
