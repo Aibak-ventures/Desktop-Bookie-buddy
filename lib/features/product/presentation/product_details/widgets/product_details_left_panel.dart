@@ -121,7 +121,7 @@ class ProductDetailsLeftPanel extends StatelessWidget {
                       builder: (context) {
                         int? salePrice;
                         if (product.variants.isNotEmpty) {
-                          salePrice = product.salePrice?.toIntOrDefault() ;
+                          salePrice = product.salePrice?.toIntOrDefault();
                         }
                         return Text.rich(
                           TextSpan(
