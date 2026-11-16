@@ -1,4 +1,5 @@
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
+import 'package:bookie_buddy_web/core/theme/app_field_theme.dart';
 import 'package:bookie_buddy_web/utils/extensions/context_extensions.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,12 +12,20 @@ class CustomDropDownField<T> extends StatelessWidget {
   final T? selectedValue;
   final String hintText;
   final String? label;
-  final EdgeInsetsGeometry contentPadding;
+  final EdgeInsetsGeometry? contentPadding;
   final double? menuHeight;
   final InputDecorationTheme? inputDecorationTheme;
   final double? width;
   final bool enableFilter;
   final bool enabled;
+
+  /// Matches the dropdown to a field theme (e.g. [AppFieldTheme.order]): the
+  /// field's border, fill, text and height, and a menu in the same style.
+  /// Without it, the app's dropdown theme is used.
+  final AppFieldTheme? fieldTheme;
+
+  /// Fills the available width (instead of [width]).
+  final bool expand;
 
   const CustomDropDownField({
     super.key,
@@ -37,11 +46,58 @@ class CustomDropDownField<T> extends StatelessWidget {
     this.width,
     this.enableFilter = false,
     this.enabled = true,
+    this.fieldTheme,
+    this.expand = false,
   });
+
+  CustomDropDownField.order({
+    super.key,
+    this.controller,
+    required this.hintText,
+    required this.onChanged,
+    required this.items,
+    required this.itemLabelBuilder,
+    this.prefixIcon,
+    this.selectedValue,
+    this.menuHeight,
+    this.label,
+    this.width,
+    this.enableFilter = false,
+    this.enabled = true,
+    this.expand = true,
+  }) : this.fieldTheme = AppFieldTheme.order,
+       this.inputDecorationTheme = null,
+       this.contentPadding = null;
+
+  /// The field for a [fieldTheme]. Its icon boxes match a text field's
+  /// (36 px wide): `DropdownMenu` otherwise gives the leading icon and the
+  /// arrow button 48 × 48, which makes it taller than the text fields.
+  static InputDecorationTheme _decorationTheme(AppFieldTheme theme) =>
+      theme.inputDecorationTheme.copyWith(
+        prefixIconConstraints: const BoxConstraints(minWidth: 36),
+        suffixIconConstraints: const BoxConstraints(
+          minWidth: 36,
+          minHeight: 36,
+        ),
+      );
+
+  /// The open menu for a [fieldTheme]: white, rounded like the field.
+  static MenuStyle _menuStyle(AppFieldTheme theme) => MenuStyle(
+    backgroundColor: const WidgetStatePropertyAll(Colors.white),
+    surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+    elevation: const WidgetStatePropertyAll(4),
+    shape: WidgetStatePropertyAll(
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(theme.radius)),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
-    return DropdownMenu<T>(
+    final theme = fieldTheme;
+    final menu = DropdownMenu<T>(
+      expandedInsets: expand ? EdgeInsets.zero : null,
+      textStyle: theme?.textStyle,
+      menuStyle: theme == null ? null : _menuStyle(theme),
       controller: controller,
       initialSelection: selectedValue,
       onSelected: onChanged,
@@ -81,9 +137,11 @@ class CustomDropDownField<T> extends StatelessWidget {
       trailingIcon: Icon(
         Icons.keyboard_arrow_down_outlined,
         color: AppColors.grey600,
+        size: theme == null ? null : 18,
       ),
       inputDecorationTheme:
           inputDecorationTheme ??
+          (theme == null ? null : _decorationTheme(theme)) ??
           context.theme.dropdownMenuTheme.inputDecorationTheme?.copyWith(
             contentPadding: contentPadding,
           ),
@@ -93,7 +151,9 @@ class CustomDropDownField<T> extends StatelessWidget {
           value: item,
           label: itemLabelBuilder?.call(item) ?? item.toString(),
           style: ButtonStyle(
-            textStyle: WidgetStateProperty.all(TextStyle(fontSize: 14)),
+            textStyle: WidgetStateProperty.all(
+              TextStyle(fontSize: theme?.textStyle.fontSize ?? 14),
+            ),
             overlayColor: WidgetStateProperty.resolveWith((states) {
               return AppColors.purpleLight;
             }),
@@ -115,6 +175,19 @@ class CustomDropDownField<T> extends StatelessWidget {
           ),
         );
       }).toList(),
+    );
+    if (theme == null) return menu;
+    // The arrow is an IconButton, which Material 3 pads to a 48 px tap
+    // target; that would make this field taller than the text fields.
+    return IconButtonTheme(
+      data: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          minimumSize: const Size(32, 32),
+          padding: const EdgeInsets.all(6),
+        ),
+      ),
+      child: menu,
     );
   }
 }

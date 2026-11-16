@@ -105,17 +105,25 @@ class _SaveBookingSecondStepState extends State<SaveBookingSecondStep> {
 
       ListenableBuilder(
         listenable: form,
-        builder: (_, _) => CustomDropDownField<PurchaseMode>(
-          width: 350,
-          selectedValue: form.purchaseMode,
-          hintText: 'Select Purchase Type',
-          label: 'Purchase Type',
-          prefixIcon: const Icon(Icons.shopping_bag),
-          items: PurchaseMode.filteredValues,
-          itemLabelBuilder: (mode) => mode.label,
-          onChanged: (mode) {
-            if (mode != null) form.setPurchaseMode(mode);
-          },
+        builder: (_, _) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            OrderFormWidgets.fieldLabel('Purchase type'),
+            CustomDropDownField<PurchaseMode>.order(
+              selectedValue: form.purchaseMode,
+              hintText: 'Select purchase type',
+              prefixIcon: const Icon(
+                Icons.shopping_bag_outlined,
+                size: 16,
+                color: Colors.grey,
+              ),
+              items: PurchaseMode.filteredValues,
+              itemLabelBuilder: (mode) => mode.label,
+              onChanged: (mode) {
+                if (mode != null) form.setPurchaseMode(mode);
+              },
+            ),
+          ],
         ),
       ),
       OrderFormWidgets.standardGap,
