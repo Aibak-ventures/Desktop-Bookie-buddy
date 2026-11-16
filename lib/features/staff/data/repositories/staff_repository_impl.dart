@@ -50,9 +50,8 @@ class StaffRepositoryImpl implements IStaffRepository {
       );
 
       if (response.status.isSuccess) {
-        return StaffDetailsModel.fromJson(
-          response.data as Map<String, dynamic>,
-        ).toEntity();
+        return StaffDetailsModel.fromJson(response.data as Map<String, dynamic>)
+            .toEntity();
       }
       log('Error in getStaffDetails: ${response.devMessage}');
       throw response.message ?? 'Failed to get staff details';
@@ -70,9 +69,8 @@ class StaffRepositoryImpl implements IStaffRepository {
       );
 
       if (response.status.isSuccess) {
-        return StaffModel.fromJson(
-          response.data as Map<String, dynamic>,
-        ).toEntity();
+        return StaffModel.fromJson(response.data as Map<String, dynamic>)
+            .toEntity();
       }
       log('Error in addStaff: ${response.devMessage}');
       throw response.message ?? 'Failed to add staff';
@@ -106,9 +104,8 @@ class StaffRepositoryImpl implements IStaffRepository {
       );
 
       if (response.status.isSuccess) {
-        return StaffModel.fromJson(
-          response.data as Map<String, dynamic>,
-        ).toEntity();
+        return StaffModel.fromJson(response.data as Map<String, dynamic>)
+            .toEntity();
       }
       log('Error in editStaff: ${response.devMessage}');
       throw response.message ?? 'Failed to edit staff';

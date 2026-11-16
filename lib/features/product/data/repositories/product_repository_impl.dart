@@ -300,9 +300,9 @@ class ProductRepositoryImpl implements IProductRepository {
       if (response.status.isSuccess) {
         return (response.data as List<dynamic>)
             .map(
-              (item) => ProductMonthlyDataModel.fromJson(
-                item as Map<String, dynamic>,
-              ).toEntity(),
+              (item) =>
+                  ProductMonthlyDataModel.fromJson(item as Map<String, dynamic>)
+                      .toEntity(),
             )
             .toList();
       }
