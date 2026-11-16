@@ -3,7 +3,7 @@ import 'dart:developer';
 import 'package:bookie_buddy_shared/core/core/common/models/pagination_model/pagination_model.dart';
 import 'package:bookie_buddy_shared/core/core/common/utils/date_time_extensions.dart';
 import 'package:bookie_buddy_web/core/di/app_dependencies.dart';
-import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_availability_window.dart';
+import 'package:bookie_buddy_web/features/booking/domain/rules/booking_date_rules.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_product_filter.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_type.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
@@ -63,8 +63,8 @@ class OrderProductSearchCubit extends Cubit<OrderProductSearchState> {
   final GetAvailableProductsPaginatedUseCase _availableProducts;
 
   /// The booking's dates; `null` until set (and always for other types).
-  OrderAvailabilityWindow? get window => _window;
-  OrderAvailabilityWindow? _window;
+  BookingAvailabilityWindow? get window => _window;
+  BookingAvailabilityWindow? _window;
 
   String _query = '';
 
@@ -99,7 +99,7 @@ class OrderProductSearchCubit extends Cubit<OrderProductSearchState> {
   /// Sets the booking's dates. Results for the old dates are dropped, not
   /// searched again: the next time the search opens it finds none and
   /// searches for these dates — so changing dates costs no call by itself.
-  void setWindow(OrderAvailabilityWindow window) {
+  void setWindow(BookingAvailabilityWindow window) {
     if (window == _window) return;
     _window = window;
     if (state.hasSearched) emit(const OrderProductSearchState.idle());
@@ -181,7 +181,7 @@ class OrderProductSearchCubit extends Cubit<OrderProductSearchState> {
   }
 
   Future<PaginationModel<ProductEntity>> _available(
-    OrderAvailabilityWindow window, {
+    BookingAvailabilityWindow window, {
     required int page,
   }) => _availableProducts(
     serviceId: _filter.service?.id,
