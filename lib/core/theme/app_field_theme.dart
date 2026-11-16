@@ -84,6 +84,25 @@ class AppFieldTheme {
     borderSide: BorderSide(color: color),
   );
 
+  /// This look as an [InputDecorationTheme], for widgets that take one
+  /// (e.g. `DropdownMenu`); [decoration] builds on it.
+  InputDecorationTheme get inputDecorationTheme => InputDecorationTheme(
+    isDense: isDense,
+    contentPadding: contentPadding,
+    filled: fillColor != null,
+    fillColor: fillColor,
+    hintStyle: hintStyle,
+    labelStyle: labelStyle,
+    errorStyle: errorStyle,
+    hoverColor: AppColors.grey50,
+    border: _border(borderColor),
+    enabledBorder: _border(borderColor),
+    disabledBorder: _border(borderColor),
+    focusedBorder: _border(focusedBorderColor),
+    errorBorder: _border(errorColor),
+    focusedErrorBorder: _border(errorColor),
+  );
+
   InputDecoration decoration({
     String? labelText,
     String? hintText,
@@ -100,19 +119,6 @@ class AppFieldTheme {
     prefixIconConstraints: prefixIconConstraints,
     suffixIcon: suffixIcon,
     enabled: enabled,
-    isDense: isDense,
-    contentPadding: contentPadding,
-    filled: fillColor != null,
     fillColor: enabled ? fillColor : disabledFillColor,
-    hintStyle: hintStyle,
-    labelStyle: labelStyle,
-    errorStyle: errorStyle,
-    hoverColor: AppColors.grey50,
-    border: _border(borderColor),
-    enabledBorder: _border(borderColor),
-    disabledBorder: _border(borderColor),
-    focusedBorder: _border(focusedBorderColor),
-    errorBorder: _border(errorColor),
-    focusedErrorBorder: _border(errorColor),
-  );
+  ).applyDefaults(inputDecorationTheme);
 }

@@ -156,26 +156,29 @@ class _FieldLabel extends StatelessWidget {
       spacing: 4,
       mainAxisAlignment: .spaceBetween,
       children: [
-        // Wraps on a narrow field (e.g. "Booked date (optional)").
-        Row(
-          mainAxisSize: .min,
-          children: [
-            Flexible(
-              child: Text(
-                text,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey.shade600,
-                  fontWeight: FontWeight.w500,
+        // Flexible, so the text wraps on a narrow field (e.g. "Booked date
+        // (optional)") instead of overflowing.
+        Flexible(
+          child: Row(
+            mainAxisSize: .min,
+            children: [
+              Flexible(
+                child: Text(
+                  text,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.grey.shade600,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
-            ),
-            if (optional)
-              Text(
-                ' (optional)',
-                style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
-              ),
-          ],
+              if (optional)
+                Text(
+                  ' (optional)',
+                  style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+                ),
+            ],
+          ),
         ),
         if (trailing case final trailing?) trailing,
       ],
