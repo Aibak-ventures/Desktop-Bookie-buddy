@@ -3,17 +3,11 @@ import 'package:bookie_buddy_shared/core/features/booking/domain/entities/bookin
 import 'package:bookie_buddy_web/core/app/bloc/details_drawer_cubit/details_drawer_cubit.dart';
 import 'package:bookie_buddy_web/core/common/widgets/dialogs/perform_secure_action_dialog.dart';
 import 'package:bookie_buddy_web/core/constants/enums/secret_password_locations_enum.dart';
-import 'package:bookie_buddy_web/core/di/app_dependencies.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/all_booking/bloc/all_booking_bloc/all_booking_bloc.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/booking_details/widgets/booking_invoice_actions.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/common/extensions/booking_details_entity_web_extensions.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/edit_new_booking/pages/edit_new_booking_screen.dart';
-import 'package:bookie_buddy_web/features/client/presentation/bloc/client_cubit/client_cubit.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/pages/save_order_screen.dart';
-import 'package:bookie_buddy_web/features/product/presentation/common/bloc/selected_products_cubit/selected_products_cubit.dart';
-import 'package:bookie_buddy_web/features/shop/presentation/bloc/service_bloc/service_bloc.dart';
-import 'package:bookie_buddy_web/features/staff/presentation/bloc/staff_search_cubit/staff_search_cubit.dart';
 import 'package:bookie_buddy_web/utils/extensions/context_extensions.dart';
 import 'package:bookie_buddy_web/utils/extensions/string_extensions.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -46,7 +40,8 @@ class BookingDetailsActionBar extends StatelessWidget {
     );
   }
 
-  void _onEditV2(BuildContext context) {
+  /// Opens the order screen's booking edit; reloads the list after a save.
+  void _onEdit(BuildContext context) {
     performSecureActionDialog(
       context,
       SecretPasswordLocations.bookingEdit,
@@ -132,73 +127,7 @@ class BookingDetailsActionBar extends StatelessWidget {
             context,
             icon: Icons.edit_outlined,
             color: AppColors.purple,
-            onTap: () async {
-              performSecureActionDialog(
-                context,
-                SecretPasswordLocations.bookingEdit,
-                onSuccess: () async {
-                  // Capture the list bloc BEFORE closing the drawer: closing it
-                  // collapses this action bar's subtree to a SizedBox, so once
-                  // the edit screen returns `context` is unmounted and reading
-                  // the bloc from it (or gating on context.mounted) would skip
-                  // the list refresh — the exact bug we're fixing here.
-                  final allBookingBloc = context.read<AllBookingBloc>();
-                  context.read<DetailsDrawerCubit>().closeDrawer();
-
-                  final result = await Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => MultiBlocProvider(
-                        providers: [
-                          BlocProvider(
-                            create: (_) =>
-                                ServiceBloc(getShopServices: getIt()),
-                          ),
-                          BlocProvider(
-                            create: (_) => ClientCubit(
-                              getClients: getIt(),
-                              getClientDetails: getIt(),
-                            ),
-                          ),
-                          BlocProvider(
-                            create: (_) => StaffSearchCubit(getStaffs: getIt()),
-                          ),
-                          BlocProvider(create: (_) => SelectedProductsCubit()),
-                        ],
-                        child: EditNewBookingScreen(
-                          bookingDetails: booking,
-                          bookingId: booking.id,
-                        ),
-                      ),
-                    ),
-                  );
-
-                  if (result == true) {
-                    allBookingBloc.state.mapOrNull(
-                      loaded: (s) => allBookingBloc.add(
-                        AllBookingEvent.loadBookings(
-                          status: s.status,
-                          startDate: s.startDate,
-                          endDate: s.endDate,
-                          searchQuery: s.searchQuery,
-                        ),
-                      ),
-                    );
-                  }
-                },
-              );
-            },
-          ),
-          const SizedBox(width: 12),
-          // TODO(order-refactor): temporary, to compare the new edit screen
-          // with the old one; remove in phase 6.
-          Tooltip(
-            message: 'Edit (v2)',
-            child: _buildIconActionButton(
-              context,
-              icon: Icons.edit_note,
-              color: Colors.orange,
-              onTap: () => _onEditV2(context),
-            ),
+            onTap: () => _onEdit(context),
           ),
           const SizedBox(width: 12),
         ],

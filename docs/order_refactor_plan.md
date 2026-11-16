@@ -142,7 +142,7 @@ Tests under `test/features/order/`, `test/features/booking/`, `test/features/sal
   - [x] Enter-key chain to Continue / Confirm, as the old create screen: step 1 staff → name → phone → phone 2 → place → notes → Continue (picking a client skips to the place, or to the notes when it has one); step 2 opens on the advance (edit: security) → its bank/UPI part while shown → security → discount → Confirm. Each step owns its focus nodes; the shared fields take `focusNode` / `nextFocusNode`, `OrderSummaryFooter` a `confirmFocusNode` (Enter presses it; purple border while focused, as the old buttons)
     - Notes: with a next field, Enter moves on instead of adding a line (as the old notes field)
 - [ ] QA: create with documents — `details` now goes as `details[key]` multipart fields (the old create sent the model's text); confirm the backend reads them
-- [ ] Switch entry points + QA
+- [x] Switch entry points: the sidebar's New Order and the Edit buttons on booking and sale details open `SaveOrderScreen`; the temporary "Edit (v2)" buttons are removed (QA still pending)
 
 ### Phase 5 — Old Booking (create only)
 
@@ -160,7 +160,7 @@ Tests under `test/features/order/`, `test/features/booking/`, `test/features/sal
 
 ### Phase 6 — Cleanup (after everything is verified)
 
-- [ ] Point every entry point to the new screen; remove the temporary "New Order (v2)" sidebar entry (`ShellTabId.newOrderV2`) and "Edit (v2)" buttons
+- [x] Point every entry point to the new screen; remove the temporary "New Order (v2)" sidebar entry and "Edit (v2)" buttons (done early, before Phase 6)
 - [ ] Delete old presentation: `booking/presentation/new_booking/`, `booking/presentation/edit_new_booking/`, `sales/presentation/edit_sales/`, and `booking/presentation/common/` parts only the old screens use
 - [ ] Delete old helpers: `BookingFormMixin`, `BookingFormControllers`, `BookingRequestBuilder`, `booking_form_validator`, `booking_validation_helper`
 - [ ] Delete old data/domain: `updateBookingPartial` (Map) + use case, `BookingRequestEntity`/`Model`, booking's duplicate `createSale` + `CreateSaleBookingUseCase`, unused `RequestSalesModel`
