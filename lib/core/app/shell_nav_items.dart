@@ -1,6 +1,5 @@
 import 'package:bookie_buddy_web/core/constants/enums/booking_list_filter_enum.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/all_booking/pages/all_bookings_screen.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/new_booking/pages/new_booking_screen.dart';
 import 'package:bookie_buddy_web/features/dashboard/presentation/pages/dashboard_screen.dart';
 import 'package:bookie_buddy_web/features/global_search/presentation/pages/global_search_screen.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/pages/save_order_screen.dart';
@@ -9,17 +8,7 @@ import 'package:bookie_buddy_web/features/settings/presentation/pages/settings_s
 import 'package:lucide_icons_flutter/lucide_icons_500.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum ShellTabId {
-  newOrder,
-  // TODO(order-refactor): temporary side-by-side entry for the new order
-  // screen; replaces `newOrder` once verified.
-  newOrderV2,
-  dashboard,
-  globalSearch,
-  orders,
-  stock,
-  settings,
-}
+enum ShellTabId { newOrder, dashboard, globalSearch, orders, stock, settings }
 
 class ShellNavItem {
   final ShellTabId id;
@@ -41,8 +30,7 @@ class ShellNavItem {
 List<ShellNavItem> buildShellNavItems({
   required VoidCallback onNewOrderClosed,
   required void Function(BookingListFilter statusTab) onNavigateToBookings,
-  required GlobalKey<NewBookingScreenState> newBookingKey,
-  required GlobalKey<SaveOrderScreenState> newOrderV2Key,
+  required GlobalKey<SaveOrderScreenState> newOrderKey,
   required GlobalKey<AllBookingsScreenState> allBookingsKey,
   required BookingListFilter? Function() pendingOrdersFilter,
 }) => [
@@ -51,14 +39,7 @@ List<ShellNavItem> buildShellNavItems({
     icon: Icons.add_box_outlined,
     label: 'New Order',
     screenBuilder: (_) =>
-        NewBookingScreen(key: newBookingKey, onClose: onNewOrderClosed),
-  ),
-  ShellNavItem(
-    id: ShellTabId.newOrderV2,
-    icon: Icons.fiber_new_outlined,
-    label: 'New Order (v2)',
-    screenBuilder: (_) =>
-        SaveOrderScreen(key: newOrderV2Key, onClose: onNewOrderClosed),
+        SaveOrderScreen(key: newOrderKey, onClose: onNewOrderClosed),
   ),
   ShellNavItem(
     id: ShellTabId.dashboard,
