@@ -229,6 +229,8 @@ class _OrderProductTableState extends State<OrderProductTable> {
   Widget _row(_TableLayout layout, int index) {
     final line = _products[index];
     final state = _stateOf(line);
+    // More wanted than in stock: the row turns red until it's fixed.
+    final overStock = OrderProductRules.exceedsStock(_cart.type, line);
     return Focus(
       focusNode: state.row,
       onKeyEvent: (_, event) => _onRowKey(line, event),
@@ -238,9 +240,24 @@ class _OrderProductTableState extends State<OrderProductTable> {
           vertical: 12,
         ),
         decoration: BoxDecoration(
-          color: Colors.white,
-          border: Border(bottom: BorderSide(color: Colors.grey.shade100)),
+          color: overStock ? _Styles.overStockFill : Colors.white,
+          border: Border(
+            bottom: BorderSide(
+              color: overStock
+                  ? _Styles.overStock.withValues(alpha: 0.25)
+                  : Colors.grey.shade100,
+            ),
+          ),
         ),
+        // Painted over the row, so the red edge takes no width from the
+        // columns.
+        foregroundDecoration: overStock
+            ? const BoxDecoration(
+                border: Border(
+                  left: BorderSide(color: _Styles.overStock, width: 3),
+                ),
+              )
+            : null,
         child: _line(
           layout,
           cell: (column) => _cell(column, line, index),
@@ -703,6 +720,10 @@ class _TableLayout {
 
 /// Text styles and decorations used in more than one place.
 abstract final class _Styles {
+  /// Rows wanting more than the stock.
+  static const overStock = Color(0xFFE53935);
+  static const overStockFill = Color(0x0FE53935);
+
   static const header = TextStyle(
     fontSize: 13,
     fontWeight: FontWeight.w600,
@@ -938,7 +959,8 @@ class _Thumbnail extends StatelessWidget {
   }
 }
 
-/// "N left" in green, or "No stock" in red.
+/// "N left" in green; in red "No stock", or "N left" when the line wants
+/// more than that.
 class _AvailabilityBadge extends StatelessWidget {
   const _AvailabilityBadge({required this.line});
 
@@ -948,7 +970,9 @@ class _AvailabilityBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final available = line.variant.remainingStock ?? line.variant.stock;
     final isOutOfStock = available != null && available <= 0;
-    final color = isOutOfStock
+    final isShort =
+        isOutOfStock || (available != null && line.quantity > available);
+    final color = isShort
         ? const Color(0xFFE53935)
         : const Color(0xFF27AE60);
     return FittedBox(
@@ -956,7 +980,7 @@ class _AvailabilityBadge extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
         decoration: BoxDecoration(
-          color: isOutOfStock
+          color: isShort
               ? const Color(0x1CFF3B30)
               : const Color(0x1C1FD300),
           borderRadius: BorderRadius.circular(3),
