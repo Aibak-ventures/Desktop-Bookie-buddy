@@ -1,5 +1,6 @@
 import 'package:bookie_buddy_shared/core/core/constants/enums/main_service_type_enums.dart';
 import 'package:bookie_buddy_shared/core/features/service/domain/entities/service_entity/service_entity.dart';
+import 'package:bookie_buddy_web/core/common/widgets/zoomable_image_dialog.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/cubit/order_product_search_cubit.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_product_filter.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_product_filter_dialog.dart';
@@ -153,6 +154,29 @@ class _OrderProductSearchState extends State<OrderProductSearch> {
     widget.focusNode?.requestFocus();
   }
 
+  /// The product's full image, zoomable. The results close while it shows
+  /// (they'd sit above the dialog) and come back when it's closed, with
+  /// focus back where it was (the result, when opened with Space).
+  Future<void> _showImage(String imageUrl, String? title) async {
+    final focused = FocusManager.instance.primaryFocus;
+    _popup.hide();
+    await ZoomableImageDialog.show(context, imageUrl: imageUrl, title: title);
+    if (!mounted) return;
+    _popup.show();
+    // After the results are rebuilt, so a result's node is attached again.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final back = focused != null && _itemFocus.contains(focused)
+          ? focused
+          : widget.focusNode;
+      if (back == null || back.hasFocus) return;
+      // The results are already open: the field's focus listener needn't
+      // open (and search) them again.
+      if (back == widget.focusNode) _keepClosed = true;
+      back.requestFocus();
+    });
+  }
+
   /// Opens the filter dialog with the current filter; Apply searches again
   /// and shows the results.
   void _openFilter() {
@@ -255,6 +279,7 @@ class _OrderProductSearchState extends State<OrderProductSearch> {
                   ? _itemNode(index - 1).requestFocus
                   : _backToField,
               onEscape: _backToField,
+              onImageTap: _showImage,
             ),
           ),
           child: OrderProductSearchBar(

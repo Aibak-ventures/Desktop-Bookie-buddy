@@ -2,6 +2,7 @@ import 'package:bookie_buddy_shared/core/core/constants/enums/main_service_type_
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_variant_entity/product_variant_entity.dart';
+import 'package:bookie_buddy_web/utils/extensions/string_extensions.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,6 +10,8 @@ import 'package:material_ui/material_ui.dart';
 class OrderProductSearchItem extends StatefulWidget {
   final ProductEntity product;
   final Function(ProductVariantEntity) onAddProduct;
+  /// Opens the product's full image; without one the image isn't
+  /// clickable (no zoom cursor or hover hint).
   final Function(String imageUrl, String? title)? onImageTap;
   final bool isSales;
   final FocusNode? focusNode;
@@ -55,6 +58,29 @@ class OrderProductSearchItemState extends State<OrderProductSearchItem> {
   void dispose() {
     _variantScrollController.dispose();
     super.dispose();
+  }
+
+  /// The small picture: the thumbnail, else the full image.
+  String? get _thumbnailUrl =>
+      widget.product.thumbnailImage.nullIfEmpty ??
+      widget.product.image.nullIfEmpty;
+
+  /// What the preview opens: the full image, else the thumbnail.
+  String? get _previewUrl =>
+      widget.product.image.nullIfEmpty ??
+      widget.product.thumbnailImage.nullIfEmpty;
+
+  /// Whether the image opens a preview (there's one, and a handler).
+  bool get _canPreview => widget.onImageTap != null && _previewUrl != null;
+
+  void _openPreview() {
+    if (!_canPreview) return;
+    widget.onImageTap!(_previewUrl!, widget.product.name);
+  }
+
+  void _setImageHovered(bool hovered) {
+    if (_isImageHovered == hovered) return;
+    setState(() => _isImageHovered = hovered);
   }
 
   void _handleKeyboardActivate() {
@@ -187,6 +213,13 @@ class OrderProductSearchItemState extends State<OrderProductSearchItem> {
           _selectPrevVariant();
           return KeyEventResult.handled;
         }
+        // Space opens the image preview (Enter adds the product).
+        if (event is KeyDownEvent &&
+            event.logicalKey == LogicalKeyboardKey.space &&
+            _canPreview) {
+          _openPreview();
+          return KeyEventResult.handled;
+        }
         if (event is KeyDownEvent &&
             event.logicalKey == LogicalKeyboardKey.escape) {
           widget.onEscape?.call();
@@ -214,7 +247,8 @@ class OrderProductSearchItemState extends State<OrderProductSearchItem> {
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final isOverflowing = constraints.maxWidth < minRowWidth;
-
+                final thumbnailUrl = _thumbnailUrl;
+                final canPreview = _canPreview;
                 final content = Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -222,43 +256,22 @@ class OrderProductSearchItemState extends State<OrderProductSearchItem> {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(6),
                       child: MouseRegion(
-                        cursor:
-                            widget.product.image != null &&
-                                widget.product.image!.isNotEmpty
+                        cursor: canPreview
                             ? SystemMouseCursors.click
                             : MouseCursor.defer,
-                        onEnter: (_) {
-                          if (widget.product.image != null &&
-                              widget.product.image!.isNotEmpty) {
-                            setState(() => _isImageHovered = true);
-                          }
-                        },
-                        onExit: (_) => setState(() => _isImageHovered = false),
+                        onEnter: (_) => _setImageHovered(canPreview),
+                        onExit: (_) => _setImageHovered(false),
                         child: GestureDetector(
-                          onTap:
-                              widget.product.image != null &&
-                                  widget.product.image!.isNotEmpty
-                              ? () => widget.onImageTap?.call(
-                                  widget.product.image!,
-                                  widget.product.name,
-                                )
-                              : null,
+                          onTap: canPreview ? _openPreview : null,
                           child: Stack(
                             children: [
                               Container(
                                 width: 50,
                                 height: 40,
                                 color: Colors.grey.shade100,
-                                child:
-                                    ((widget.product.thumbnailImage ??
-                                                widget.product.image) !=
-                                            null &&
-                                        (widget.product.thumbnailImage ??
-                                                widget.product.image)!
-                                            .isNotEmpty)
+                                child: thumbnailUrl != null
                                     ? Image.network(
-                                        widget.product.thumbnailImage ??
-                                            widget.product.image!,
+                                        thumbnailUrl,
                                         fit: BoxFit.cover,
                                         errorBuilder: (_, __, ___) => Icon(
                                           Icons.image_outlined,
