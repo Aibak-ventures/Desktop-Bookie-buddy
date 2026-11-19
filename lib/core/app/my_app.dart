@@ -1,5 +1,6 @@
 import 'package:bookie_buddy_web/core/app/app_shell_screen.dart';
 import 'package:bookie_buddy_web/core/app/bloc/details_drawer_cubit/details_drawer_cubit.dart';
+import 'package:bookie_buddy_web/core/common/entities/user_entity/user_entity.dart';
 import 'package:bookie_buddy_web/core/di/app_dependencies.dart';
 import 'package:bookie_buddy_web/core/pwa/pwa_update_service.dart';
 import 'package:bookie_buddy_web/core/pwa/update_available_dialog.dart';
@@ -49,6 +50,22 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
+  /// Bumped on every shop switch; keys the shop-scoped providers.
+  int _shopSession = 0;
+
+  /// The shop the shop-scoped providers were built for.
+  int? _shopId;
+
+  /// Whether [user] is in a different shop than the providers were built
+  /// for. The first shop seen (login, app start) only records it.
+  bool _isShopSwitch(UserEntity? user) {
+    final shopId = user?.shopDetails.id;
+    if (shopId == null) return false;
+    final switched = _shopId != null && _shopId != shopId;
+    _shopId = shopId;
+    return switched;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -64,150 +81,165 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
+    // App-wide: the login, the user and their shops survive a shop switch.
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (context) => AuthBloc(loginUseCase: getIt.get())),
+        BlocProvider(create: (context) => AuthBloc(loginUseCase: getIt())),
         BlocProvider(
           create: (context) => UserCubit(
-            getUser: getIt.get(),
-            logout: getIt.get(),
-            switchShop: getIt.get(),
-            registerFCMToken: getIt.get(),
-            userRepository: getIt.get(),
+            getUser: getIt(),
+            logout: getIt(),
+            switchShop: getIt(),
+            registerFCMToken: getIt(),
+            userRepository: getIt(),
           )..loadUserIfNot(),
         ),
         BlocProvider(
-          create: (context) => AllBookingBloc(
-            updateDeliveryStatus: getIt.get(),
-            deleteBooking: getIt.get(),
-            updateBookingStatus: getIt.get(),
-            loadDesktopBookings: getIt.get(),
-          ),
-        ),
-        BlocProvider(create: (context) => DetailsDrawerCubit()),
-        BlocProvider(
-          create: (context) => BookingDetailsBloc(
-            getBooking: getIt.get(),
-            updateDeliveryStatus: getIt.get(),
-            updateBookingStatus: getIt.get(),
-            updatePayment: getIt.get(),
-            deletePayment: getIt.get(),
-            cancelBooking: getIt.get(),
-            deleteBooking: getIt.get(),
-            addRefund: getIt(),
-            deleteRefund: getIt(),
-            updateSecurityRefund: getIt(),
-            deleteSecurityRefundedPayment: getIt(),
-            updatePartialReturn: getIt(),
-          ),
-        ),
-        BlocProvider(
           create: (context) =>
-              GlobalSearchBloc(getGlobalSearchUseCase: getIt()),
-        ),
-        BlocProvider(
-          create: (context) => SelectProductBloc(
-            getAvailableProducts: getIt(),
-            getProducts: getIt(),
-            searchAndFilterProducts: getIt(),
-          ),
-        ),
-        BlocProvider(
-          create: (context) =>
-              ServiceBloc(getShopServices: getIt.get())
-                ..add(const ServiceEvent.loadServices()),
-        ),
-        BlocProvider(create: (context) => SelectedProductsCubit()),
-        BlocProvider(
-          create: (context) => DashboardBloc(
-            getDashboardDesktopDataUseCase: getIt.get(),
-            userCubit: context.read<UserCubit>(),
-          )..add(const DashboardEvent.loadDashboardData()),
-        ),
-        BlocProvider(create: (context) => BookingDetailsPaymentHistoryCubit()),
-        BlocProvider(
-          create: (context) => BookingDetailsSecurityRefundHistoryCubit(),
-        ),
-        BlocProvider(
-          create: (context) => ProductBloc(
-            getProducts: getIt.get(),
-            searchAndFilterProducts: getIt.get(),
-          ),
-        ),
-        BlocProvider(
-          create: (context) => StaffSearchCubit(getStaffs: getIt.get()),
-        ),
-        BlocProvider(
-          create: (context) => SaveProductCubit(saveProduct: getIt.get()),
-        ),
-        BlocProvider(create: (context) => BookingSelectionCubit()),
-        BlocProvider(
-          create: (context) =>
-              ShopListBloc(getShops: getIt.get(), userRepo: getIt.get()),
-        ),
-        BlocProvider(
-          create: (context) => ClientCubit(
-            getClients: getIt.get(),
-            getClientDetails: getIt.get(),
-          ),
-        ),
-        BlocProvider(create: (context) => AccountsCubit(getAccounts: getIt())),
-        BlocProvider(
-          create: (context) =>
-              ProductSearchCubit(searchAllProductsUseCase: getIt.get()),
-        ),
-        BlocProvider(
-          create: (context) => AllSalesBloc(getSalesUseCase: getIt.get()),
-        ),
-        BlocProvider(
-          create: (context) => SalesDetailsBloc(
-            getSaleDetailsUseCase: getIt.get(),
-            deleteSaleUseCase: getIt.get(),
-          ),
-        ),
-        BlocProvider(
-          create: (context) => StockManagementCubit(
-            getProducts: getIt.get(),
-            deleteProduct: getIt.get(),
-            searchAllProducts: getIt.get(),
-            searchAndFilterProducts: getIt.get(),
-          ),
+              ShopListBloc(getShops: getIt(), userRepo: getIt()),
         ),
       ],
-      child: MaterialApp(
-        title: 'Bookie Buddy',
-        navigatorKey: navigatorKey,
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.lightTheme(),
-        themeMode: ThemeMode.light,
-        locale: const Locale('en', 'US'), // 12-hour format
-        localizationsDelegates: [
-          ...PhoneFieldLocalization.delegates,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: const [
-          Locale('en'),
-          Locale('en', 'US'), // English (12-hour format)
-        ],
-        builder: (context, child) {
-          // Force minimum size at Material App level
-          return MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              size: Size(
-                MediaQuery.of(context).size.width < 1280
-                    ? 1280
-                    : MediaQuery.of(context).size.width,
-                MediaQuery.of(context).size.height < 720
-                    ? 720
-                    : MediaQuery.of(context).size.height,
+      child: BlocListener<UserCubit, UserEntity?>(
+        listenWhen: (_, user) => _isShopSwitch(user),
+        listener: (_, _) => setState(() => _shopSession++),
+        // Everything below holds one shop's data: a new key on a shop
+        // switch recreates all of it, so nothing of the previous shop
+        // (accounts, services, staff, lists…) stays cached.
+        child: MultiBlocProvider(
+          key: ValueKey(_shopSession),
+          providers: [
+            BlocProvider(
+              create: (context) => AllBookingBloc(
+                updateDeliveryStatus: getIt(),
+                deleteBooking: getIt(),
+                updateBookingStatus: getIt(),
+                loadDesktopBookings: getIt(),
               ),
             ),
-            child: child ?? const SizedBox.shrink(),
-          );
-        },
-        home: const SplashScreen(),
+            BlocProvider(create: (context) => DetailsDrawerCubit()),
+            BlocProvider(
+              create: (context) => BookingDetailsBloc(
+                getBooking: getIt(),
+                updateDeliveryStatus: getIt(),
+                updateBookingStatus: getIt(),
+                updatePayment: getIt(),
+                deletePayment: getIt(),
+                cancelBooking: getIt(),
+                deleteBooking: getIt(),
+                addRefund: getIt(),
+                deleteRefund: getIt(),
+                updateSecurityRefund: getIt(),
+                deleteSecurityRefundedPayment: getIt(),
+                updatePartialReturn: getIt(),
+              ),
+            ),
+            BlocProvider(
+              create: (context) =>
+                  GlobalSearchBloc(getGlobalSearchUseCase: getIt()),
+            ),
+            BlocProvider(
+              create: (context) => SelectProductBloc(
+                getAvailableProducts: getIt(),
+                getProducts: getIt(),
+                searchAndFilterProducts: getIt(),
+              ),
+            ),
+            BlocProvider(
+              create: (context) =>
+                  ServiceBloc(getShopServices: getIt())
+                    ..add(const ServiceEvent.loadServices()),
+            ),
+            BlocProvider(create: (context) => SelectedProductsCubit()),
+            BlocProvider(
+              create: (context) => DashboardBloc(
+                getDashboardDesktopDataUseCase: getIt(),
+                userCubit: context.read<UserCubit>(),
+              )..add(const DashboardEvent.loadDashboardData()),
+            ),
+            BlocProvider(
+              create: (context) => BookingDetailsPaymentHistoryCubit(),
+            ),
+            BlocProvider(
+              create: (context) => BookingDetailsSecurityRefundHistoryCubit(),
+            ),
+            BlocProvider(
+              create: (context) => ProductBloc(
+                getProducts: getIt(),
+                searchAndFilterProducts: getIt(),
+              ),
+            ),
+            BlocProvider(
+              create: (context) => StaffSearchCubit(getStaffs: getIt()),
+            ),
+            BlocProvider(
+              create: (context) => SaveProductCubit(saveProduct: getIt()),
+            ),
+            BlocProvider(create: (context) => BookingSelectionCubit()),
+            BlocProvider(
+              create: (context) =>
+                  ClientCubit(getClients: getIt(), getClientDetails: getIt()),
+            ),
+            BlocProvider(
+              create: (context) => AccountsCubit(getAccounts: getIt()),
+            ),
+            BlocProvider(
+              create: (context) =>
+                  ProductSearchCubit(searchAllProductsUseCase: getIt()),
+            ),
+            BlocProvider(
+              create: (context) => AllSalesBloc(getSalesUseCase: getIt()),
+            ),
+            BlocProvider(
+              create: (context) => SalesDetailsBloc(
+                getSaleDetailsUseCase: getIt(),
+                deleteSaleUseCase: getIt(),
+              ),
+            ),
+            BlocProvider(
+              create: (context) => StockManagementCubit(
+                getProducts: getIt(),
+                deleteProduct: getIt(),
+                searchAllProducts: getIt(),
+                searchAndFilterProducts: getIt(),
+              ),
+            ),
+          ],
+          child: MaterialApp(
+            title: 'Bookie Buddy',
+            navigatorKey: navigatorKey,
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.lightTheme(),
+            themeMode: ThemeMode.light,
+            locale: const Locale('en', 'US'), // 12-hour format
+            localizationsDelegates: [
+              ...PhoneFieldLocalization.delegates,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: const [
+              Locale('en'),
+              Locale('en', 'US'), // English (12-hour format)
+            ],
+            builder: (context, child) {
+              // Force minimum size at Material App level
+              return MediaQuery(
+                data: MediaQuery.of(context).copyWith(
+                  size: Size(
+                    MediaQuery.of(context).size.width < 1280
+                        ? 1280
+                        : MediaQuery.of(context).size.width,
+                    MediaQuery.of(context).size.height < 720
+                        ? 720
+                        : MediaQuery.of(context).size.height,
+                  ),
+                ),
+                child: child ?? const SizedBox.shrink(),
+              );
+            },
+            home: const SplashScreen(),
+          ),
+        ),
       ),
     );
   }
