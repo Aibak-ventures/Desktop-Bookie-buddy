@@ -1,6 +1,6 @@
+import 'package:bookie_buddy_web/core/common/widgets/custom_filter_chip.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/utils/extensions/number_extensions.dart';
-import 'package:bookie_buddy_web/utils/extensions/widget_extensions.dart';
 import 'package:bookie_buddy_web/utils/price_filter_utils.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -697,26 +697,13 @@ Widget _buildQuickFilterChip(
   builder: (context, current, child) {
     final isSelected = current.start == range.start && current.end == range.end;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: isSelected ? AppColors.purple : Colors.grey.shade50,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: isSelected ? AppColors.purple : AppColors.grey300,
-        ),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 12,
-          color: isSelected ? Colors.white : Colors.grey.shade700,
-          fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-        ),
-      ),
-    ).onTap(() {
-      currentRange.value = range;
-      onChanged(range);
-    });
+    return CustomFilterChip(
+      label: label,
+      isSelected: isSelected,
+      onTap: () {
+        currentRange.value = range;
+        onChanged(range);
+      },
+    );
   },
 );

@@ -47,7 +47,7 @@ dependencies:
   bookie_buddy_shared:
     git:
       url: https://github.com/Aibak-ventures/bookie-buddy-shared.git
-      ref: v2.1.1 # tag name
+      ref: v3.0.0 # tag name
 
   image_picker: ^1.1.2
   image: ^4.3.0

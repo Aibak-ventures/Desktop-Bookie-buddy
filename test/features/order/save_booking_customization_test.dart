@@ -1,5 +1,6 @@
 import 'package:bookie_buddy_shared/core/core/constants/enums/gender_type_enums.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/main_service_type_enums.dart';
+import 'package:bookie_buddy_shared/core/features/booking/domain/entities/measurement_value_entity/measurement_categories.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/measurement_value_entity/measurement_value_entity.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/measurement_value_entity/standard_measurement_fields.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/person_measurements_entity/person_measurements_entity.dart';
@@ -112,6 +113,60 @@ void main() {
       expect(saved.map((p) => p.name), ['Ravi'], reason: 'empty one dropped');
     });
 
+    test('a category shows its fields and keeps shared values', () {
+      expect(customization.category, MeasurementCategories.general);
+
+      customization.setCategory(MeasurementCategories.shirt);
+      expect(
+        customization.visibleFields.map((f) => f.key),
+        MeasurementCategories.shirt.fields.map((f) => f.key),
+      );
+      customization.visibleFields
+              .firstWhere((f) => f.key == StandardMeasurementFields.seat.key)
+              .controller
+              .text =
+          '42';
+
+      customization.setCategory(MeasurementCategories.pant);
+      final seat = customization.visibleFields.firstWhere(
+        (f) => f.key == StandardMeasurementFields.seat.key,
+      );
+      expect(seat.controller.text, '42');
+      customization.visibleFields
+              .firstWhere((f) => f.key == StandardMeasurementFields.kage.key)
+              .controller
+              .text =
+          '19';
+
+      customization.save();
+      final saved = cart.products.first.peopleMeasurements.single;
+      expect(saved.measurements.map((m) => m.key), ['seat', 'kage']);
+
+      customization.select(cart.products.last);
+      customization.select(cart.products.first);
+      expect(customization.category, MeasurementCategories.pant);
+    });
+
+    test('saved values outside the category stay and are saved', () {
+      cart.setMeasurements(cart.products.first, const [_person]);
+      customization.select(cart.products.first);
+      customization.setCategory(MeasurementCategories.shirt);
+      expect(customization.visibleFields.map((f) => f.key), contains('waist'));
+      customization.save();
+      expect(
+        cart.products.first.peopleMeasurements.single.measurements.single.key,
+        'waist',
+      );
+    });
+
+    test('custom names cannot reuse any category field', () {
+      customization.customName.text = 'Suit  length';
+      expect(customization.addCustomMeasurement(), isNotNull);
+      customization.customName.text = 'Hip  round';
+      expect(customization.addCustomMeasurement(), isNull);
+      expect(customization.visibleFields.last.key, 'hip_round');
+    });
+
     test('the gender follows the saved measurements', () {
       cart.setMeasurements(cart.products.first, const [
         PersonMeasurementsEntity(
@@ -128,6 +183,11 @@ void main() {
       ]);
       customization.select(cart.products.first);
       expect(customization.gender, GenderType.female);
+
+      cart.setQuantity(cart.products.first, 2);
+      customization.select(cart.products.first);
+      customization.addPerson();
+      expect(customization.gender, GenderType.male, reason: 'empty person');
     });
 
     test('custom measurements: added once', () {
