@@ -10,6 +10,14 @@ class OrderProductSearchBar extends StatelessWidget {
   final LayerLink layerLink;
   final VoidCallback onFilterTap;
 
+  /// Tab in the search field calls this instead of moving on, e.g. to focus
+  /// the details panel.
+  final VoidCallback? onTabOut;
+
+  /// Escape in the field: closes the results and returns `true` when they
+  /// were open (the key is then used up, and focus stays in the field).
+  final bool Function()? onEscape;
+
   // Optional: focus/keyboard navigation (new booking only)
   final FocusNode? focusNode;
   final ValueNotifier<List<ProductEntity>>? overlayProducts;
@@ -31,6 +39,8 @@ class OrderProductSearchBar extends StatelessWidget {
     required this.controller,
     required this.layerLink,
     required this.onFilterTap,
+    this.onTabOut,
+    this.onEscape,
     this.focusNode,
     this.overlayProducts,
     this.getOverlayItemFocusNode,
@@ -93,11 +103,14 @@ class OrderProductSearchBar extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: Colors.grey.shade300),
               ),
-              child: IconButton(
-                onPressed: onFilterTap,
-                icon: const Icon(Icons.tune, size: 20),
-                color: AppColors.purple,
-                tooltip: 'Filter products',
+              // Mouse only: the filter isn't a Tab stop.
+              child: ExcludeFocus(
+                child: IconButton(
+                  onPressed: onFilterTap,
+                  icon: const Icon(Icons.tune, size: 20),
+                  color: AppColors.purple,
+                  tooltip: 'Filter products',
+                ),
               ),
             ),
           ],
@@ -139,6 +152,18 @@ class OrderProductSearchBar extends StatelessWidget {
       skipTraversal: true,
       canRequestFocus: false,
       onKeyEvent: (_, event) {
+        if (onTabOut != null &&
+            event is KeyDownEvent &&
+            event.logicalKey == LogicalKeyboardKey.tab &&
+            !HardwareKeyboard.instance.isShiftPressed) {
+          onTabOut!();
+          return KeyEventResult.handled;
+        }
+        if (event is KeyDownEvent &&
+            event.logicalKey == LogicalKeyboardKey.escape &&
+            (onEscape?.call() ?? false)) {
+          return KeyEventResult.handled;
+        }
         if (event is KeyDownEvent &&
             (event.logicalKey == LogicalKeyboardKey.arrowDown ||
                 event.logicalKey == LogicalKeyboardKey.numpad2)) {

@@ -62,32 +62,46 @@ class OrderPickerField extends StatelessWidget {
           autofocus: autofocus,
           onEnter: () => _pick(context),
           child: InkWell(
+            // The KeyActions node above is the field's one focus stop.
+            canRequestFocus: false,
             onTap: () => _pick(context),
             borderRadius: BorderRadius.circular(theme.radius),
-            child: InputDecorator(
-              decoration: theme
-                  .decoration(
-                    prefixIcon: icon == null
-                        ? null
-                        : Icon(icon, size: 16, color: const Color(0xFF9A76E8)),
-                    prefixIconConstraints: const BoxConstraints(minWidth: 36),
-                    suffixIcon: onClear == null
-                        ? Icon(
-                            Icons.keyboard_arrow_down,
-                            size: 18,
-                            color: Colors.grey.shade500,
-                          )
-                        : IconButton(
-                            tooltip: 'Clear',
-                            onPressed: onClear,
-                            icon: Icon(
-                              Icons.close,
+            child: ListenableBuilder(
+              listenable: focusNode ?? Listenable.merge(const []),
+              builder: (_, child) => InputDecorator(
+                isFocused: focusNode?.hasFocus ?? false,
+                decoration: theme
+                    .decoration(
+                      prefixIcon: icon == null
+                          ? null
+                          : Icon(
+                              icon,
                               size: 16,
-                              color: Colors.grey.shade600,
+                              color: const Color(0xFF9A76E8),
                             ),
-                          ),
-                  )
-                  .copyWith(fillColor: _fillColor),
+                      prefixIconConstraints: const BoxConstraints(minWidth: 36),
+                      suffixIcon: onClear == null
+                          ? Icon(
+                              Icons.keyboard_arrow_down,
+                              size: 18,
+                              color: Colors.grey.shade500,
+                            )
+                          // Mouse only: not a Tab stop of its own.
+                          : ExcludeFocus(
+                              child: IconButton(
+                                tooltip: 'Clear',
+                                onPressed: onClear,
+                                icon: Icon(
+                                  Icons.close,
+                                  size: 16,
+                                  color: Colors.grey.shade600,
+                                ),
+                              ),
+                            ),
+                    )
+                    .copyWith(fillColor: _fillColor),
+                child: child,
+              ),
               child: Text(
                 text,
                 maxLines: 1,

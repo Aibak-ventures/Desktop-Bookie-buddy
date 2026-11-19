@@ -82,6 +82,7 @@ class SaveBookingAdditionalChargesField extends StatelessWidget {
                       ),
                     ),
                     InkWell(
+                      canRequestFocus: false,
                       onTap: () => charges.remove(charge),
                       child: Container(
                         padding: const EdgeInsets.all(4),

@@ -1,6 +1,6 @@
 import 'package:bookie_buddy_shared/core/core/constants/enums/main_service_type_enums.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/payment_method_enums.dart';
-import 'package:bookie_buddy_web/core/common/widgets/custom_drop_down_field.dart';
+import 'package:bookie_buddy_web/core/common/widgets/key_actions.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/core/ui/focus_chain.dart';
 import 'package:bookie_buddy_web/features/accounts/presentation/common/widgets/account_selection_field.dart';
@@ -14,6 +14,7 @@ import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/m
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_date_picker_field.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_details_side_panel.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_discount_field.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_dropdown_field.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_form_widgets.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_split_payment_fields.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_text_field.dart';
@@ -27,11 +28,20 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Each part listens only to the controller it shows.
 ///
-/// As in the old create screen, the step opens on the advance (edit: the
-/// security amount) and Enter moves on: advance → its bank/UPI part while
-/// split → security → discount → Confirm.
+/// The step opens on the purchase type (Enter opens its list, choosing one
+/// moves on); then Enter moves down: advance (create only) → its bank/UPI
+/// part while split → security → its Paid box (Space ticks, Enter moves on) →
+/// the account → discount → Confirm.
 /// This panel's fields, in Enter order (see [FocusChain]).
-enum _Field { advance, advanceBank, security, discount, confirm }
+enum _Field {
+  purchaseType,
+  advance,
+  advanceBank,
+  security,
+  securityPaid,
+  discount,
+  confirm,
+}
 
 class SaveBookingSecondStep extends StatefulWidget {
   const SaveBookingSecondStep({
@@ -65,10 +75,16 @@ class _SaveBookingSecondStepState extends State<SaveBookingSecondStep> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted)
-        (form.isEdit ? _focus[.security] : _focus[.advance]).requestFocus();
+      if (mounted) _focus[.purchaseType].requestFocus();
     });
   }
+
+  /// Locations / product count aside, the first money field of this step.
+  void _focusAfterPurchaseType() =>
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        (form.isEdit ? _focus[.security] : _focus[.advance]).requestFocus();
+      });
 
   @override
   void dispose() {
@@ -88,10 +104,13 @@ class _SaveBookingSecondStepState extends State<SaveBookingSecondStep> {
     children: [
       Align(
         alignment: Alignment.centerLeft,
-        child: TextButton.icon(
-          onPressed: widget.onBack,
-          icon: const Icon(Icons.arrow_back, size: 20),
-          label: const Text('Back'),
+        // Mouse only, so Tab into this step lands on the purchase type.
+        child: ExcludeFocus(
+          child: TextButton.icon(
+            onPressed: widget.onBack,
+            icon: const Icon(Icons.arrow_back, size: 20),
+            label: const Text('Back'),
+          ),
         ),
       ),
       OrderFormWidgets.standardGap,
@@ -102,7 +121,8 @@ class _SaveBookingSecondStepState extends State<SaveBookingSecondStep> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             OrderFormWidgets.fieldLabel('Purchase type'),
-            CustomDropDownField<PurchaseMode>.order(
+            OrderDropdownField<PurchaseMode>(
+              focusNode: _focus[.purchaseType],
               selectedValue: form.purchaseMode,
               hintText: 'Select purchase type',
               prefixIcon: const Icon(
@@ -113,7 +133,8 @@ class _SaveBookingSecondStepState extends State<SaveBookingSecondStep> {
               items: PurchaseMode.filteredValues,
               itemLabelBuilder: (mode) => mode.label,
               onChanged: (mode) {
-                if (mode != null) form.setPurchaseMode(mode);
+                form.setPurchaseMode(mode);
+                _focusAfterPurchaseType();
               },
             ),
           ],
@@ -137,6 +158,7 @@ class _SaveBookingSecondStepState extends State<SaveBookingSecondStep> {
       _SecurityFields(
         security: form.security,
         focusNode: _focus[.security],
+        paidFocusNode: _focus[.securityPaid],
         nextFocusNode: _focus[.discount],
       ),
       OrderFormWidgets.standardGap,
@@ -304,11 +326,13 @@ class _SecurityFields extends StatelessWidget {
   const _SecurityFields({
     required this.security,
     required this.focusNode,
+    required this.paidFocusNode,
     required this.nextFocusNode,
   });
 
   final SaveBookingSecurityController security;
   final FocusNode focusNode;
+  final FocusNode paidFocusNode;
   final FocusNode nextFocusNode;
 
   @override
@@ -325,8 +349,22 @@ class _SecurityFields extends StatelessWidget {
             label: 'Security amount',
             digitsOnly: true,
             focusNode: focusNode,
-            nextFocusNode: nextFocusNode,
-            suffix: security.hasAmount ? _PaidCheck(security: security) : null,
+            // Then the Paid box (with an amount), then its account (Tab
+            // order) or the next field.
+            nextFocusNode: security.hasAmount
+                ? paidFocusNode
+                : security.needsAccount
+                ? null
+                : nextFocusNode,
+            suffix: security.hasAmount
+                ? _PaidCheck(
+                    security: security,
+                    focusNode: paidFocusNode,
+                    onEnter: security.needsAccount
+                        ? paidFocusNode.nextFocus
+                        : nextFocusNode.requestFocus,
+                  )
+                : null,
           ),
 
           if (security.needsAccount) ...[
@@ -358,9 +396,17 @@ class _SecurityFields extends StatelessWidget {
 /// "☑ Paid" at the end of the security amount. Disabled once part of the
 /// deposit went back (it stays paid).
 class _PaidCheck extends StatelessWidget {
-  const _PaidCheck({required this.security});
+  const _PaidCheck({
+    required this.security,
+    required this.focusNode,
+    required this.onEnter,
+  });
 
   final SaveBookingSecurityController security;
+
+  /// Tab reaches the box; Space ticks it; Enter moves on ([onEnter]).
+  final FocusNode focusNode;
+  final VoidCallback onEnter;
 
   @override
   Widget build(BuildContext context) {
@@ -377,13 +423,17 @@ class _PaidCheck extends StatelessWidget {
           children: [
             Transform.scale(
               scale: .9,
-              child: Checkbox(
-                value: security.isPaid,
-                visualDensity: .compact,
-                onChanged: locked
-                    ? null
-                    : (value) => security.setPaid(value ?? false),
-                splashRadius: 0,
+              child: KeyActions(
+                onEnter: onEnter,
+                child: Checkbox(
+                  focusNode: focusNode,
+                  value: security.isPaid,
+                  visualDensity: .compact,
+                  onChanged: locked
+                      ? null
+                      : (value) => security.setPaid(value ?? false),
+                  splashRadius: 0,
+                ),
               ),
             ),
             Text(

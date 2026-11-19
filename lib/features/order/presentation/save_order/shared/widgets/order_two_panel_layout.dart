@@ -4,7 +4,10 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// The left panel expands to fill available space (flex [leftFlex]).
 /// The right panel has a fixed width ([rightWidth]).
-class OrderTwoPanelLayout extends StatelessWidget {
+///
+/// Keyboard: a widget in the left panel can hand focus to the right panel's
+/// first field with [focusDetailsOf] (e.g. Tab from the product filter).
+class OrderTwoPanelLayout extends StatefulWidget {
   final Widget left;
   final Widget right;
   final int leftFlex;
@@ -20,15 +23,74 @@ class OrderTwoPanelLayout extends StatelessWidget {
     this.gap = 16,
   });
 
+  /// Focuses the first field of the right panel; `null` outside a layout.
+  static VoidCallback? focusDetailsOf(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_DetailsFocusScope>()?.focusDetails;
+
   @override
-  Widget build(BuildContext context) {
-    return Row(
+  State<OrderTwoPanelLayout> createState() => _OrderTwoPanelLayoutState();
+}
+
+class _OrderTwoPanelLayoutState extends State<OrderTwoPanelLayout> {
+  /// Not a focus stop; only the root of the right panel's focusable fields.
+  final _details = FocusNode(
+    debugLabel: 'order details panel',
+    canRequestFocus: false,
+    skipTraversal: true,
+  );
+
+  @override
+  void dispose() {
+    _details.dispose();
+    super.dispose();
+  }
+
+  /// The panel's first field in reading order (as Tab would reach it): the
+  /// top-most focusable, the left-most of a row. (Not the tree order: nodes
+  /// are listed in the order they were attached.)
+  void _focusDetails() {
+    FocusNode? first;
+    for (final node in _details.traversalDescendants) {
+      if (first == null ||
+          node.rect.top < first.rect.top - 1 ||
+          ((node.rect.top - first.rect.top).abs() <= 1 &&
+              node.rect.left < first.rect.left)) {
+        first = node;
+      }
+    }
+    first?.requestFocus();
+  }
+
+  @override
+  Widget build(BuildContext context) => _DetailsFocusScope(
+    focusDetails: _focusDetails,
+    child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(flex: leftFlex, child: left),
-        SizedBox(width: gap),
-        SizedBox(width: rightWidth, child: right),
+        // Each panel is its own Tab group: Tab goes through one panel's
+        // fields in order before the other's, instead of jumping between
+        // the panels by screen position.
+        Expanded(
+          flex: widget.leftFlex,
+          child: FocusTraversalGroup(child: widget.left),
+        ),
+        SizedBox(width: widget.gap),
+        SizedBox(
+          width: widget.rightWidth,
+          child: FocusTraversalGroup(
+            child: Focus(focusNode: _details, child: widget.right),
+          ),
+        ),
       ],
-    );
-  }
+    ),
+  );
+}
+
+class _DetailsFocusScope extends InheritedWidget {
+  const _DetailsFocusScope({required this.focusDetails, required super.child});
+
+  final VoidCallback focusDetails;
+
+  @override
+  bool updateShouldNotify(_DetailsFocusScope old) => false;
 }

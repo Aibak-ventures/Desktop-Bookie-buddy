@@ -369,11 +369,14 @@ class _TaxOption extends StatelessWidget {
         ),
         Transform.scale(
           scale: 0.75,
-          child: Switch(
-            value: value,
-            onChanged: onChanged,
-            activeThumbColor: AppColors.purple,
-            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          // The row is the focus stop (Space / Enter toggle it).
+          child: ExcludeFocus(
+            child: Switch(
+              value: value,
+              onChanged: onChanged,
+              activeThumbColor: AppColors.purple,
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
           ),
         ),
       ],

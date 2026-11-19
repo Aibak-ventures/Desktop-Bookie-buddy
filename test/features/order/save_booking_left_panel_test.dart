@@ -275,18 +275,44 @@ void main() {
         )
         .focusNode!;
 
-    testWidgets('Enter on the cooling period moves to the days, Enter on '
-        'the days moves on', (tester) async {
+    testWidgets('Enter on the days moves on; Enter on the cooling period '
+        'opens its list and choosing moves on', (tester) async {
       final done = await pumpSection(tester, form: form);
+      node(tester, 'rentalDays').requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      expect(done, ['done']);
+
+      done.clear();
       node(tester, 'coolingPeriod').requestFocus();
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      await tester.pump();
-      expect(node(tester, 'rentalDays').hasFocus, isTrue);
-      expect(done, isEmpty);
-
-      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(done, isEmpty, reason: 'Enter only opens the list');
+      await tester.tap(find.text('2 days').last);
+      await tester.pumpAndSettle();
       expect(done, ['done']);
+    });
+
+    testWidgets('Tab on the cooling period moves on, like Enter', (
+      tester,
+    ) async {
+      final done = await pumpSection(tester, form: form);
+      node(tester, 'coolingPeriod').requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      expect(done, ['done']);
+    });
+
+    testWidgets('days: ← → change the added days like ↓ ↑', (tester) async {
+      await pumpSection(tester, form: form);
+      node(tester, 'rentalDays').requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      expect(form.schedule.extraDays, 2);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      expect(form.schedule.extraDays, 1);
     });
 
     testWidgets('days: − / + and up / down change the added days', (
@@ -330,7 +356,24 @@ void main() {
       node(tester, 'coolingPeriod').requestFocus();
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('2 days').last);
+      await tester.pumpAndSettle();
       expect(done, ['done']);
+    });
+
+    testWidgets('← → on the cooling period switch before / after', (
+      tester,
+    ) async {
+      await pumpSection(tester, form: form);
+      final before = form.schedule.coolingMode;
+      node(tester, 'coolingPeriod').requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      expect(form.schedule.coolingMode, isNot(before));
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      expect(form.schedule.coolingMode, before);
+      expect(node(tester, 'coolingPeriod').hasFocus, isTrue);
     });
 
     testWidgets('the mode toggle switches before / after', (tester) async {

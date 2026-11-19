@@ -108,13 +108,9 @@ class _RightPanelState extends State<_RightPanel> {
   SaveOldBookingFormController get form => widget.form;
   List<OrderFieldError> get errors => widget.errors;
 
-  /// After a pick, once its details are filled in.
+  /// After a pick, on to the phone (Enter then moves down the rest).
   void _onClientSelected() => WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (!mounted) return;
-    (form.client.address.text.trim().isEmpty
-            ? _focus[.place]
-            : _focus[.discount])
-        .requestFocus();
+    if (mounted) _focus[.phone1].requestFocus();
   });
 
   @override
@@ -198,7 +194,7 @@ class _RightPanelState extends State<_RightPanel> {
           prefixIcon: Icons.currency_rupee_sharp,
           digitsOnly: true,
           focusNode: _focus[.tax],
-          nextFocusNode: _focus.next(.tax),
+          // The payment account follows (Tab order).
         ),
         OrderFormWidgets.standardGap,
         ListenableBuilder(

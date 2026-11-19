@@ -73,7 +73,12 @@ class OrderSplitPaymentFields extends StatelessWidget {
           digitsOnly: true,
           suffix: amountSuffix,
           focusNode: amountFocusNode,
-          nextFocusNode: _showsBankAmount ? bankAmountFocusNode : nextFocusNode,
+          // The account picker follows (Tab order) while accounts show.
+          nextFocusNode: _showsBankAmount
+              ? bankAmountFocusNode
+              : showAccounts
+              ? null
+              : nextFocusNode,
         ),
         if (showAccounts) OrderFormWidgets.standardGap,
       ],
@@ -111,7 +116,7 @@ class OrderSplitPaymentFields extends StatelessWidget {
           label: bankAmountLabel,
           digitsOnly: true,
           focusNode: bankAmountFocusNode,
-          nextFocusNode: nextFocusNode,
+          // The bank/UPI account follows.
         ),
         OrderFormWidgets.standardGap,
         AccountSelectionField(
