@@ -108,6 +108,13 @@ class AppShellScreenState extends State<AppShellScreen> {
     _pendingOrdersFilter = statusTab;
   }
 
+  /// Whether leaving the current screen is fine: asks to discard an unsaved
+  /// order when one is open, else true.
+  Future<bool> confirmLeave() async {
+    if (activeTab != ShellTabId.newOrder) return true;
+    return await _newOrderKey.currentState?.confirmLeave() ?? true;
+  }
+
   /// Single navigation entry point for both sidebar taps and any external
   /// caller holding a [GlobalKey<AppShellScreenState>] for this screen.
   Future<void> navigateTo(ShellTabId tab) async {
