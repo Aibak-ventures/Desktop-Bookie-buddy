@@ -76,6 +76,16 @@ class _SaveBookingCustomizationViewState
     if (next && !_customization.selectNext()) widget.onBack();
   }
 
+  /// Finishes: saves what's open (no discard prompt), then back to the
+  /// products. Invalid input keeps the screen open with its errors.
+  void _done() {
+    if (_customization.isDirty) {
+      if (!_isValid) return;
+      _customization.save();
+    }
+    widget.onBack();
+  }
+
   void _donePerson() {
     if (_isValid) _customization.donePerson();
   }
@@ -98,6 +108,7 @@ class _SaveBookingCustomizationViewState
             onBack: _back,
             onSave: _save,
             onSaveAndNext: () => _save(next: true),
+            onDone: _done,
           ),
           Expanded(
             child: Row(
@@ -138,12 +149,14 @@ class _Header extends StatelessWidget {
     required this.onBack,
     required this.onSave,
     required this.onSaveAndNext,
+    required this.onDone,
   });
 
   final ProductSelectedEntity? line;
   final VoidCallback onBack;
   final VoidCallback onSave;
   final VoidCallback onSaveAndNext;
+  final VoidCallback onDone;
 
   @override
   Widget build(BuildContext context) {
@@ -215,7 +228,7 @@ class _Header extends StatelessWidget {
           ),
           // Done
           ElevatedButton.icon(
-            onPressed: () => onBack(),
+            onPressed: onDone,
             icon: const Icon(Icons.done_all_rounded, size: 16),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF27AE60),

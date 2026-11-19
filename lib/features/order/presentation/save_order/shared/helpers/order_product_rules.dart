@@ -27,6 +27,12 @@ class OrderProductRules {
   static bool canHaveQuantity(OrderType type, int quantity, int stock) =>
       !type.enforcesStock || quantity <= stock;
 
+  /// A line wanting more than the known stock, where [type] checks stock
+  /// (returned lines are settled, so never).
+  static bool exceedsStock(OrderType type, ProductSelectedEntity product) =>
+      !isReturned(product) &&
+      !canHaveQuantity(type, product.quantity, availableStockOf(product));
+
   static int priceOf({
     required ProductEntity product,
     required ProductVariantEntity variant,
