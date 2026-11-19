@@ -104,6 +104,7 @@ class AccountSelectionField extends StatefulWidget {
     required this.onChanged,
     this.initialAccountId,
     this.initialAutoSelect = true,
+    this.onDefaultSelected,
     this.width,
     this.label,
     this.filterType = AccountFilterType.all,
@@ -131,6 +132,11 @@ class AccountSelectionField extends StatefulWidget {
   final int? initialAccountId;
 
   final bool initialAutoSelect;
+
+  /// Receives the account auto-selected as the list loads (the default, or
+  /// [initialAccountId]'s), so a form can treat it as its starting value
+  /// rather than an edit. Without one, [onChanged] receives it.
+  final ValueChanged<AccountEntity>? onDefaultSelected;
 
   final double? width;
 
@@ -172,7 +178,8 @@ class _AccountSelectionFieldState extends State<AccountSelectionField> {
       'AccountSelectionField: Auto-selecting account \'${match.accountName}\' (ID: ${match.id})',
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      widget.onChanged(match);
+      final onDefault = widget.onDefaultSelected;
+      onDefault != null ? onDefault(match) : widget.onChanged(match);
     });
   }
 

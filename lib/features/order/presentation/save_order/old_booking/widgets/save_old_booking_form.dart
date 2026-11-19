@@ -200,6 +200,7 @@ class _RightPanelState extends State<_RightPanel> {
           builder: (_, _) => AccountSelectionField(
             selectedAccount: form.account,
             onChanged: form.setAccount,
+            onDefaultSelected: form.setDefaultAccount,
             label: 'Payment Option',
           ),
         ),
