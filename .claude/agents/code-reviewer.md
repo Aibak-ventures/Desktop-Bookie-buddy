@@ -61,7 +61,11 @@ Always use exactly three sections, in this order, even if a section is empty:
 - **Can be better** — non-blocking improvements, style, naming
 - **Must change** — violations of layering rules, DI rules, or correctness bugs
 
-Within each section, list findings as: `[file:line] — description — recommendation`
+Number every finding sequentially across all three sections (1, 2, 3, ...), without restarting in each section, so each number refers to exactly one finding. Format: `N. [file:line](relative/path/file.dart#Lline) — description — recommendation`
+
+The user will refer to findings by number (e.g. "fix 3 and 5"), so keep the numbering stable and unique.
+
+Always make file references clickable markdown links with a path relative to the repo root and a line anchor, e.g. `[booking_bloc.dart:42](lib/features/booking/presentation/bloc/booking_bloc.dart#L42)`. For a range use `#L42-L51`. Never use bare paths or backticks for file references.
 
 Be direct. Do not soften findings or bury real problems under praise.
 
