@@ -1,5 +1,7 @@
 import 'package:bookie_buddy_shared/core/core/constants/enums/gender_type_enums.dart';
+import 'package:bookie_buddy_shared/core/features/booking/domain/entities/measurement_value_entity/measurement_categories.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/person_measurements_entity/person_measurement_rules.dart';
+import 'package:bookie_buddy_web/core/common/widgets/custom_filter_chip.dart';
 import 'package:bookie_buddy_web/core/common/widgets/custom_textfield.dart';
 import 'package:bookie_buddy_web/core/common/widgets/person_measurement_widgets.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
@@ -56,13 +58,15 @@ class SaveBookingCustomizationEditor extends StatelessWidget {
 
 /// The grey rounded card the editor's groups sit in.
 class _Card extends StatelessWidget {
-  const _Card({required this.child});
+  const _Card({required this.child, this.width});
 
   final Widget child;
+  final double? width;
 
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(16),
+    width: width,
     decoration: BoxDecoration(
       color: AppColors.offWhite,
       borderRadius: BorderRadius.circular(8),
@@ -422,44 +426,70 @@ class _MeasurementsForm extends StatelessWidget {
           const SizedBox(height: 20),
         ],
         _Card(
-          child: Row(
-            spacing: 16,
+          width: .infinity,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 12,
             children: [
-              const Text('Measurement for:', style: _labelStyle),
-              Expanded(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: Colors.grey.shade300),
-                  ),
-                  child: DropdownButton<GenderType>(
-                    value: customization.gender,
-                    isExpanded: true,
-                    underline: const SizedBox(),
-                    items: [
-                      for (final gender in GenderType.values)
-                        DropdownMenuItem(
-                          value: gender,
-                          child: Text(
-                            gender.name.capitalizeFirstLetter(),
-                            style: const TextStyle(fontSize: 13),
-                          ),
-                        ),
-                    ],
-                    onChanged: (gender) {
-                      if (gender != null) customization.setGender(gender);
-                    },
-                  ),
-                ),
+              const Text('Category', style: _labelStyle),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final category in MeasurementCategories.all)
+                    CustomFilterChip(
+                      size: CustomFilterChipSize.large,
+                      label: category.name,
+                      isSelected: category.key == customization.category.key,
+                      onTap: () => customization.setCategory(category),
+                    ),
+                ],
               ),
             ],
           ),
         ),
+        if (customization.category.isGeneral) ...[
+          const SizedBox(height: 20),
+          _Card(
+            child: Row(
+              spacing: 16,
+              children: [
+                const Text('Measurement for:', style: _labelStyle),
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: Colors.grey.shade300),
+                    ),
+                    child: DropdownButton<GenderType>(
+                      value: customization.gender,
+                      isExpanded: true,
+                      underline: const SizedBox(),
+                      items: [
+                        for (final gender in GenderType.values)
+                          DropdownMenuItem(
+                            value: gender,
+                            child: Text(
+                              gender.name.capitalizeFirstLetter(),
+                              style: const TextStyle(fontSize: 13),
+                            ),
+                          ),
+                      ],
+                      onChanged: (gender) {
+                        if (gender != null) customization.setGender(gender);
+                      },
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: 20),
         const Text(
           'Measurements',
@@ -473,7 +503,7 @@ class _MeasurementsForm extends StatelessWidget {
         for (final field in customization.visibleFields)
           Container(
             // A new person's fields are new controllers: rebuild the inputs.
-            key: ObjectKey(field),
+            key: ObjectKey(field.controller),
             margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(

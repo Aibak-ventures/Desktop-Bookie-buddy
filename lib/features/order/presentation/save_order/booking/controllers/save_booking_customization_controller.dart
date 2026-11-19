@@ -1,6 +1,7 @@
 import 'package:bookie_buddy_shared/core/core/constants/enums/gender_type_enums.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/main_service_type_enums.dart';
 import 'package:bookie_buddy_shared/core/core/constants/measurement_constants.dart';
+import 'package:bookie_buddy_shared/core/features/booking/domain/entities/measurement_value_entity/measurement_categories.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/measurement_value_entity/measurement_value_entity.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/person_measurements_entity/person_measurement_rules.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/person_measurements_entity/person_measurements_entity.dart';
@@ -39,7 +40,12 @@ class SaveBookingCustomizationController extends ChangeNotifier {
 
   int? _selectedKey;
   List<SaveBookingMeasurementField> _fields = [];
-  GenderType _gender = GenderType.male;
+  Map<String, TextEditingController> _controllers = {};
+  List<MeasurementValueEntity> _saved = [];
+  final List<SaveBookingMeasurementField> _custom = [];
+  MeasurementCategory _category = MeasurementCategories.general;
+  static const _defaultGender = GenderType.male;
+  GenderType _gender = _defaultGender;
   List<PersonMeasurementsEntity> _people = [];
   int? _editingIndex;
   bool _singleMode = true;
@@ -64,6 +70,7 @@ class SaveBookingCustomizationController extends ChangeNotifier {
   bool get isVehicle => selected?.variant.mainServiceType.isVehicle ?? false;
 
   GenderType get gender => _gender;
+  MeasurementCategory get category => _category;
   List<PersonMeasurementsEntity> get people => List.unmodifiable(_people);
 
   /// Whether a person's form is open (else the people list shows).
@@ -76,11 +83,13 @@ class SaveBookingCustomizationController extends ChangeNotifier {
   bool get showsPeopleList =>
       selected != null && !isVehicle && !_singleMode && !isEditingPerson;
 
-  /// The measurement inputs shown for [gender].
-  List<SaveBookingMeasurementField> get visibleFields => [
-    for (final field in _fields)
-      if (field.isShownFor(_gender)) field,
-  ];
+  /// The measurement inputs shown, and saved, for [category] and [gender].
+  List<SaveBookingMeasurementField> get visibleFields => _category.isGeneral
+      ? [
+          for (final field in _fields)
+            if (field.isShownFor(_gender)) field,
+        ]
+      : _fields;
 
   /// Whether [line] already has its customization (a measurement or a
   /// running km).
@@ -125,6 +134,12 @@ class SaveBookingCustomizationController extends ChangeNotifier {
 
   void setGender(GenderType gender) {
     _gender = gender;
+    notifyListeners();
+  }
+
+  void setCategory(MeasurementCategory category) {
+    _category = category;
+    _rebuildFields();
     notifyListeners();
   }
 
@@ -182,18 +197,20 @@ class SaveBookingCustomizationController extends ChangeNotifier {
   String? addCustomMeasurement() {
     final name = customName.text.trim();
     if (name.isEmpty) return 'Enter a measurement name';
-    final key = name.toLowerCase().replaceAll(' ', '_');
-    if (_fields.any((f) => f.key == key)) {
+    final key = name.toLowerCase().replaceAll(RegExp(r'\s+'), '_');
+    if (MeasurementCategories.allFieldKeys.contains(key) ||
+        _fields.any((f) => f.key == key)) {
       return 'This measurement already exists';
     }
-    _fields = [
-      ..._fields,
+    _custom.add(
       SaveBookingMeasurementField(
         name: name.capitalizeFirstLetter(),
         key: key,
         gender: GenderType.unisex,
+        controller: _controllerFor(key),
       ),
-    ];
+    );
+    _rebuildFields();
     customName.clear();
     notifyListeners();
     return null;
@@ -239,8 +256,8 @@ class SaveBookingCustomizationController extends ChangeNotifier {
     kilometers.dispose();
     personName.dispose();
     customName.dispose();
-    for (final field in _fields) {
-      field.controller.dispose();
+    for (final controller in _controllers.values) {
+      controller.dispose();
     }
     super.dispose();
   }
@@ -296,22 +313,28 @@ class SaveBookingCustomizationController extends ChangeNotifier {
   void _replaceFields(List<MeasurementValueEntity> measurements) {
     // A focused field still listens to its controller until it is rebuilt,
     // so the old ones go after the frame.
-    final old = _fields;
+    final old = _controllers.values.toList();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      for (final field in old) {
-        field.controller.dispose();
+      for (final controller in old) {
+        controller.dispose();
       }
     });
-    _fields = SaveBookingMeasurementField.forValues(measurements);
-    if (measurements.isNotEmpty) {
-      final genders = {
-        for (final m in measurements)
-          if (m.gender != GenderType.unisex) m.gender,
-      };
-      _gender = genders.length == 1
-          ? genders.first ?? GenderType.unisex
-          : GenderType.unisex;
-    }
+    _controllers = {
+      for (final m in measurements) m.key: TextEditingController(text: m.value),
+    };
+    _saved = measurements;
+    _custom.clear();
+    _category = MeasurementCategories.infer(measurements.map((m) => m.key));
+    _rebuildFields();
+    final genders = {
+      for (final m in measurements)
+        if (m.gender != GenderType.unisex) m.gender,
+    };
+    _gender = measurements.isEmpty
+        ? _defaultGender
+        : genders.length == 1
+        ? genders.first ?? GenderType.unisex
+        : GenderType.unisex;
   }
 
   /// The form's values as a person. Only one of several people takes the
@@ -322,9 +345,21 @@ class SaveBookingCustomizationController extends ChangeNotifier {
     return PersonMeasurementsEntity(
       name: showsNameField ? personName.text.trim() : existingName,
       measurements: [
-        for (final field in _fields)
+        for (final field in visibleFields)
           if (field.value case final value?) value,
       ],
+    );
+  }
+
+  TextEditingController _controllerFor(String key) =>
+      _controllers.putIfAbsent(key, TextEditingController.new);
+
+  void _rebuildFields() {
+    _fields = SaveBookingMeasurementField.forCategory(
+      _category,
+      saved: _saved,
+      custom: _custom,
+      controllerFor: _controllerFor,
     );
   }
 
