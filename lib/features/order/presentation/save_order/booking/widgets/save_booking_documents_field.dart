@@ -205,6 +205,7 @@ class _Thumbnail extends StatelessWidget {
           top: -4,
           right: -4,
           child: InkWell(
+            canRequestFocus: false,
             onTap: onRemove,
             child: Container(
               padding: const EdgeInsets.all(4),

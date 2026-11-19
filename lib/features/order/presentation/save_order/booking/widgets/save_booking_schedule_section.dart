@@ -10,6 +10,7 @@ import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_date_picker_field.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_picker_field.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_step_button.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The booking's schedule card: pickup and return dates and times, the
@@ -17,10 +18,12 @@ import 'package:material_ui/material_ui.dart';
 /// Everything is read from and written to [schedule], which also holds the
 /// pickers' limits and the time rules.
 ///
-/// Keyboard: Enter on a field opens its picker, then moves to the next
-/// field; Enter on the cooling period (or picking one) moves to the days
-/// (create) or calls [onDone] (edit, where the days can't change); Enter on
-/// the days calls [onDone] — e.g. to move on to the product search.
+/// Keyboard: Tab moves through the fields in reading order (… return time,
+/// days, cooling period). Enter on a field opens its picker, then moves to
+/// the next field: pickup date → time → return date → time → days (create;
+/// on edit the days can't change, so the cooling period). Enter on the days
+/// (↑ ↓ ← → change them) or the cooling period (or picking one) calls
+/// [onDone] — e.g. to move on to the product search.
 ///
 /// An old booking ([SaveBookingScheduleController.isOldBooking]) shows only
 /// "Booked date (optional)" (with a ✕), the pickup and return dates and the
@@ -150,7 +153,10 @@ class _SaveBookingScheduleSectionState
           value: _schedule.returnTime,
           onChanged: _schedule.setReturnTime,
           focusNode: _focus[.returnTime],
-          nextFocusNode: _focus.next(.returnTime),
+          // Days (create); on edit they can't change, so the cooling period.
+          nextFocusNode: _schedule.canChangeExtraDays
+              ? _focus[.rentalDays]
+              : _focus[.coolingPeriod],
         ),
       ),
       (
@@ -165,9 +171,7 @@ class _SaveBookingScheduleSectionState
     final cooling = _CoolingField(
       schedule: _schedule,
       focusNode: _focus[.coolingPeriod],
-      onDone: _schedule.canChangeExtraDays
-          ? _focus[.rentalDays].requestFocus
-          : widget.onDone,
+      onDone: widget.onDone,
     );
 
     if (width >= _oneRowWidth) {
@@ -361,6 +365,7 @@ class _OptionalBookedDateField extends StatelessWidget {
 
 /// "Cooling period (after|before)" with the mode toggle, and the days
 /// dropdown: None, 1–10 days, or the saved number when it's above 10.
+/// Keyboard: the dropdown is the one stop; ← → switch after / before.
 class _CoolingField extends StatelessWidget {
   const _CoolingField({
     required this.schedule,
@@ -395,43 +400,71 @@ class _CoolingField extends StatelessWidget {
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  Text(
-                    mode.isAfter ? '(after)' : '(before)',
-                    style: TextStyle(fontSize: 10, color: Colors.grey.shade400),
-                  ),
                 ],
               ),
             ),
-            TextButton(
-              onPressed: schedule.toggleCoolingMode,
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              child: Text(
-                mode.isAfter ? 'After' : 'Before',
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+            // Not a Tab stop: ← → on the days dropdown switch it.
+            ExcludeFocus(
+              child: TextButton(
+                onPressed: schedule.toggleCoolingMode,
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  minimumSize: Size.zero,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                child: Text(
+                  mode.isAfter ? 'After' : 'Before',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
           ],
         ),
         const SizedBox(height: 8),
-        Container(
-          height: 42,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey.shade300),
-            borderRadius: BorderRadius.circular(8),
+        ListenableBuilder(
+          listenable: focusNode,
+          builder: (_, child) => Container(
+            height: 42,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              border: Border.all(
+                color: focusNode.hasFocus
+                    ? AppColors.purple
+                    : Colors.grey.shade300,
+              ),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: child,
           ),
-          child: KeyActions(
-            focusNode: focusNode,
-            onEnter: onDone,
+          // The dropdown is the focus stop: Enter opens the list, ↑ ↓ pick,
+          // Enter chooses and calls [onDone].
+          child: Focus(
+            skipTraversal: true,
+            canRequestFocus: false,
+            // The last field of the card: Tab goes on to the product search
+            // (not to whatever lies next on the screen). ← → switch the
+            // mode (after / before); arrows never move focus.
+            onKeyEvent: (_, event) {
+              if (event.logicalKey == LogicalKeyboardKey.arrowLeft ||
+                  event.logicalKey == LogicalKeyboardKey.arrowRight) {
+                if (event is KeyDownEvent) schedule.toggleCoolingMode();
+                return KeyEventResult.handled;
+              }
+              if (onDone == null ||
+                  event is! KeyDownEvent ||
+                  event.logicalKey != LogicalKeyboardKey.tab ||
+                  HardwareKeyboard.instance.isShiftPressed) {
+                return KeyEventResult.ignored;
+              }
+              onDone!();
+              return KeyEventResult.handled;
+            },
             child: DropdownButtonHideUnderline(
               child: DropdownButton<int>(
+                focusNode: focusNode,
                 value: days,
                 isExpanded: true,
                 icon: const Icon(Icons.keyboard_arrow_down, size: 18),
@@ -464,7 +497,7 @@ class _CoolingField extends StatelessWidget {
 
 /// "Days": the booking's rental days (from the dates and times, plus the
 /// days added by hand). On create, − / + (or ↑ / ↓ while focused) change
-/// the added days; − stops at none. On edit it only shows the count.
+/// the added days (so do → / ←); − stops at none. On edit it only shows the count.
 class _DaysField extends StatelessWidget {
   const _DaysField({
     required this.schedule,
@@ -509,7 +542,9 @@ class _DaysField extends StatelessWidget {
           KeyActions(
             focusNode: focusNode,
             onUp: schedule.addExtraDay,
+            onRight: schedule.addExtraDay,
             onDown: schedule.removeExtraDay,
+            onLeft: schedule.removeExtraDay,
             onEnter: onDone,
             child: _box(
               Row(

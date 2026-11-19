@@ -2,6 +2,7 @@ import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/c
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_rental_days.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_product_search.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_product_table.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_two_panel_layout.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_variant_entity/product_variant_entity.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,7 +11,9 @@ import 'package:material_ui/material_ui.dart';
 /// search and the products table of [cart].
 ///
 /// Adding a product closes the search popup and focuses the new line's
-/// quantity, so the user can type the quantity, Enter, then the price.
+/// quantity, so the user can type the quantity, Enter, then the price,
+/// Enter: the search is focused again, for the next product. Tab from the
+/// filter button moves on to the details panel.
 class OrderProductsPanel extends StatefulWidget {
   const OrderProductsPanel({
     required this.cart,
@@ -38,8 +41,14 @@ class OrderProductsPanel extends StatefulWidget {
 class _OrderProductsPanelState extends State<OrderProductsPanel> {
   final _quantityFocusRequest = ValueNotifier<int?>(null);
 
+  /// Used when the form doesn't give the search a node of its own.
+  final _ownSearchFocus = FocusNode(debugLabel: 'product search');
+
+  FocusNode get _searchFocus => widget.searchFocusNode ?? _ownSearchFocus;
+
   @override
   void dispose() {
+    _ownSearchFocus.dispose();
     _quantityFocusRequest.dispose();
     super.dispose();
   }
@@ -88,7 +97,8 @@ class _OrderProductsPanelState extends State<OrderProductsPanel> {
         OrderProductSearch(
           isSales: widget.isSales,
           onAdd: _add,
-          focusNode: widget.searchFocusNode,
+          focusNode: _searchFocus,
+          onTabOut: OrderTwoPanelLayout.focusDetailsOf(context),
         ),
         const SizedBox(height: 5),
         Expanded(
@@ -96,6 +106,8 @@ class _OrderProductsPanelState extends State<OrderProductsPanel> {
             cart: widget.cart,
             days: widget.days,
             quantityFocusRequest: _quantityFocusRequest,
+            // A finished line: back to the search for the next product.
+            onLineDone: _searchFocus.requestFocus,
           ),
         ),
       ],

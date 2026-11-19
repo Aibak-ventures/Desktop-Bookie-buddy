@@ -20,8 +20,7 @@ import 'package:material_ui/material_ui.dart';
 /// [errors] highlight fields; [onContinue] checks this step and moves on.
 ///
 /// Enter moves down the fields to Continue: staff → name → phone → phone 2
-/// → place → notes → Continue. Picking a client skips its phones: to the
-/// place, or to the notes when it has one.
+/// → place → notes → Continue. Picking a client also goes to the phone.
 /// This panel's fields, in Enter order (see [FocusChain]).
 enum _Field { staff, name, phone1, phone2, place, notes, continueButton }
 
@@ -47,11 +46,10 @@ class _SaveBookingFirstStepState extends State<SaveBookingFirstStep> {
   SaveBookingFormController get form => widget.form;
   List<OrderFieldError> get errors => widget.errors;
 
-  /// After a pick, once its details are filled in.
+  /// After a pick, on to the phone (Enter then Tab through the rest). Waits
+  /// a frame so the filled-in details don't steal the focus back.
   void _onClientSelected() => WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (!mounted) return;
-    (form.client.address.text.trim().isEmpty ? _focus[.place] : _focus[.notes])
-        .requestFocus();
+    if (mounted) _focus[.phone1].requestFocus();
   });
 
   @override

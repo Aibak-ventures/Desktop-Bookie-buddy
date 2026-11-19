@@ -128,14 +128,17 @@ class _StaffSearchNameFieldState extends State<StaffSearchNameField>
                   valueListenable: controller,
                   builder: (_, value, __) => value.text.isEmpty
                       ? const SizedBox.shrink()
-                      : IconButton(
-                          icon: const Icon(Icons.clear, size: 14),
-                          onPressed: () {
-                            controller.clear();
-                            context
-                                .read<StaffSearchCubit>()
-                                .clearSelectedStaff();
-                          },
+                      // Mouse only: not a Tab stop between the fields.
+                      : ExcludeFocus(
+                          child: IconButton(
+                            icon: const Icon(Icons.clear, size: 14),
+                            onPressed: () {
+                              controller.clear();
+                              context
+                                  .read<StaffSearchCubit>()
+                                  .clearSelectedStaff();
+                            },
+                          ),
                         ),
                 ),
                 contentPadding: const EdgeInsets.symmetric(

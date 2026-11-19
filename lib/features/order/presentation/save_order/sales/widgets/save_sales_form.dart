@@ -135,9 +135,8 @@ class _RightPanelState extends State<_RightPanel> {
             controller: form.discount,
             errorText: errors.messageFor(OrderField.discount),
             focusNode: _focus[.discount],
-            nextFocusNode: form.payment.isSplit
-                ? _focus[.cash]
-                : _focus[.notes],
+            // Not split: the account picker follows (Tab order).
+            nextFocusNode: form.payment.isSplit ? _focus[.cash] : null,
           ),
         ),
 

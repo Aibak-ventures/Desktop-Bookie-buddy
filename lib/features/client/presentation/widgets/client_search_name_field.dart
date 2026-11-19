@@ -122,19 +122,22 @@ class _ClientSearchNameFieldState extends State<ClientSearchNameField>
                   builder: (context, searchValue, child) =>
                       searchValue.text.isEmpty
                       ? const SizedBox.shrink()
-                      : IconButton(
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(),
-                          onPressed: () {
-                            controller.clear();
-                            context.read<ClientCubit>().clearSelected(
-                              widget.onClear,
-                            );
-                          },
-                          icon: const Icon(
-                            Icons.clear,
-                            size: 16,
-                            color: Colors.grey,
+                      // Mouse only: not a Tab stop between the fields.
+                      : ExcludeFocus(
+                          child: IconButton(
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(),
+                            onPressed: () {
+                              controller.clear();
+                              context.read<ClientCubit>().clearSelected(
+                                widget.onClear,
+                              );
+                            },
+                            icon: const Icon(
+                              Icons.clear,
+                              size: 16,
+                              color: Colors.grey,
+                            ),
                           ),
                         ),
                 ),

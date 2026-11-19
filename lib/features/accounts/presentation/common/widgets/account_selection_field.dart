@@ -108,7 +108,17 @@ class AccountSelectionField extends StatefulWidget {
     this.label,
     this.filterType = AccountFilterType.all,
     this.fieldTheme = AccountSelectionFieldTheme.compact,
+    this.focusNode,
+    this.nextFocusNode,
   });
+
+  /// The compact field's focus: Tab reaches it, Enter or Space opens the
+  /// list, ↑ ↓ and Enter choose. Without one the field has its own.
+  final FocusNode? focusNode;
+
+  /// Focused after an account is picked; without one, the next field in
+  /// Tab order.
+  final FocusNode? nextFocusNode;
 
   /// Currently selected account (controlled externally).
   final AccountEntity? selectedAccount;
@@ -198,6 +208,7 @@ class _AccountSelectionFieldState extends State<AccountSelectionField> {
                 label: label,
                 isLoading: true,
                 theme: widget.fieldTheme,
+                focusNode: widget.focusNode,
               )
             : CustomDropDownField<String>(
                 hintText: 'Loading accounts...',
@@ -234,6 +245,8 @@ class _AccountSelectionFieldState extends State<AccountSelectionField> {
               onChanged: widget.onChanged,
               label: label,
               theme: widget.fieldTheme,
+              focusNode: widget.focusNode,
+              nextFocusNode: widget.nextFocusNode,
             );
           }
 
@@ -259,7 +272,7 @@ class _AccountSelectionFieldState extends State<AccountSelectionField> {
 // Compact layout
 // ---------------------------------------------------------------------------
 
-class _CompactAccountField extends StatelessWidget {
+class _CompactAccountField extends StatefulWidget {
   const _CompactAccountField({
     required this.selectedAccount,
     required this.accounts,
@@ -267,6 +280,8 @@ class _CompactAccountField extends StatelessWidget {
     required this.label,
     required this.theme,
     this.isLoading = false,
+    this.focusNode,
+    this.nextFocusNode,
   });
 
   final AccountEntity? selectedAccount;
@@ -275,15 +290,48 @@ class _CompactAccountField extends StatelessWidget {
   final String label;
   final AccountSelectionFieldTheme theme;
   final bool isLoading;
+  final FocusNode? focusNode;
+  final FocusNode? nextFocusNode;
+
+  @override
+  State<_CompactAccountField> createState() => _CompactAccountFieldState();
+}
+
+class _CompactAccountFieldState extends State<_CompactAccountField> {
+  final _ownFocus = FocusNode(debugLabel: 'account');
+
+  FocusNode get _focus => widget.focusNode ?? _ownFocus;
+
+  @override
+  void dispose() {
+    _ownFocus.dispose();
+    super.dispose();
+  }
+
+  /// After the list has closed (it would otherwise hand focus back here).
+  void _picked(AccountEntity? account) {
+    widget.onChanged(account);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      widget.nextFocusNode != null
+          ? widget.nextFocusNode!.requestFocus()
+          : _focus.nextFocus();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+    final theme = widget.theme;
+    final selected = widget.accounts.contains(widget.selectedAccount)
+        ? widget.selectedAccount
+        : null;
+    final isLoading = widget.isLoading;
     final height = theme.height ?? 42;
     final radius = theme.borderRadius ?? 8;
     final borderColor = theme.borderColor ?? Colors.grey.shade300;
     final iconSize = theme.iconSize ?? 16;
     final iconColor = theme.iconColor;
-    final resolvedIconColor = selectedAccount != null
+    final resolvedIconColor = selected != null
         ? (iconColor ?? Colors.grey.shade600)
         : (iconColor ?? Colors.grey.shade400);
     final effectiveTextStyle =
@@ -291,59 +339,73 @@ class _CompactAccountField extends StatelessWidget {
     final effectiveHintStyle =
         theme.hintStyle ?? TextStyle(fontSize: 13, color: Colors.grey.shade400);
 
-    return InputDecorator(
-      isEmpty: selectedAccount == null && !isLoading,
-      decoration: InputDecoration(
-        labelText: label,
-        labelStyle: effectiveTextStyle,
-        floatingLabelStyle: effectiveTextStyle.copyWith(fontSize: 16),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(radius)),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(radius),
-          borderSide: BorderSide(color: borderColor),
+    return ListenableBuilder(
+      listenable: _focus,
+      builder: (context, _) => InputDecorator(
+        isFocused: _focus.hasFocus,
+        isEmpty: selected == null && !isLoading,
+        decoration: InputDecoration(
+          labelText: widget.label,
+          labelStyle: effectiveTextStyle,
+          floatingLabelStyle: effectiveTextStyle.copyWith(fontSize: 16),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(radius),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(radius),
+            borderSide: BorderSide(color: borderColor),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(radius),
+            borderSide: const BorderSide(color: AppColors.purple, width: 1.5),
+          ),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 4,
+          ),
+          prefixIcon: Icon(
+            Icons.account_balance_wallet_outlined,
+            size: iconSize,
+            color: resolvedIconColor,
+          ),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        prefixIcon: Icon(
-          Icons.account_balance_wallet_outlined,
-          size: iconSize,
-          color: resolvedIconColor,
-        ),
-      ),
-      child: PopupMenuButton<AccountEntity>(
-        enabled: !isLoading,
-        onSelected: onChanged,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(radius),
-        ),
-        constraints: const BoxConstraints(maxHeight: 240),
-        itemBuilder: (_) => accounts
-            .map(
-              (a) => PopupMenuItem<AccountEntity>(
-                value: a,
-                child: Text(a.accountName, style: effectiveTextStyle),
-              ),
-            )
-            .toList(),
+        // The dropdown is the focus stop: Tab reaches it, Enter or Space
+        // opens the list, ↑ ↓ move in it, Enter chooses.
         child: SizedBox(
           height: height,
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  selectedAccount?.accountName ??
-                      (isLoading ? 'Loading...' : ''),
-                  style: selectedAccount != null
-                      ? effectiveTextStyle
-                      : effectiveHintStyle,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              Icon(
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<AccountEntity>(
+              focusNode: _focus,
+              value: selected,
+              isExpanded: true,
+              isDense: true,
+              focusColor: Colors.transparent,
+              style: effectiveTextStyle,
+              borderRadius: BorderRadius.circular(radius),
+              dropdownColor: Colors.white,
+              menuMaxHeight: 240,
+              icon: Icon(
                 Icons.arrow_drop_down,
                 size: 20,
                 color: Colors.grey.shade500,
               ),
-            ],
+              hint: Text(
+                isLoading ? 'Loading...' : '',
+                style: effectiveHintStyle,
+              ),
+              items: [
+                for (final a in widget.accounts)
+                  DropdownMenuItem(
+                    value: a,
+                    child: Text(
+                      a.accountName,
+                      style: effectiveTextStyle,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+              ],
+              onChanged: isLoading ? null : _picked,
+            ),
           ),
         ),
       ),

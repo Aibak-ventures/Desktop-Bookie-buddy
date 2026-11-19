@@ -23,6 +23,7 @@ class OrderProductSearch extends StatefulWidget {
     required this.isSales,
     required this.onAdd,
     this.focusNode,
+    this.onTabOut,
     super.key,
   });
 
@@ -33,6 +34,9 @@ class OrderProductSearch extends StatefulWidget {
 
   /// The search field's focus.
   final FocusNode? focusNode;
+
+  /// Tab on the filter button, the last stop of the search.
+  final VoidCallback? onTabOut;
 
   @override
   State<OrderProductSearch> createState() => _OrderProductSearchState();
@@ -49,27 +53,75 @@ class _OrderProductSearchState extends State<OrderProductSearch> {
   final _isLoading = ValueNotifier(false);
   final _products = ValueNotifier(<ProductEntity>[]);
 
+  /// One focus node per result row, by index, for the arrow keys.
+  final _itemFocus = <FocusNode>[];
+
+  /// The text was cleared after an add, so the old results don't match it.
+  bool _isStale = false;
+
+  FocusNode _itemNode(int index) {
+    while (_itemFocus.length <= index) {
+      _itemFocus.add(
+        FocusNode(debugLabel: 'search result ${_itemFocus.length}'),
+      );
+    }
+    return _itemFocus[index];
+  }
+
   OrderProductSearchCubit get _cubit => context.read<OrderProductSearchCubit>();
 
   @override
   void initState() {
     super.initState();
     _scroll.addListener(_loadMoreNearEnd);
+    widget.focusNode?.addListener(_onFocusChanged);
+  }
+
+  @override
+  void didUpdateWidget(OrderProductSearch old) {
+    super.didUpdateWidget(old);
+    if (old.focusNode == widget.focusNode) return;
+    old.focusNode?.removeListener(_onFocusChanged);
+    widget.focusNode?.addListener(_onFocusChanged);
+  }
+
+  /// Set while focus returns from the results on purpose (Escape / ↑), so
+  /// they stay closed.
+  bool _keepClosed = false;
+
+  /// The results show as soon as the field gets focus (Tab, Enter from the
+  /// dates, or after a line is done), so the user can arrow straight in.
+  void _onFocusChanged() {
+    if (!(widget.focusNode?.hasFocus ?? false)) return;
+    if (_keepClosed) {
+      _keepClosed = false;
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && (widget.focusNode?.hasFocus ?? false)) _open();
+    });
   }
 
   @override
   void dispose() {
+    widget.focusNode?.removeListener(_onFocusChanged);
     _debouncer.cancel();
     _query.dispose();
     _scroll.dispose();
     _isLoading.dispose();
     _products.dispose();
+    for (final node in _itemFocus) {
+      node.dispose();
+    }
     super.dispose();
   }
 
   void _open() {
     if (!_popup.isShowing) _popup.show();
-    if (!_cubit.state.hasSearched) _cubit.search(_query.text);
+    if (_isStale || !_cubit.state.hasSearched) {
+      _isStale = false;
+      _cubit.search(_query.text);
+    }
   }
 
   void _onChanged(String text) {
@@ -84,6 +136,17 @@ class _OrderProductSearchState extends State<OrderProductSearch> {
       return;
     }
     _popup.hide();
+    // Ready for the next product: an empty field, focused again by the
+    // panel once the new line is done.
+    _query.clear();
+    _isStale = true;
+  }
+
+  /// Closes the results and goes back to typing.
+  void _backToField() {
+    _popup.hide();
+    _keepClosed = true;
+    widget.focusNode?.requestFocus();
   }
 
   /// Opens the filter dialog with the current filter; Apply searches again
@@ -167,10 +230,18 @@ class _OrderProductSearchState extends State<OrderProductSearch> {
             products: _products,
             scrollController: _scroll,
             onDismiss: _popup.hide,
-            itemBuilder: (product, _, _) => OrderProductSearchItem(
+            itemBuilder: (product, index, count) => OrderProductSearchItem(
               product: product,
               isSales: widget.isSales,
               onAddProduct: (variant) => _add(product, variant),
+              focusNode: _itemNode(index),
+              onArrowDown: index + 1 < count
+                  ? _itemNode(index + 1).requestFocus
+                  : null,
+              onArrowUp: index > 0
+                  ? _itemNode(index - 1).requestFocus
+                  : _backToField,
+              onEscape: _backToField,
             ),
           ),
           child: OrderProductSearchBar(
@@ -178,7 +249,15 @@ class _OrderProductSearchState extends State<OrderProductSearch> {
             focusNode: widget.focusNode,
             layerLink: _layerLink,
             onFilterTap: _openFilter,
+            onTabOut: widget.onTabOut,
+            onEscape: () {
+              if (!_popup.isShowing) return false;
+              _popup.hide();
+              return true;
+            },
             onTap: _open,
+            overlayProducts: _products,
+            getOverlayItemFocusNode: _itemNode,
             onChanged: _onChanged,
           ),
         ),

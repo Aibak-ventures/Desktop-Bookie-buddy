@@ -37,6 +37,7 @@ class OrderProductTable extends StatefulWidget {
     this.days,
     this.quantityFocusRequest,
     this.onNavigatePastEnd,
+    this.onLineDone,
     super.key,
   });
 
@@ -52,6 +53,10 @@ class OrderProductTable extends StatefulWidget {
   /// Called when keyboard navigation moves past the last row (e.g. to focus
   /// the first field of the details panel).
   final VoidCallback? onNavigatePastEnd;
+
+  /// Called when the user finishes a line by pressing Enter in its price
+  /// (e.g. to go back to the search for the next product).
+  final VoidCallback? onLineDone;
 
   @override
   State<OrderProductTable> createState() => _OrderProductTableState();
@@ -102,10 +107,16 @@ class _RowState {
   /// The price input's own node. It must not reuse the price text's node:
   /// that node keeps the text's Enter handler, which would reopen the edit.
   final priceInputFocus = FocusNode();
-  final row = FocusNode();
+
+  /// Only listens to its controls' keys; never a Tab stop itself.
+  final row = FocusNode(skipTraversal: true);
   final elements = {
     for (final e in _RowElement.values)
-      e: FocusNode(debugLabel: '${e.name} focus node'),
+      e: FocusNode(
+        debugLabel: '${e.name} focus node',
+        // Tab goes quantity → price; the − / + buttons are for the mouse.
+        skipTraversal: e == _RowElement.qtyMinus || e == _RowElement.qtyPlus,
+      ),
   };
 
   /// Whether the price shows as an input instead of text.
@@ -218,12 +229,9 @@ class _OrderProductTableState extends State<OrderProductTable> {
   Widget _row(_TableLayout layout, int index) {
     final line = _products[index];
     final state = _stateOf(line);
-    return KeyActions(
+    return Focus(
       focusNode: state.row,
-      onRight: () => _moveRight(index),
-      onLeft: () => _moveLeft(index),
-      onDown: () => _moveDown(index),
-      onUp: () => _moveUp(index),
+      onKeyEvent: (_, event) => _onRowKey(line, event),
       child: Container(
         padding: const EdgeInsets.symmetric(
           horizontal: _TableLayout.sidePadding,
@@ -245,13 +253,16 @@ class _OrderProductTableState extends State<OrderProductTable> {
                     color: Colors.green,
                   ),
                 )
-              : IconButton(
-                  icon: const Icon(
-                    Icons.close,
-                    size: 20,
-                    color: Colors.black87,
+              // Mouse only: not a Tab stop.
+              : ExcludeFocus(
+                  child: IconButton(
+                    icon: const Icon(
+                      Icons.close,
+                      size: 20,
+                      color: Colors.black87,
+                    ),
+                    onPressed: () => _remove(line),
                   ),
-                  onPressed: () => _remove(line),
                 ),
         ),
       ),
@@ -360,7 +371,7 @@ class _OrderProductTableState extends State<OrderProductTable> {
             textAlign: TextAlign.right,
             style: _Styles.priceInput,
             decoration: _Styles.inlineField(horizontalPadding: 8),
-            onSubmitted: (_) => _saveEditingPrice(line),
+            onSubmitted: (_) => _saveEditingPrice(line, isDone: true),
             onTapOutside: (_) => _saveEditingPrice(line),
           ),
         ),
@@ -388,10 +399,20 @@ class _OrderProductTableState extends State<OrderProductTable> {
   /// The row's state, created on first use. Keeps the quantity field in step
   /// with the cart (e.g. after +/−) unless the user is typing in it.
   _RowState _stateOf(ProductSelectedEntity line) {
-    final state = _rowStates.putIfAbsent(
-      OrderProductRules.keyOf(line),
-      () => _RowState(line),
-    );
+    final key = OrderProductRules.keyOf(line);
+    final state = _rowStates.putIfAbsent(key, () {
+      final created = _RowState(line);
+      // Tab (or any focus change) away from the quantity keeps what was
+      // typed, like Enter does.
+      created.quantityFocus.addListener(() {
+        if (created.quantityFocus.hasFocus || !mounted) return;
+        final index = _indexOfKey(key);
+        if (index >= 0 && _rowStates[key] == created) {
+          _saveTypedQuantity(_products[index], created.quantity.text);
+        }
+      });
+      return created;
+    });
     final quantity = '${line.quantity}';
     if (!state.quantityFocus.hasFocus && state.quantity.text != quantity) {
       state.quantity.text = quantity;
@@ -413,13 +434,31 @@ class _OrderProductTableState extends State<OrderProductTable> {
     if (error != null) context.showSnackBar(error, isError: true);
   }
 
-  void _increment(ProductSelectedEntity line) =>
-      _showError(_cart.increment(line));
+  void _increment(ProductSelectedEntity line) {
+    final error = _cart.increment(line);
+    _showError(error);
+    if (error == null) _showQuantity(line, line.quantity + 1);
+  }
 
   void _decrement(ProductSelectedEntity line) {
     final removesLine = line.quantity <= 1;
     _cart.decrement(line);
-    if (removesLine) _forgetRow(line);
+    if (removesLine) {
+      _forgetRow(line);
+    } else {
+      _showQuantity(line, line.quantity - 1);
+    }
+  }
+
+  /// Puts [quantity] in the line's input. The input only follows the cart
+  /// while it isn't focused (so typing isn't overwritten), so the keys and
+  /// buttons that change the quantity write it themselves.
+  void _showQuantity(ProductSelectedEntity line, int quantity) {
+    final text = '$quantity';
+    _stateOf(line).quantity.value = TextEditingValue(
+      text: text,
+      selection: TextSelection(baseOffset: 0, extentOffset: text.length),
+    );
   }
 
   void _remove(ProductSelectedEntity line) {
@@ -463,7 +502,7 @@ class _OrderProductTableState extends State<OrderProductTable> {
   }
 
   /// Saves the typed price and shows the price text again.
-  void _saveEditingPrice(ProductSelectedEntity line) {
+  void _saveEditingPrice(ProductSelectedEntity line, {bool isDone = false}) {
     final state = _stateOf(line);
     if (!state.isEditingPrice) return;
     final price = int.tryParse(state.price.text);
@@ -476,6 +515,7 @@ class _OrderProductTableState extends State<OrderProductTable> {
     }
     setState(() => state.isEditingPrice = false);
     state.priceInputFocus.unfocus();
+    if (isDone) widget.onLineDone?.call();
   }
 
   // ---- Keyboard ----
@@ -579,50 +619,34 @@ class _OrderProductTableState extends State<OrderProductTable> {
         );
       });
 
-  // Arrow keys on a row: left/right move between its controls, wrapping to
-  // the previous or next row; up/down move between rows in the same column,
-  // or change the quantity while its input is active.
+  // Arrow keys on a row never move focus (Tab and Enter do). On the
+  // quantity (its input or its − / + buttons) ↑ → add one and ↓ ← remove one,
+  // down to 1; anywhere else they do nothing, except in the price input,
+  // where they move the cursor.
 
-  /// The row's focused control, however focus got there (arrows, Tab); else
-  /// the last one the arrows moved to (e.g. while the price input is open).
-  _RowElement _activeIn(int index) {
-    final state = _stateOf(_products[index]);
-    return _RowElement.values
-            .where((e) => state.elements[e]!.hasFocus)
-            .firstOrNull ??
-        state.active;
-  }
-
-  void _moveRight(int index) {
-    const elements = _RowElement.values;
-    final active = _activeIn(index);
-    active == elements.last
-        ? _focusRow(index + 1, elements.first)
-        : _focusRow(index, elements[active.index + 1]);
-  }
-
-  void _moveLeft(int index) {
-    const elements = _RowElement.values;
-    final active = _activeIn(index);
-    if (active != elements.first) {
-      _focusRow(index, elements[active.index - 1]);
-    } else if (index > 0) {
-      _focusRow(index - 1, elements.last, direction: -1);
+  KeyEventResult _onRowKey(ProductSelectedEntity line, KeyEvent event) {
+    final key = event.logicalKey;
+    final delta = switch (key) {
+      LogicalKeyboardKey.arrowUp || LogicalKeyboardKey.arrowRight => 1,
+      LogicalKeyboardKey.arrowDown || LogicalKeyboardKey.arrowLeft => -1,
+      _ => 0,
+    };
+    if (delta == 0) return KeyEventResult.ignored;
+    final state = _stateOf(line);
+    if (state.priceInputFocus.hasFocus) return KeyEventResult.ignored;
+    if (event is KeyUpEvent) return KeyEventResult.handled;
+    final onQuantity =
+        state.quantityFocus.hasFocus ||
+        state.elements[_RowElement.qtyMinus]!.hasFocus ||
+        state.elements[_RowElement.qtyPlus]!.hasFocus;
+    if (onQuantity && !OrderProductRules.isReturned(line)) {
+      if (delta > 0) {
+        _increment(line);
+      } else if (line.quantity > 1) {
+        _decrement(line);
+      }
     }
-  }
-
-  void _moveDown(int index) {
-    final active = _activeIn(index);
-    active == _RowElement.qtyInput
-        ? _decrement(_products[index])
-        : _focusRow(index + 1, active);
-  }
-
-  void _moveUp(int index) {
-    final active = _activeIn(index);
-    active == _RowElement.qtyInput
-        ? _increment(_products[index])
-        : _focusRow(index - 1, active, direction: -1);
+    return KeyEventResult.handled;
   }
 }
 

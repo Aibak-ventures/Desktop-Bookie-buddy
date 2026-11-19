@@ -105,6 +105,46 @@ void main() {
     expect(cart.products.single.quantity, 2);
   });
 
+  testWidgets('arrows on the focused quantity change the number shown, not '
+      'the focus', (tester) async {
+    final cart = await _pumpTable(tester, width: 1200);
+    final field = find.widgetWithText(TextField, '1');
+    await tester.tap(field);
+    await tester.pump();
+    final node = tester.widget<TextField>(field).focusNode!;
+    for (final key in [
+      LogicalKeyboardKey.arrowUp,
+      LogicalKeyboardKey.arrowRight,
+    ]) {
+      await tester.sendKeyEvent(key);
+      await tester.pump();
+    }
+    expect(cart.products.single.quantity, 3);
+    expect(find.widgetWithText(TextField, '3'), findsOneWidget);
+    for (final key in [
+      LogicalKeyboardKey.arrowDown,
+      LogicalKeyboardKey.arrowLeft,
+    ]) {
+      await tester.sendKeyEvent(key);
+      await tester.pump();
+    }
+    expect(find.widgetWithText(TextField, '1'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pump();
+    expect(cart.products.single.quantity, 1, reason: 'stops at 1');
+    expect(node.hasFocus, isTrue, reason: 'arrows never move focus');
+  });
+
+  testWidgets('Tab from the quantity keeps it and goes to the price', (
+    tester,
+  ) async {
+    final cart = await _pumpTable(tester, width: 1200);
+    await tester.enterText(find.widgetWithText(TextField, '1'), '4');
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(cart.products.single.quantity, 4);
+  });
+
   testWidgets('tapping the price edits it inline', (tester) async {
     final cart = await _pumpTable(tester, width: 1200);
     await tester.tap(find.byIcon(Icons.edit_outlined));
@@ -366,9 +406,7 @@ void main() {
       expect(cart.products.single, returned);
     });
 
-    testWidgets('show as text with a check, and the arrows skip them', (
-      tester,
-    ) async {
+    testWidgets('show as text with a check', (tester) async {
       final cart = OrderProductCartController(type: OrderType.booking)
         ..prefill([line(1), line(2, returned: true), line(3)]);
       addTearDown(cart.dispose);
@@ -386,18 +424,6 @@ void main() {
       expect(find.byIcon(Icons.check_circle), findsOneWidget);
       expect(find.byIcon(Icons.close), findsNWidgets(2));
       expect(find.byType(TextField), findsNWidgets(2), reason: 'quantities');
-
-      // From the first row's price, down goes to the third row.
-      await tester.tap(find.byIcon(Icons.edit_outlined).first);
-      await tester.pump();
-      await tester.pump();
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-      await tester.pump();
-      await tester.pump();
-      final third = tester.widget<TextField>(
-        find.widgetWithText(TextField, '300').last,
-      );
-      expect(third.focusNode!.hasFocus, isTrue);
     });
   });
 }
