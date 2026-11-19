@@ -74,6 +74,15 @@ void main() {
     ]);
   });
 
+  test('the default account is the starting value; picking one is an edit', () {
+    form.setDefaultAccount(_account);
+    expect(form.account, _account);
+    expect(form.isDirty, isFalse);
+
+    form.setAccount(null);
+    expect(form.isDirty, isTrue, reason: 'the user changed the account');
+  });
+
   test('a filled form is valid: no phone or staff needed', () {
     form
       ..cart.prefill([_line(id: 1, type: MainServiceType.dress, price: 500)])

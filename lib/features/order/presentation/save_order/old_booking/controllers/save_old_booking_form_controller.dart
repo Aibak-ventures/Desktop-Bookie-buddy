@@ -65,6 +65,15 @@ class SaveOldBookingFormController
   /// The account the whole amount was paid into.
   AccountEntity? get account => _account;
 
+  /// The shop's default account, picked as the accounts load: the form
+  /// starts with it, so it isn't an edit. Ignored once one is chosen.
+  void setDefaultAccount(AccountEntity account) {
+    if (_account != null) return;
+    _account = account;
+    updateInitialValues((initial) => initial.copyWith(accountId: account.id));
+    notifyListeners();
+  }
+
   void setAccount(AccountEntity? account) {
     _account = account;
     notifyListeners();

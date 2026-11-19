@@ -44,6 +44,13 @@ mixin DirtySnapshotMixin<V> {
   @protected
   void captureInitialValues() => _initialValues = values;
 
+  /// Changes the baseline by [update] — for a starting value that arrives
+  /// after the snapshot (e.g. a default loaded later), so it doesn't count
+  /// as an edit while the user's own changes still do.
+  @protected
+  void updateInitialValues(V Function(V initial) update) =>
+      _initialValues = update(_initialValues);
+
   /// Whether [values] has changed since [captureInitialValues] ran.
   bool get isDirty => values != _initialValues;
 
