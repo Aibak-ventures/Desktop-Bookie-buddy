@@ -1,58 +1,58 @@
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_discount_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_discount_field.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  late TextEditingController discount;
+  late OrderDiscountController discount;
+  var base = 200;
 
-  setUp(() => discount = TextEditingController());
+  setUp(() {
+    base = 200;
+    discount = OrderDiscountController(base: () => base);
+  });
   tearDown(() => discount.dispose());
 
-  Future<void> pump(WidgetTester tester, OrderDiscountField field) =>
-      tester.pumpWidget(MaterialApp(home: Scaffold(body: field)));
-
-  testWidgets('without a mode switch it is a plain amount field', (
-    tester,
-  ) async {
-    discount.text = '50';
-    await pump(tester, OrderDiscountField(controller: discount, base: 200));
-    expect(find.text('Discount amount'), findsWidgets);
-    expect(find.byType(PopupMenuButton<bool>), findsNothing);
-    expect(find.textContaining('≈'), findsNothing);
-  });
+  Future<void> pump(WidgetTester tester) => tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(body: OrderDiscountField(controller: discount)),
+    ),
+  );
 
   testWidgets('shows the other form and switches the mode', (tester) async {
     discount.text = '50';
-    final picked = <bool>[];
-    await pump(
-      tester,
-      OrderDiscountField(
-        controller: discount,
-        base: 200,
-        onPercentageChanged: picked.add,
-      ),
-    );
+    await pump(tester);
     expect(find.text('≈ 25%'), findsOneWidget);
 
     await tester.tap(find.byType(PopupMenuButton<bool>));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Percentage (%)'));
     await tester.pumpAndSettle();
-    expect(picked, [true]);
+    expect(discount.isPercentage, isTrue);
+    expect(discount.text, '25');
+    expect(find.text('Discount %'), findsWidgets);
   });
 
   testWidgets('a percentage shows its amount', (tester) async {
-    discount.text = '10';
-    await pump(
-      tester,
-      OrderDiscountField(
-        controller: discount,
-        base: 905,
-        isPercentage: true,
-        onPercentageChanged: (_) {},
-      ),
-    );
-    expect(find.text('Discount %'), findsWidgets);
+    base = 905;
+    discount
+      ..setPercentage(true)
+      ..text = '10';
+    await pump(tester);
     expect(find.text('≈ ₹91'), findsOneWidget);
+  });
+
+  testWidgets('typing: whole ₹ for an amount, 2 decimals for a %', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.enterText(find.byType(TextField), '12.5');
+    expect(discount.text, '125');
+
+    discount.setPercentage(true);
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), '12.567');
+    expect(discount.text, '12.56');
+    expect(discount.amount, 25);
   });
 }

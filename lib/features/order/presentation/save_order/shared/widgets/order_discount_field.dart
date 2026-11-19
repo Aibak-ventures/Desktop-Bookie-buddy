@@ -1,55 +1,50 @@
+import 'package:bookie_buddy_shared/core/utils/extensions/string_extensions.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_discount_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_text_field.dart';
-import 'package:bookie_buddy_web/utils/extensions/string_extensions.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The discount field of an order form, bound to [controller].
+/// The discount field of every order form, bound to [controller].
 ///
-/// With [onPercentageChanged] (booking) a menu on the right switches between
-/// an amount and a percentage of [base], and the input shows the other
-/// form's equivalent ("≈ ₹N" / "≈ N%"). Without it (sales) it's a plain
-/// amount field.
-///
-/// The caller rebuilds it when [isPercentage] or [base] change.
+/// A menu on the right switches between an amount (whole ₹) and a
+/// percentage (up to 2 decimals) of the controller's base; the input shows
+/// the other form's equivalent ("≈ ₹N" / "≈ N%"). Rebuilds itself as the
+/// controller changes.
 class OrderDiscountField extends StatelessWidget {
   const OrderDiscountField({
     required this.controller,
     this.errorText,
-    this.isPercentage = false,
-    this.onPercentageChanged,
-    this.base = 0,
     this.focusNode,
     this.nextFocusNode,
     super.key,
   });
 
-  final TextEditingController controller;
+  final OrderDiscountController controller;
   final String? errorText;
-  final bool isPercentage;
-  final ValueChanged<bool>? onPercentageChanged;
-
-  /// What a percentage is taken from.
-  final int base;
   final FocusNode? focusNode;
 
   /// Focused on Enter.
   final FocusNode? nextFocusNode;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      ListenableBuilder(listenable: controller, builder: (_, _) => _build());
+
+  Widget _build() {
+    final isPercentage = controller.isPercentage;
     final label = isPercentage ? 'Discount %' : 'Discount amount';
     final field = OrderTextField(
       controller: controller,
       hintText: label,
       label: label,
       digitsOnly: true,
+      // A percentage may have decimals (e.g. 12.5%); an amount is whole ₹.
+      decimalPlaces: isPercentage ? 2 : 0,
       errorText: errorText,
       focusNode: focusNode,
       nextFocusNode: nextFocusNode,
-      suffix: onPercentageChanged == null ? null : _equivalent,
+      suffix: _equivalent,
     );
-    final onChanged = onPercentageChanged;
-    if (onChanged == null) return field;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       spacing: 8,
@@ -57,7 +52,7 @@ class OrderDiscountField extends StatelessWidget {
         Expanded(child: field),
         PopupMenuButton<bool>(
           icon: Icon(Icons.more_vert, color: Colors.grey.shade600),
-          onSelected: onChanged,
+          onSelected: controller.setPercentage,
           itemBuilder: (_) => [
             for (final (percent, text) in [
               (false, 'Amount (₹)'),
@@ -69,11 +64,11 @@ class OrderDiscountField extends StatelessWidget {
                   spacing: 8,
                   children: [
                     Icon(
-                      percent == isPercentage
+                      percent == controller.isPercentage
                           ? Icons.check_circle
                           : Icons.circle_outlined,
                       size: 18,
-                      color: percent == isPercentage
+                      color: percent == controller.isPercentage
                           ? AppColors.purple
                           : Colors.grey,
                     ),
@@ -89,10 +84,11 @@ class OrderDiscountField extends StatelessWidget {
 
   /// "≈ ₹N" for a percentage, "≈ N%" for an amount; nothing when empty.
   Widget? get _equivalent {
-    final input = controller.text.toIntOrDefault();
+    final input = controller.text.toDoubleOrDefault();
+    final base = controller.base;
     if (input <= 0 || base <= 0) return null;
     final String text;
-    if (isPercentage) {
+    if (controller.isPercentage) {
       text = '≈ ₹${(base * input / 100).round()}';
     } else {
       final percent = input / base * 100;

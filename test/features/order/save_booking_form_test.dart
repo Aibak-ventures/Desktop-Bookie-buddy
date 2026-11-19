@@ -161,13 +161,27 @@ void main() {
       final form = create()
         ..cart.prefill([_line(MainServiceType.jewellery, 900)])
         ..charges.add(name: 'Ironing', amount: 100)
-        ..setDiscountPercentage(true)
+        ..discount.setPercentage(true)
         ..discount.text = '10';
       expect(form.discountAmount, 100);
       expect(form.payableTotal, 900);
 
-      form.setDiscountPercentage(false);
+      form.discount.setPercentage(false);
       expect(form.discount.text, '100', reason: 'converted back to amount');
+    });
+
+    test('a percentage discount may have decimals', () {
+      final form = create()
+        ..cart.prefill([_line(MainServiceType.jewellery, 1000)])
+        ..discount.setPercentage(true)
+        ..discount.text = '12.5';
+      expect(form.discountAmount, 125);
+
+      form
+        ..discount.setPercentage(false)
+        ..discount.text = '333'
+        ..discount.setPercentage(true);
+      expect(form.discount.text, '33.3', reason: 'amount → 2-decimal %');
     });
 
     test('a discount above the total is an error', () {

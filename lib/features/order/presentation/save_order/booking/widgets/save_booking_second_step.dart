@@ -163,17 +163,11 @@ class _SaveBookingSecondStepState extends State<SaveBookingSecondStep> {
       ),
       OrderFormWidgets.standardGap,
 
-      ListenableBuilder(
-        listenable: form,
-        builder: (_, _) => OrderDiscountField(
-          controller: form.discount,
-          errorText: widget.errors.messageFor(OrderField.discount),
-          focusNode: _focus[.discount],
-          nextFocusNode: _focus.next(.discount),
-          isPercentage: form.isDiscountPercentage,
-          onPercentageChanged: form.setDiscountPercentage,
-          base: form.discountBase,
-        ),
+      OrderDiscountField(
+        controller: form.discount,
+        errorText: widget.errors.messageFor(OrderField.discount),
+        focusNode: _focus[.discount],
+        nextFocusNode: _focus.next(.discount),
       ),
       OrderFormWidgets.standardGap,
 

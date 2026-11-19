@@ -22,6 +22,7 @@ import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_security_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/models/save_booking_form_values.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_client_section_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_discount_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_form_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_product_cart_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_staff_section_controller.dart';
@@ -116,12 +117,9 @@ class SaveBookingFormController
   final charges = SaveBookingChargesController();
   final documents = SaveBookingDocumentsController();
   @override
-  final discount = TextEditingController();
+  late final discount = OrderDiscountController(base: () => discountBase);
   @override
   final description = TextEditingController();
-
-  bool _isDiscountPercentage = false;
-  bool get isDiscountPercentage => _isDiscountPercentage;
 
   PurchaseMode _purchaseMode = PurchaseMode.normal;
   PurchaseMode get purchaseMode => _purchaseMode;
@@ -144,10 +142,7 @@ class SaveBookingFormController
   /// The discount as an amount (a percentage resolved against
   /// [discountBase]).
   @override
-  int get discountAmount {
-    final input = discount.text.toIntOrDefault();
-    return _isDiscountPercentage ? (discountBase * input / 100).round() : input;
-  }
+  int get discountAmount => discount.amount;
 
   @override
   TaxSummaryEntity get taxSummary => tax.summary(
@@ -176,21 +171,6 @@ class SaveBookingFormController
   }
 
   // ── Changes ────────────────────────────────────────────────────────────
-
-  /// Switches between an amount and a percentage, converting what was
-  /// typed so the discount stays about the same.
-  void setDiscountPercentage(bool percentage) {
-    if (percentage == _isDiscountPercentage) return;
-    final input = discount.text.toIntOrDefault();
-    final base = discountBase;
-    if (input > 0 && base > 0) {
-      discount.text = percentage
-          ? '${(input / base * 100).round().clamp(0, 100)}'
-          : '${(base * input / 100).round()}';
-    }
-    _isDiscountPercentage = percentage;
-    notifyListeners();
-  }
 
   void setPurchaseMode(PurchaseMode mode) {
     _purchaseMode = mode;
@@ -429,7 +409,7 @@ class SaveBookingFormController
     security.prefill(booking);
     otherDetails.prefill(booking);
     final saved = booking.discountAmount ?? 0;
-    discount.text = saved > 0 ? '$saved' : '';
+    discount.prefillAmount(saved);
     description.text = booking.description ?? '';
     _purchaseMode = booking.purchaseMode;
     _deliveryStatus = booking.deliveryStatus;

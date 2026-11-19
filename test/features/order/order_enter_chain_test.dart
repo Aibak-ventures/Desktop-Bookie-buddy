@@ -1,4 +1,5 @@
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_advance_payment_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_discount_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_discount_field.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_split_payment_fields.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_summary_footer.dart';
@@ -94,7 +95,7 @@ void main() {
   testWidgets('discount → confirm, and Enter on confirm presses it', (
     tester,
   ) async {
-    final discount = TextEditingController();
+    final discount = OrderDiscountController(base: () => 0);
     addTearDown(discount.dispose);
     final discountNode = node();
     final confirm = node();

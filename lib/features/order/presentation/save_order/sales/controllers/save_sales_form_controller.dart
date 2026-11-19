@@ -11,6 +11,7 @@ import 'package:bookie_buddy_shared/core/features/sales/domain/entities/sales_pa
 import 'package:bookie_buddy_shared/core/utils/extensions/string_extensions.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/controllers/save_sales_payment_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_client_section_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_discount_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_form_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_product_cart_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_staff_section_controller.dart';
@@ -80,7 +81,7 @@ class SaveSalesFormController extends OrderFormController<SalesRequestEntity> {
     payableTotal: () => payableTotal,
   );
   @override
-  final discount = TextEditingController();
+  late final discount = OrderDiscountController(base: () => cart.productTotal);
   @override
   final description = TextEditingController();
 
@@ -98,7 +99,7 @@ class SaveSalesFormController extends OrderFormController<SalesRequestEntity> {
   bool get isPastDate => _saleDate.isBefore(DateTime.now().dateOnly);
 
   @override
-  int get discountAmount => discount.text.toIntOrDefault();
+  int get discountAmount => discount.amount;
 
   @override
   TaxSummaryEntity get taxSummary => tax.summary(
@@ -241,7 +242,7 @@ class SaveSalesFormController extends OrderFormController<SalesRequestEntity> {
     staff.prefill(id: sale.staffId, name: sale.staffName);
     description.text = sale.description;
     if (sale.discountAmount > 0) {
-      discount.text = sale.discountAmount.toString();
+      discount.prefillAmount(sale.discountAmount);
     }
     cart.prefill(sale.products.map(_lineFromSale).toList());
     _prefillPayments(sale.payments);
