@@ -388,19 +388,21 @@ class _CoolingField extends StatelessWidget {
       children: [
         Row(
           children: [
+            // One line: shrinks to fit a narrow column instead of wrapping.
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Cooling period',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey.shade600,
-                      fontWeight: FontWeight.w500,
-                    ),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Cooling period',
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.grey.shade600,
+                    fontWeight: FontWeight.w500,
                   ),
-                ],
+                ),
               ),
             ),
             // Not a Tab stop: ← → on the days dropdown switch it.

@@ -1,5 +1,6 @@
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,10 +25,9 @@ class OrderProductSearchBar extends StatelessWidget {
   final FocusNode Function(int)? getOverlayItemFocusNode;
   final FocusNode? clientNameFocusNode;
 
-  // Optional: active-filter chip display (new booking only)
-  final ValueNotifier<int>? selectedSearchTypeIndex;
-  final ValueNotifier<bool>? isPriceFilterEnabled;
-  final List<String>? searchTypes;
+  /// The applied filter's label (e.g. "Color | Price"), shown as a chip at
+  /// the end of the field; null value for none.
+  final ValueListenable<String?>? filterLabel;
 
   // Optional: callbacks
   final VoidCallback? onTap;
@@ -45,18 +45,11 @@ class OrderProductSearchBar extends StatelessWidget {
     this.overlayProducts,
     this.getOverlayItemFocusNode,
     this.clientNameFocusNode,
-    this.selectedSearchTypeIndex,
-    this.isPriceFilterEnabled,
-    this.searchTypes,
+    this.filterLabel,
     this.onTap,
     this.onChanged,
     this.onSubmitted,
   });
-
-  bool get _hasFilterDisplay =>
-      selectedSearchTypeIndex != null &&
-      isPriceFilterEnabled != null &&
-      searchTypes != null;
 
   bool get _hasKeyboardNav =>
       focusNode != null &&
@@ -89,9 +82,14 @@ class OrderProductSearchBar extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: Colors.grey.shade300),
                 ),
-                child: _hasFilterDisplay
-                    ? _buildFilterAwareField()
-                    : _buildBasicField(),
+                child: filterLabel == null
+                    ? _wrapWithKeyboardNav(_buildTextField())
+                    : ValueListenableBuilder<String?>(
+                        valueListenable: filterLabel!,
+                        builder: (_, label, _) => _wrapWithKeyboardNav(
+                          _buildTextField(suffixChip: label),
+                        ),
+                      ),
               ),
             ),
             const SizedBox(width: 8),
@@ -118,32 +116,6 @@ class OrderProductSearchBar extends StatelessWidget {
       ),
     );
   }
-
-  Widget _buildFilterAwareField() {
-    return ValueListenableBuilder<int>(
-      valueListenable: selectedSearchTypeIndex!,
-      builder: (context, searchTypeIndex, _) {
-        return ValueListenableBuilder<bool>(
-          valueListenable: isPriceFilterEnabled!,
-          builder: (context, isPriceEnabled, _) {
-            String? filterText;
-            if (searchTypeIndex != 0) {
-              filterText = searchTypes![searchTypeIndex];
-            }
-            if (isPriceEnabled) {
-              filterText = filterText != null ? '$filterText | Price' : 'Price';
-            }
-
-            return _wrapWithKeyboardNav(
-              _buildTextField(suffixChip: filterText),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  Widget _buildBasicField() => _wrapWithKeyboardNav(_buildTextField());
 
   Widget _wrapWithKeyboardNav(Widget field) {
     if (!_hasKeyboardNav) return field;

@@ -1,5 +1,6 @@
 import 'package:bookie_buddy_shared/core/core/constants/enums/main_service_type_enums.dart';
 import 'package:bookie_buddy_shared/core/features/service/domain/entities/service_entity/service_entity.dart';
+import 'package:bookie_buddy_web/utils/extensions/number_extensions.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The product search filter of the order forms: a service, what the query
@@ -48,4 +49,19 @@ class OrderProductFilter {
     3 => 'color',
     _ => 'name',
   };
+
+  /// What the search field shows at its end: every applied part — the
+  /// service, the search type (when not by name) and the price range —
+  /// e.g. "Bridal | Color | ₹500 – ₹2,000"; null when nothing is applied.
+  String? get label {
+    final range = priceRange;
+    final parts = [
+      ?service?.name,
+      if (searchTypeIndex > 0 && searchTypeIndex < searchTypes.length)
+        searchTypes[searchTypeIndex],
+      if (range != null)
+        '${range.start.toCurrency()} - ${range.end.toCurrency()}',
+    ];
+    return parts.isEmpty ? null : parts.join(' | ');
+  }
 }

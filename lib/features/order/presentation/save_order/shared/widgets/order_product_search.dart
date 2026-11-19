@@ -59,6 +59,9 @@ class _OrderProductSearchState extends State<OrderProductSearch> {
   /// The text was cleared after an add, so the old results don't match it.
   bool _isStale = false;
 
+  /// The applied filter's label, shown at the end of the search field.
+  late final _filterLabel = ValueNotifier<String?>(_cubit.filter.label);
+
   FocusNode _itemNode(int index) {
     while (_itemFocus.length <= index) {
       _itemFocus.add(
@@ -110,6 +113,7 @@ class _OrderProductSearchState extends State<OrderProductSearch> {
     _scroll.dispose();
     _isLoading.dispose();
     _products.dispose();
+    _filterLabel.dispose();
     for (final node in _itemFocus) {
       node.dispose();
     }
@@ -154,44 +158,53 @@ class _OrderProductSearchState extends State<OrderProductSearch> {
   void _openFilter() {
     _popup.hide();
     final filter = _cubit.filter;
+    final serviceBloc = context.read<ServiceBloc>();
+    // Nothing else loads the services on this screen; without this the
+    // first dialog opened with an empty service list.
+    serviceBloc.add(const ServiceEvent.loadServices(force: false));
     // Materials are not sold or booked from this form.
-    final services = [
-      ...?context.read<ServiceBloc>().state.whenOrNull(loaded: (s) => s),
-    ].where((s) => !s.mainServiceType.isMaterial);
+    List<ServiceEntity> servicesIn(ServiceState state) =>
+        [...?state.whenOrNull(loaded: (s) => s)]
+            .where((s) => !s.mainServiceType.isMaterial)
+            .toList();
     ServiceEntity? serviceOf(int? id) =>
-        services.where((s) => s.id == id).firstOrNull;
+        servicesIn(serviceBloc.state).where((s) => s.id == id).firstOrNull;
 
     showDialog<void>(
       context: context,
-      builder: (_) => OrderProductFilterDialog(
-        services: services.toList(),
-        searchTypes: filter.searchTypes,
-        initialServiceId: filter.service?.id,
-        initialSearchTypeIndex: filter.searchTypeIndex,
-        initialPriceRange:
-            filter.priceRange ?? RangeValues(0, _maxPriceFor(filter)),
-        initialMaxPrice: _maxPriceFor(filter),
-        initialIsPriceFilterEnabled: filter.priceRange != null,
-        computeSearchTypes: (id) =>
-            OrderProductFilter.searchTypesFor(serviceOf(id)?.mainServiceType),
-        onApply:
-            ({
-              required serviceId,
-              required searchTypeIndex,
-              required priceRange,
-              required maxPrice,
-              required isPriceFilterEnabled,
-            }) {
-              _cubit.applyFilter(
-                OrderProductFilter(
+      // Rebuilt when the services arrive, so the list fills in while open.
+      builder: (_) => BlocBuilder<ServiceBloc, ServiceState>(
+        bloc: serviceBloc,
+        builder: (_, state) => OrderProductFilterDialog(
+          services: servicesIn(state),
+          searchTypes: filter.searchTypes,
+          initialServiceId: filter.service?.id,
+          initialSearchTypeIndex: filter.searchTypeIndex,
+          initialPriceRange:
+              filter.priceRange ?? RangeValues(0, _maxPriceFor(filter)),
+          initialMaxPrice: _maxPriceFor(filter),
+          initialIsPriceFilterEnabled: filter.priceRange != null,
+          computeSearchTypes: (id) =>
+              OrderProductFilter.searchTypesFor(serviceOf(id)?.mainServiceType),
+          onApply:
+              ({
+                required serviceId,
+                required searchTypeIndex,
+                required priceRange,
+                required maxPrice,
+                required isPriceFilterEnabled,
+              }) {
+                final applied = OrderProductFilter(
                   service: serviceOf(serviceId),
                   searchTypeIndex: searchTypeIndex,
                   priceRange: isPriceFilterEnabled ? priceRange : null,
                   maxPrice: maxPrice,
-                ),
-              );
-              _popup.show();
-            },
+                );
+                _filterLabel.value = applied.label;
+                _cubit.applyFilter(applied);
+                _popup.show();
+              },
+        ),
       ),
     );
   }
@@ -249,6 +262,7 @@ class _OrderProductSearchState extends State<OrderProductSearch> {
             focusNode: widget.focusNode,
             layerLink: _layerLink,
             onFilterTap: _openFilter,
+            filterLabel: _filterLabel,
             onTabOut: widget.onTabOut,
             onEscape: () {
               if (!_popup.isShowing) return false;
