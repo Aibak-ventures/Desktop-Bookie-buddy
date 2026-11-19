@@ -5,6 +5,7 @@ import 'package:bookie_buddy_web/features/booking/domain/entities/old_booking_cr
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_schedule_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/old_booking/models/save_old_booking_form_values.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_client_section_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_discount_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_form_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_product_cart_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_staff_section_controller.dart';
@@ -51,7 +52,7 @@ class SaveOldBookingFormController
   final schedule = SaveBookingScheduleController.oldBooking();
 
   @override
-  final discount = TextEditingController();
+  late final discount = OrderDiscountController(base: () => productTotal);
 
   /// The tax as the user types it.
   final taxAmount = TextEditingController();
@@ -82,7 +83,7 @@ class SaveOldBookingFormController
   int get productTotal => cart.products.sum(schedule.lineTotal);
 
   @override
-  int get discountAmount => discount.text.toIntOrDefault();
+  int get discountAmount => discount.amount;
 
   int get typedTaxAmount => taxAmount.text.toIntOrDefault();
 

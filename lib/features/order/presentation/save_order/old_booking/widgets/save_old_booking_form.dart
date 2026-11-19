@@ -7,6 +7,7 @@ import 'package:bookie_buddy_web/features/order/presentation/save_order/old_book
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_field_error.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_client_name_field.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_details_side_panel.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_discount_field.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_form_widgets.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_products_panel.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_staff_field.dart';
@@ -177,11 +178,8 @@ class _RightPanelState extends State<_RightPanel> {
         OrderFormWidgets.largeGap,
 
         OrderFormWidgets.label('Payment details'),
-        OrderTextField(
+        OrderDiscountField(
           controller: form.discount,
-          label: 'Discount Amount (Optional)',
-          hintText: 'Discount amount (Optional)',
-          digitsOnly: true,
           errorText: errors.messageFor(OrderField.discount),
           focusNode: _focus[.discount],
           nextFocusNode: _focus.next(.discount),

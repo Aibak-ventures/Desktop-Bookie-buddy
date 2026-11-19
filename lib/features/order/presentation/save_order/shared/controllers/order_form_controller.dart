@@ -1,6 +1,7 @@
 import 'package:bookie_buddy_shared/core/core/common/entities/tax_summary_entity/tax_summary_entity.dart';
 import 'package:bookie_buddy_web/core/ui/mixins/dirty_snapshot_mixin.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_client_section_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_discount_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_product_cart_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_staff_section_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_tax_controller.dart';
@@ -23,7 +24,7 @@ abstract class OrderFormController<V> extends ChangeNotifier
   OrderStaffSectionController get staff;
   OrderProductCartController get cart;
   OrderTaxController get tax;
-  TextEditingController get discount;
+  OrderDiscountController get discount;
   TextEditingController get description;
 
   bool get sendInvoice;

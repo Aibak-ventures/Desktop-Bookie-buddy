@@ -14,6 +14,7 @@ class OrderTextField extends StatelessWidget {
     this.prefixIcon,
     this.suffix,
     this.digitsOnly = false,
+    this.decimalPlaces = 0,
     this.maxLines = 1,
     this.enabled = true,
     this.focusNode,
@@ -30,6 +31,10 @@ class OrderTextField extends StatelessWidget {
 
   /// Number keyboard, and only digits can be typed.
   final bool digitsOnly;
+
+  /// With [digitsOnly]: how many digits may follow a decimal point
+  /// (0 for whole numbers only).
+  final int decimalPlaces;
 
   /// More than 1 makes a multi-line box (e.g. notes); Enter adds a line,
   /// unless [nextFocusNode] is set: then Enter moves on, as the old notes
@@ -65,13 +70,19 @@ class OrderTextField extends StatelessWidget {
           maxLines: maxLines,
           minLines: maxLines,
           keyboardType: digitsOnly
-              ? TextInputType.number
+              ? TextInputType.numberWithOptions(decimal: decimalPlaces > 0)
               : _entersNewLine
               ? TextInputType.multiline
               : TextInputType.text,
-          inputFormatters: digitsOnly
-              ? [FilteringTextInputFormatter.digitsOnly]
-              : null,
+          inputFormatters: !digitsOnly
+              ? null
+              : decimalPlaces > 0
+              ? [
+                  FilteringTextInputFormatter.allow(
+                    RegExp('^\\d*\\.?\\d{0,$decimalPlaces}'),
+                  ),
+                ]
+              : [FilteringTextInputFormatter.digitsOnly],
           textInputAction: _entersNewLine
               ? TextInputAction.newline
               : nextFocusNode != null
