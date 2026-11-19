@@ -441,6 +441,15 @@ class _StockManagementFilterDialogState
     );
   }
 
+  /// Closes the dialog with what's selected.
+  void _apply() => Navigator.of(context).pop(
+    StockFilterResult(
+      searchTypeIndex: _tempSearchTypeIndex.value,
+      priceRange: _tempPriceRange.value,
+      isPriceEnabled: _tempIsPriceEnabled.value,
+    ),
+  );
+
   Widget _buildFooter() {
     return Container(
       padding: const EdgeInsets.all(24),
@@ -460,6 +469,8 @@ class _StockManagementFilterDialogState
                   widget.maxPriceNotifier.value,
                 );
                 _tempIsPriceEnabled.value = false;
+                // Reset applies at once (no separate Apply).
+                _apply();
               },
               style: OutlinedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 14),
@@ -483,15 +494,7 @@ class _StockManagementFilterDialogState
           Expanded(
             flex: 2,
             child: ElevatedButton(
-              onPressed: () {
-                Navigator.of(context).pop(
-                  StockFilterResult(
-                    searchTypeIndex: _tempSearchTypeIndex.value,
-                    priceRange: _tempPriceRange.value,
-                    isPriceEnabled: _tempIsPriceEnabled.value,
-                  ),
-                );
-              },
+              onPressed: _apply,
               style: ElevatedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 backgroundColor: AppColors.purple,

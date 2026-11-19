@@ -94,6 +94,18 @@ class _ProductFilterDialogState extends State<ProductFilterDialog> {
     }
   }
 
+  /// Closes the dialog and applies what's selected.
+  void _apply() {
+    Navigator.of(context).pop();
+    widget.onApply(
+      serviceId: _selectedServiceId.value,
+      searchTypeIndex: _selectedSearchTypeIndex.value,
+      priceRange: _priceRange.value,
+      maxPrice: _maxPrice.value,
+      isPriceFilterEnabled: _isPriceFilterEnabled.value,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Dialog(
@@ -711,6 +723,8 @@ class _ProductFilterDialogState extends State<ProductFilterDialog> {
                           widget.initialMaxPrice,
                         );
                         _isPriceFilterEnabled.value = false;
+                        // Reset applies at once (no separate Apply).
+                        _apply();
                       },
                       style: OutlinedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 14),
@@ -737,16 +751,7 @@ class _ProductFilterDialogState extends State<ProductFilterDialog> {
                   Expanded(
                     flex: 2,
                     child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.of(context).pop();
-                        widget.onApply(
-                          serviceId: _selectedServiceId.value,
-                          searchTypeIndex: _selectedSearchTypeIndex.value,
-                          priceRange: _priceRange.value,
-                          maxPrice: _maxPrice.value,
-                          isPriceFilterEnabled: _isPriceFilterEnabled.value,
-                        );
-                      },
+                      onPressed: _apply,
                       style: ElevatedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         backgroundColor: AppColors.purple,
