@@ -53,7 +53,7 @@ class ProductImagePickerSection extends StatelessWidget {
                 ),
                 SizedBox(height: 6),
                 Text(
-                  'Add image',
+                  'Add image (optional)',
                   style: TextStyle(
                     color: AppColors.purpleLight,
                     fontWeight: FontWeight.w500,
