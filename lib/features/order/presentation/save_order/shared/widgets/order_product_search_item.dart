@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 class OrderProductSearchItem extends StatefulWidget {
   final ProductEntity product;
   final Function(ProductVariantEntity) onAddProduct;
+
   /// Opens the product's full image; without one the image isn't
   /// clickable (no zoom cursor or hover hint).
   final Function(String imageUrl, String? title)? onImageTap;
@@ -172,9 +173,7 @@ class OrderProductSearchItemState extends State<OrderProductSearchItem> {
   Widget build(BuildContext context) {
     // Show sale_price in sales mode, rent price in booking mode
     final price = widget.isSales
-        ? (double.tryParse(widget.product.salePrice ?? '')?.toInt() ??
-              widget.product.price ??
-              0)
+        ? (widget.product.salePrice ?? widget.product.price ?? 0)
         : (widget.product.price ?? 0);
     final variants = widget.product.variants;
     // Define min width preventing squeeze/overflow

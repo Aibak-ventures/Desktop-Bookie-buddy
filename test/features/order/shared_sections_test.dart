@@ -8,7 +8,7 @@ import 'package:bookie_buddy_web/features/product/domain/entities/product_entity
 import 'package:bookie_buddy_web/features/product/domain/entities/product_variant_entity/product_variant_entity.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-ProductEntity _product({int? price = 100, String? salePrice = '150'}) =>
+ProductEntity _product({int? price = 100, int? salePrice = 150}) =>
     ProductEntity(
       id: 1,
       name: 'Shirt',
@@ -102,10 +102,10 @@ void main() {
       expect(sales.products.single.amount, 150); // product sale price
     });
 
-    test('decimal sale price string is read as a whole number', () {
+    test('sales without a sale price fall back to the rental price', () {
       final cart = OrderProductCartController(type: OrderType.sales)
-        ..add(_product(salePrice: '150.50'), _variant());
-      expect(cart.products.single.amount, 150);
+        ..add(_product(salePrice: null), _variant());
+      expect(cart.products.single.amount, 120, reason: "the variant's price");
     });
 
     test('adding again increments, capped by stock', () {
