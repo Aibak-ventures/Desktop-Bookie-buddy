@@ -26,13 +26,15 @@ typedef SecurityAdjustmentSubmitCallback = Future<String?> Function({
 
 /// Dialog for refunding or deducting a booking's security deposit.
 ///
-/// Unlike a normal payment refund, a deduction reuses the security deposit's
-/// original payment account for consistency, so the account picker is hidden
-/// once "Deduction" is selected.
+/// Refunds and deductions each have their own account picker. The deduction
+/// picker starts on [defaultDeductionAccountId] (the security payment's
+/// account) only while that account is still listed; otherwise the user has
+/// to pick one.
 void showSecurityAdjustmentDialog({
   required BuildContext context,
   required num balanceAmount,
   DateTime? minPaymentDate,
+  int? defaultDeductionAccountId,
   List<PaymentHistoryDateAmount>? paymentHistory,
   required SecurityAdjustmentSubmitCallback onSubmit,
 }) {
@@ -42,6 +44,7 @@ void showSecurityAdjustmentDialog({
     builder: (dialogCtx) => _SecurityAdjustmentDialog(
       balanceAmount: balanceAmount,
       minPaymentDate: minPaymentDate,
+      defaultDeductionAccountId: defaultDeductionAccountId,
       paymentHistory: paymentHistory,
       onSubmit: onSubmit,
     ),
@@ -52,12 +55,14 @@ class _SecurityAdjustmentDialog extends StatefulWidget {
   const _SecurityAdjustmentDialog({
     required this.balanceAmount,
     required this.minPaymentDate,
+    required this.defaultDeductionAccountId,
     required this.paymentHistory,
     required this.onSubmit,
   });
 
   final num balanceAmount;
   final DateTime? minPaymentDate;
+  final int? defaultDeductionAccountId;
   final List<PaymentHistoryDateAmount>? paymentHistory;
   final SecurityAdjustmentSubmitCallback onSubmit;
 
@@ -74,6 +79,8 @@ class _SecurityAdjustmentDialogState extends State<_SecurityAdjustmentDialog> {
       ValueNotifier(SecurityTransactionAction.refund);
   late final ValueNotifier<AccountEntity?> selectedAccountNotifier =
       ValueNotifier(null);
+  late final ValueNotifier<AccountEntity?> deductionAccountNotifier =
+      ValueNotifier(null);
   late final ValueNotifier<DateTime> paymentDateNotifier = ValueNotifier(
     DateTime.now(),
   );
@@ -85,6 +92,7 @@ class _SecurityAdjustmentDialogState extends State<_SecurityAdjustmentDialog> {
     isLoading.dispose();
     actionNotifier.dispose();
     selectedAccountNotifier.dispose();
+    deductionAccountNotifier.dispose();
     paymentDateNotifier.dispose();
     super.dispose();
   }
@@ -261,9 +269,13 @@ class _SecurityAdjustmentDialogState extends State<_SecurityAdjustmentDialog> {
                   validator: AppInputValidators.amount,
                   keyboardType: TextInputType.number,
                 ),
-                if (!isDeduction) ...[
-                  const SizedBox(height: 20),
-                  ValueListenableBuilder<AccountEntity?>(
+                const SizedBox(height: 20),
+                // Both pickers stay mounted so each keeps its own selection
+                // while the user switches between refund and deduction.
+                Visibility(
+                  visible: !isDeduction,
+                  maintainState: true,
+                  child: ValueListenableBuilder<AccountEntity?>(
                     valueListenable: selectedAccountNotifier,
                     builder: (context, selectedAccount, _) =>
                         AccountSelectionField(
@@ -273,7 +285,23 @@ class _SecurityAdjustmentDialogState extends State<_SecurityAdjustmentDialog> {
                           label: 'Refund Account',
                         ),
                   ),
-                ],
+                ),
+                Visibility(
+                  visible: isDeduction,
+                  maintainState: true,
+                  child: ValueListenableBuilder<AccountEntity?>(
+                    valueListenable: deductionAccountNotifier,
+                    builder: (context, deductionAccount, _) =>
+                        AccountSelectionField(
+                          selectedAccount: deductionAccount,
+                          initialAccountId: widget.defaultDeductionAccountId,
+                          fallbackToDefaultAccount: false,
+                          onChanged: (account) =>
+                              deductionAccountNotifier.value = account,
+                          label: 'Deduction Account',
+                        ),
+                  ),
+                ),
                 const SizedBox(height: 20),
                 Text(
                   'Note',
@@ -372,10 +400,15 @@ class _SecurityAdjustmentDialogState extends State<_SecurityAdjustmentDialog> {
                           }
                         }
 
-                        if (!isDeduction &&
-                            selectedAccountNotifier.value == null) {
+                        final selectedAccount = isDeduction
+                            ? deductionAccountNotifier.value
+                            : selectedAccountNotifier.value;
+
+                        if (selectedAccount == null) {
                           context.showSnackBar(
-                            'Please select a refund account',
+                            isDeduction
+                                ? 'Please select a deduction account'
+                                : 'Please select a refund account',
                             isError: true,
                           );
                           return;
@@ -404,7 +437,7 @@ class _SecurityAdjustmentDialogState extends State<_SecurityAdjustmentDialog> {
                           final error = await onSubmit(
                             amount: amount,
                             action: action,
-                            account: selectedAccountNotifier.value,
+                            account: selectedAccount,
                             note: noteController.text.isEmpty
                                 ? null
                                 : noteController.text,
