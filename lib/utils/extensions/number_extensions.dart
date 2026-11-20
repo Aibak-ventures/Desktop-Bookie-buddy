@@ -96,6 +96,12 @@ extension RecordX on (num, num) {
   /// ```
   EdgeInsetsGeometry get padding =>
       EdgeInsets.symmetric(horizontal: this.$1.w, vertical: this.$2.w);
+
+  /// 
+  EdgeInsetsGeometry get paddingHW => EdgeInsets.symmetric(
+    horizontal: this.$1.toDouble(),
+    vertical: this.$2.toDouble(),
+  );
 }
 
 extension NumXNullable on num? {

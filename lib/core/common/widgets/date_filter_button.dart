@@ -1,7 +1,6 @@
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/utils/extensions/number_extensions.dart';
 import 'package:bookie_buddy_web/utils/extensions/widget_extensions.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DateFilterButton extends StatelessWidget {
@@ -22,12 +21,12 @@ class DateFilterButton extends StatelessWidget {
       color: AppColors.purpleLightShade,
       borderRadius: BorderRadius.circular(5),
     ),
-    padding: 15.padding,
+    padding: (12, 12).paddingHW,
     child: Row(
       children: [
         Icon(
           Icons.tune,
-          size: 26.sp,
+          size: 18,
           color: hasActiveFilter ? AppColors.purple : AppColors.black,
         ),
         if (showLabel) ...[
@@ -35,7 +34,7 @@ class DateFilterButton extends StatelessWidget {
           Text(
             'Filter',
             style: TextStyle(
-              fontSize: 22.sp,
+              fontSize: 16,
               color: hasActiveFilter ? AppColors.purple : AppColors.black,
             ),
           ),
