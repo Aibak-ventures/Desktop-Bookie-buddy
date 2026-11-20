@@ -241,13 +241,7 @@ class _OrderProductTableState extends State<OrderProductTable> {
         ),
         decoration: BoxDecoration(
           color: overStock ? _Styles.overStockFill : Colors.white,
-          border: Border(
-            bottom: BorderSide(
-              color: overStock
-                  ? _Styles.overStock.withValues(alpha: 0.25)
-                  : Colors.grey.shade100,
-            ),
-          ),
+          border: Border(bottom: BorderSide(color: Colors.grey.shade100)),
         ),
         // Painted over the row, so the red edge takes no width from the
         // columns.
@@ -972,17 +966,13 @@ class _AvailabilityBadge extends StatelessWidget {
     final isOutOfStock = available != null && available <= 0;
     final isShort =
         isOutOfStock || (available != null && line.quantity > available);
-    final color = isShort
-        ? const Color(0xFFE53935)
-        : const Color(0xFF27AE60);
+    final color = isShort ? const Color(0xFFE53935) : const Color(0xFF27AE60);
     return FittedBox(
       fit: BoxFit.scaleDown,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
         decoration: BoxDecoration(
-          color: isShort
-              ? const Color(0x1CFF3B30)
-              : const Color(0x1C1FD300),
+          color: isShort ? const Color(0x1CFF3B30) : const Color(0x1C1FD300),
           borderRadius: BorderRadius.circular(3),
         ),
         child: Row(

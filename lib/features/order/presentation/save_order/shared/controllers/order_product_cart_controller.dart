@@ -212,18 +212,21 @@ class OrderProductCartController extends ChangeNotifier
   }
 
   /// Applies an availability check ([fresh], see [syncStock]) and returns
-  /// the lines it found unavailable: no stock left, or not returned at all.
-  /// Lines without a variant id can't be checked, so they never are.
+  /// the lines it found unavailable: less stock left than their quantity
+  /// (see [OrderProductRules.exceedsStock]), or not returned at all. Lines
+  /// without a variant id can't be checked, so they never are.
   List<ProductSelectedEntity> applyAvailability(List<ProductEntity> fresh) {
-    final stock = {
+    final checked = {
       for (final product in fresh)
-        for (final v in product.variants) v.id: v.remainingStock ?? v.stock,
+        for (final v in product.variants) v.id,
     };
     syncStock(fresh);
     return [
       for (final line in _products)
         if (line.variant.variantId case final id?)
-          if ((stock[id] ?? 0) <= 0) line,
+          if (!checked.contains(id) ||
+              OrderProductRules.exceedsStock(type, line))
+            line,
     ];
   }
 

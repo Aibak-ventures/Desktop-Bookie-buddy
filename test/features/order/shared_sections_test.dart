@@ -51,6 +51,26 @@ void main() {
       expect(unavailable.map((l) => l.variant.variantId), [11, 12]);
     });
 
+    test('a line wanting more than the stock left is unavailable', () {
+      final cart = OrderProductCartController(type: OrderType.booking)
+        ..add(_product(), _variant(id: 10, stock: 5))
+        ..add(_product(), _variant(id: 11, stock: 5));
+      cart
+        ..setQuantity(cart.products.first, 3)
+        ..setQuantity(cart.products.last, 2);
+      final unavailable = cart.applyAvailability([
+        ProductEntity(
+          id: 1,
+          name: 'Shirt',
+          description: null,
+          price: 100,
+          salePrice: null,
+          variants: [_variant(id: 10, stock: 2), _variant(id: 11, stock: 2)],
+        ),
+      ]);
+      expect(unavailable.map((l) => l.variant.variantId), [10]);
+    });
+
     test('lines without a variant id are never checked', () {
       final cart = OrderProductCartController(type: OrderType.booking)
         ..add(_product(), _variant(id: 10));
