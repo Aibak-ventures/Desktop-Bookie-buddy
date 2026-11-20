@@ -2,6 +2,7 @@ import 'package:bookie_buddy_shared/core/core/constants/enums/cooling_period_mod
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_details_entity/booking_details_entity.dart';
 import 'package:bookie_buddy_shared/core/features/sales/domain/entities/sale_details_entity/sale_details_entity.dart';
 import 'package:bookie_buddy_web/core/common/widgets/global_loading_overlay.dart';
+import 'package:bookie_buddy_web/core/constants/enums/app_premium_features_enum.dart';
 import 'package:bookie_buddy_web/core/ui/mixins/discard_on_pop_mixin.dart';
 import 'package:bookie_buddy_web/features/auth/presentation/bloc/user_cubit/user_cubit.dart';
 import 'package:bookie_buddy_web/features/client/presentation/bloc/client_cubit/client_cubit.dart';
@@ -275,31 +276,50 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
 
   static const _background = Color(0xFFF5F6FA);
 
-  Widget _content() => Column(
-    children: [
-      if (_isEdit)
-        OrderEditAppBar(
-          recordName: _type.recordName,
-          reference:
-              widget.editBooking?.invoiceId ??
-              widget.editSale?.invoiceId ??
-              'N/A',
-          onBack: requestPop,
-        )
-      else
-        OrderTypeTabs(
-          types: OrderType.values,
-          selected: _type,
-          onSelected: _switchType,
+  Widget _content() {
+    final hasSales = context.select(
+      (UserCubit c) => c.hasFeature(AppPremiumFeatures.sales),
+    );
+    if (!hasSales && !_isEdit && _type == .sales) {
+      // The shop lost the sales feature (e.g. a shop switch) mid-sale.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _type != .sales) return;
+        setState(() {
+          _type = .booking;
+          _productSearch.close();
+          _startForm(replacing: true);
+        });
+      });
+    }
+    return Column(
+      children: [
+        if (_isEdit)
+          OrderEditAppBar(
+            recordName: _type.recordName,
+            reference:
+                widget.editBooking?.invoiceId ??
+                widget.editSale?.invoiceId ??
+                'N/A',
+            onBack: requestPop,
+          )
+        else
+          OrderTypeTabs(
+            types: [
+              for (final type in OrderType.values)
+                if (type != .sales || hasSales) type,
+            ],
+            selected: _type,
+            onSelected: _switchType,
+          ),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            child: _body(),
+          ),
         ),
-      Expanded(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-          child: _body(),
-        ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 
   /// The current form, matched by its type.
   Widget _body() => switch ((_form, _save)) {
