@@ -6,7 +6,6 @@ import 'package:bookie_buddy_web/core/constants/endpoints/product_endpoints.dart
 import 'package:bookie_buddy_web/features/product/data/models/product_request_model/product_request_model.dart';
 import 'package:bookie_buddy_web/utils/error/exceptions/product_exceptions.dart';
 import 'package:bookie_buddy_web/utils/network/dio_client/dio_config.dart';
-import 'package:bookie_buddy_web/utils/safe_api_call.dart';
 import 'package:dio/dio.dart';
 
 class ProductActionRemoteDatasource {
@@ -62,6 +61,9 @@ class ProductActionRemoteDatasource {
         );
       });
 
+      // Variants are saved first, one call each; the product is saved only
+      // when every variant call succeeded, so a failed one isn't hidden by
+      // the product save succeeding.
       if (!isAdding &&
           product.variants != null &&
           product.variants!.isNotEmpty) {
@@ -70,25 +72,27 @@ class ProductActionRemoteDatasource {
           final isTempVariantId = variant.id >= 1000000000000;
           if (isTempVariantId) {
             print('🆕 Adding new variant during edit: ${variant.attribute}');
-            await safeApiCall(
-              () => addProductVariants(
+            _ensureSuccess(
+              await addProductVariants(
                 productId: productId,
                 attribute: variant.attribute,
                 stock: variant.stock,
               ),
+              fallback: 'Failed to add variant "${variant.attribute}"',
             );
             continue;
           }
 
           print('🔄 Updating variant: ${variant.id}');
-          await safeApiCall(
-            () => updateVariant(
+          _ensureSuccess(
+            await updateVariant(
               productId: productId,
               variantId: variant.id,
               updatedAttribute: variant.attribute,
               updatedStock: variant.stock,
               externalQrCode: variant.externalQrCode,
             ),
+            fallback: 'Failed to update variant "${variant.attribute}"',
           );
         }
       }
@@ -126,6 +130,21 @@ class ProductActionRemoteDatasource {
       log('Unexpected error: $e', stackTrace: stack);
       rethrow;
     }
+  }
+
+  /// Throws the backend's message (or [fallback]) when [response] isn't a
+  /// success. An [AppException], so the repository's `safeApiCall` keeps
+  /// the message instead of replacing it with a generic one.
+  void _ensureSuccess(
+    CustomResponseModel response, {
+    required String fallback,
+  }) {
+    if (response.status.isSuccess) return;
+    log('Variant save failed: ${response.devMessage}');
+    final message = response.message;
+    throw UnknownAppException(
+      message == null || message.isEmpty ? fallback : message,
+    );
   }
 
   /// Uploads [product]'s image to S3 using a presigned URL and returns the
