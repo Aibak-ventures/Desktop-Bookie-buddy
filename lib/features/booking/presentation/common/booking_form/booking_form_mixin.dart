@@ -273,9 +273,7 @@ mixin BookingFormMixin<T extends StatefulWidget> on State<T> {
     required bool isSales,
   }) {
     // For sales mode, use sale_price if available, otherwise fall back to price
-    final productSalePriceInt = isSales && product.salePrice != null
-        ? (double.tryParse(product.salePrice!)?.toInt())
-        : null;
+    final productSalePriceInt = isSales ? product.salePrice : null;
     final price = isSales
         ? (variant.salePrice ??
               productSalePriceInt ??

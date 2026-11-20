@@ -28,9 +28,7 @@ class BookingProductHelpers {
     required BookingType bookingType,
   }) {
     if (isSales(bookingType)) {
-      final productSalePrice = product.salePrice == null
-          ? null
-          : double.tryParse(product.salePrice!)?.toInt();
+      final productSalePrice = product.salePrice;
       return variant.salePrice ??
           productSalePrice ??
           variant.price ??

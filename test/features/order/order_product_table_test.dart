@@ -16,7 +16,7 @@ const _product = ProductEntity(
   id: 1,
   name: 'Shirt',
   description: null,
-  salePrice: '500',
+  salePrice: 500,
   variants: [],
 );
 const _variant = ProductVariantEntity(id: 10, attribute: 'M', stock: 9);

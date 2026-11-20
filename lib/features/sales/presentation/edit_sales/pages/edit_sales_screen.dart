@@ -1035,9 +1035,7 @@ class _EditSalesScreenState extends State<EditSalesScreen> {
     ProductEntity product,
     ProductVariantEntity variant,
   ) {
-    final productSalePriceInt = product.salePrice != null
-        ? (double.tryParse(product.salePrice!)?.toInt())
-        : null;
+    final productSalePriceInt = product.salePrice;
     final price =
         variant.salePrice ??
         productSalePriceInt ??

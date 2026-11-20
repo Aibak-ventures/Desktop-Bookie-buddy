@@ -117,7 +117,7 @@ class _AddEditProductDialogState extends State<AddEditProductDialog> {
             _categoryController.text = product.category ?? '';
             _colorController.text = product.color ?? '';
             _priceController.text = product.price?.toString() ?? '';
-            _salePriceController.text = product.salePrice ?? '';
+            _salePriceController.text = product.salePrice?.toString() ?? '';
             _purchaseAmountController.text =
                 product.purchaseAmount?.toString() ?? '';
             _descriptionController.text = product.description ?? '';

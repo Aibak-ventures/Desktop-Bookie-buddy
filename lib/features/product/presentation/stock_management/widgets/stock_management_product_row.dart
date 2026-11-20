@@ -163,14 +163,10 @@ class StockManagementProductRow extends StatelessWidget {
                     flex: 2,
                     child: Builder(
                       builder: (context) {
-                        double? salePriceValue;
-                        if (product.salePrice != null &&
-                            product.salePrice!.isNotEmpty) {
-                          salePriceValue = double.tryParse(product.salePrice!);
-                        }
+                        final salePriceValue = product.salePrice;
                         return Text(
                           salePriceValue != null
-                              ? '₹ ${NumberFormat('#,###.##').format(salePriceValue)}'
+                              ? '₹ ${NumberFormat('#,###').format(salePriceValue)}'
                               : '-',
                           style: const TextStyle(
                             fontSize: 14,

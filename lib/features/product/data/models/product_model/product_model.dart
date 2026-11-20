@@ -1,15 +1,11 @@
 import 'package:bookie_buddy_shared/core/core/constants/enums/main_service_type_enums.dart';
 import 'package:bookie_buddy_web/features/product/data/models/product_model/product_variant_model.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
+import 'package:bookie_buddy_web/utils/extensions/string_extensions.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'product_model.freezed.dart';
 part 'product_model.g.dart';
-
-String? _salePriceFromJson(dynamic value) {
-  if (value == null) return null;
-  return value.toString();
-}
 
 @freezed
 abstract class ProductModel with _$ProductModel {
@@ -32,8 +28,11 @@ abstract class ProductModel with _$ProductModel {
     String? category,
     @JsonKey(name: 'purchase_price') int? purchaseAmount,
     @JsonKey(name: 'price') int? price,
-    @JsonKey(name: 'sale_price', fromJson: _salePriceFromJson)
-    String? salePrice,
+    @JsonKey(
+      name: 'sale_price',
+      fromJson: StringNumberX.toIntFromStringNullable,
+    )
+    int? salePrice,
     // Vehicle-specific fields (for direct API responses or request models)
     @JsonKey(name: 'registration_number') String? registrationNumber,
     @JsonKey(name: 'pollution_expiry') String? pollutionExpiry,
