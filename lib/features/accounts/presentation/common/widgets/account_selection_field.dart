@@ -104,6 +104,7 @@ class AccountSelectionField extends StatefulWidget {
     required this.onChanged,
     this.initialAccountId,
     this.initialAutoSelect = true,
+    this.fallbackToDefaultAccount = true,
     this.onDefaultSelected,
     this.width,
     this.label,
@@ -132,6 +133,10 @@ class AccountSelectionField extends StatefulWidget {
   final int? initialAccountId;
 
   final bool initialAutoSelect;
+
+  /// When false and [initialAccountId] is not among the listed accounts,
+  /// nothing is auto-selected so the user has to pick one.
+  final bool fallbackToDefaultAccount;
 
   /// Receives the account auto-selected as the list loads (the default, or
   /// [initialAccountId]'s), so a form can treat it as its starting value
@@ -171,7 +176,9 @@ class _AccountSelectionFieldState extends State<AccountSelectionField> {
     _didAutoSelect = true;
     final match = widget.initialAccountId != null
         ? accounts.firstWhereOrNull((a) => a.id == widget.initialAccountId) ??
-              getDefaultAccount(accounts)
+              (widget.fallbackToDefaultAccount
+                  ? getDefaultAccount(accounts)
+                  : null)
         : getDefaultAccount(accounts);
     if (match == null) return;
     debugPrint(
