@@ -423,12 +423,6 @@ class _AddEditProductDialogState extends State<AddEditProductDialog> {
         return;
       }
 
-      if (widget.product == null && _imageNotifier.value == null) {
-        print('❌ No image provided for new product');
-        context.showSnackBar('Please select an image', isError: true);
-        return;
-      }
-
       print('✅ All validations passed');
 
       if (mainServiceType?.isDress == true &&
