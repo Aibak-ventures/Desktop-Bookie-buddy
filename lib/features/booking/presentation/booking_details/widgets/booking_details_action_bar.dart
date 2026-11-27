@@ -4,6 +4,7 @@ import 'package:bookie_buddy_web/core/app/bloc/details_drawer_cubit/details_draw
 import 'package:bookie_buddy_web/core/common/widgets/dialogs/perform_secure_action_dialog.dart';
 import 'package:bookie_buddy_web/core/constants/enums/secret_password_locations_enum.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
+import 'package:bookie_buddy_web/features/auth/presentation/bloc/user_cubit/user_cubit.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/all_booking/bloc/all_booking_bloc/all_booking_bloc.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/booking_details/widgets/booking_invoice_actions.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/common/extensions/booking_details_entity_web_extensions.dart';
@@ -74,6 +75,7 @@ class BookingDetailsActionBar extends StatelessWidget {
     final isCompleted = booking.bookingStatus == BookingStatus.completed;
     final isCancelled = booking.deliveryStatus == DeliveryStatus.cancelled;
     final isCompletedButCancelled = isCompleted && isCancelled;
+    final isOwner = context.read<UserCubit>().shopRole.isOwner;
 
     return Row(
       children: [
@@ -193,6 +195,19 @@ class BookingDetailsActionBar extends StatelessWidget {
               );
             },
           ),
+
+        if (isCompleted && isOwner && booking.deliveryStatus == .returned) ...[
+          const SizedBox(width: 12),
+          Tooltip(
+            message: 'Move to Upcoming',
+            child: _buildIconActionButton(
+              context,
+              icon: Icons.undo,
+              color: AppColors.purple,
+              onTap: () => _onMoveToUpcoming(context),
+            ),
+          ),
+        ],
         if (isCompleted) const SizedBox(width: 12),
         if (isCompleted)
           Expanded(
@@ -253,6 +268,7 @@ class BookingDetailsActionBar extends StatelessWidget {
               ),
             ),
           ),
+
         if (!isCompleted) const Spacer(),
         // Mark as Completed / Complete cancelled work
         if (!isCompleted)
@@ -353,6 +369,35 @@ class BookingDetailsActionBar extends StatelessWidget {
           ),
       ],
     );
+  }
+
+  Future<void> _onMoveToUpcoming(BuildContext context) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Move to Upcoming'),
+        content: const Text(
+          'Are you sure you want to move this completed booking back to upcoming?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Confirm'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true && context.mounted) {
+      context.read<AllBookingBloc>().add(
+        AllBookingEvent.markAsUpcoming(bookingId: booking.id),
+      );
+      context.read<DetailsDrawerCubit>().closeDrawer();
+    }
   }
 
   Widget _buildIconActionButton(

@@ -47,6 +47,7 @@ class AllBookingBloc extends Bloc<AllBookingEvent, AllBookingState> {
     on<_UpdateDeliveryStatus>(_onUpdateDeliveryStatus);
     on<_DeleteBooking>(_onDeleteBooking);
     on<_MarkAsCompleted>(_onMarkAsCompleted);
+    on<_MarkAsUpcoming>(_onMarkAsUpcoming);
   }
 
   Future<void> _onUpdateDeliveryStatus(
@@ -91,6 +92,36 @@ class AllBookingBloc extends Bloc<AllBookingEvent, AllBookingState> {
       if (state is _Loaded) {
         final s = state as _Loaded;
         // Reload to ensure data consistency
+        add(
+          AllBookingEvent.loadBookings(
+            status: s.status,
+            startDate: s.startDate,
+            endDate: s.endDate,
+            searchQuery: s.searchQuery,
+            purchaseMode: s.purchaseMode,
+          ),
+        );
+      }
+    } catch (e, stack) {
+      log(e.toString(), stackTrace: stack);
+      if (state is _Loaded) {
+        emit((state as _Loaded).copyWith(actionError: e.toString()));
+        emit((state as _Loaded).copyWith(actionError: null));
+      } else {
+        emit(_Error(e.toString()));
+      }
+    }
+  }
+
+  Future<void> _onMarkAsUpcoming(
+    _MarkAsUpcoming event,
+    Emitter<AllBookingState> emit,
+  ) async {
+    try {
+      await _updateBookingStatus(event.bookingId, BookingStatus.upcoming);
+
+      if (state is _Loaded) {
+        final s = state as _Loaded;
         add(
           AllBookingEvent.loadBookings(
             status: s.status,
