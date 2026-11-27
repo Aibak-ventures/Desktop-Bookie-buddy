@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:bookie_buddy_web/core/common/entities/user_entity/user_entity.dart';
-import 'package:bookie_buddy_web/core/constants/endpoints/baseurl.dart';
 import 'package:bookie_buddy_web/core/constants/enums/booking_list_filter_enum.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/features/auth/presentation/bloc/user_cubit/user_cubit.dart';
@@ -13,6 +12,7 @@ import 'package:bookie_buddy_web/features/dashboard/presentation/widgets/carouse
 import 'package:bookie_buddy_web/features/dashboard/presentation/widgets/dashboard_bookings_columns.dart';
 import 'package:bookie_buddy_web/features/dashboard/presentation/widgets/dashboard_card.dart';
 import 'package:bookie_buddy_web/features/dashboard/presentation/widgets/dashboard_header.dart';
+import 'package:bookie_buddy_web/utils/network/dio_client/dio_config.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -58,7 +58,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    print('Current used domain: $baseUrl ✅');
+    debugPrint('Current used domain: ${DioClient.currentBaseUrl} ✅');
     final bloc = context.read<DashboardBloc>();
 
     return BlocListener<UserCubit, UserEntity?>(

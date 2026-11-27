@@ -2,7 +2,6 @@ import 'dart:developer';
 
 import 'package:bookie_buddy_web/core/common/models/custom_response_model/custom_response_model.dart';
 import 'package:bookie_buddy_web/core/constants/endpoints/api_endpoints.dart';
-import 'package:bookie_buddy_web/core/constants/endpoints/baseurl.dart';
 import 'package:bookie_buddy_web/core/constants/endpoints/bookings_endpoints.dart';
 import 'package:bookie_buddy_web/features/dashboard/data/models/desktop_dashboard_response/desktop_dashboard_response.dart';
 import 'package:bookie_buddy_web/utils/error/error_handler.dart';
@@ -29,7 +28,8 @@ class DashboardRemoteDatasource {
           ? null
           : (nextPageUrl.startsWith('http')
                 ? nextPageUrl
-                : Uri.parse(baseUrl)
+                //TODO: use normal api endpoint for api paths instead of directly using it like this.
+                : Uri.parse(_dio.options.baseUrl)
                       .resolve('/api/v4/bookings/desktop-dashboard/')
                       .resolve(nextPageUrl)
                       .toString());

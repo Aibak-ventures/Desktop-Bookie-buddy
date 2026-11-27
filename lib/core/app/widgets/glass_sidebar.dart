@@ -1,5 +1,6 @@
 import 'package:bookie_buddy_web/core/app/shell_nav_items.dart';
 import 'package:bookie_buddy_web/core/app/widgets/shop_switcher_bottom_sheet.dart';
+import 'package:bookie_buddy_web/core/app/widgets/sidebar_dev_url_button.dart';
 import 'package:bookie_buddy_web/core/app/widgets/sidebar_logout_button.dart';
 import 'package:bookie_buddy_web/core/app/widgets/sidebar_nav_item.dart';
 import 'package:bookie_buddy_web/core/app/widgets/sidebar_profile_header.dart';
@@ -100,6 +101,7 @@ class _GlassSidebarState extends State<GlassSidebar> {
             ),
           ),
         ),
+        SidebarDevUrlButton(expanded: expanded),
         expanded
             ? const ShopSwitcherButtonExpanded()
             : const ShopSwitcherButtonCollapsed(),

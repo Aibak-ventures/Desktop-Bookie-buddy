@@ -11,6 +11,7 @@ class AppConstants {
   static const String refreshTokenKey = 'refreshToken';
   static const String tokenExpiryKey = 'tokenExpiry';
   static const String onboardingKey = 'onboarding';
+  static const String devBaseUrlTypeKey = 'dev.base_url_type';
 
   // FCM keys
   static const String fcmVapidKey =
