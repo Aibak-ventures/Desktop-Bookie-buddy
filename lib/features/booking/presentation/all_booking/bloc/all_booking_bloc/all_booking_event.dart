@@ -35,4 +35,8 @@ abstract class AllBookingEvent with _$AllBookingEvent {
     required int bookingId,
     required DeliveryStatus? currentStatus,
   }) = _MarkAsCompleted;
+
+  /// Owner-only: reverts a completed booking back to upcoming.
+  const factory AllBookingEvent.markAsUpcoming({required int bookingId}) =
+      _MarkAsUpcoming;
 }
