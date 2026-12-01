@@ -24,14 +24,12 @@ class ProductDetailsScreen extends StatefulWidget {
   final int productId;
   final int? serviceId;
   final MainServiceType? mainServiceType;
-  final ProductEntity? productForEdit;
 
   const ProductDetailsScreen({
     super.key,
     required this.productId,
     this.serviceId,
     this.mainServiceType,
-    this.productForEdit,
   });
 
   @override
@@ -149,7 +147,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
               SecretPasswordLocations.productEdit,
               onSuccess: () => _showAddEditProductDialog(
                 context,
-                product: widget.productForEdit,
+                product: product,
               ),
             ),
           ),
