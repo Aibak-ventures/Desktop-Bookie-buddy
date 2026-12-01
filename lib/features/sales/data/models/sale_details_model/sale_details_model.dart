@@ -130,7 +130,7 @@ extension SaleDetailsModelMapper on SaleDetailsModel {
     totalAmount: totalAmount,
     discountAmount: discountAmount,
     paidAmount: paidAmount,
-    invoiceId: invoiceId,
+    invoiceId: invoiceId.toDisplayInvoiceId,
     balanceDueAmount: balanceDueAmount,
     products: products.map((e) => e.toEntity()).toList(),
     staffId: staffId,
