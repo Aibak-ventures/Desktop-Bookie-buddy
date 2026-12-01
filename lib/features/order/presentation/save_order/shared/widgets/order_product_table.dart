@@ -25,9 +25,9 @@ import 'package:material_ui/material_ui.dart';
 /// change the quantity while its input is active), Enter on the quantity
 /// moves to the price, and Enter on the price saves it and finishes.
 ///
-/// Returned lines (booking edit, [OrderProductRules.isReturned]) are read
-/// only: their quantity and price show as text, a ✓ replaces the remove
-/// button, and the arrows skip them.
+/// Returned lines (booking edit, [OrderProductRules.isReturned]) stay
+/// editable, but their quantity can't go above what was returned and a ✓
+/// replaces the remove button.
 ///
 /// To add or change a column, edit [_Column] and its cell in
 /// `_OrderProductTableState._cell`.
@@ -316,13 +316,8 @@ class _OrderProductTableState extends State<OrderProductTable> {
       };
 
   Widget _quantityCell(ProductSelectedEntity line) {
-    if (OrderProductRules.isReturned(line)) {
-      return Center(child: Text('${line.quantity}', style: _Styles.quantity));
-    }
     final state = _stateOf(line);
-    final atStockLimit =
-        _cart.type.enforcesStock &&
-        line.quantity >= OrderProductRules.availableStockOf(line);
+    final atMax = _cart.isAtMaxQuantity(line);
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
@@ -357,7 +352,7 @@ class _OrderProductTableState extends State<OrderProductTable> {
           onEnter: () => _increment(line),
           child: OrderStepButton(
             icon: Icons.add,
-            onTap: atStockLimit ? null : () => _increment(line),
+            onTap: atMax ? null : () => _increment(line),
           ),
         ),
       ],
@@ -365,9 +360,6 @@ class _OrderProductTableState extends State<OrderProductTable> {
   }
 
   Widget _priceCell(ProductSelectedEntity line) {
-    if (OrderProductRules.isReturned(line)) {
-      return Center(child: Text('${line.amount}', style: _Styles.price));
-    }
     final state = _stateOf(line);
     if (state.isEditingPrice) {
       return Center(
@@ -453,6 +445,8 @@ class _OrderProductTableState extends State<OrderProductTable> {
 
   void _decrement(ProductSelectedEntity line) {
     final removesLine = line.quantity <= 1;
+    // A returned line can't be removed.
+    if (removesLine && OrderProductRules.isReturned(line)) return;
     _cart.decrement(line);
     if (removesLine) {
       _forgetRow(line);
@@ -544,24 +538,13 @@ class _OrderProductTableState extends State<OrderProductTable> {
 
   /// Focuses [element] of the row at [index]; past the last row it calls
   /// [OrderProductTable.onNavigatePastEnd]. Indexes below 0 are ignored.
-  /// A returned row has nothing to focus, so the next row in [direction]
-  /// (1 down, -1 up) is focused instead.
-  void _focusRow(
-    int index,
-    _RowElement element, {
-    int direction = 1,
-    bool isRetry = false,
-  }) {
+  void _focusRow(int index, _RowElement element, {bool isRetry = false}) {
     if (index < 0) return;
     if (index >= _products.length) {
       widget.onNavigatePastEnd?.call();
       return;
     }
     final line = _products[index];
-    if (OrderProductRules.isReturned(line)) {
-      _focusRow(index + direction, element, direction: direction);
-      return;
-    }
     final state = _stateOf(line)..active = element;
 
     // The list only builds rows near the visible area, so a far row (e.g. a
@@ -571,7 +554,7 @@ class _OrderProductTableState extends State<OrderProductTable> {
       _jumpNear(index);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
-          _focusRow(index, element, direction: direction, isRetry: true);
+          _focusRow(index, element, isRetry: true);
         }
       });
       return;
@@ -650,7 +633,7 @@ class _OrderProductTableState extends State<OrderProductTable> {
         state.quantityFocus.hasFocus ||
         state.elements[_RowElement.qtyMinus]!.hasFocus ||
         state.elements[_RowElement.qtyPlus]!.hasFocus;
-    if (onQuantity && !OrderProductRules.isReturned(line)) {
+    if (onQuantity) {
       if (delta > 0) {
         _increment(line);
       } else if (line.quantity > 1) {

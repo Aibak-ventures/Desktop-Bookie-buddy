@@ -14,8 +14,8 @@ import 'package:material_ui/material_ui.dart';
 /// Mutations that can be refused (stock, invalid quantity/price) return an
 /// error message instead of showing it — the widget decides how to display
 /// it. `null` means the change was applied. Returned lines
-/// ([OrderProductRules.isReturned], booking edit) refuse every change to
-/// their quantity and price, and can't be removed. Per-row UI state
+/// ([OrderProductRules.isReturned], booking edit) can't be removed and their
+/// quantity can only go down from what was returned; their price can change. Per-row UI state
 /// (quantity text fields, inline price editing) belongs to the row widgets,
 /// not here.
 class OrderProductCartController extends ChangeNotifier
@@ -25,12 +25,38 @@ class OrderProductCartController extends ChangeNotifier
   final OrderType type;
 
   /// Why a change to a returned line was refused.
-  static const returnedError = 'Returned items can no longer be edited';
+  static const returnedError =
+      'Returned items can only be decreased, not increased or removed';
 
   List<ProductSelectedEntity> _products = const [];
   List<ProductSelectedEntity> get products => _products;
 
   bool get isEmpty => _products.isEmpty;
+
+  /// Returned quantity of each returned line, by [OrderProductRules.keyOf]:
+  /// the most it can have.
+  Map<int, int> _returnedQuantities = const {};
+
+  /// Whether [product] can't go one higher: past its returned quantity, or
+  /// past the stock where [type] checks it.
+  bool isAtMaxQuantity(ProductSelectedEntity product) {
+    final returned = _returnedQuantities[OrderProductRules.keyOf(product)];
+    if (OrderProductRules.isReturned(product) && returned != null) {
+      return product.quantity >= returned;
+    }
+    return !OrderProductRules.canHaveQuantity(
+      type,
+      product.quantity + 1,
+      OrderProductRules.availableStockOf(product),
+    );
+  }
+
+  /// Whether [quantity] is over what [product] was returned with.
+  bool _exceedsReturned(ProductSelectedEntity product, int quantity) {
+    if (!OrderProductRules.isReturned(product)) return false;
+    final max = _returnedQuantities[OrderProductRules.keyOf(product)];
+    return max != null && quantity > max;
+  }
 
   /// Σ unit price × quantity (no day multiplier — booking applies that).
   int get productTotal => _products.totalAmount;
@@ -38,10 +64,19 @@ class OrderProductCartController extends ChangeNotifier
   @override
   List<ProductSelectedEntity> get values => _products;
 
-  void prefill(List<ProductSelectedEntity> products) =>
-      _set(List.unmodifiable(products));
+  void prefill(List<ProductSelectedEntity> products) {
+    _returnedQuantities = {
+      for (final p in products)
+        if (OrderProductRules.isReturned(p))
+          OrderProductRules.keyOf(p): p.quantity,
+    };
+    _set(List.unmodifiable(products));
+  }
 
-  void clear() => _set(const []);
+  void clear() {
+    _returnedQuantities = const {};
+    _set(const []);
+  }
 
   /// Adds [variant] as a new line, or one more of it if already in the cart.
   String? add(ProductEntity product, ProductVariantEntity variant) {
@@ -69,9 +104,11 @@ class OrderProductCartController extends ChangeNotifier
   }
 
   String? increment(ProductSelectedEntity product) {
-    if (OrderProductRules.isReturned(product)) return returnedError;
     final index = _indexOf(product);
     if (index == -1) return null;
+    if (_exceedsReturned(product, _products[index].quantity + 1)) {
+      return returnedError;
+    }
     return _addOneAt(index, stock: OrderProductRules.availableStockOf(product));
   }
 
@@ -86,8 +123,8 @@ class OrderProductCartController extends ChangeNotifier
   }
 
   /// One less; removes the line when it reaches zero.
+  /// A returned line stops at 1 instead (it can't be removed).
   void decrement(ProductSelectedEntity product) {
-    if (OrderProductRules.isReturned(product)) return;
     final index = _indexOf(product);
     if (index == -1) return;
     final current = _products[index];
@@ -99,8 +136,8 @@ class OrderProductCartController extends ChangeNotifier
   }
 
   String? setQuantity(ProductSelectedEntity product, int quantity) {
-    if (OrderProductRules.isReturned(product)) return returnedError;
     if (quantity <= 0) return 'Quantity must be greater than 0';
+    if (_exceedsReturned(product, quantity)) return returnedError;
     final stock = OrderProductRules.availableStockOf(product);
     if (!OrderProductRules.canHaveQuantity(type, quantity, stock)) {
       return 'Quantity cannot be greater than available stock ($stock)';
@@ -113,7 +150,6 @@ class OrderProductCartController extends ChangeNotifier
   }
 
   String? setPrice(ProductSelectedEntity product, int price) {
-    if (OrderProductRules.isReturned(product)) return returnedError;
     if (price < 0) return 'Please enter a valid product price';
     final index = _indexOf(product);
     if (index != -1)
