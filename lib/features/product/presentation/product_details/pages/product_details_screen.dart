@@ -1,3 +1,4 @@
+import 'package:bookie_buddy_shared/core/core/constants/enums/booking_status_enums.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/main_service_type_enums.dart';
 import 'package:bookie_buddy_web/core/common/widgets/dialogs/perform_secure_action_dialog.dart';
 import 'package:bookie_buddy_web/core/constants/enums/secret_password_locations_enum.dart';
@@ -39,7 +40,7 @@ class ProductDetailsScreen extends StatefulWidget {
 class _ProductDetailsScreenState extends State<ProductDetailsScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  String _currentBookingStatus = 'upcoming';
+  BookingStatus _currentBookingStatus = BookingStatus.upcoming;
 
   @override
   void initState() {
@@ -48,7 +49,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
 
     _tabController.addListener(() {
       if (!_tabController.indexIsChanging) {
-        final newStatus = _tabController.index == 0 ? 'upcoming' : 'completed';
+        final newStatus = _tabController.index == 0
+            ? BookingStatus.upcoming
+            : BookingStatus.completed;
         if (newStatus != _currentBookingStatus) {
           _currentBookingStatus = newStatus;
           context.read<ProductDetailsCubit>().reloadBookingsWithStatus(
@@ -145,10 +148,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
             onEdit: () => performSecureActionDialog(
               context,
               SecretPasswordLocations.productEdit,
-              onSuccess: () => _showAddEditProductDialog(
-                context,
-                product: product,
-              ),
+              onSuccess: () =>
+                  _showAddEditProductDialog(context, product: product),
             ),
           ),
           const SizedBox(height: 24),
