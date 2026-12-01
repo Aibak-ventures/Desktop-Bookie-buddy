@@ -1,6 +1,7 @@
 import 'dart:developer';
 
 import 'package:bookie_buddy_shared/core/core/common/models/pagination_model/pagination_model.dart';
+import 'package:bookie_buddy_shared/core/core/constants/enums/booking_status_enums.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_entity/booking_entity.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_monthly_data_entity/product_monthly_data_entity.dart';
@@ -38,7 +39,7 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState> {
 
   Future<void> loadProductDetails(
     int productId, {
-    String? bookingStatus,
+    BookingStatus? bookingStatus,
   }) async {
     try {
       emit(const ProductDetailsState.loading());
@@ -83,7 +84,10 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState> {
     }
   }
 
-  Future<void> reloadBookingsWithStatus(int productId, String? status) async {
+  Future<void> reloadBookingsWithStatus(
+    int productId,
+    BookingStatus? status,
+  ) async {
     await state.maybeMap(
       loaded: (loadedState) async {
         try {
@@ -111,7 +115,7 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState> {
   Future<void> loadMoreBookings(
     int productId,
     int page, {
-    String? status,
+    BookingStatus? status,
   }) async {
     state.maybeMap(
       loaded: (loadedState) {
