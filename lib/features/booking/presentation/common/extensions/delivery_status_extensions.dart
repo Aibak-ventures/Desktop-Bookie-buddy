@@ -12,6 +12,7 @@ extension DeliveryStatusColorX on DeliveryStatus {
     DeliveryStatus.booked => AppColors.orangeVivid,
     DeliveryStatus.readyToDeliver => AppColors.aquamarineMedium,
     DeliveryStatus.delivered => const Color.fromARGB(255, 0, 149, 255),
+    DeliveryStatus.washing => const Color(0xFF00ACC1),
     DeliveryStatus.returned => AppColors.purple,
     DeliveryStatus.cancelled => Colors.red,
   };

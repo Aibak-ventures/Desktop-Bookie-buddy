@@ -3,6 +3,7 @@
 import 'package:bookie_buddy_shared/core/core/constants/enums/booking_status_enums.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/payment_method_enums.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_entity/booking_entity.dart';
+import 'package:bookie_buddy_web/utils/extensions/string_extensions.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'booking_model.freezed.dart';
@@ -85,7 +86,7 @@ extension BookingsModelMapper on BookingsModel {
     returnDate: returnDate,
     deliveryStatus: deliveryStatus,
     paymentStatus: paymentStatus,
-    shopBookingId: shopBookingId,
+    shopBookingId: shopBookingId?.toDisplayInvoiceId,
     staffName: staffName,
     createdAt: createdAt,
     bookedItems: bookedItems,

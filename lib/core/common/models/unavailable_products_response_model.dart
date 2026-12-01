@@ -1,4 +1,5 @@
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/unavailable_products_entity/unavailable_products_entity.dart';
+import 'package:bookie_buddy_web/utils/extensions/string_extensions.dart';
 
 /// Parses the insufficient-stock payload the API returns in `data` — the shape
 /// is flat rather than a list, so a single conflicting variant comes back per
@@ -42,7 +43,7 @@ extension UnavailableProductsResponseModelMapper
     dateFrom: dateFrom,
     dateTo: dateTo,
     unavailableProducts: unavailableProducts,
-    bookingInvoiceId: bookingInvoiceId,
+    bookingInvoiceId: bookingInvoiceId?.toDisplayInvoiceId,
     bookingId: bookingId,
   );
 }

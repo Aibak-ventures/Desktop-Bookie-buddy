@@ -14,6 +14,7 @@ import 'package:bookie_buddy_web/features/booking/data/models/booking_security_p
 import 'package:bookie_buddy_web/features/booking/data/models/security_summary_model/security_summary_model.dart';
 import 'package:bookie_buddy_web/features/client/data/models/client_model/client_model.dart';
 import 'package:bookie_buddy_web/features/product/data/models/product_info_model/product_info_model.dart';
+import 'package:bookie_buddy_web/utils/extensions/string_extensions.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'booking_details_model.freezed.dart';
@@ -152,7 +153,7 @@ extension BookingDetailsModelMapper on BookingDetailsModel {
   // docs/shared-packages-plan.md in the mobile repo.
   BookingDetailsEntity toEntity() => BookingDetailsEntity(
     id: id,
-    invoiceId: invoiceId,
+    invoiceId: invoiceId.toDisplayInvoiceId,
     // No separate concept on web — reuse bookedDate, same as mobile's own
     // model does when its `created_at`/`recorded_at` distinction collapses.
     createdAt: bookedDate,

@@ -1,7 +1,9 @@
 import 'dart:developer';
 
 import 'package:bookie_buddy_shared/core/core/common/utils/string_date_extensions.dart';
+import 'package:bookie_buddy_shared/core/utils/extensions/string_extensions.dart';
 import 'package:bookie_buddy_shared/ui/utils/extensions/string_date_extensions.dart';
+import 'package:bookie_buddy_web/core/constants/app_constants.dart';
 import 'package:bookie_buddy_web/utils/extensions/number_extensions.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -199,4 +201,9 @@ extension StringXPhoneNumber on String {
       return this; // If parsing fails, return the original string
     }
   }
+}
+
+extension StringInvoiceIdX on String {
+  String get toDisplayInvoiceId =>
+      AppConstants.stripInvoiceIdLeadingZeros ? stripLeadingZeros() : this;
 }

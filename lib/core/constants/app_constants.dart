@@ -13,6 +13,9 @@ class AppConstants {
   static const String onboardingKey = 'onboarding';
   static const String devBaseUrlTypeKey = 'dev.base_url_type';
 
+  /// Show backend invoice IDs without zero-padding (e.g. BK000123 -> BK123).
+  static const bool stripInvoiceIdLeadingZeros = true;
+
   // FCM keys
   static const String fcmVapidKey =
       'BPW8nMi99G498J4V59KDQTVq5xPD5jDtvuQDabfIvw5EL9IALPt0K0FutDS3j2x0DClUg-5W2kIog3EnHZPGggA';

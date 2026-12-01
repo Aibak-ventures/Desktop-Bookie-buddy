@@ -41,7 +41,7 @@ abstract class SaleModel with _$SaleModel {
 extension SaleModelMapper on SaleModel {
   SaleEntity toEntity() => SaleEntity(
     id: id,
-    shopSaleId: shopSaleId,
+    shopSaleId: shopSaleId?.toDisplayInvoiceId,
     clientName: clientName,
     clientPhone: clientPhone,
     totalAmount: totalAmount,

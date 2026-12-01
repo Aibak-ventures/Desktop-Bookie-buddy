@@ -211,34 +211,35 @@ class BookingDetailsHeaderSection extends StatelessWidget {
                     }
                   },
                   itemBuilder: (context) =>
-                      DeliveryStatus.getServiceSpecificStatus(mainServiceType)
-                          .map((s) {
-                            return PopupMenuItem(
-                              value: s,
-                              child: Row(
-                                children: [
-                                  Container(
-                                    width: 8,
-                                    height: 8,
-                                    decoration: BoxDecoration(
-                                      color: s.color,
-                                      shape: BoxShape.circle,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    s.getServiceSpecificLabel(mainServiceType),
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: s.color,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ],
+                      DeliveryStatus.getUpdateStatus(
+                        mainServiceType,
+                        current: status,
+                      ).map((s) {
+                        return PopupMenuItem(
+                          value: s,
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: s.color,
+                                  shape: BoxShape.circle,
+                                ),
                               ),
-                            );
-                          })
-                          .toList(),
+                              const SizedBox(width: 8),
+                              Text(
+                                s.getServiceSpecificLabel(mainServiceType),
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: s.color,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,

@@ -93,11 +93,11 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "v3.0.0"
-      resolved-ref: bf91ec039d991a8f954e98a53595615a703feb25
+      ref: "v3.2.0"
+      resolved-ref: d928341cf9371b483c40c41e99bdfa7b8b4d3a86
       url: "https://github.com/Aibak-ventures/bookie-buddy-shared.git"
     source: git
-    version: "3.0.0"
+    version: "3.2.0"
   boolean_selector:
     dependency: transitive
     description:
