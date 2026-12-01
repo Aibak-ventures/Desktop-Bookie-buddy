@@ -391,22 +391,29 @@ void main() {
           amount: 300,
         );
 
-    test('the cart refuses every change to them', () {
+    test('the cart only lets their quantity go down', () {
       final returned = line(1, returned: true);
       final cart = OrderProductCartController(type: OrderType.booking)
         ..prefill([returned]);
       addTearDown(cart.dispose);
       const error = OrderProductCartController.returnedError;
       expect(cart.increment(returned), error);
-      expect(cart.setQuantity(returned, 5), error);
-      expect(cart.setPrice(returned, 10), error);
-      cart
-        ..decrement(returned)
-        ..remove(returned);
+      expect(cart.setQuantity(returned, 3), error);
+      cart.remove(returned);
       expect(cart.products.single, returned);
+
+      cart.decrement(returned);
+      expect(cart.products.single.quantity, 1);
+      cart.decrement(cart.products.single);
+      expect(cart.products.single.quantity, 1);
+      expect(cart.setQuantity(cart.products.single, 2), isNull);
+      expect(cart.increment(cart.products.single), error);
+
+      expect(cart.setPrice(cart.products.single, 10), isNull);
+      expect(cart.products.single.amount, 10);
     });
 
-    testWidgets('show as text with a check', (tester) async {
+    testWidgets('show a check instead of remove', (tester) async {
       final cart = OrderProductCartController(type: OrderType.booking)
         ..prefill([line(1), line(2, returned: true), line(3)]);
       addTearDown(cart.dispose);
@@ -423,7 +430,7 @@ void main() {
       );
       expect(find.byIcon(Icons.check_circle), findsOneWidget);
       expect(find.byIcon(Icons.close), findsNWidgets(2));
-      expect(find.byType(TextField), findsNWidgets(2), reason: 'quantities');
+      expect(find.byType(TextField), findsNWidgets(3), reason: 'quantities');
     });
   });
 }

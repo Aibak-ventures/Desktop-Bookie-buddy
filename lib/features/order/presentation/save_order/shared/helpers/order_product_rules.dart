@@ -15,8 +15,8 @@ class OrderProductRules {
   static int keyOf(ProductSelectedEntity product) =>
       product.variant.variantId ?? product.variant.id;
 
-  /// A line a (partial) return already brought back. It is settled: its
-  /// quantity and price can't change and it can't be removed.
+  /// A line a (partial) return already brought back. It can't be removed
+  /// and its quantity can only go down; its price can still change.
   static bool isReturned(ProductSelectedEntity product) =>
       product.variant.deliveryStatus.isReturned;
 
