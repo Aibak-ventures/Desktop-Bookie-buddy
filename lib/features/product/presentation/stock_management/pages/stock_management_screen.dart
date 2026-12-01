@@ -364,7 +364,6 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
                                           serviceId: selectedServiceId,
                                           mainServiceType:
                                               selectedProduct.mainServiceType,
-                                          productForEdit: selectedProduct,
                                         ),
                                       );
                                     } else {
