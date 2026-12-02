@@ -5,7 +5,8 @@ import 'package:material_ui/material_ui.dart';
 /// The left panel expands to fill available space (flex [leftFlex]).
 /// The right panel has a fixed width ([rightWidth]).
 ///
-/// Keyboard: when it opens, the left panel's first field is focused, so the
+/// Keyboard: when it opens, the field marked `autofocus` is focused, or else
+/// the left panel's first field, so the
 /// user can start typing (and Tab) without the mouse. A widget in the left
 /// panel can hand focus to the right panel's first field with
 /// [focusDetailsOf] (e.g. Tab from the product filter).
@@ -51,10 +52,15 @@ class _OrderTwoPanelLayoutState extends State<OrderTwoPanelLayout> {
   @override
   void initState() {
     super.initState();
-    // After the first frame, once the fields are laid out.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _focusFirstIn(_left);
-    });
+    // After the first frame, once the fields are laid out, and after a
+    // field's own autofocus (applied in a microtask queued while building):
+    // that field wins, this is only the fallback.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => Future.microtask(() {
+        if (!mounted || _left.hasFocus || _details.hasFocus) return;
+        _focusFirstIn(_left);
+      }),
+    );
   }
 
   @override
