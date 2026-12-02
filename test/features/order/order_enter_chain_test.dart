@@ -1,3 +1,7 @@
+import 'package:bookie_buddy_shared/core/core/constants/enums/account_type_enum.dart';
+import 'package:bookie_buddy_shared/core/features/accounts/domain/entities/account_entity/account_entity.dart';
+import 'package:bookie_buddy_web/features/accounts/presentation/common/bloc/accounts_cubit/accounts_cubit.dart';
+import 'package:bookie_buddy_web/features/accounts/presentation/common/widgets/account_selection_field.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_advance_payment_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_discount_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_discount_field.dart';
@@ -5,8 +9,33 @@ import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/w
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_summary_footer.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_text_field.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// One cash account, loaded (with none the picker is disabled and can't
+/// take focus).
+class _LoadedAccounts extends Cubit<AccountsState> implements AccountsCubit {
+  _LoadedAccounts()
+    : super(
+        const AccountsState.loaded([
+          AccountEntity(
+            id: 1,
+            accountName: 'Cash',
+            accountType: AccountType.cash,
+            isActive: true,
+            isDefault: true,
+            createdAt: '',
+          ),
+        ]),
+      );
+
+  @override
+  Future<void> loadAccounts({bool forceRefresh = false}) async {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
 
 /// The Enter-key chain of the booking steps, through the shared fields
 /// (the steps only pass their focus nodes along).
@@ -90,6 +119,54 @@ void main() {
     await pressEnter(tester, TextInputAction.next);
     expect(next.hasFocus, isTrue, reason: 'bank amount hidden');
     expect(bank.hasFocus, isFalse);
+  });
+
+  testWidgets('advance amount → its account, skipping the split menu', (
+    tester,
+  ) async {
+    final advance = SaveBookingAdvancePaymentController(maxAmount: () => 1000);
+    addTearDown(advance.dispose);
+    final amount = node();
+    final menu = node();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: BlocProvider<AccountsCubit>(
+            create: (_) => _LoadedAccounts(),
+            child: SingleChildScrollView(
+              child: ListenableBuilder(
+                listenable: advance,
+                builder: (_, _) => OrderSplitPaymentFields(
+                  payment: advance,
+                  amountLabel: 'Advance amount',
+                  showAccounts: advance.total > 0,
+                  amountFocusNode: amount,
+                  bankAmountFocusNode: node(),
+                  amountSuffix: IconButton(
+                    focusNode: menu,
+                    icon: const Icon(Icons.more_vert_rounded),
+                    onPressed: () {},
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    amount.requestFocus();
+    await tester.pump();
+    await tester.enterText(find.byType(TextField), '500');
+    await tester.pump();
+    await pressEnter(tester, TextInputAction.done);
+
+    expect(menu.hasFocus, isFalse);
+    final focused = FocusManager.instance.primaryFocus!.context!;
+    expect(
+      focused.findAncestorWidgetOfExactType<AccountSelectionField>(),
+      isNotNull,
+    );
   });
 
   testWidgets('discount → confirm, and Enter on confirm presses it', (
