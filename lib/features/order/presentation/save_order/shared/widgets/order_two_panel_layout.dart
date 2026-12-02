@@ -5,9 +5,12 @@ import 'package:material_ui/material_ui.dart';
 /// The left panel expands to fill available space (flex [leftFlex]).
 /// The right panel has a fixed width ([rightWidth]).
 ///
-/// Keyboard: when it opens, the field marked `autofocus` is focused, or else
-/// the left panel's first field, so the
-/// user can start typing (and Tab) without the mouse. A widget in the left
+/// Keyboard: when it opens (on entering the screen, switching the order type
+/// or starting over after a save), the form's first field is focused, so the
+/// user can start typing (and Tab) without the mouse: the field a widget
+/// named with [setFirstFieldOf], or else the left panel's top-left field.
+/// It's always asked for, never left to `autofocus`, which Flutter skips
+/// while anything else in the screen has focus. A widget in the left
 /// panel can hand focus to the right panel's first field with
 /// [focusDetailsOf] (e.g. Tab from the product filter).
 class OrderTwoPanelLayout extends StatefulWidget {
@@ -30,6 +33,13 @@ class OrderTwoPanelLayout extends StatefulWidget {
   static VoidCallback? focusDetailsOf(BuildContext context) =>
       context.getInheritedWidgetOfExactType<_DetailsFocusScope>()?.focusDetails;
 
+  /// Makes [node] the field focused when the layout opens (e.g. a dates
+  /// card whose first field isn't its top-left focusable). Call it while
+  /// building; does nothing outside a layout.
+  static void setFirstFieldOf(BuildContext context, FocusNode node) => context
+      .getInheritedWidgetOfExactType<_DetailsFocusScope>()
+      ?.setFirstField(node);
+
   @override
   State<OrderTwoPanelLayout> createState() => _OrderTwoPanelLayoutState();
 }
@@ -49,18 +59,23 @@ class _OrderTwoPanelLayoutState extends State<OrderTwoPanelLayout> {
     skipTraversal: true,
   );
 
+  /// Set with [OrderTwoPanelLayout.setFirstFieldOf].
+  FocusNode? _firstField;
+
   @override
   void initState() {
     super.initState();
-    // After the first frame, once the fields are laid out, and after a
-    // field's own autofocus (applied in a microtask queued while building):
-    // that field wins, this is only the fallback.
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => Future.microtask(() {
-        if (!mounted || _left.hasFocus || _details.hasFocus) return;
+    // After the first frame: the fields are built (and [_firstField] set)
+    // and laid out.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final first = _firstField;
+      if (first != null && first.context != null) {
+        first.requestFocus();
+      } else {
         _focusFirstIn(_left);
-      }),
-    );
+      }
+    });
   }
 
   @override
@@ -91,6 +106,7 @@ class _OrderTwoPanelLayoutState extends State<OrderTwoPanelLayout> {
   @override
   Widget build(BuildContext context) => _DetailsFocusScope(
     focusDetails: _focusDetails,
+    setFirstField: (node) => _firstField = node,
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -116,9 +132,14 @@ class _OrderTwoPanelLayoutState extends State<OrderTwoPanelLayout> {
 }
 
 class _DetailsFocusScope extends InheritedWidget {
-  const _DetailsFocusScope({required this.focusDetails, required super.child});
+  const _DetailsFocusScope({
+    required this.focusDetails,
+    required this.setFirstField,
+    required super.child,
+  });
 
   final VoidCallback focusDetails;
+  final ValueSetter<FocusNode> setFirstField;
 
   @override
   bool updateShouldNotify(_DetailsFocusScope old) => false;

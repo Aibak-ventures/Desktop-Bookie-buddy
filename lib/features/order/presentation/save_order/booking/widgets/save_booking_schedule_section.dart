@@ -10,6 +10,7 @@ import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_date_picker_field.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_picker_field.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_step_button.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_two_panel_layout.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -69,7 +70,17 @@ class _SaveBookingScheduleSectionState
   }
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) {
+    // The form opens on this card's first field: the old booking's booked
+    // date, else the pickup date (not the booked date link above it).
+    OrderTwoPanelLayout.setFirstFieldOf(
+      context,
+      _focus[_schedule.isOldBooking ? .bookedDate : .pickupDate],
+    );
+    return _card();
+  }
+
+  Widget _card() => Container(
     padding: const EdgeInsets.all(10),
     decoration: BoxDecoration(
       color: Colors.white,
@@ -208,7 +219,6 @@ class _SaveBookingScheduleSectionState
         _OptionalBookedDateField(
           schedule: _schedule,
           focusNode: _focus[.bookedDate],
-          autofocus: !_schedule.isEdit,
         ),
       ),
       (3, _dateField(isPickup: true)),
@@ -257,8 +267,6 @@ class _SaveBookingScheduleSectionState
       nextFocusNode: _schedule.isOldBooking
           ? (isPickup ? _focus[.returnDate] : _focus[.rentalDays])
           : (isPickup ? _focus[.pickupTime] : _focus[.returnTime]),
-      // The first field: the old booking's starts with its booked date.
-      autofocus: isPickup && !_schedule.isEdit && !_schedule.isOldBooking,
     );
   }
 }
@@ -333,12 +341,10 @@ class _OptionalBookedDateField extends StatelessWidget {
   const _OptionalBookedDateField({
     required this.schedule,
     required this.focusNode,
-    this.autofocus = false,
   });
 
   final SaveBookingScheduleController schedule;
   final FocusNode focusNode;
-  final bool autofocus;
 
   Future<void> _pick(BuildContext context) async {
     final bounds = schedule.bookedBounds;
@@ -363,7 +369,6 @@ class _OptionalBookedDateField extends StatelessWidget {
       onPick: () => _pick(context),
       onClear: date == null ? null : schedule.clearBookedDate,
       focusNode: focusNode,
-      autofocus: autofocus,
     );
   }
 }
