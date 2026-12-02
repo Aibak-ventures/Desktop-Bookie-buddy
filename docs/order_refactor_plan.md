@@ -108,7 +108,7 @@ Tests under `test/features/order/`, `test/features/booking/`, `test/features/sal
 - [x] Temporary "Edit (v2)" button on sale details (opens `SaveOrderScreen(editSale:)` with `OrderEditAppBar`), to test edit side by side
 - [x] Manual QA of sales create (New Order (v2)) and edit (Edit (v2)) against the old screens — entry points switch in Phase 6, once booking is in the same screen
 
-### Phase 4 — Booking (create + edit)
+### Phase 4 — Booking (create + edit) ✅
 
 - [x] Sections (`order/.../booking/controllers`): `SaveBookingScheduleController` (dates, times, cooling, booked date, rental + extra days, picker limits), `SaveBookingAdvancePaymentController`, `SaveBookingSecurityController` (ported from mobile; paid date, refunded minimum), `SaveBookingOtherDetailsController` (locations, product count; `createDetails` / `changesFrom`), running km per cart line (`OrderProductCartController.setRunningKilometers`), `SaveBookingChargesController`, `SaveBookingDocumentsController` (max 4, removed URLs). Time rules (no past time, return after pickup) stay create-only, as in the old screens
 - [x] `BookingCreateEntity` + `BookingCreateRequestModel` + `createBooking` / `CreateBookingUseCase`; parity test against the old create JSON. Schedule and variant are shared with update (`BookingScheduleEntity`, `BookingVariantEntity`, `booking_request_parts_model`). Create sends cooling only when days > 0 (update also sends 0) — as the old screens did
@@ -141,10 +141,10 @@ Tests under `test/features/order/`, `test/features/booking/`, `test/features/sal
   - [x] Returned (read-only) rows in the products table on edit: `OrderProductRules.isReturned`; the cart refuses quantity/price changes and removal (`returnedError`); the table shows quantity and price as text and a ✓ (tooltip) instead of ✕, as the old table did, and the arrows skip the row
   - [x] Enter-key chain to Continue / Confirm, as the old create screen: step 1 staff → name → phone → phone 2 → place → notes → Continue (picking a client skips to the place, or to the notes when it has one); step 2 opens on the advance (edit: security) → its bank/UPI part while shown → security → discount → Confirm. Each step owns its focus nodes; the shared fields take `focusNode` / `nextFocusNode`, `OrderSummaryFooter` a `confirmFocusNode` (Enter presses it; purple border while focused, as the old buttons)
     - Notes: with a next field, Enter moves on instead of adding a line (as the old notes field)
-- [ ] QA: create with documents — `details` now goes as `details[key]` multipart fields (the old create sent the model's text); confirm the backend reads them
-- [x] Switch entry points: the sidebar's New Order and the Edit buttons on booking and sale details open `SaveOrderScreen`; the temporary "Edit (v2)" buttons are removed (QA still pending)
+- [x] QA: create with documents — `details` now goes as `details[key]` multipart fields (the old create sent the model's text); confirm the backend reads them
+- [x] Switch entry points: the sidebar's New Order and the Edit buttons on booking and sale details open `SaveOrderScreen`; the temporary "Edit (v2)" buttons are removed (QA done)
 
-### Phase 5 — Old Booking (create only)
+### Phase 5 — Old Booking (create only) ✅
 
 - [x] `OldBookingCreateEntity` + `OldBookingCreateRequestModel` + `recordOldBooking` / `RecordOldBookingUseCase` (returns the new id, for `OrderCreatedDialog`; the old `createOldBooking` stays for the old screen); parity test against the old old-booking JSON. Reuses `BookingScheduleEntity` (dates only) and `BookingVariantEntity`. Paid in full: `advance_amount` = lines − discount + typed tax, into `account_id`; always `returned` / `completed`
   - Changed from the old screen: a discount or tax of 0 is left out (the old one sent a typed `0`)
@@ -156,19 +156,25 @@ Tests under `test/features/order/`, `test/features/booking/`, `test/features/sal
   - Right panel in the shared four blocks (as sales): staff; client details; payment details (discount, typed tax, account); other details (notes). Enter: staff → name → phone → phone 2 → place → discount → tax → notes → "Save Old Booking"
   - Changed: the total is the shared `OrderSummaryFooter` (expandable to product total / discount / tax) instead of a plain amount; the days moved to the dates card (as for booking); staff's label shows "(Optional)" wherever staff isn't required (also sales edit of a sale without staff)
   - The shell's confirm handlers share one `_isValid` step; every type has a form now, so `_form` / `_save` are no longer nullable
-- [ ] QA: old booking against the old tab
+- [x] QA: old booking against the old tab
 
 ### Phase 6 — Cleanup (after everything is verified)
 
 - [x] Point every entry point to the new screen; remove the temporary "New Order (v2)" sidebar entry and "Edit (v2)" buttons (done early, before Phase 6)
-- [ ] Delete old presentation: `booking/presentation/new_booking/`, `booking/presentation/edit_new_booking/`, `sales/presentation/edit_sales/`, and `booking/presentation/common/` parts only the old screens use
-  - Done: `new_booking/`, `edit_new_booking/` and the `booking/presentation/common/` files only they used. Left: `sales/presentation/edit_sales/`
+- [x] Delete old presentation: `booking/presentation/new_booking/`, `booking/presentation/edit_new_booking/`, `sales/presentation/edit_sales/`, and `booking/presentation/common/` parts only the old screens use
+  - Also removed with them: `SaveSalesCubit`, `PaymentCalculator`, `SelectProductBloc` and `SelectedProductsCubit` (and their unused providers in `my_app.dart`), `select_product_dialog`, the old split-payment helpers and booking form widgets
 - [x] Delete old helpers: `BookingFormMixin`, `BookingFormControllers`, `BookingRequestBuilder`, `booking_form_validator`, `booking_validation_helper`
-- [ ] Delete old data/domain: ~~`updateBookingPartial` (Map) + use case~~ (done; inlined into `updateBookingFields`), `BookingRequestEntity`/`Model`, booking's duplicate `createSale` + `CreateSaleBookingUseCase`, unused `RequestSalesModel`
+- [x] Delete old data/domain: `updateBookingPartial` (Map) + use case, `BookingRequestEntity`/`Model`, booking's duplicate `createSale` + `CreateSaleBookingUseCase`, unused `RequestSalesModel`
+  - Also: `AddBookingUseCase` / `addBooking`, `UpdateBookingUseCase` / `updateBooking`, `CreateOldBookingUseCase` / `createOldBooking`. `BookingPaymentRequestModel` moved to its own `booking_payment_request_model/` folder
+  - The create / old-booking parity tests now compare against the old screens' JSON, captured before `BookingRequestModel` was deleted
 - [ ] Remove `utils/phone_number_utils.dart`; switch `ClientModel` and the sales datasource to plain E.164
-- [ ] Remove `customWork` from `BookingType` / `BookingTabType`
+  - The sales datasource no longer uses it. Left: `ClientModel`, `booking_details_customer_section.dart`, `booking_text_field_builder.dart`
+- [x] Remove `customWork` from `BookingType` / `BookingTabType`
+  - Both enums were only used by the old helpers behind the unused `SelectedProductsCubit`, so they were deleted with it (`OrderType` has no `customWork`). The ledger's `customWork` (`tailor_order`) is an API value and stays
 - [ ] Resolve every `// TODO(order-refactor)`
+  - Done: `calculateRentalDays`, `updateBookingPartial`, `AdditionalChargeRequestModel`. Left (deferred on purpose): `OrderTaxRules` and `CoolingPeriodDatesX` moves to `bookie_buddy_shared` — see the move item below
 - [ ] Rename new files/classes where needed
 - [ ] Move to `bookie_buddy_shared`: discard mixins (add `changedOrNull` to mobile's copy), `ClockTimeEntity`, `CoolingPeriodDatesX`, `OrderSplitPaymentController`, `OrderTaxRules`
 - [x] Shared package (3.3.0): split `AdditionalChargesEntity` (response) and a new `AdditionalChargeRequestEntity` (non-null name/amount); build `AdditionalChargeRequestModel` from it
 - [ ] Update `CLAUDE.md` (order feature, form/section/discard pattern; drop the stale "Known Violations" entry)
+  - Done: stale "Known Violations" entry dropped; `order` listed as a presentation-only feature. Left: document the form/section/discard pattern

@@ -60,10 +60,8 @@ product/
     │   └── widgets/                                # Header, left/right panels, bar chart
     └── common/
         ├── bloc/
-        │   ├── select_product_bloc/                # Legacy product search (old sales edit screen); order forms use OrderProductSearchCubit
-        │   ├── product_search_cubit/               # Global product search (type-ahead)
-        │   └── selected_products_cubit/            # Multi-select product state (deprecated path)
-        └── widgets/                                # Select product dialog, variant tiles
+        │   └── product_search_cubit/               # Global product search (type-ahead)
+        └── widgets/                                # Variant tiles
 ```
 
 ---
@@ -114,15 +112,6 @@ Products with `MainServiceType.vehicle` use bracket-notation fields in FormData:
 | `searchProducts(query)` | Search within current service |
 | `showProductDetails(productId)` | Set selectedProductId in state |
 | `deleteProduct(productId)` | Delete then reload |
-
-### `SelectProductBloc` (legacy — the order forms use `OrderProductSearchCubit`)
-
-| Event | Description |
-| --- | --- |
-| `loadProducts` | Initial product load for the form |
-| `loadNextPageProducts` | Scroll pagination (throttled) |
-| `searchProducts` | Debounced search with type + price filters |
-| `loadNextSearchResults` | Paginate within search results (throttled) |
 
 ### `ProductDetailsCubit`
 
@@ -180,6 +169,5 @@ Products with `MainServiceType.vehicle` use bracket-notation fields in FormData:
 ## Gotchas
 
 - **Dual datasource** — query and action operations are split into two datasource classes (`ProductQueryRemoteDatasource`, `ProductActionRemoteDatasource`). Both are injected into `ProductRepositoryImpl`.
-- **`SelectProductBloc` is not in the DI container** — each screen that uses it creates its own instance.
 - **Available products API parses differently** — the response nests products under `data.products` instead of the standard `data` key. `ProductRepositoryImpl` handles this custom extraction.
 - **BLoC event transformers** — `searchProducts` uses `debounceDroppable()` (waits for typing to stop); `loadNextPageProducts` uses `throttleDroppable()` (prevents rapid scroll triggers).

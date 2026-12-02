@@ -1,7 +1,4 @@
 /// The kinds of order the save-order screen can create or edit.
-///
-/// Web has no custom-work flow, so unlike the old `BookingType` there is no
-/// `customWork` here.
 enum OrderType {
   booking,
   sales,

@@ -30,7 +30,7 @@ booking/
 │   │   ├── booking_update_request_model/        # Partial update payload (order form)
 │   │   ├── old_booking_create_request_model/    # Historical booking payload
 │   │   ├── additional_charge_request_model/     # A charge inside create/update payloads
-│   │   ├── booking_request_model/               # Legacy request payload (old create path)
+│   │   ├── booking_payment_request_model/       # A payment inside create payloads
 │   │   ├── desktop_booking_model/               # Desktop list item + status counts
 │   │   ├── booking_details_payment_history_model/
 │   │   ├── additional_charges_model/
@@ -48,7 +48,6 @@ booking/
 │   │   ├── old_booking_create_entity/
 │   │   ├── booking_schedule_entity/             # Dates, times, cooling period
 │   │   ├── booking_variant_entity/              # A product line sent in a request
-│   │   ├── booking_request_entity/              # Legacy write request (old create path)
 │   │   ├── desktop_booking_item_entity/
 │   │   ├── booking_other_details_entity/
 │   │   ├── additional_charges_entity/
@@ -76,11 +75,8 @@ booking/
     └── common/
         ├── bloc/
         │   └── booking_selection_cubit/         # Multi-select for batch ops
-        ├── booking_form/
-        │   └── booking_type_enum.dart           # booking / sales / oldBooking / customWork
         ├── extensions/                          # Web-only BookingDetailsEntity getters, delivery status
-        ├── helpers/                             # Payment calculator, product helpers (legacy callers)
-        └── widgets/                             # Booking card, filters, layout helpers
+        └── widgets/                             # Booking card, filters
 ```
 
 ---

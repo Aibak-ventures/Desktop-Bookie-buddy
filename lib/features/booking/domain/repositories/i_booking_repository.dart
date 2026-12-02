@@ -10,30 +10,17 @@ import 'package:bookie_buddy_web/core/constants/enums/booking_list_filter_enum.d
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_create_entity/booking_create_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_entity/booking_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_report_request_entity/booking_report_request_entity.dart';
-import 'package:bookie_buddy_web/features/booking/domain/entities/booking_request_entity/booking_request_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_update_entity/booking_update_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/desktop_booking_item_entity/desktop_booking_item_entity.dart';
-import 'package:bookie_buddy_web/features/booking/domain/entities/document_file_entity/document_file_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/old_booking_create_entity/old_booking_create_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/status_counts_entity/status_counts_entity.dart';
-import 'package:bookie_buddy_web/features/sales/domain/entities/sales_request_entity/sales_request_entity.dart';
 
 abstract interface class IBookingRepository {
   Future<BookingDetailsEntity> getBooking(int bookingId);
 
-  Future<int?> addBooking(
-    BookingRequestEntity bookingData, {
-    List<DocumentFileEntity>? documents,
-  });
-
   Future<int?> createBooking(BookingCreateEntity booking);
 
-  Future<int> createSale(SalesRequestEntity saleData);
-
-  Future<void> createOldBooking(BookingRequestEntity bookingData);
-
-  /// Saves an old booking (typed replacement for [createOldBooking]; used
-  /// by the new order screens). Returns its id when the backend sends one.
+  /// Saves an old booking. Returns its id when the backend sends one.
   Future<int?> recordOldBooking(OldBookingCreateEntity booking);
 
   Future<void> updatePayment({
@@ -44,11 +31,6 @@ abstract interface class IBookingRepository {
   });
 
   Future<void> deletePayment(int paymentId);
-
-  Future<CustomResponseModel> updateBooking(
-    int bookingId,
-    BookingRequestEntity updatedBooking,
-  );
 
   /// Sends only what [update] sets.
   Future<CustomResponseModel> updateBookingFields(

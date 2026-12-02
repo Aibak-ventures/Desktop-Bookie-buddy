@@ -17,8 +17,6 @@ import 'package:bookie_buddy_web/features/client/presentation/bloc/client_cubit/
 import 'package:bookie_buddy_web/features/dashboard/presentation/bloc/dashboard_bloc/dashboard_bloc.dart';
 import 'package:bookie_buddy_web/features/global_search/presentation/bloc/global_search_bloc/global_search_bloc.dart';
 import 'package:bookie_buddy_web/features/product/presentation/common/bloc/product_search_cubit/product_search_cubit.dart';
-import 'package:bookie_buddy_web/features/product/presentation/common/bloc/select_product_bloc/select_product_bloc.dart';
-import 'package:bookie_buddy_web/features/product/presentation/common/bloc/selected_products_cubit/selected_products_cubit.dart';
 import 'package:bookie_buddy_web/features/product/presentation/stock_management/bloc/product_bloc/product_bloc.dart';
 import 'package:bookie_buddy_web/features/product/presentation/stock_management/bloc/save_product_cubit/save_product_cubit.dart';
 import 'package:bookie_buddy_web/features/product/presentation/stock_management/bloc/stock_management_cubit/stock_management_cubit.dart';
@@ -138,18 +136,10 @@ class _MyAppState extends State<MyApp> {
                   GlobalSearchBloc(getGlobalSearchUseCase: getIt()),
             ),
             BlocProvider(
-              create: (context) => SelectProductBloc(
-                getAvailableProducts: getIt(),
-                getProducts: getIt(),
-                searchAndFilterProducts: getIt(),
-              ),
-            ),
-            BlocProvider(
               create: (context) =>
                   ServiceBloc(getShopServices: getIt())
                     ..add(const ServiceEvent.loadServices()),
             ),
-            BlocProvider(create: (context) => SelectedProductsCubit()),
             BlocProvider(
               create: (context) => DashboardBloc(
                 getDashboardDesktopDataUseCase: getIt(),

@@ -8,11 +8,9 @@ import 'package:bookie_buddy_shared/core/core/constants/enums/booking_status_enu
 import 'package:bookie_buddy_web/core/common/models/custom_response_model/custom_response_model.dart';
 import 'package:bookie_buddy_web/core/constants/endpoints/api_endpoints.dart';
 import 'package:bookie_buddy_web/core/constants/endpoints/bookings_endpoints.dart';
-import 'package:bookie_buddy_web/core/constants/endpoints/sales_endpoints.dart';
 import 'package:bookie_buddy_web/core/constants/enums/booking_list_filter_enum.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/booking_create_request_model/booking_create_request_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/booking_report_request_model/booking_report_request_model.dart';
-import 'package:bookie_buddy_web/features/booking/data/models/booking_request_model/booking_request_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/document_file_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/old_booking_create_request_model/old_booking_create_request_model.dart';
 import 'package:bookie_buddy_web/utils/download_file.dart';
@@ -27,7 +25,6 @@ class BookingRemoteDatasource {
   BookingRemoteDatasource({required Dio dio}) : _dio = dio;
 
   BookingsEndpoints get _endpoint => ApiEndpoints.bookings;
-  SalesEndpoints get _salesEndpoint => ApiEndpoints.sales;
 
   Future<CustomResponseModel> getBooking(int bookingId) async {
     try {
@@ -39,11 +36,6 @@ class BookingRemoteDatasource {
       rethrow;
     }
   }
-
-  Future<CustomResponseModel> addBooking(
-    BookingRequestModel bookingData, {
-    List<DocumentFileModel>? documents,
-  }) => _postBooking(bookingData.toBookingJson(), documents: documents);
 
   /// Creates a booking from the order form's request.
   Future<CustomResponseModel> createBooking(
@@ -157,21 +149,6 @@ class BookingRemoteDatasource {
     }
   }
 
-  Future<CustomResponseModel> createSale(Map<String, dynamic> saleData) async {
-    try {
-      log('Creating sale with data: $saleData');
-      final response = await _dio.post(_salesEndpoint.sales, data: saleData);
-
-      log(
-        'create sale response: ${response.realUri.toString()}, data: ${response.data}',
-      );
-      return CustomResponseModel.fromJson(response.data);
-    } catch (e, stack) {
-      log('Error creating sale: $e', stackTrace: stack);
-      rethrow;
-    }
-  }
-
   Future<CustomResponseModel> updatePayment({
     required int bookingId,
     required int amount,
@@ -248,26 +225,6 @@ class BookingRemoteDatasource {
       return CustomResponseModel.fromJson(response.data);
     } catch (e, stack) {
       log('Error updating delivery status: $e', stackTrace: stack);
-      rethrow;
-    }
-  }
-
-  Future<CustomResponseModel> updateBooking(
-    int bookingId,
-    BookingRequestModel updatedBooking,
-  ) async {
-    try {
-      final response = await _dio.patch(
-        _endpoint.updateDetails(bookingId),
-        data: updatedBooking.toBookingJson(),
-      );
-
-      log(
-        'update booking response: ${response.realUri.toString()}, data: ${response.data}',
-      );
-      return CustomResponseModel.fromJson(response.data);
-    } catch (e, stack) {
-      log('Error updating booking: $e', stackTrace: stack);
       rethrow;
     }
   }
@@ -494,10 +451,6 @@ class BookingRemoteDatasource {
   Future<CustomResponseModel> recordOldBooking(
     OldBookingCreateRequestModel booking,
   ) => _postOldBooking(booking.toJson());
-
-  Future<CustomResponseModel> createOldBooking(
-    BookingRequestModel bookingData,
-  ) => _postOldBooking(bookingData.toBookingJson());
 
   Future<CustomResponseModel> _postOldBooking(Map<String, dynamic> data) async {
     try {
