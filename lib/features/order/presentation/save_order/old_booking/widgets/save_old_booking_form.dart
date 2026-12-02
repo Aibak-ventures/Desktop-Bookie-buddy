@@ -198,6 +198,7 @@ class _RightPanelState extends State<_RightPanel> {
         ListenableBuilder(
           listenable: form,
           builder: (_, _) => AccountSelectionField(
+            fieldTheme: .order,
             selectedAccount: form.account,
             onChanged: form.setAccount,
             onDefaultSelected: form.setDefaultAccount,

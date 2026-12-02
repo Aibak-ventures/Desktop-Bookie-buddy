@@ -364,6 +364,7 @@ class _SecurityFields extends StatelessWidget {
           if (security.needsAccount) ...[
             OrderFormWidgets.standardGap,
             AccountSelectionField(
+              fieldTheme: .order,
               selectedAccount: security.account,
               initialAccountId: security.initialAccountId,
               onChanged: security.selectAccount,

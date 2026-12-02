@@ -26,6 +26,8 @@ class OrderDropdownField<T> extends StatelessWidget {
   final Widget? prefixIcon;
   final FocusNode? focusNode;
 
+  static const _padding = EdgeInsets.symmetric(horizontal: 12, vertical: 12);
+
   @override
   Widget build(BuildContext context) {
     final theme = AppFieldTheme.order;
@@ -34,10 +36,14 @@ class OrderDropdownField<T> extends StatelessWidget {
       builder: (_, _) => InputDecorator(
         isFocused: focusNode?.hasFocus ?? false,
         isEmpty: selectedValue == null,
-        decoration: theme.decoration(
-          prefixIcon: prefixIcon,
-          prefixIconConstraints: const BoxConstraints(minWidth: 36),
-        ),
+        // The dense dropdown is 24 tall, not a text line's ~16: less
+        // padding keeps it at the text fields' 48.
+        decoration: theme
+            .decoration(
+              prefixIcon: prefixIcon,
+              prefixIconConstraints: const BoxConstraints(minWidth: 36),
+            )
+            .copyWith(contentPadding: _padding),
         child: DropdownButtonHideUnderline(
           child: DropdownButton<T>(
             focusNode: focusNode,
