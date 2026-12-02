@@ -266,11 +266,17 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
         BlocProvider.value(value: _clientSearch),
         BlocProvider.value(value: _productSearch),
       ],
-      // Edit opens as its own page, so it brings its Scaffold (fields need a
-      // Material ancestor); create lives inside the shell's.
-      child: _isEdit
-          ? Scaffold(backgroundColor: _background, body: _content())
-          : Material(color: _background, child: _content()),
+      // Keeps Tab inside the form: past the last field it wraps to the first
+      // instead of moving on to the shell (nav bar, search, settings). The
+      // mouse can still go anywhere.
+      child: FocusScope(
+        // Edit opens as its own page, so it brings its Scaffold (fields need
+        // a Material ancestor); create lives inside the shell's.
+        debugLabel: 'SaveOrderScreen FocusScope',
+        child: _isEdit
+            ? Scaffold(backgroundColor: _background, body: _content())
+            : Material(color: _background, child: _content()),
+      ),
     ),
   );
 

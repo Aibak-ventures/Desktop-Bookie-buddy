@@ -94,6 +94,10 @@ class _OrderProductSearchState extends State<OrderProductSearch> {
     widget.focusNode?.addListener(_onFocusChanged);
   }
 
+  /// Set while a result's image is shown: focus is in its dialog, and the
+  /// results come back after it, so focus leaving mustn't close them.
+  bool _isShowingImage = false;
+
   /// Set while focus returns from the results on purpose (Escape / ↑), so
   /// they stay closed.
   bool _keepClosed = false;
@@ -164,12 +168,14 @@ class _OrderProductSearchState extends State<OrderProductSearch> {
   /// focus back where it was (the result, when opened with Space).
   Future<void> _showImage(String imageUrl, String? title) async {
     final focused = FocusManager.instance.primaryFocus;
+    _isShowingImage = true;
     _popup.hide();
     await ZoomableImageDialog.show(context, imageUrl: imageUrl, title: title);
     if (!mounted) return;
     _popup.show();
     // After the results are rebuilt, so a result's node is attached again.
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      _isShowingImage = false;
       if (!mounted) return;
       final back = focused != null && _itemFocus.contains(focused)
           ? focused
@@ -264,55 +270,65 @@ class _OrderProductSearchState extends State<OrderProductSearch> {
           _isLoading.value = state.isLoading;
           _products.value = state.products;
         },
-        child: OverlayPortal(
-          controller: _popup,
-          overlayChildBuilder: (_) => OrderProductSearchPopup(
-            layerLink: _layerLink,
-            isLoading: _isLoading,
-            products: _products,
-            scrollController: _scroll,
-            onDismiss: _popup.hide,
-            itemBuilder: (product, index, count) => OrderProductSearchItem(
-              product: product,
-              isSales: widget.isSales,
-              onAddProduct: (variant) => _add(product, variant),
-              focusNode: _itemNode(index),
-              onArrowDown: index + 1 < count
-                  ? _itemNode(index + 1).requestFocus
-                  : null,
-              onArrowUp: index > 0
-                  ? _itemNode(index - 1).requestFocus
-                  : _backToField,
-              onEscape: _backToField,
-              onImageTap: _showImage,
+        // The results are below it in the focus tree too, so this hears
+        // focus leave both the field and the results (e.g. Tab to the next
+        // field, a click elsewhere): the results then close.
+        child: Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          onFocusChange: (hasFocus) {
+            if (!hasFocus && !_isShowingImage) _popup.hide();
+          },
+          child: OverlayPortal(
+            controller: _popup,
+            overlayChildBuilder: (_) => OrderProductSearchPopup(
+              layerLink: _layerLink,
+              isLoading: _isLoading,
+              products: _products,
+              scrollController: _scroll,
+              onDismiss: _popup.hide,
+              itemBuilder: (product, index, count) => OrderProductSearchItem(
+                product: product,
+                isSales: widget.isSales,
+                onAddProduct: (variant) => _add(product, variant),
+                focusNode: _itemNode(index),
+                onArrowDown: index + 1 < count
+                    ? _itemNode(index + 1).requestFocus
+                    : null,
+                onArrowUp: index > 0
+                    ? _itemNode(index - 1).requestFocus
+                    : _backToField,
+                onEscape: _backToField,
+                onImageTap: _showImage,
+              ),
             ),
-          ),
-          child: OrderProductSearchBar(
-            controller: _query,
-            focusNode: widget.focusNode,
-            layerLink: _layerLink,
-            onFilterTap: _openFilter,
-            filterLabel: _filterLabel,
-            onTabOut: widget.onTabOut,
-            onEscape: () {
-              if (!_popup.isShowing) return false;
-              _popup.hide();
-              return true;
-            },
-            onArrowDown: () {
-              final out = widget.onArrowDownOut;
-              if (out == null ||
-                  (_popup.isShowing && _products.value.isNotEmpty)) {
-                return false;
-              }
-              _popup.hide();
-              out();
-              return true;
-            },
-            onTap: _open,
-            overlayProducts: _products,
-            getOverlayItemFocusNode: _itemNode,
-            onChanged: _onChanged,
+            child: OrderProductSearchBar(
+              controller: _query,
+              focusNode: widget.focusNode,
+              layerLink: _layerLink,
+              onFilterTap: _openFilter,
+              filterLabel: _filterLabel,
+              onTabOut: widget.onTabOut,
+              onEscape: () {
+                if (!_popup.isShowing) return false;
+                _popup.hide();
+                return true;
+              },
+              onArrowDown: () {
+                final out = widget.onArrowDownOut;
+                if (out == null ||
+                    (_popup.isShowing && _products.value.isNotEmpty)) {
+                  return false;
+                }
+                _popup.hide();
+                out();
+                return true;
+              },
+              onTap: _open,
+              overlayProducts: _products,
+              getOverlayItemFocusNode: _itemNode,
+              onChanged: _onChanged,
+            ),
           ),
         ),
       );

@@ -5,8 +5,10 @@ import 'package:material_ui/material_ui.dart';
 /// The left panel expands to fill available space (flex [leftFlex]).
 /// The right panel has a fixed width ([rightWidth]).
 ///
-/// Keyboard: a widget in the left panel can hand focus to the right panel's
-/// first field with [focusDetailsOf] (e.g. Tab from the product filter).
+/// Keyboard: when it opens, the left panel's first field is focused, so the
+/// user can start typing (and Tab) without the mouse. A widget in the left
+/// panel can hand focus to the right panel's first field with
+/// [focusDetailsOf] (e.g. Tab from the product filter).
 class OrderTwoPanelLayout extends StatefulWidget {
   final Widget left;
   final Widget right;
@@ -39,18 +41,37 @@ class _OrderTwoPanelLayoutState extends State<OrderTwoPanelLayout> {
     skipTraversal: true,
   );
 
+  /// Likewise for the left panel.
+  final _left = FocusNode(
+    debugLabel: 'order left panel',
+    canRequestFocus: false,
+    skipTraversal: true,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    // After the first frame, once the fields are laid out.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focusFirstIn(_left);
+    });
+  }
+
   @override
   void dispose() {
     _details.dispose();
+    _left.dispose();
     super.dispose();
   }
 
-  /// The panel's first field in reading order (as Tab would reach it): the
-  /// top-most focusable, the left-most of a row. (Not the tree order: nodes
-  /// are listed in the order they were attached.)
-  void _focusDetails() {
+  void _focusDetails() => _focusFirstIn(_details);
+
+  /// Focuses the first field under [root] in reading order (as Tab would
+  /// reach it): the top-most focusable, the left-most of a row. (Not the
+  /// tree order: nodes are listed in the order they were attached.)
+  void _focusFirstIn(FocusNode root) {
     FocusNode? first;
-    for (final node in _details.traversalDescendants) {
+    for (final node in root.traversalDescendants) {
       if (first == null ||
           node.rect.top < first.rect.top - 1 ||
           ((node.rect.top - first.rect.top).abs() <= 1 &&
@@ -72,7 +93,9 @@ class _OrderTwoPanelLayoutState extends State<OrderTwoPanelLayout> {
         // the panels by screen position.
         Expanded(
           flex: widget.leftFlex,
-          child: FocusTraversalGroup(child: widget.left),
+          child: FocusTraversalGroup(
+            child: Focus(focusNode: _left, child: widget.left),
+          ),
         ),
         SizedBox(width: widget.gap),
         SizedBox(
