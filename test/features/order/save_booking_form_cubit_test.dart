@@ -7,7 +7,7 @@ import 'package:bookie_buddy_web/features/booking/domain/entities/booking_create
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_schedule_entity/booking_schedule_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_update_entity/booking_update_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/create_booking_usecase.dart';
-import 'package:bookie_buddy_web/features/booking/domain/usecases/update_booking_fields_usecase.dart';
+import 'package:bookie_buddy_web/features/booking/domain/usecases/update_booking_usecase.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/cubit/save_booking_form_cubit.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/cubit/order_save_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,7 +24,7 @@ class _FakeCreate implements CreateBookingUseCase {
   }
 }
 
-class _FakeUpdate implements UpdateBookingFieldsUseCase {
+class _FakeUpdate implements UpdateBookingUseCase {
   _FakeUpdate([this.error]);
   final Object? error;
   int calls = 0;

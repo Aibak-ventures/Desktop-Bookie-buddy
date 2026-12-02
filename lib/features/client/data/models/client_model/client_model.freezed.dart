@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ClientModel {
 
-@JsonKey(name: 'id', includeToJson: false) int? get id;@JsonKey(name: 'name', readValue: _readName) String get name;@JsonKey(name: 'phone_1', readValue: _readPhone1) int get phone1;@JsonKey(name: 'phone_2', readValue: _readPhone2) int? get phone2;@JsonKey(name: 'phone_1_e164', readValue: _readPhone1E164) String? get phone1E164;@JsonKey(name: 'phone_2_e164', readValue: _readPhone2E164) String? get phone2E164;
+@JsonKey(name: 'id', includeToJson: false) int? get id;@JsonKey(name: 'name', readValue: _readName) String get name;@JsonKey(name: 'phone_1', readValue: _readRawPhone) String? get phone1;@JsonKey(name: 'phone_2', readValue: _readRawPhone) String? get phone2;@JsonKey(name: 'phone_1_e164', readValue: _readE164) String? get phone1E164;@JsonKey(name: 'phone_2_e164', readValue: _readE164) String? get phone2E164;
 /// Create a copy of ClientModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -54,7 +54,7 @@ abstract mixin class $ClientModelCopyWith<$Res>  {
   factory $ClientModelCopyWith(ClientModel value, $Res Function(ClientModel) _then) = _$ClientModelCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'id', includeToJson: false) int? id,@JsonKey(name: 'name', readValue: _readName) String name,@JsonKey(name: 'phone_1', readValue: _readPhone1) int phone1,@JsonKey(name: 'phone_2', readValue: _readPhone2) int? phone2,@JsonKey(name: 'phone_1_e164', readValue: _readPhone1E164) String? phone1E164,@JsonKey(name: 'phone_2_e164', readValue: _readPhone2E164) String? phone2E164
+@JsonKey(name: 'id', includeToJson: false) int? id,@JsonKey(name: 'name', readValue: _readName) String name,@JsonKey(name: 'phone_1', readValue: _readRawPhone) String? phone1,@JsonKey(name: 'phone_2', readValue: _readRawPhone) String? phone2,@JsonKey(name: 'phone_1_e164', readValue: _readE164) String? phone1E164,@JsonKey(name: 'phone_2_e164', readValue: _readE164) String? phone2E164
 });
 
 
@@ -71,13 +71,13 @@ class _$ClientModelCopyWithImpl<$Res>
 
 /// Create a copy of ClientModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? name = null,Object? phone1 = null,Object? phone2 = freezed,Object? phone1E164 = freezed,Object? phone2E164 = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? name = null,Object? phone1 = freezed,Object? phone2 = freezed,Object? phone1E164 = freezed,Object? phone2E164 = freezed,}) {
   return _then(ClientModel(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,phone1: null == phone1 ? _self.phone1 : phone1 // ignore: cast_nullable_to_non_nullable
-as int,phone2: freezed == phone2 ? _self.phone2 : phone2 // ignore: cast_nullable_to_non_nullable
-as int?,phone1E164: freezed == phone1E164 ? _self.phone1E164 : phone1E164 // ignore: cast_nullable_to_non_nullable
+as String,phone1: freezed == phone1 ? _self.phone1 : phone1 // ignore: cast_nullable_to_non_nullable
+as String?,phone2: freezed == phone2 ? _self.phone2 : phone2 // ignore: cast_nullable_to_non_nullable
+as String?,phone1E164: freezed == phone1E164 ? _self.phone1E164 : phone1E164 // ignore: cast_nullable_to_non_nullable
 as String?,phone2E164: freezed == phone2E164 ? _self.phone2E164 : phone2E164 // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
@@ -164,7 +164,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'id', includeToJson: false)  int? id, @JsonKey(name: 'name', readValue: _readName)  String name, @JsonKey(name: 'phone_1', readValue: _readPhone1)  int phone1, @JsonKey(name: 'phone_2', readValue: _readPhone2)  int? phone2, @JsonKey(name: 'phone_1_e164', readValue: _readPhone1E164)  String? phone1E164, @JsonKey(name: 'phone_2_e164', readValue: _readPhone2E164)  String? phone2E164)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'id', includeToJson: false)  int? id, @JsonKey(name: 'name', readValue: _readName)  String name, @JsonKey(name: 'phone_1', readValue: _readRawPhone)  String? phone1, @JsonKey(name: 'phone_2', readValue: _readRawPhone)  String? phone2, @JsonKey(name: 'phone_1_e164', readValue: _readE164)  String? phone1E164, @JsonKey(name: 'phone_2_e164', readValue: _readE164)  String? phone2E164)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ClientModel() when $default != null:
 return $default(_that.id,_that.name,_that.phone1,_that.phone2,_that.phone1E164,_that.phone2E164);case _:
@@ -185,7 +185,7 @@ return $default(_that.id,_that.name,_that.phone1,_that.phone2,_that.phone1E164,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'id', includeToJson: false)  int? id, @JsonKey(name: 'name', readValue: _readName)  String name, @JsonKey(name: 'phone_1', readValue: _readPhone1)  int phone1, @JsonKey(name: 'phone_2', readValue: _readPhone2)  int? phone2, @JsonKey(name: 'phone_1_e164', readValue: _readPhone1E164)  String? phone1E164, @JsonKey(name: 'phone_2_e164', readValue: _readPhone2E164)  String? phone2E164)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'id', includeToJson: false)  int? id, @JsonKey(name: 'name', readValue: _readName)  String name, @JsonKey(name: 'phone_1', readValue: _readRawPhone)  String? phone1, @JsonKey(name: 'phone_2', readValue: _readRawPhone)  String? phone2, @JsonKey(name: 'phone_1_e164', readValue: _readE164)  String? phone1E164, @JsonKey(name: 'phone_2_e164', readValue: _readE164)  String? phone2E164)  $default,) {final _that = this;
 switch (_that) {
 case _ClientModel():
 return $default(_that.id,_that.name,_that.phone1,_that.phone2,_that.phone1E164,_that.phone2E164);case _:
@@ -205,7 +205,7 @@ return $default(_that.id,_that.name,_that.phone1,_that.phone2,_that.phone1E164,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'id', includeToJson: false)  int? id, @JsonKey(name: 'name', readValue: _readName)  String name, @JsonKey(name: 'phone_1', readValue: _readPhone1)  int phone1, @JsonKey(name: 'phone_2', readValue: _readPhone2)  int? phone2, @JsonKey(name: 'phone_1_e164', readValue: _readPhone1E164)  String? phone1E164, @JsonKey(name: 'phone_2_e164', readValue: _readPhone2E164)  String? phone2E164)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'id', includeToJson: false)  int? id, @JsonKey(name: 'name', readValue: _readName)  String name, @JsonKey(name: 'phone_1', readValue: _readRawPhone)  String? phone1, @JsonKey(name: 'phone_2', readValue: _readRawPhone)  String? phone2, @JsonKey(name: 'phone_1_e164', readValue: _readE164)  String? phone1E164, @JsonKey(name: 'phone_2_e164', readValue: _readE164)  String? phone2E164)?  $default,) {final _that = this;
 switch (_that) {
 case _ClientModel() when $default != null:
 return $default(_that.id,_that.name,_that.phone1,_that.phone2,_that.phone1E164,_that.phone2E164);case _:
@@ -220,15 +220,15 @@ return $default(_that.id,_that.name,_that.phone1,_that.phone2,_that.phone1E164,_
 @JsonSerializable()
 
 class _ClientModel implements ClientModel {
-  const _ClientModel({@JsonKey(name: 'id', includeToJson: false) this.id, @JsonKey(name: 'name', readValue: _readName) required this.name, @JsonKey(name: 'phone_1', readValue: _readPhone1) required this.phone1, @JsonKey(name: 'phone_2', readValue: _readPhone2) this.phone2, @JsonKey(name: 'phone_1_e164', readValue: _readPhone1E164) this.phone1E164, @JsonKey(name: 'phone_2_e164', readValue: _readPhone2E164) this.phone2E164});
+  const _ClientModel({@JsonKey(name: 'id', includeToJson: false) this.id, @JsonKey(name: 'name', readValue: _readName) required this.name, @JsonKey(name: 'phone_1', readValue: _readRawPhone) this.phone1, @JsonKey(name: 'phone_2', readValue: _readRawPhone) this.phone2, @JsonKey(name: 'phone_1_e164', readValue: _readE164) this.phone1E164, @JsonKey(name: 'phone_2_e164', readValue: _readE164) this.phone2E164});
   factory _ClientModel.fromJson(Map<String, dynamic> json) => _$ClientModelFromJson(json);
 
 @override@JsonKey(name: 'id', includeToJson: false) final  int? id;
 @override@JsonKey(name: 'name', readValue: _readName) final  String name;
-@override@JsonKey(name: 'phone_1', readValue: _readPhone1) final  int phone1;
-@override@JsonKey(name: 'phone_2', readValue: _readPhone2) final  int? phone2;
-@override@JsonKey(name: 'phone_1_e164', readValue: _readPhone1E164) final  String? phone1E164;
-@override@JsonKey(name: 'phone_2_e164', readValue: _readPhone2E164) final  String? phone2E164;
+@override@JsonKey(name: 'phone_1', readValue: _readRawPhone) final  String? phone1;
+@override@JsonKey(name: 'phone_2', readValue: _readRawPhone) final  String? phone2;
+@override@JsonKey(name: 'phone_1_e164', readValue: _readE164) final  String? phone1E164;
+@override@JsonKey(name: 'phone_2_e164', readValue: _readE164) final  String? phone2E164;
 
 /// Create a copy of ClientModel
 /// with the given fields replaced by the non-null parameter values.
@@ -265,7 +265,7 @@ abstract mixin class _$ClientModelCopyWith<$Res> implements $ClientModelCopyWith
   factory _$ClientModelCopyWith(_ClientModel value, $Res Function(_ClientModel) _then) = __$ClientModelCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'id', includeToJson: false) int? id,@JsonKey(name: 'name', readValue: _readName) String name,@JsonKey(name: 'phone_1', readValue: _readPhone1) int phone1,@JsonKey(name: 'phone_2', readValue: _readPhone2) int? phone2,@JsonKey(name: 'phone_1_e164', readValue: _readPhone1E164) String? phone1E164,@JsonKey(name: 'phone_2_e164', readValue: _readPhone2E164) String? phone2E164
+@JsonKey(name: 'id', includeToJson: false) int? id,@JsonKey(name: 'name', readValue: _readName) String name,@JsonKey(name: 'phone_1', readValue: _readRawPhone) String? phone1,@JsonKey(name: 'phone_2', readValue: _readRawPhone) String? phone2,@JsonKey(name: 'phone_1_e164', readValue: _readE164) String? phone1E164,@JsonKey(name: 'phone_2_e164', readValue: _readE164) String? phone2E164
 });
 
 
@@ -282,13 +282,13 @@ class __$ClientModelCopyWithImpl<$Res>
 
 /// Create a copy of ClientModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? name = null,Object? phone1 = null,Object? phone2 = freezed,Object? phone1E164 = freezed,Object? phone2E164 = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? name = null,Object? phone1 = freezed,Object? phone2 = freezed,Object? phone1E164 = freezed,Object? phone2E164 = freezed,}) {
   return _then(_ClientModel(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,phone1: null == phone1 ? _self.phone1 : phone1 // ignore: cast_nullable_to_non_nullable
-as int,phone2: freezed == phone2 ? _self.phone2 : phone2 // ignore: cast_nullable_to_non_nullable
-as int?,phone1E164: freezed == phone1E164 ? _self.phone1E164 : phone1E164 // ignore: cast_nullable_to_non_nullable
+as String,phone1: freezed == phone1 ? _self.phone1 : phone1 // ignore: cast_nullable_to_non_nullable
+as String?,phone2: freezed == phone2 ? _self.phone2 : phone2 // ignore: cast_nullable_to_non_nullable
+as String?,phone1E164: freezed == phone1E164 ? _self.phone1E164 : phone1E164 // ignore: cast_nullable_to_non_nullable
 as String?,phone2E164: freezed == phone2E164 ? _self.phone2E164 : phone2E164 // ignore: cast_nullable_to_non_nullable
 as String?,
   ));

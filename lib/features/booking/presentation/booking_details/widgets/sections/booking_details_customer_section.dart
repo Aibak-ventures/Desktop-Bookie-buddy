@@ -2,7 +2,6 @@ import 'package:bookie_buddy_shared/core/features/booking/domain/entities/bookin
 import 'package:bookie_buddy_web/core/constants/app_assets.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/utils/extensions/string_extensions.dart';
-import 'package:bookie_buddy_web/utils/phone_number_utils.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -62,11 +61,19 @@ class BookingDetailsCustomerSection extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (phone1Display.isNotNullOrEmpty) ...[
-                      _buildPhoneCell(label: 'Phone 1', phone: phone1Display),
+                      _buildPhoneCell(
+                        label: 'Phone 1',
+                        phone: phone1Display,
+                        e164: booking.client.phone1,
+                      ),
                       const SizedBox(height: 12),
                     ],
                     if (phone2Display.isNotNullOrEmpty)
-                      _buildPhoneCell(label: 'Phone 2', phone: phone2Display!),
+                      _buildPhoneCell(
+                        label: 'Phone 2',
+                        phone: phone2Display!,
+                        e164: booking.client.phone2!,
+                      ),
                   ],
                 ),
               ),
@@ -94,7 +101,12 @@ class BookingDetailsCustomerSection extends StatelessWidget {
     );
   }
 
-  Widget _buildPhoneCell({required String label, required String phone}) {
+  /// [phone] is shown; [e164] (the client's stored number) is dialled.
+  Widget _buildPhoneCell({
+    required String label,
+    required String phone,
+    required String e164,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -123,8 +135,6 @@ class BookingDetailsCustomerSection extends StatelessWidget {
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
               onPressed: () async {
-                // Derive E.164 client-side — backend may not keep phone_1_e164 in sync.
-                final e164 = toPhone1E164(phone) ?? phone;
                 final uri = Uri.parse('tel:$e164');
                 if (await canLaunchUrl(uri)) {
                   await launchUrl(uri);
@@ -134,9 +144,8 @@ class BookingDetailsCustomerSection extends StatelessWidget {
             const SizedBox(width: 8),
             InkWell(
               onTap: () async {
-                // Derive E.164 client-side for WhatsApp link.
-                final e164 = toPhone1E164(phone) ?? phone;
                 final waPhone = e164.startsWith('+') ? e164.substring(1) : e164;
+                //TODO: move this to a helper function instead of duplicating and direclty using like this.
                 final uri = Uri.parse('https://wa.me/$waPhone');
                 if (await canLaunchUrl(uri)) {
                   await launchUrl(uri);

@@ -90,10 +90,10 @@ class BookingRepositoryImpl implements IBookingRepository {
   }
 
   @override
-  Future<int?> recordOldBooking(OldBookingCreateEntity booking) async {
+  Future<int?> createOldBooking(OldBookingCreateEntity booking) async {
     try {
       final response = await safeApiCall(
-        () => _datasource.recordOldBooking(
+        () => _datasource.createOldBooking(
           OldBookingCreateRequestModel.fromEntity(booking),
         ),
       );
@@ -152,7 +152,7 @@ class BookingRepositoryImpl implements IBookingRepository {
   // Sends only what [update] sets, as multipart form data (documents are
   // uploaded alongside the fields).
   @override
-  Future<CustomResponseModel> updateBookingFields(
+  Future<CustomResponseModel> updateBooking(
     int bookingId,
     BookingUpdateEntity update,
   ) async {

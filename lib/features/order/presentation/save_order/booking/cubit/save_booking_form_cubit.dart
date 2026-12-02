@@ -2,19 +2,19 @@ import 'package:bookie_buddy_web/core/di/app_dependencies.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_create_entity/booking_create_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_update_entity/booking_update_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/create_booking_usecase.dart';
-import 'package:bookie_buddy_web/features/booking/domain/usecases/update_booking_fields_usecase.dart';
+import 'package:bookie_buddy_web/features/booking/domain/usecases/update_booking_usecase.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/cubit/order_save_cubit.dart';
 
 /// Saves a booking built by `SaveBookingFormController`.
 class SaveBookingFormCubit extends OrderSaveCubit {
   SaveBookingFormCubit({
     CreateBookingUseCase? createBooking,
-    UpdateBookingFieldsUseCase? updateBooking,
+    UpdateBookingUseCase? updateBooking,
   }) : _createBooking = createBooking ?? getIt(),
        _updateBooking = updateBooking ?? getIt();
 
   final CreateBookingUseCase _createBooking;
-  final UpdateBookingFieldsUseCase _updateBooking;
+  final UpdateBookingUseCase _updateBooking;
 
   Future<void> create(BookingCreateEntity booking) =>
       send(() => _createBooking(booking));

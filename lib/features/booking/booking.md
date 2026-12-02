@@ -98,7 +98,7 @@ SaveBookingFormCubit (order feature)
 
 ```text
 SaveBookingFormCubit (order feature, edit mode)
-  → UpdateBookingFieldsUseCase.call(bookingId, BookingUpdateEntity)   # only changed fields
+  → UpdateBookingUseCase.call(bookingId, BookingUpdateEntity)   # only changed fields
     → BookingUpdateRequestModel.fromEntity(update).toJson()
     → PATCH /api/v5/bookings/update-details/{id}/     # FormData, with new/removed documents
 ```
@@ -107,7 +107,7 @@ SaveBookingFormCubit (order feature, edit mode)
 
 ```text
 SaveOldBookingFormCubit (order feature)
-  → RecordOldBookingUseCase.call(OldBookingCreateEntity)
+  → CreateOldBookingUseCase.call(OldBookingCreateEntity)
     → POST /api/v5/bookings/bookings/old-bookings/
 ```
 
@@ -208,7 +208,7 @@ OrderProductSearchCubit (order feature)
 
 ## Gotchas
 
-- **File uploads use FormData** — `updateBookingFields` sends multipart/form-data; nested objects use bracket notation (`other_details[end]`), but `details` goes as a JSON string (the backend only expands brackets for `client`).
+- **File uploads use FormData** — `updateBooking` sends multipart/form-data; nested objects use bracket notation (`other_details[end]`), but `details` goes as a JSON string (the backend only expands brackets for `client`).
 - **Partial updates** — `BookingUpdateEntity` carries only the fields that changed; a `null` field is left untouched on the server. An empty `additionalCharges` list means "remove all charges".
 - **Additional charges** — responses use `AdditionalChargesEntity` (nullable name/amount); requests use `AdditionalChargeRequestEntity` (from `bookie_buddy_shared`), where both are required.
 - **Cooling period** — extends the `returnDate` by N days; affects available product API call dates.

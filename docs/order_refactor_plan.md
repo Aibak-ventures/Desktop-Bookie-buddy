@@ -88,7 +88,7 @@ Tests under `test/features/order/`, `test/features/booking/`, `test/features/sal
 
 ### Phase 1 — Typed edit payload ✅
 
-- [x] `BookingUpdateEntity` + `BookingUpdateRequestModel`, `updateBookingFields` + use case, wire-format tests
+- [x] `BookingUpdateEntity` + `BookingUpdateRequestModel`, `updateBooking` + use case, wire-format tests
 
 ### Phase 2 — Shared sections ✅
 
@@ -146,7 +146,7 @@ Tests under `test/features/order/`, `test/features/booking/`, `test/features/sal
 
 ### Phase 5 — Old Booking (create only) ✅
 
-- [x] `OldBookingCreateEntity` + `OldBookingCreateRequestModel` + `recordOldBooking` / `RecordOldBookingUseCase` (returns the new id, for `OrderCreatedDialog`; the old `createOldBooking` stays for the old screen); parity test against the old old-booking JSON. Reuses `BookingScheduleEntity` (dates only) and `BookingVariantEntity`. Paid in full: `advance_amount` = lines − discount + typed tax, into `account_id`; always `returned` / `completed`
+- [x] `OldBookingCreateEntity` + `OldBookingCreateRequestModel` + `createOldBooking` / `CreateOldBookingUseCase` (returns the new id, for `OrderCreatedDialog`; the old `createOldBooking` stays for the old screen); parity test against the old old-booking JSON. Reuses `BookingScheduleEntity` (dates only) and `BookingVariantEntity`. Paid in full: `advance_amount` = lines − discount + typed tax, into `account_id`; always `returned` / `completed`
   - Changed from the old screen: a discount or tax of 0 is left out (the old one sent a typed `0`)
 - [x] `SaveOldBookingFormController` (`OrderTaxRules.none`; typed `taxAmount`; account; snapshot `SaveOldBookingFormValues`) and `SaveOldBookingFormCubit`, with form tests. Reuses `SaveBookingScheduleController.oldBooking()` (2015 → today, a return may be the pickup day, no times or cooling; extra days and the booked date as on create; `clearBookedDate` for the ✕), and the schedule's `lineTotal` / `variantOf`, now shared with booking
   - As the old screen: client name required, phone and staff optional, an account required; pickup can't be before the booked date
@@ -158,7 +158,7 @@ Tests under `test/features/order/`, `test/features/booking/`, `test/features/sal
   - The shell's confirm handlers share one `_isValid` step; every type has a form now, so `_form` / `_save` are no longer nullable
 - [x] QA: old booking against the old tab
 
-### Phase 6 — Cleanup (after everything is verified)
+### Phase 6 — Cleanup (after everything is verified) ✅
 
 - [x] Point every entry point to the new screen; remove the temporary "New Order (v2)" sidebar entry and "Edit (v2)" buttons (done early, before Phase 6)
 - [x] Delete old presentation: `booking/presentation/new_booking/`, `booking/presentation/edit_new_booking/`, `sales/presentation/edit_sales/`, and `booking/presentation/common/` parts only the old screens use
@@ -167,14 +167,14 @@ Tests under `test/features/order/`, `test/features/booking/`, `test/features/sal
 - [x] Delete old data/domain: `updateBookingPartial` (Map) + use case, `BookingRequestEntity`/`Model`, booking's duplicate `createSale` + `CreateSaleBookingUseCase`, unused `RequestSalesModel`
   - Also: `AddBookingUseCase` / `addBooking`, `UpdateBookingUseCase` / `updateBooking`, `CreateOldBookingUseCase` / `createOldBooking`. `BookingPaymentRequestModel` moved to its own `booking_payment_request_model/` folder
   - The create / old-booking parity tests now compare against the old screens' JSON, captured before `BookingRequestModel` was deleted
-- [ ] Remove `utils/phone_number_utils.dart`; switch `ClientModel` and the sales datasource to plain E.164
-  - The sales datasource no longer uses it. Left: `ClientModel`, `booking_details_customer_section.dart`, `booking_text_field_builder.dart`
+- [x] Remove `utils/phone_number_utils.dart`; switch `ClientModel` and the sales datasource to plain E.164
+  - `ClientModel` reads `phone_*_e164` as is (raw `phone_*` only as a text fallback); the booking details customer section dials the client's stored E.164 instead of re-deriving it
 - [x] Remove `customWork` from `BookingType` / `BookingTabType`
   - Both enums were only used by the old helpers behind the unused `SelectedProductsCubit`, so they were deleted with it (`OrderType` has no `customWork`). The ledger's `customWork` (`tailor_order`) is an API value and stays
-- [ ] Resolve every `// TODO(order-refactor)`
-  - Done: `calculateRentalDays`, `updateBookingPartial`, `AdditionalChargeRequestModel`. Left (deferred on purpose): `OrderTaxRules` and `CoolingPeriodDatesX` moves to `bookie_buddy_shared` — see the move item below
-- [ ] Rename new files/classes where needed
-- [ ] Move to `bookie_buddy_shared`: discard mixins (add `changedOrNull` to mobile's copy), `ClockTimeEntity`, `CoolingPeriodDatesX`, `OrderSplitPaymentController`, `OrderTaxRules`
+- [x] Resolve every `// TODO(order-refactor)`
+  - `calculateRentalDays`, `updateBookingPartial`, `AdditionalChargeRequestModel` done; the `OrderTaxRules` and `CoolingPeriodDatesX` moves are now in `docs/future_refactors.md`
+- [x] Rename new files/classes where needed
+  - `updateBookingFields` / `UpdateBookingFieldsUseCase` → `updateBooking` / `UpdateBookingUseCase`; `recordOldBooking` / `RecordOldBookingUseCase` → `createOldBooking` / `CreateOldBookingUseCase` (the names were taken by the old path). The order feature had no clash names left
+- [x] ~~Move to `bookie_buddy_shared`: discard mixins (add `changedOrNull` to mobile's copy), `ClockTimeEntity`, `CoolingPeriodDatesX`, `OrderSplitPaymentController`, `OrderTaxRules`~~ — not needed now (mobile uses none of them); listed in `docs/future_refactors.md` to move when mobile needs them
 - [x] Shared package (3.3.0): split `AdditionalChargesEntity` (response) and a new `AdditionalChargeRequestEntity` (non-null name/amount); build `AdditionalChargeRequestModel` from it
-- [ ] Update `CLAUDE.md` (order feature, form/section/discard pattern; drop the stale "Known Violations" entry)
-  - Done: stale "Known Violations" entry dropped; `order` listed as a presentation-only feature. Left: document the form/section/discard pattern
+- [x] Update `CLAUDE.md` (order feature, form/section/discard pattern; drop the stale "Known Violations" entry)

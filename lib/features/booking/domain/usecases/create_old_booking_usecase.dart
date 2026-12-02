@@ -2,11 +2,11 @@ import 'package:bookie_buddy_web/features/booking/domain/entities/old_booking_cr
 import 'package:bookie_buddy_web/features/booking/domain/repositories/i_booking_repository.dart';
 
 /// Saves an old booking from the order form; returns its id.
-class RecordOldBookingUseCase {
-  RecordOldBookingUseCase(this._repository);
+class CreateOldBookingUseCase {
+  CreateOldBookingUseCase(this._repository);
 
   final IBookingRepository _repository;
 
   Future<int?> call(OldBookingCreateEntity booking) =>
-      _repository.recordOldBooking(booking);
+      _repository.createOldBooking(booking);
 }
