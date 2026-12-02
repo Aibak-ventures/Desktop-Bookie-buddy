@@ -1,3 +1,4 @@
+import 'package:bookie_buddy_shared/core/core/common/entities/additional_charge_request_entity/additional_charge_request_entity.dart';
 import 'package:bookie_buddy_shared/core/core/common/entities/additional_charges_entity/additional_charges_entity.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_form_section.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_field_error.dart';
@@ -7,16 +8,17 @@ import 'package:material_ui/material_ui.dart';
 /// The booking's additional charges (delivery, ironing…). Values = the
 /// charges in the order they were added.
 class SaveBookingChargesController extends ChangeNotifier
-    implements OrderFormSection<List<AdditionalChargesEntity>> {
-  var _charges = <AdditionalChargesEntity>[];
+    implements OrderFormSection<List<AdditionalChargeRequestEntity>> {
+  var _charges = <AdditionalChargeRequestEntity>[];
 
-  List<AdditionalChargesEntity> get charges => List.unmodifiable(_charges);
+  List<AdditionalChargeRequestEntity> get charges =>
+      List.unmodifiable(_charges);
 
   /// Sum of the charges' amounts.
-  int get total => _charges.sum((c) => c.amount ?? 0);
+  int get total => _charges.sum((c) => c.amount);
 
   @override
-  List<AdditionalChargesEntity> get values => charges;
+  List<AdditionalChargeRequestEntity> get values => charges;
 
   /// Adds a charge, or returns why it can't be added.
   String? add({required String name, required int? amount}) {
@@ -27,21 +29,27 @@ class SaveBookingChargesController extends ChangeNotifier
     }
     _charges = [
       ..._charges,
-      AdditionalChargesEntity(name: trimmed, amount: amount),
+      AdditionalChargeRequestEntity(name: trimmed, amount: amount),
     ];
     notifyListeners();
     return null;
   }
 
-  void remove(AdditionalChargesEntity charge) {
+  void remove(AdditionalChargeRequestEntity charge) {
     _charges = [..._charges]..remove(charge);
     notifyListeners();
   }
 
   /// Restores a saved booking's charges (with their ids, so they are
-  /// updated rather than added again).
+  /// updated rather than added again). One without a name or amount can't
+  /// be sent, so it is left out.
   void prefill(List<AdditionalChargesEntity> charges) {
-    _charges = [...charges];
+    _charges = [
+      for (final c in charges)
+        if (c.name case final name?)
+          if (c.amount case final amount?)
+            AdditionalChargeRequestEntity(id: c.id, name: name, amount: amount),
+    ];
     notifyListeners();
   }
 

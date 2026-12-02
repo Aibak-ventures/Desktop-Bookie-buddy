@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:bookie_buddy_shared/core/core/common/entities/additional_charge_request_entity/additional_charge_request_entity.dart';
 import 'package:bookie_buddy_shared/core/core/common/entities/additional_charges_entity/additional_charges_entity.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/booking_status_enums.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/payment_method_enums.dart';
@@ -69,7 +70,16 @@ void main() {
     peopleMeasurements: people,
     runningKilometers: '1200',
   );
-  const charge = AdditionalChargesEntity(id: 4, name: 'Ironing', amount: 50);
+  const oldCharge = AdditionalChargesEntity(
+    id: 4,
+    name: 'Ironing',
+    amount: 50,
+  );
+  const charge = AdditionalChargeRequestEntity(
+    id: 4,
+    name: 'Ironing',
+    amount: 50,
+  );
   const details = BookingOtherDetailsEntity(
     locationFrom: 'Kochi',
     totalProductCount: 3,
@@ -102,7 +112,7 @@ void main() {
         deliveryStatus: DeliveryStatus.booked,
         products: [oldLine()],
         otherDetails: details,
-        additionalCharges: const [charge],
+        additionalCharges: const [oldCharge],
         description: 'note',
         sendPdfToWhatsApp: true,
         isTaxApplied: true,

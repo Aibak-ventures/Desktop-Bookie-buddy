@@ -1,4 +1,4 @@
-import 'package:bookie_buddy_shared/core/core/common/entities/additional_charges_entity/additional_charges_entity.dart';
+import 'package:bookie_buddy_shared/core/core/common/entities/additional_charge_request_entity/additional_charge_request_entity.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/booking_status_enums.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/payment_method_enums.dart';
 import 'package:bookie_buddy_shared/core/features/client/domain/entities/client_request_entity/client_request_entity.dart';
@@ -159,8 +159,8 @@ void main() {
           BookingVariantEntity(variantId: 11, quantity: 2, lineAmount: 600),
         ],
         additionalCharges: [
-          AdditionalChargesEntity(id: 4, name: 'Delivery', amount: 100),
-          AdditionalChargesEntity(name: 'Ironing', amount: 50),
+          AdditionalChargeRequestEntity(id: 4, name: 'Delivery', amount: 100),
+          AdditionalChargeRequestEntity(name: 'Ironing', amount: 50),
         ],
         purchaseMode: PurchaseMode.normal,
         deliveryStatus: DeliveryStatus.booked,

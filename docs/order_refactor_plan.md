@@ -162,12 +162,13 @@ Tests under `test/features/order/`, `test/features/booking/`, `test/features/sal
 
 - [x] Point every entry point to the new screen; remove the temporary "New Order (v2)" sidebar entry and "Edit (v2)" buttons (done early, before Phase 6)
 - [ ] Delete old presentation: `booking/presentation/new_booking/`, `booking/presentation/edit_new_booking/`, `sales/presentation/edit_sales/`, and `booking/presentation/common/` parts only the old screens use
-- [ ] Delete old helpers: `BookingFormMixin`, `BookingFormControllers`, `BookingRequestBuilder`, `booking_form_validator`, `booking_validation_helper`
-- [ ] Delete old data/domain: `updateBookingPartial` (Map) + use case, `BookingRequestEntity`/`Model`, booking's duplicate `createSale` + `CreateSaleBookingUseCase`, unused `RequestSalesModel`
+  - Done: `new_booking/`, `edit_new_booking/` and the `booking/presentation/common/` files only they used. Left: `sales/presentation/edit_sales/`
+- [x] Delete old helpers: `BookingFormMixin`, `BookingFormControllers`, `BookingRequestBuilder`, `booking_form_validator`, `booking_validation_helper`
+- [ ] Delete old data/domain: ~~`updateBookingPartial` (Map) + use case~~ (done; inlined into `updateBookingFields`), `BookingRequestEntity`/`Model`, booking's duplicate `createSale` + `CreateSaleBookingUseCase`, unused `RequestSalesModel`
 - [ ] Remove `utils/phone_number_utils.dart`; switch `ClientModel` and the sales datasource to plain E.164
 - [ ] Remove `customWork` from `BookingType` / `BookingTabType`
 - [ ] Resolve every `// TODO(order-refactor)`
 - [ ] Rename new files/classes where needed
 - [ ] Move to `bookie_buddy_shared`: discard mixins (add `changedOrNull` to mobile's copy), `ClockTimeEntity`, `CoolingPeriodDatesX`, `OrderSplitPaymentController`, `OrderTaxRules`
-- [ ] Shared package: split `AdditionalChargesEntity` (response) and a new `AdditionalChargeRequestEntity` (non-null name/amount); build `AdditionalChargeRequestModel` from it
+- [x] Shared package (3.3.0): split `AdditionalChargesEntity` (response) and a new `AdditionalChargeRequestEntity` (non-null name/amount); build `AdditionalChargeRequestModel` from it
 - [ ] Update `CLAUDE.md` (order feature, form/section/discard pattern; drop the stale "Known Violations" entry)

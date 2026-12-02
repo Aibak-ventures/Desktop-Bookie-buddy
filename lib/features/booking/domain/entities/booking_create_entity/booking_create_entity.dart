@@ -1,4 +1,4 @@
-import 'package:bookie_buddy_shared/core/core/common/entities/additional_charges_entity/additional_charges_entity.dart';
+import 'package:bookie_buddy_shared/core/core/common/entities/additional_charge_request_entity/additional_charge_request_entity.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/booking_status_enums.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/payment_method_enums.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_other_details_entity/booking_other_details_entity.dart';
@@ -30,7 +30,7 @@ abstract class BookingCreateEntity with _$BookingCreateEntity {
     @Default('') String clientAddress,
     required int staffId,
     required List<BookingVariantEntity> variants,
-    @Default([]) List<AdditionalChargesEntity> additionalCharges,
+    @Default([]) List<AdditionalChargeRequestEntity> additionalCharges,
 
     /// Absolute amount — a percentage discount is resolved by the form.
     @Default(0) int discountAmount,

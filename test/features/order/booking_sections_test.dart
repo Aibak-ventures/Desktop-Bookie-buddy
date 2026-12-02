@@ -1,3 +1,4 @@
+import 'package:bookie_buddy_shared/core/core/common/entities/additional_charge_request_entity/additional_charge_request_entity.dart';
 import 'package:bookie_buddy_shared/core/core/common/entities/additional_charges_entity/additional_charges_entity.dart';
 import 'package:bookie_buddy_shared/core/core/common/utils/date_time_extensions.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/account_type_enum.dart';
@@ -494,7 +495,22 @@ void main() {
 
       charges.remove(charges.values.first);
       expect(charges.values, const [
-        AdditionalChargesEntity(name: 'Delivery', amount: 100),
+        AdditionalChargeRequestEntity(name: 'Delivery', amount: 100),
+      ]);
+    });
+
+    test('prefill skips charges without a name or amount; keeps saved ids', () {
+      final charges = SaveBookingChargesController()
+        ..prefill(const [
+          AdditionalChargesEntity(id: 4, name: 'Delivery', amount: 100),
+          AdditionalChargesEntity(name: 'Ironing', amount: 50),
+          AdditionalChargesEntity(name: 'No amount'),
+          AdditionalChargesEntity(amount: 30),
+        ]);
+
+      expect(charges.values, const [
+        AdditionalChargeRequestEntity(id: 4, name: 'Delivery', amount: 100),
+        AdditionalChargeRequestEntity(name: 'Ironing', amount: 50),
       ]);
     });
   });

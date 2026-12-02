@@ -1,4 +1,4 @@
-import 'package:bookie_buddy_shared/core/core/common/entities/additional_charges_entity/additional_charges_entity.dart';
+import 'package:bookie_buddy_shared/core/core/common/entities/additional_charge_request_entity/additional_charge_request_entity.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/booking_status_enums.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/payment_method_enums.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_other_details_entity/booking_other_details_entity.dart';
@@ -34,7 +34,7 @@ abstract class BookingUpdateEntity with _$BookingUpdateEntity {
     BookingAmountsUpdateEntity? amounts,
     int? securityAccountId,
     List<BookingVariantEntity>? variants,
-    List<AdditionalChargesEntity>? additionalCharges,
+    List<AdditionalChargeRequestEntity>? additionalCharges,
     PurchaseMode? purchaseMode,
     DeliveryStatus? deliveryStatus,
     String? description,

@@ -20,7 +20,7 @@ mixin _$BookingUpdateEntity {
 /// `return_date` (+ times + cooling) but not `pickup_date`.
  bool get includePickupDate;/// Sent as one object whenever any part of the client changed.
  ClientRequestEntity? get client;/// `client_address`; sent even when empty (clears it).
- String? get clientAddress; int? get staffId; BookingAmountsUpdateEntity? get amounts; int? get securityAccountId; List<BookingVariantEntity>? get variants; List<AdditionalChargesEntity>? get additionalCharges; PurchaseMode? get purchaseMode; DeliveryStatus? get deliveryStatus; String? get description; bool get sendInvoice;/// Only the changed `details` keys (locations, total product count…);
+ String? get clientAddress; int? get staffId; BookingAmountsUpdateEntity? get amounts; int? get securityAccountId; List<BookingVariantEntity>? get variants; List<AdditionalChargeRequestEntity>? get additionalCharges; PurchaseMode? get purchaseMode; DeliveryStatus? get deliveryStatus; String? get description; bool get sendInvoice;/// Only the changed `details` keys (locations, total product count…);
 /// the backend merges them into the stored details.
  BookingOtherDetailsEntity? get otherDetails; List<DocumentFileEntity> get newDocuments; List<String> get removedDocumentUrls;
 /// Create a copy of BookingUpdateEntity
@@ -58,7 +58,7 @@ abstract mixin class $BookingUpdateEntityCopyWith<$Res>  {
   factory $BookingUpdateEntityCopyWith(BookingUpdateEntity value, $Res Function(BookingUpdateEntity) _then) = _$BookingUpdateEntityCopyWithImpl;
 @useResult
 $Res call({
- BookingScheduleEntity? schedule, bool includePickupDate, ClientRequestEntity? client, String? clientAddress, int? staffId, BookingAmountsUpdateEntity? amounts, int? securityAccountId, List<BookingVariantEntity>? variants, List<AdditionalChargesEntity>? additionalCharges, PurchaseMode? purchaseMode, DeliveryStatus? deliveryStatus, String? description, bool sendInvoice, BookingOtherDetailsEntity? otherDetails, List<DocumentFileEntity> newDocuments, List<String> removedDocumentUrls
+ BookingScheduleEntity? schedule, bool includePickupDate, ClientRequestEntity? client, String? clientAddress, int? staffId, BookingAmountsUpdateEntity? amounts, int? securityAccountId, List<BookingVariantEntity>? variants, List<AdditionalChargeRequestEntity>? additionalCharges, PurchaseMode? purchaseMode, DeliveryStatus? deliveryStatus, String? description, bool sendInvoice, BookingOtherDetailsEntity? otherDetails, List<DocumentFileEntity> newDocuments, List<String> removedDocumentUrls
 });
 
 
@@ -86,7 +86,7 @@ as int?,amounts: freezed == amounts ? _self.amounts : amounts // ignore: cast_nu
 as BookingAmountsUpdateEntity?,securityAccountId: freezed == securityAccountId ? _self.securityAccountId : securityAccountId // ignore: cast_nullable_to_non_nullable
 as int?,variants: freezed == variants ? _self.variants : variants // ignore: cast_nullable_to_non_nullable
 as List<BookingVariantEntity>?,additionalCharges: freezed == additionalCharges ? _self.additionalCharges : additionalCharges // ignore: cast_nullable_to_non_nullable
-as List<AdditionalChargesEntity>?,purchaseMode: freezed == purchaseMode ? _self.purchaseMode : purchaseMode // ignore: cast_nullable_to_non_nullable
+as List<AdditionalChargeRequestEntity>?,purchaseMode: freezed == purchaseMode ? _self.purchaseMode : purchaseMode // ignore: cast_nullable_to_non_nullable
 as PurchaseMode?,deliveryStatus: freezed == deliveryStatus ? _self.deliveryStatus : deliveryStatus // ignore: cast_nullable_to_non_nullable
 as DeliveryStatus?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,sendInvoice: null == sendInvoice ? _self.sendInvoice : sendInvoice // ignore: cast_nullable_to_non_nullable
@@ -226,7 +226,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( BookingScheduleEntity? schedule,  bool includePickupDate,  ClientRequestEntity? client,  String? clientAddress,  int? staffId,  BookingAmountsUpdateEntity? amounts,  int? securityAccountId,  List<BookingVariantEntity>? variants,  List<AdditionalChargesEntity>? additionalCharges,  PurchaseMode? purchaseMode,  DeliveryStatus? deliveryStatus,  String? description,  bool sendInvoice,  BookingOtherDetailsEntity? otherDetails,  List<DocumentFileEntity> newDocuments,  List<String> removedDocumentUrls)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( BookingScheduleEntity? schedule,  bool includePickupDate,  ClientRequestEntity? client,  String? clientAddress,  int? staffId,  BookingAmountsUpdateEntity? amounts,  int? securityAccountId,  List<BookingVariantEntity>? variants,  List<AdditionalChargeRequestEntity>? additionalCharges,  PurchaseMode? purchaseMode,  DeliveryStatus? deliveryStatus,  String? description,  bool sendInvoice,  BookingOtherDetailsEntity? otherDetails,  List<DocumentFileEntity> newDocuments,  List<String> removedDocumentUrls)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _BookingUpdateEntity() when $default != null:
 return $default(_that.schedule,_that.includePickupDate,_that.client,_that.clientAddress,_that.staffId,_that.amounts,_that.securityAccountId,_that.variants,_that.additionalCharges,_that.purchaseMode,_that.deliveryStatus,_that.description,_that.sendInvoice,_that.otherDetails,_that.newDocuments,_that.removedDocumentUrls);case _:
@@ -247,7 +247,7 @@ return $default(_that.schedule,_that.includePickupDate,_that.client,_that.client
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( BookingScheduleEntity? schedule,  bool includePickupDate,  ClientRequestEntity? client,  String? clientAddress,  int? staffId,  BookingAmountsUpdateEntity? amounts,  int? securityAccountId,  List<BookingVariantEntity>? variants,  List<AdditionalChargesEntity>? additionalCharges,  PurchaseMode? purchaseMode,  DeliveryStatus? deliveryStatus,  String? description,  bool sendInvoice,  BookingOtherDetailsEntity? otherDetails,  List<DocumentFileEntity> newDocuments,  List<String> removedDocumentUrls)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( BookingScheduleEntity? schedule,  bool includePickupDate,  ClientRequestEntity? client,  String? clientAddress,  int? staffId,  BookingAmountsUpdateEntity? amounts,  int? securityAccountId,  List<BookingVariantEntity>? variants,  List<AdditionalChargeRequestEntity>? additionalCharges,  PurchaseMode? purchaseMode,  DeliveryStatus? deliveryStatus,  String? description,  bool sendInvoice,  BookingOtherDetailsEntity? otherDetails,  List<DocumentFileEntity> newDocuments,  List<String> removedDocumentUrls)  $default,) {final _that = this;
 switch (_that) {
 case _BookingUpdateEntity():
 return $default(_that.schedule,_that.includePickupDate,_that.client,_that.clientAddress,_that.staffId,_that.amounts,_that.securityAccountId,_that.variants,_that.additionalCharges,_that.purchaseMode,_that.deliveryStatus,_that.description,_that.sendInvoice,_that.otherDetails,_that.newDocuments,_that.removedDocumentUrls);case _:
@@ -267,7 +267,7 @@ return $default(_that.schedule,_that.includePickupDate,_that.client,_that.client
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( BookingScheduleEntity? schedule,  bool includePickupDate,  ClientRequestEntity? client,  String? clientAddress,  int? staffId,  BookingAmountsUpdateEntity? amounts,  int? securityAccountId,  List<BookingVariantEntity>? variants,  List<AdditionalChargesEntity>? additionalCharges,  PurchaseMode? purchaseMode,  DeliveryStatus? deliveryStatus,  String? description,  bool sendInvoice,  BookingOtherDetailsEntity? otherDetails,  List<DocumentFileEntity> newDocuments,  List<String> removedDocumentUrls)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( BookingScheduleEntity? schedule,  bool includePickupDate,  ClientRequestEntity? client,  String? clientAddress,  int? staffId,  BookingAmountsUpdateEntity? amounts,  int? securityAccountId,  List<BookingVariantEntity>? variants,  List<AdditionalChargeRequestEntity>? additionalCharges,  PurchaseMode? purchaseMode,  DeliveryStatus? deliveryStatus,  String? description,  bool sendInvoice,  BookingOtherDetailsEntity? otherDetails,  List<DocumentFileEntity> newDocuments,  List<String> removedDocumentUrls)?  $default,) {final _that = this;
 switch (_that) {
 case _BookingUpdateEntity() when $default != null:
 return $default(_that.schedule,_that.includePickupDate,_that.client,_that.clientAddress,_that.staffId,_that.amounts,_that.securityAccountId,_that.variants,_that.additionalCharges,_that.purchaseMode,_that.deliveryStatus,_that.description,_that.sendInvoice,_that.otherDetails,_that.newDocuments,_that.removedDocumentUrls);case _:
@@ -282,7 +282,7 @@ return $default(_that.schedule,_that.includePickupDate,_that.client,_that.client
 
 
 class _BookingUpdateEntity implements BookingUpdateEntity {
-  const _BookingUpdateEntity({this.schedule, this.includePickupDate = true, this.client, this.clientAddress, this.staffId, this.amounts, this.securityAccountId,  List<BookingVariantEntity>? variants,  List<AdditionalChargesEntity>? additionalCharges, this.purchaseMode, this.deliveryStatus, this.description, this.sendInvoice = false, this.otherDetails,  List<DocumentFileEntity> newDocuments = const [],  List<String> removedDocumentUrls = const []}): _variants = variants,_additionalCharges = additionalCharges,_newDocuments = newDocuments,_removedDocumentUrls = removedDocumentUrls;
+  const _BookingUpdateEntity({this.schedule, this.includePickupDate = true, this.client, this.clientAddress, this.staffId, this.amounts, this.securityAccountId,  List<BookingVariantEntity>? variants,  List<AdditionalChargeRequestEntity>? additionalCharges, this.purchaseMode, this.deliveryStatus, this.description, this.sendInvoice = false, this.otherDetails,  List<DocumentFileEntity> newDocuments = const [],  List<String> removedDocumentUrls = const []}): _variants = variants,_additionalCharges = additionalCharges,_newDocuments = newDocuments,_removedDocumentUrls = removedDocumentUrls;
   
 
 /// Dates, times and cooling period — always sent together.
@@ -306,8 +306,8 @@ class _BookingUpdateEntity implements BookingUpdateEntity {
   return EqualUnmodifiableListView(value);
 }
 
- final  List<AdditionalChargesEntity>? _additionalCharges;
-@override List<AdditionalChargesEntity>? get additionalCharges {
+ final  List<AdditionalChargeRequestEntity>? _additionalCharges;
+@override List<AdditionalChargeRequestEntity>? get additionalCharges {
   final value = _additionalCharges;
   if (value == null) return null;
   if (_additionalCharges is EqualUnmodifiableListView) return _additionalCharges;
@@ -369,7 +369,7 @@ abstract mixin class _$BookingUpdateEntityCopyWith<$Res> implements $BookingUpda
   factory _$BookingUpdateEntityCopyWith(_BookingUpdateEntity value, $Res Function(_BookingUpdateEntity) _then) = __$BookingUpdateEntityCopyWithImpl;
 @override @useResult
 $Res call({
- BookingScheduleEntity? schedule, bool includePickupDate, ClientRequestEntity? client, String? clientAddress, int? staffId, BookingAmountsUpdateEntity? amounts, int? securityAccountId, List<BookingVariantEntity>? variants, List<AdditionalChargesEntity>? additionalCharges, PurchaseMode? purchaseMode, DeliveryStatus? deliveryStatus, String? description, bool sendInvoice, BookingOtherDetailsEntity? otherDetails, List<DocumentFileEntity> newDocuments, List<String> removedDocumentUrls
+ BookingScheduleEntity? schedule, bool includePickupDate, ClientRequestEntity? client, String? clientAddress, int? staffId, BookingAmountsUpdateEntity? amounts, int? securityAccountId, List<BookingVariantEntity>? variants, List<AdditionalChargeRequestEntity>? additionalCharges, PurchaseMode? purchaseMode, DeliveryStatus? deliveryStatus, String? description, bool sendInvoice, BookingOtherDetailsEntity? otherDetails, List<DocumentFileEntity> newDocuments, List<String> removedDocumentUrls
 });
 
 
@@ -397,7 +397,7 @@ as int?,amounts: freezed == amounts ? _self.amounts : amounts // ignore: cast_nu
 as BookingAmountsUpdateEntity?,securityAccountId: freezed == securityAccountId ? _self.securityAccountId : securityAccountId // ignore: cast_nullable_to_non_nullable
 as int?,variants: freezed == variants ? _self._variants : variants // ignore: cast_nullable_to_non_nullable
 as List<BookingVariantEntity>?,additionalCharges: freezed == additionalCharges ? _self._additionalCharges : additionalCharges // ignore: cast_nullable_to_non_nullable
-as List<AdditionalChargesEntity>?,purchaseMode: freezed == purchaseMode ? _self.purchaseMode : purchaseMode // ignore: cast_nullable_to_non_nullable
+as List<AdditionalChargeRequestEntity>?,purchaseMode: freezed == purchaseMode ? _self.purchaseMode : purchaseMode // ignore: cast_nullable_to_non_nullable
 as PurchaseMode?,deliveryStatus: freezed == deliveryStatus ? _self.deliveryStatus : deliveryStatus // ignore: cast_nullable_to_non_nullable
 as DeliveryStatus?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as String?,sendInvoice: null == sendInvoice ? _self.sendInvoice : sendInvoice // ignore: cast_nullable_to_non_nullable

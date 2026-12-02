@@ -77,7 +77,9 @@ abstract class BookingCreateRequestModel with _$BookingCreateRequestModel {
           .toList(),
       additionalCharges: entity.additionalCharges.isEmpty
           ? null
-          : AdditionalChargeRequestModel.fromEntities(entity.additionalCharges),
+          : entity.additionalCharges
+                .map(AdditionalChargeRequestModel.fromEntity)
+                .toList(),
       discountAmount: entity.discountAmount,
       advanceAmount: payments.isEmpty ? null : entity.advanceAmount,
       payments: payments.isEmpty
