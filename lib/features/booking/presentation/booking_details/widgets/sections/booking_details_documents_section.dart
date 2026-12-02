@@ -1,6 +1,6 @@
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_details_entity/booking_details_entity.dart';
+import 'package:bookie_buddy_web/utils/open_external_applications.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// Documents section for [BookingDetailsDrawer].
 class BookingDetailsDocumentsSection extends StatelessWidget {
@@ -167,15 +167,7 @@ class BookingDetailsDocumentsSection extends StatelessWidget {
                         ],
                       )
                     : InkWell(
-                        onTap: () async {
-                          final uri = Uri.parse(docUrl);
-                          if (await canLaunchUrl(uri)) {
-                            await launchUrl(
-                              uri,
-                              mode: LaunchMode.externalApplication,
-                            );
-                          }
-                        },
+                        onTap: () => OpenExternalApplications.openUrl(docUrl),
                         child: InteractiveViewer(
                           child: Image.network(
                             docUrl,
@@ -223,28 +215,10 @@ class BookingDetailsDocumentsSection extends StatelessWidget {
                                   subtitle: const Text('Share via WhatsApp'),
                                   onTap: () async {
                                     Navigator.of(ctx).pop();
-                                    final encoded = Uri.encodeComponent(docUrl);
-                                    Uri uri;
-                                    if (phone != null &&
-                                        phone.trim().isNotEmpty) {
-                                      final plain = phone.replaceAll(
-                                        RegExp(r"[^0-9+]"),
-                                        '',
-                                      );
-                                      uri = Uri.parse(
-                                        'https://wa.me/$plain?text=$encoded',
-                                      );
-                                    } else {
-                                      uri = Uri.parse(
-                                        'https://api.whatsapp.com/send?text=$encoded',
-                                      );
-                                    }
-                                    if (await canLaunchUrl(uri)) {
-                                      await launchUrl(
-                                        uri,
-                                        mode: LaunchMode.externalApplication,
-                                      );
-                                    }
+                                    await OpenExternalApplications.launchWhatsApp(
+                                      phone: phone,
+                                      message: docUrl,
+                                    );
                                   },
                                 ),
                                 ListTile(
@@ -255,13 +229,9 @@ class BookingDetailsDocumentsSection extends StatelessWidget {
                                   ),
                                   onTap: () async {
                                     Navigator.of(ctx).pop();
-                                    final uri = Uri.parse(docUrl);
-                                    if (await canLaunchUrl(uri)) {
-                                      await launchUrl(
-                                        uri,
-                                        mode: LaunchMode.externalApplication,
-                                      );
-                                    }
+                                    await OpenExternalApplications.openUrl(
+                                      docUrl,
+                                    );
                                   },
                                 ),
                               ],

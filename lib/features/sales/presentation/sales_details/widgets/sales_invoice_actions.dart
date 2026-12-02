@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:bookie_buddy_shared/core/features/sales/domain/entities/sale_details_entity/sale_details_entity.dart';
@@ -9,11 +8,8 @@ import 'package:bookie_buddy_web/core/di/app_dependencies.dart';
 import 'package:bookie_buddy_web/features/printer/presentation/print/print_receipt_with_overlay.dart';
 import 'package:bookie_buddy_web/features/sales/domain/usecases/get_sale_invoice_pdf_usecase.dart';
 import 'package:bookie_buddy_web/utils/extensions/context_extensions.dart';
-import 'package:bookie_buddy_web/utils/open_pdf_in_new_tab.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:bookie_buddy_web/utils/pdf_opener.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:open_file/open_file.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:printing/printing.dart';
 
 /// Print/invoice actions for [SaleDetailsEntity] — sales' sibling of
@@ -72,15 +68,7 @@ class SalesInvoiceActions {
     if (pdfBytes == null) return;
 
     try {
-      if (kIsWeb) {
-        openPdfInNewTab(pdfBytes, 'sales_invoice_$saleId.pdf');
-        return;
-      }
-
-      final dir = await getTemporaryDirectory();
-      final file = File('${dir.path}/sales_invoice_$saleId.pdf');
-      await file.writeAsBytes(pdfBytes);
-      await OpenFile.open(file.path);
+      await PdfOpener.open(pdfBytes, 'sales_invoice_$saleId.pdf');
     } catch (e) {
       if (context.mounted) {
         context.showSnackBar('Failed to open invoice: $e', isError: true);
