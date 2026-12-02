@@ -1,4 +1,5 @@
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_product_cart_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/helpers/order_product_rules.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_rental_days.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_product_search.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_product_table.dart';
@@ -12,7 +13,9 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Adding a product closes the search popup and focuses the new line's
 /// quantity, so the user can type the quantity, Enter, then the price,
-/// Enter: the search is focused again, for the next product. Tab from the
+/// Enter: the search is focused again, for the next product. ↓ from the
+/// search (results closed, e.g. after Escape) goes to the first line, and the
+/// arrows then move around the table; ↑ on the first line comes back. Tab from the
 /// filter button moves on to the details panel.
 class OrderProductsPanel extends StatefulWidget {
   const OrderProductsPanel({
@@ -65,6 +68,15 @@ class _OrderProductsPanelState extends State<OrderProductsPanel> {
     return error;
   }
 
+  /// Focuses the first line's quantity, e.g. on ↓ from a closed search.
+  void _focusFirstLine() {
+    final first = widget.cart.products.firstOrNull;
+    if (first == null) return;
+    _quantityFocusRequest
+      ..value = null
+      ..value = OrderProductRules.keyOf(first);
+  }
+
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(16),
@@ -99,6 +111,7 @@ class _OrderProductsPanelState extends State<OrderProductsPanel> {
           onAdd: _add,
           focusNode: _searchFocus,
           onTabOut: OrderTwoPanelLayout.focusDetailsOf(context),
+          onArrowDownOut: _focusFirstLine,
         ),
         const SizedBox(height: 5),
         Expanded(
@@ -108,6 +121,8 @@ class _OrderProductsPanelState extends State<OrderProductsPanel> {
             quantityFocusRequest: _quantityFocusRequest,
             // A finished line: back to the search for the next product.
             onLineDone: _searchFocus.requestFocus,
+            // ↑ on the first line: back to the search.
+            onNavigatePastStart: _searchFocus.requestFocus,
           ),
         ),
       ],

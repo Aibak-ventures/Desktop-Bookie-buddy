@@ -25,6 +25,7 @@ class OrderProductSearch extends StatefulWidget {
     required this.onAdd,
     this.focusNode,
     this.onTabOut,
+    this.onArrowDownOut,
     super.key,
   });
 
@@ -38,6 +39,10 @@ class OrderProductSearch extends StatefulWidget {
 
   /// Tab on the filter button, the last stop of the search.
   final VoidCallback? onTabOut;
+
+  /// ↓ in the field while the results are closed (or empty), e.g. to focus
+  /// the selected products.
+  final VoidCallback? onArrowDownOut;
 
   @override
   State<OrderProductSearch> createState() => _OrderProductSearchState();
@@ -292,6 +297,16 @@ class _OrderProductSearchState extends State<OrderProductSearch> {
             onEscape: () {
               if (!_popup.isShowing) return false;
               _popup.hide();
+              return true;
+            },
+            onArrowDown: () {
+              final out = widget.onArrowDownOut;
+              if (out == null ||
+                  (_popup.isShowing && _products.value.isNotEmpty)) {
+                return false;
+              }
+              _popup.hide();
+              out();
               return true;
             },
             onTap: _open,
