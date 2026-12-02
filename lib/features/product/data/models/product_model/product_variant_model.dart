@@ -1,3 +1,4 @@
+import 'package:bookie_buddy_web/features/product/data/models/product_model/product_variant_conflict_model.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_variant_entity/product_variant_entity.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -16,6 +17,12 @@ abstract class ProductVariantModel with _$ProductVariantModel {
     @JsonKey(name: 'price') int? price,
     @JsonKey(name: 'sale_price') int? salePrice,
     @JsonKey(name: 'external_qr_code') String? externalQrCode,
+
+    /// Bookings holding this variant on the checked dates (availability
+    /// check only).
+    @JsonKey(name: 'conflicts', includeToJson: false)
+    @Default([])
+    List<ProductVariantConflictModel> conflicts,
   }) = _ProductVariantModel;
 
   factory ProductVariantModel.fromJson(Map<String, dynamic> json) =>
@@ -39,5 +46,6 @@ extension ProductVariantModelExtension on ProductVariantModel {
     price: price,
     salePrice: salePrice,
     externalQrCode: externalQrCode,
+    conflicts: [for (final c in conflicts) c.toEntity()],
   );
 }

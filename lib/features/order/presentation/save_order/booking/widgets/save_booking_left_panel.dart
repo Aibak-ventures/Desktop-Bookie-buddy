@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:bookie_buddy_web/core/app/bloc/details_drawer_cubit/details_drawer_cubit.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_form_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/widgets/save_booking_customization_view.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/widgets/save_booking_schedule_section.dart';
@@ -92,13 +93,26 @@ class _SaveBookingLeftPanelState extends State<SaveBookingLeftPanel> {
     if (!mounted || _search.window != window) return;
     final unavailable = _form.cart.applyAvailability(fresh);
     if (unavailable.isEmpty) return;
-    final remove = await SaveBookingUnavailableProductsDialog.show(
+    final choice = await SaveBookingUnavailableProductsDialog.show(
       context,
       lines: unavailable,
+      conflictsByVariantId: {
+        for (final product in fresh)
+          for (final variant in product.variants)
+            if (variant.conflicts.isNotEmpty) variant.id: variant.conflicts,
+      },
       pickupDate: _form.schedule.pickupDate,
       returnDate: _form.schedule.returnDate,
     );
-    if (remove) unavailable.forEach(_form.cart.remove);
+    if (!mounted) return;
+    switch (choice) {
+      case SaveBookingRemoveUnavailable():
+        unavailable.forEach(_form.cart.remove);
+      case SaveBookingOpenConflict(:final bookingId):
+        context.read<DetailsDrawerCubit>().openBooking(bookingId);
+      case SaveBookingKeepUnavailable():
+        break;
+    }
   }
 
   @override
