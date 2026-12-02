@@ -208,6 +208,7 @@ class _SaveBookingScheduleSectionState
         _OptionalBookedDateField(
           schedule: _schedule,
           focusNode: _focus[.bookedDate],
+          autofocus: !_schedule.isEdit,
         ),
       ),
       (3, _dateField(isPickup: true)),
@@ -256,7 +257,8 @@ class _SaveBookingScheduleSectionState
       nextFocusNode: _schedule.isOldBooking
           ? (isPickup ? _focus[.returnDate] : _focus[.rentalDays])
           : (isPickup ? _focus[.pickupTime] : _focus[.returnTime]),
-      autofocus: isPickup && !_schedule.isEdit,
+      // The first field: the old booking's starts with its booked date.
+      autofocus: isPickup && !_schedule.isEdit && !_schedule.isOldBooking,
     );
   }
 }
@@ -331,10 +333,12 @@ class _OptionalBookedDateField extends StatelessWidget {
   const _OptionalBookedDateField({
     required this.schedule,
     required this.focusNode,
+    this.autofocus = false,
   });
 
   final SaveBookingScheduleController schedule;
   final FocusNode focusNode;
+  final bool autofocus;
 
   Future<void> _pick(BuildContext context) async {
     final bounds = schedule.bookedBounds;
@@ -359,6 +363,7 @@ class _OptionalBookedDateField extends StatelessWidget {
       onPick: () => _pick(context),
       onClear: date == null ? null : schedule.clearBookedDate,
       focusNode: focusNode,
+      autofocus: autofocus,
     );
   }
 }
