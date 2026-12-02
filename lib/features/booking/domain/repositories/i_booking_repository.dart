@@ -21,7 +21,7 @@ abstract interface class IBookingRepository {
   Future<int?> createBooking(BookingCreateEntity booking);
 
   /// Saves an old booking. Returns its id when the backend sends one.
-  Future<int?> recordOldBooking(OldBookingCreateEntity booking);
+  Future<int?> createOldBooking(OldBookingCreateEntity booking);
 
   Future<void> updatePayment({
     required int bookingId,
@@ -33,7 +33,7 @@ abstract interface class IBookingRepository {
   Future<void> deletePayment(int paymentId);
 
   /// Sends only what [update] sets.
-  Future<CustomResponseModel> updateBookingFields(
+  Future<CustomResponseModel> updateBooking(
     int bookingId,
     BookingUpdateEntity update,
   );

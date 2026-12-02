@@ -72,7 +72,6 @@ class UserCubit extends Cubit<UserEntity?> {
     }
   }
 
-
   int? get userId => state?.id;
 
   UserShopEntity? get shopDetails => state?.shopDetails;

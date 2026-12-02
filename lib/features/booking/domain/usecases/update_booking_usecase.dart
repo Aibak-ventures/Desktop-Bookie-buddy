@@ -3,10 +3,10 @@ import 'package:bookie_buddy_web/features/booking/domain/entities/booking_update
 import 'package:bookie_buddy_web/features/booking/domain/repositories/i_booking_repository.dart';
 
 /// Partially updates a booking with the fields set on a [BookingUpdateEntity].
-class UpdateBookingFieldsUseCase {
+class UpdateBookingUseCase {
   final IBookingRepository _repository;
-  UpdateBookingFieldsUseCase(this._repository);
+  UpdateBookingUseCase(this._repository);
 
   Future<CustomResponseModel> call(int bookingId, BookingUpdateEntity update) =>
-      _repository.updateBookingFields(bookingId, update);
+      _repository.updateBooking(bookingId, update);
 }

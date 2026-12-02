@@ -13,7 +13,7 @@ part 'booking_update_request_model.g.dart';
 ///
 /// `null` fields are left out of [toJson], so only what the entity sets is
 /// sent. `details` and documents are not part of this JSON — the repository
-/// sends them separately (see `BookingRepositoryImpl.updateBookingFields`).
+/// sends them separately (see `BookingRepositoryImpl.updateBooking`).
 @freezed
 abstract class BookingUpdateRequestModel with _$BookingUpdateRequestModel {
   @JsonSerializable(includeIfNull: false, explicitToJson: true)

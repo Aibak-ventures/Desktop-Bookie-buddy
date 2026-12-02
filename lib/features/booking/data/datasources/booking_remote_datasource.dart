@@ -448,7 +448,7 @@ class BookingRemoteDatasource {
   }
 
   /// Saves an old booking from the order form's request.
-  Future<CustomResponseModel> recordOldBooking(
+  Future<CustomResponseModel> createOldBooking(
     OldBookingCreateRequestModel booking,
   ) => _postOldBooking(booking.toJson());
 

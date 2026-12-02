@@ -237,6 +237,21 @@ When adding a new feature, create `lib/core/di/features/<feature>_dependencies.d
 
 ---
 
+## Order Forms (`features/order/`)
+
+Create/edit for bookings, sales and old bookings is one screen, `SaveOrderScreen`. It shows type tabs on create and one form directly on edit. Booking and sales use one form for both create and edit; old booking is create only. Build any new large form the same way:
+
+- **Sections, not a mixin** — each part of the form (client, staff, products, schedule, payment…) is a small controller implementing `OrderFormSection<V>`. It exposes `values` (an existing entity or a list of them, not a new wrapper), `validate()` (its own rules only), `prefill(...)` (edit) and `dispose()`.
+- **Form controller** — extends `OrderFormController<V>`. It composes only the sections it needs, holds cross-section rules in its own `validate()`, and snapshots everything into one freezed `…FormValues`. It then builds the domain entity: a full create entity, or an update entity with only what changed (`changedOrNull`).
+- **Saving** — a per-form cubit extending `OrderSaveCubit` (saving / saved(id) / failure, saves once) calls the `booking` / `sales` use cases. Presentation never builds a model.
+- **Discard** — the form controller mixes in `DirtySnapshotMixin` (compares the current `…FormValues` to the snapshot taken after prefill/reset), and the screen uses `DiscardOnPopMixin`. Switching tabs while dirty asks before resetting.
+- **Naming** — `Save…` for a piece of one form (`SaveBookingScheduleController`), `Order…` for one shared by several (`OrderClientSectionController`).
+- **Owns its presentation** — UI pieces from other features are copied into `order/` rather than imported.
+
+Details and per-type payload rules: `docs/order_refactor_plan.md`.
+
+---
+
 ## Routing
 
 Navigation uses Flutter's built-in `Navigator` (imperative push/pop). There is no `go_router` in active use — a few remnants exist in older files but should not be followed.

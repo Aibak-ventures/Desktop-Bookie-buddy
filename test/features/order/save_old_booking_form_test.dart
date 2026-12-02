@@ -4,7 +4,7 @@ import 'package:bookie_buddy_shared/core/core/constants/enums/main_service_type_
 import 'package:bookie_buddy_shared/core/features/accounts/domain/entities/account_entity/account_entity.dart';
 import 'package:bookie_buddy_shared/core/features/product/domain/entities/product_info_entity/product_info_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/old_booking_create_entity/old_booking_create_entity.dart';
-import 'package:bookie_buddy_web/features/booking/domain/usecases/record_old_booking_usecase.dart';
+import 'package:bookie_buddy_web/features/booking/domain/usecases/create_old_booking_usecase.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/old_booking/controllers/save_old_booking_form_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/old_booking/cubit/save_old_booking_form_cubit.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/cubit/order_save_cubit.dart';
@@ -46,7 +46,7 @@ const _account = AccountEntity(
   createdAt: '',
 );
 
-class _FakeRecord implements RecordOldBookingUseCase {
+class _FakeRecord implements CreateOldBookingUseCase {
   OldBookingCreateEntity? sent;
 
   @override
@@ -167,7 +167,7 @@ void main() {
 
   test('the cubit saves and emits the new id', () async {
     final record = _FakeRecord();
-    final cubit = SaveOldBookingFormCubit(recordOldBooking: record);
+    final cubit = SaveOldBookingFormCubit(createOldBooking: record);
     addTearDown(cubit.close);
     form
       ..cart.prefill([_line(id: 1, type: MainServiceType.dress, price: 500)])

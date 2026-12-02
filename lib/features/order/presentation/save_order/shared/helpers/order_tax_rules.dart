@@ -14,10 +14,8 @@ import 'package:bookie_buddy_shared/core/core/common/entities/user_shop_entity/u
 ///
 /// Built on the shared calculators (`UserShopEntityX.calculateTaxSummary`,
 /// `AppliedTaxListCalculator.calculateTaxSummary`), so every form sums tax
-/// the same way.
-///
-/// TODO(order-refactor): move to `bookie_buddy_shared` next to those
-/// calculators once the order refactor is verified.
+/// the same way. A candidate for `bookie_buddy_shared` — see
+/// `docs/future_refactors.md`.
 class OrderTaxRules {
   /// A shop without any enabled tax behaves like [OrderTaxRules.none].
   OrderTaxRules.shop(UserShopEntity? shop)
