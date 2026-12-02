@@ -281,25 +281,30 @@ class _OrderProductSearchState extends State<OrderProductSearch> {
           },
           child: OverlayPortal(
             controller: _popup,
-            overlayChildBuilder: (_) => OrderProductSearchPopup(
-              layerLink: _layerLink,
-              isLoading: _isLoading,
-              products: _products,
-              scrollController: _scroll,
-              onDismiss: _popup.hide,
-              itemBuilder: (product, index, count) => OrderProductSearchItem(
-                product: product,
-                isSales: widget.isSales,
-                onAddProduct: (variant) => _add(product, variant),
-                focusNode: _itemNode(index),
-                onArrowDown: index + 1 < count
-                    ? _itemNode(index + 1).requestFocus
-                    : null,
-                onArrowUp: index > 0
-                    ? _itemNode(index - 1).requestFocus
-                    : _backToField,
-                onEscape: _backToField,
-                onImageTap: _showImage,
+            // In the field's tap region: otherwise a mouse press on a result
+            // counts as a tap outside the field, which unfocuses it and
+            // closes the results before the click lands.
+            overlayChildBuilder: (_) => TextFieldTapRegion(
+              child: OrderProductSearchPopup(
+                layerLink: _layerLink,
+                isLoading: _isLoading,
+                products: _products,
+                scrollController: _scroll,
+                onDismiss: _popup.hide,
+                itemBuilder: (product, index, count) => OrderProductSearchItem(
+                  product: product,
+                  isSales: widget.isSales,
+                  onAddProduct: (variant) => _add(product, variant),
+                  focusNode: _itemNode(index),
+                  onArrowDown: index + 1 < count
+                      ? _itemNode(index + 1).requestFocus
+                      : null,
+                  onArrowUp: index > 0
+                      ? _itemNode(index - 1).requestFocus
+                      : _backToField,
+                  onEscape: _backToField,
+                  onImageTap: _showImage,
+                ),
               ),
             ),
             child: OrderProductSearchBar(
