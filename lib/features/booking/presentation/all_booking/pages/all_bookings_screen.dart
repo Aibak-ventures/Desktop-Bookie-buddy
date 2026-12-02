@@ -703,8 +703,8 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
   Widget _buildSalesTable(List<SaleEntity> sales) {
     return BlocBuilder<AllSalesBloc, AllSalesState>(
       builder: (context, state) {
-        final isPaginating = state.maybeWhen(
-          loaded: (_, __, ___, isPaginating, ____, _____) => isPaginating,
+        final isPaginating = state.maybeMap(
+          loaded: (s) => s.isPaginating,
           orElse: () => false,
         );
 

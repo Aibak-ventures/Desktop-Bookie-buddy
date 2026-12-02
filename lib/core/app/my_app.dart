@@ -141,10 +141,9 @@ class _MyAppState extends State<MyApp> {
                     ..add(const ServiceEvent.loadServices()),
             ),
             BlocProvider(
-              create: (context) => DashboardBloc(
-                getDashboardDesktopDataUseCase: getIt(),
-                userCubit: context.read<UserCubit>(),
-              )..add(const DashboardEvent.loadDashboardData()),
+              create: (context) =>
+                  DashboardBloc(getDashboardDesktopDataUseCase: getIt())
+                    ..add(const DashboardEvent.loadDashboardData()),
             ),
             BlocProvider(
               create: (context) => BookingDetailsPaymentHistoryCubit(),

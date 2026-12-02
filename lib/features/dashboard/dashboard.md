@@ -16,7 +16,7 @@ The home screen of the app. Shows upcoming pickups, pending returns, and summary
 
 ## Directory Structure
 
-```
+```text
 dashboard/
 ├── data/
 │   ├── datasources/
@@ -55,7 +55,8 @@ dashboard/
 ## Key Flows
 
 ### Initial Load
-```
+
+```text
 DashboardScreen.initState
   → DashboardBloc.add(loadDashboardData())
     → GetDashboardDesktopDataUseCase.call(page: 1)
@@ -65,15 +66,17 @@ DashboardScreen.initState
 ```
 
 ### Shop Switch
-```
-DashboardScreen BlocListener<UserCubit>
-  → DashboardBloc.add(loadDashboardData(activeShop: newShop))
-    → Datasource adds header: X-Active-Shop-ID: {shopId}
-    → Full reload for new shop context
+
+```text
+ShopSwitcherBottomSheet → UserCubit.switchShop(shopId)
+  → UserRepository.switchShop saves the shop id, then refetches the user
+  → MyApp recreates the shop's blocs; the new DashboardBloc loads
+    → AuthInterceptor sends X-Active-Shop-ID from the saved shop id
 ```
 
 ### Booking Updated Elsewhere
-```
+
+```text
 DashboardScreen initState — listens to AllBookingBloc
   → AllBookingBloc emits Loaded(...)
     → DashboardBloc.add(updateData(booking, shouldRefresh: false))
@@ -81,7 +84,8 @@ DashboardScreen initState — listens to AllBookingBloc
 ```
 
 ### Open Booking Details from Dashboard
-```
+
+```text
 BookingCard.onTap
   → BookingDetailsDrawerCubit.openDrawer(bookingId)
     → DashboardScreen shows BookingDetailsDrawer overlay
@@ -94,7 +98,7 @@ BookingCard.onTap
 ### `DashboardBloc`
 
 | Event | Description | Resulting State |
-|---|---|---|
+| --- | --- | --- |
 | `loadDashboardData` | Full reload, optionally for a specific shop | `loading` → `loaded` or `error` |
 | `loadDashboardNextPageData` | Load next page and merge into grouped maps | `loaded` with `isPaginating: true` → merged `loaded` |
 | `updateData` | Update or delete a single booking in state | `loaded` (no API call) |
@@ -103,11 +107,11 @@ BookingCard.onTap
 `DashboardState.loaded` fields:
 
 | Field | Type | Description |
-|---|---|---|
+| --- | --- | --- |
 | `upcomingGrouped` | `Map<String, List<BookingEntity>>` | Keys: `'today'`, `'tomorrow'`, `'upcoming'` |
 | `returnsGrouped` | `Map<String, List<BookingEntity>>` | Keys: `'today'`, `'tomorrow'`, `'upcoming'` |
 | `carouselData` | `DesktopDashboardCarouselEntity` | Count cards |
-| `nextPageUrl` | `String?` | URL for next page |
+| `nextPage` | `DashboardNextPageEntity?` | Next page of each list (`upcoming_page`, `ongoing_page`) and whether each has more; null when both are done |
 | `isPaginating` | `bool` | Scroll pagination in progress |
 
 ---
@@ -115,8 +119,8 @@ BookingCard.onTap
 ## Entities
 
 | Entity | Fields |
-|---|---|
-| `DesktopDashboardEntity` | upcoming[], ongoingBookings[], carouselData, nextPageUrl, currentPage, totalPages |
+| --- | --- |
+| `DesktopDashboardEntity` | upcoming[], ongoingBookings[], carouselData, nextPage |
 | `DesktopDashboardCarouselEntity` | upcomingCount, alterationBookingCount, completedCount, expiredCount |
 
 > Bookings in the dashboard are typed as `BookingEntity` from the `booking` feature.
@@ -126,20 +130,19 @@ BookingCard.onTap
 ## API Endpoints
 
 | Method | Endpoint | Operation |
-|---|---|---|
+| --- | --- | --- |
 | GET | `/api/v4/bookings/desktop-dashboard/` | Fetch upcoming + ongoing bookings + counts |
 
 **Query params:** `page` (int, default 1)
-**Header:** `X-Active-Shop-ID` (optional, sent when viewing a specific shop)
+**Header:** `X-Active-Shop-ID` — added to every request by `AuthInterceptor` from the saved shop id
 
 ---
 
 ## Dependencies
 
 | Dependency | Source |
-|---|---|
+| --- | --- |
 | `BookingEntity`, `BookingModel` | `booking` feature |
-| `UserCubit` | `auth` feature — active shop context |
 | `AllBookingBloc` | `booking` feature — sync on booking changes |
 | `BookingDetailsDrawerCubit` | `booking` feature — open drawer from dashboard |
 | `DioClient.dio` | `lib/utils/network/` |
@@ -150,5 +153,4 @@ BookingCard.onTap
 
 - **Grouping is done in the BLoC, not the model** — `_groupData()` in `DashboardBloc` converts flat lists to `Map<String, List<BookingEntity>>` using today/tomorrow/upcoming logic.
 - **`DashboardCustomWorkEntity` is unused** — defined and mapped but not rendered anywhere in the current UI. Reserved for a future custom work tab.
-- **Legacy endpoint** — `fetchDashboardData()` in the datasource targets the old `/api/v4/bookings/dashboard/` endpoint and is deprecated. Only `fetchDesktopDashboardData()` is used.
 - **`reset()` on BLoC** — called by the shop switcher to clear carousel state before reloading; prevents stale count flicker.
