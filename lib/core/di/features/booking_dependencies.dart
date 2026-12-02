@@ -3,12 +3,9 @@ import 'package:bookie_buddy_web/core/di/i_app_dependency.dart';
 import 'package:bookie_buddy_web/features/booking/data/datasources/booking_remote_datasource.dart';
 import 'package:bookie_buddy_web/features/booking/data/repositories/booking_repository_impl.dart';
 import 'package:bookie_buddy_web/features/booking/domain/repositories/i_booking_repository.dart';
-import 'package:bookie_buddy_web/features/booking/domain/usecases/add_booking_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/add_refund_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/cancel_booking_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/create_booking_usecase.dart';
-import 'package:bookie_buddy_web/features/booking/domain/usecases/create_old_booking_usecase.dart';
-import 'package:bookie_buddy_web/features/booking/domain/usecases/create_sale_booking_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/delete_booking_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/delete_payment_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/delete_refund_usecase.dart';
@@ -24,7 +21,6 @@ import 'package:bookie_buddy_web/features/booking/domain/usecases/record_old_boo
 import 'package:bookie_buddy_web/features/booking/domain/usecases/send_invoice_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_booking_fields_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_booking_status_usecase.dart';
-import 'package:bookie_buddy_web/features/booking/domain/usecases/update_booking_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_delivery_status_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_partial_return_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_payment_usecase.dart';
@@ -52,29 +48,9 @@ class BookingDependencies implements IAppDependency {
         () => GetBookingUseCase(getIt<IBookingRepository>()),
       );
     }
-    if (!getIt.isRegistered<AddBookingUseCase>()) {
-      getIt.registerLazySingleton(
-        () => AddBookingUseCase(getIt<IBookingRepository>()),
-      );
-    }
-    if (!getIt.isRegistered<CreateSaleBookingUseCase>()) {
-      getIt.registerLazySingleton(
-        () => CreateSaleBookingUseCase(getIt<IBookingRepository>()),
-      );
-    }
-    if (!getIt.isRegistered<CreateOldBookingUseCase>()) {
-      getIt.registerLazySingleton(
-        () => CreateOldBookingUseCase(getIt<IBookingRepository>()),
-      );
-    }
     if (!getIt.isRegistered<UpdatePaymentUseCase>()) {
       getIt.registerLazySingleton(
         () => UpdatePaymentUseCase(getIt<IBookingRepository>()),
-      );
-    }
-    if (!getIt.isRegistered<UpdateBookingUseCase>()) {
-      getIt.registerLazySingleton(
-        () => UpdateBookingUseCase(getIt<IBookingRepository>()),
       );
     }
     if (!getIt.isRegistered<RecordOldBookingUseCase>()) {

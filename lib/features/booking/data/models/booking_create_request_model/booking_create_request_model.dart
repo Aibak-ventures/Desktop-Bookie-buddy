@@ -1,7 +1,7 @@
 import 'package:bookie_buddy_shared/core/core/common/utils/date_time_extensions.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/additional_charge_request_model/additional_charge_request_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/booking_other_details_model/booking_other_details_model.dart';
-import 'package:bookie_buddy_web/features/booking/data/models/booking_request_model/booking_payment_request_model.dart';
+import 'package:bookie_buddy_web/features/booking/data/models/booking_payment_request_model/booking_payment_request_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/booking_request_parts_model/booking_request_parts_model.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_create_entity/booking_create_entity.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';

@@ -1,28 +1,20 @@
 import 'dart:convert';
 
-import 'package:bookie_buddy_shared/core/core/constants/enums/booking_status_enums.dart';
 import 'package:bookie_buddy_shared/core/features/client/domain/entities/client_request_entity/client_request_entity.dart';
-import 'package:bookie_buddy_shared/core/features/product/domain/entities/product_info_entity/product_info_entity.dart';
 import 'package:bookie_buddy_web/core/constants/enums/shop_based_enums.dart';
-import 'package:bookie_buddy_web/features/booking/data/models/booking_request_model/booking_request_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/old_booking_create_request_model/old_booking_create_request_model.dart';
-import 'package:bookie_buddy_web/features/booking/domain/entities/booking_request_entity/booking_request_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_schedule_entity/booking_schedule_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_variant_entity/booking_variant_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/old_booking_create_entity/old_booking_create_entity.dart';
-import 'package:bookie_buddy_web/features/product/domain/entities/product_selected_entity/product_selected_entity.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Pins `OldBookingCreateRequestModel.toJson` to what the old create
-/// screen's old-booking tab sends (`BookingRequestBuilder
-/// .buildOldBookingRequest` → `BookingRequestModel.toBookingJson`).
+/// Pins `OldBookingCreateRequestModel.toJson` to the JSON the old create
+/// screen's old-booking tab sent (captured before it was removed).
 void main() {
   Map<String, dynamic> wire(Map<String, dynamic> json) =>
       jsonDecode(jsonEncode(json)) as Map<String, dynamic>;
   Map<String, dynamic> newJson(OldBookingCreateEntity e) =>
       wire(OldBookingCreateRequestModel.fromEntity(e).toJson());
-  Map<String, dynamic> oldJson(BookingRequestEntity e) =>
-      wire(BookingRequestModel.fromEntity(e).toBookingJson());
 
   final schedule = BookingScheduleEntity(
     pickupDate: DateTime(2026, 3, 5),
@@ -31,47 +23,32 @@ void main() {
     coolingPeriodMode: CoolingPeriodMode.after,
   );
 
-  // The old builder multiplies the unit price by the days before sending;
-  // the line total is that × quantity.
-  ProductSelectedEntity oldLine() => const ProductSelectedEntity(
-    variant: ProductInfoEntity(
-      id: 1,
-      variantId: 11,
-      productId: 1,
-      name: 'Dress',
-      thumbnailImage: null,
-      quantity: 2,
-      fabricLength: 0,
-      amount: 300,
-    ),
-    amount: 300,
-    quantity: 2,
-  );
   const newLine = BookingVariantEntity(
     variantId: 11,
     quantity: 2,
     lineAmount: 600,
   );
 
-  test('full old booking sends the same JSON as the old screen', () {
-    final old = oldJson(
-      const BookingRequestEntity(
-        clientId: 9,
-        staffId: 3,
-        address: 'MG Road',
-        bookedDate: '01-03-2026',
-        pickupDate: '05-03-2026',
-        returnDate: '07-03-2026',
-        // 600 − 100 discount + 50 tax
-        advanceAmount: 550,
-        discountAmount: 100,
-        taxAmount: 50,
-        deliveryStatus: DeliveryStatus.returned,
-        bookingStatus: BookingStatus.completed,
-        description: 'note',
-        oldBookingAccountId: 21,
-      ).copyWith(products: [oldLine()]),
-    );
+  test('full old booking sends the same JSON as the old screen did', () {
+    const expected = <String, dynamic>{
+      'client_id': 9,
+      'staff_id': 3,
+      'client_address': 'MG Road',
+      'booked_date': '01-03-2026',
+      'pickup_date': '05-03-2026T00:00:00',
+      'return_date': '07-03-2026T23:59:00',
+      'advance_amount': 550,
+      'discount_amount': 100,
+      'description': 'note',
+      'delivery_status': 'returned',
+      'booking_status': 'completed',
+      'variants': [
+        {'id': 11, 'amount': 600, 'quantity': 2},
+      ],
+      'send_invoice': false,
+      'account_id': 21,
+      'tax_amount': 50,
+    };
 
     final created = newJson(
       OldBookingCreateEntity(
@@ -88,23 +65,24 @@ void main() {
       ),
     );
 
-    expect(created, old);
+    expect(created, expected);
   });
 
   test('minimal old booking with a new client and no staff matches', () {
     const client = ClientRequestEntity(name: 'Ravi', phone1: '+919876543210');
-    final old = oldJson(
-      BookingRequestEntity(
-        client: client,
-        pickupDate: '05-03-2026',
-        returnDate: '07-03-2026',
-        advanceAmount: 600,
-        deliveryStatus: DeliveryStatus.returned,
-        bookingStatus: BookingStatus.completed,
-        oldBookingAccountId: 21,
-        products: [oldLine()],
-      ),
-    );
+    const expected = <String, dynamic>{
+      'client': {'client_name': 'Ravi', 'phone_1_e164': '+919876543210'},
+      'pickup_date': '05-03-2026T00:00:00',
+      'return_date': '07-03-2026T23:59:00',
+      'advance_amount': 600,
+      'delivery_status': 'returned',
+      'booking_status': 'completed',
+      'variants': [
+        {'id': 11, 'amount': 600, 'quantity': 2},
+      ],
+      'send_invoice': false,
+      'account_id': 21,
+    };
 
     final created = newJson(
       OldBookingCreateEntity(
@@ -115,7 +93,7 @@ void main() {
       ),
     );
 
-    expect(created, old);
+    expect(created, expected);
     expect(created['advance_amount'], 600, reason: 'paid in full');
     expect(created['pickup_date'], '05-03-2026T00:00:00');
     expect(created['return_date'], '07-03-2026T23:59:00');
