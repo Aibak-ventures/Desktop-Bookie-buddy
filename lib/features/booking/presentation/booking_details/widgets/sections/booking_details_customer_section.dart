@@ -2,10 +2,10 @@ import 'package:bookie_buddy_shared/core/features/booking/domain/entities/bookin
 import 'package:bookie_buddy_web/core/constants/app_assets.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/utils/extensions/string_extensions.dart';
+import 'package:bookie_buddy_web/utils/open_external_applications.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// Customer details section for [BookingDetailsDrawer].
 class BookingDetailsCustomerSection extends StatelessWidget {
@@ -134,23 +134,12 @@ class BookingDetailsCustomerSection extends StatelessWidget {
               ),
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
-              onPressed: () async {
-                final uri = Uri.parse('tel:$e164');
-                if (await canLaunchUrl(uri)) {
-                  await launchUrl(uri);
-                }
-              },
+              onPressed: () =>
+                  OpenExternalApplications.makePhoneCall(phone: e164),
             ),
             const SizedBox(width: 8),
             InkWell(
-              onTap: () async {
-                final waPhone = e164.startsWith('+') ? e164.substring(1) : e164;
-                //TODO: move this to a helper function instead of duplicating and direclty using like this.
-                final uri = Uri.parse('https://wa.me/$waPhone');
-                if (await canLaunchUrl(uri)) {
-                  await launchUrl(uri);
-                }
-              },
+              onTap: () => OpenExternalApplications.launchWhatsApp(phone: e164),
               child: SvgPicture.asset(
                 AppAssets.whatsAppSvg,
                 width: 18,

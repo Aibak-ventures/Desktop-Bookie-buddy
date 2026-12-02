@@ -34,24 +34,30 @@ final class OpenExternalApplications {
     }
   }
 
-  static Future<void> launchWhatsApp({
-    required String phone,
-    int countryCode = 91,
-    String? message,
-  }) async {
-    assert(phone.trim().length == 10, 'Phone number need to me 10 digit');
+  /// Opens [url] in the browser (a new tab on web).
+  static Future<void> openUrl(String url) async {
+    final uri = Uri.parse(url);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
+  }
+
+  /// Opens a WhatsApp chat with [phone] (E.164, e.g. `+919876543210`;
+  /// any non-digits are dropped), or WhatsApp's share screen when there is
+  /// no phone. [message] pre-fills the text.
+  static Future<void> launchWhatsApp({String? phone, String? message}) async {
+    final digits = phone?.toWaPhone ?? '';
+    final base = digits.isEmpty
+        ? 'https://api.whatsapp.com/send'
+        : 'https://wa.me/$digits';
+    // encodeComponent, not queryParameters: spaces must be %20, not `+`.
     final text = message.isNotNullOrEmpty
         ? '?text=${Uri.encodeComponent(message!)}'
-        : null;
-    final fullNumber = '+$countryCode${phone.trim()}';
-
-    final Uri whatsappUri = Uri.parse('https://wa.me/$fullNumber${text ?? ''}');
-
-    if (await canLaunchUrl(whatsappUri)) {
-      debugPrint('WhatsApp available');
-      debugPrint('Launching WhatsApp...');
+        : '';
+    final uri = Uri.parse('$base$text');
+    if (await canLaunchUrl(uri)) {
       await launchUrl(
-        whatsappUri,
+        uri,
         mode: LaunchMode.externalApplication,
         webOnlyWindowName: webOnlyWindowName,
       );
@@ -60,18 +66,16 @@ final class OpenExternalApplications {
     }
   }
 
-  static Future<void> makePhoneCall({
-    required String phoneNumber,
-    int countryCode = 91,
-  }) async {
-    final phone = '+${countryCode}$phoneNumber';
+  /// Dials [phone] (E.164, e.g. `+919876543210`).
+  static Future<void> makePhoneCall({required String phone}) async {
+    final uri = Uri(scheme: 'tel', path: phone.trim());
     try {
-      final Uri launchUri = Uri(scheme: 'tel', path: phone);
-      if (await canLaunchUrl(launchUri)) {
-        debugPrint('Phone call is available and trying to make call');
-        await launchUrl(launchUri, webOnlyWindowName: webOnlyWindowName);
+      if (await canLaunchUrl(uri)) {
+        // No window name: on web, `tel:` then opens in place instead of
+        // leaving an empty tab behind.
+        await launchUrl(uri);
       } else {
-        throw 'Could not launch $launchUri';
+        throw 'Could not launch $uri';
       }
     } catch (e, stack) {
       log(e.toString(), stackTrace: stack);
