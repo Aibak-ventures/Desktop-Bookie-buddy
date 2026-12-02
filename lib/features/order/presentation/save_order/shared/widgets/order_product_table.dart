@@ -21,8 +21,8 @@ import 'package:material_ui/material_ui.dart';
 /// days; the days themselves are shown and changed with the booking's
 /// schedule, not here.
 ///
-/// Keyboard: arrows move between a row's controls and between rows (up/down
-/// change the quantity while its input is active), Enter on the quantity
+/// Keyboard: ↑ ↓ move between rows (keeping the column), ← → between the
+/// quantity and the price, + / − change the quantity, Enter on the quantity
 /// moves to the price, and Enter on the price saves it and finishes.
 ///
 /// Returned lines (booking edit, [OrderProductRules.isReturned]) stay
@@ -36,6 +36,7 @@ class OrderProductTable extends StatefulWidget {
     required this.cart,
     this.days,
     this.quantityFocusRequest,
+    this.onNavigatePastStart,
     this.onNavigatePastEnd,
     this.onLineDone,
     super.key,
@@ -49,6 +50,9 @@ class OrderProductTable extends StatefulWidget {
   /// Set to a line's [OrderProductRules.keyOf] to focus (and select) that
   /// line's quantity, e.g. right after it was added from search.
   final ValueListenable<int?>? quantityFocusRequest;
+
+  /// Called when ↑ is pressed on the first row (e.g. to focus the search).
+  final VoidCallback? onNavigatePastStart;
 
   /// Called when keyboard navigation moves past the last row (e.g. to focus
   /// the first field of the details panel).
@@ -231,27 +235,47 @@ class _OrderProductTableState extends State<OrderProductTable> {
     final state = _stateOf(line);
     // More wanted than in stock: the row turns red until it's fixed.
     final overStock = OrderProductRules.exceedsStock(_cart.type, line);
+    final isFocused = state.row.hasFocus;
     return Focus(
       focusNode: state.row,
       onKeyEvent: (_, event) => _onRowKey(line, event),
+      // Repaints the focus border when focus enters or leaves the row.
+      onFocusChange: (_) => setState(() {}),
       child: Container(
         padding: const EdgeInsets.symmetric(
           horizontal: _TableLayout.sidePadding,
           vertical: 12,
         ),
-        decoration: BoxDecoration(
-          color: overStock ? _Styles.overStockFill : Colors.white,
-          border: Border(bottom: BorderSide(color: Colors.grey.shade100)),
-        ),
-        // Painted over the row, so the red edge takes no width from the
-        // columns.
-        foregroundDecoration: overStock
+        // The focused row is a softly tinted, rounded card (red-edged when
+        // over stock); the others are plain lines.
+        decoration: isFocused
+            ? BoxDecoration(
+                color: overStock ? _Styles.overStockFill : _Styles.focusedFill,
+                borderRadius: _Styles.focusedRadius,
+              )
+            : BoxDecoration(
+                color: overStock ? _Styles.overStockFill : Colors.white,
+                border: Border(bottom: BorderSide(color: Colors.grey.shade100)),
+              ),
+        // Edges are painted over the row: a border there would take its
+        // width from the columns. Never null: adding or removing it would
+        // rebuild the row's fields and lose their focus.
+        foregroundDecoration: isFocused
+            ? BoxDecoration(
+                borderRadius: _Styles.focusedRadius,
+                border: Border.all(
+                  color: overStock
+                      ? _Styles.overStock.withValues(alpha: 0.5)
+                      : _Styles.focusedBorder,
+                ),
+              )
+            : overStock
             ? const BoxDecoration(
                 border: Border(
                   left: BorderSide(color: _Styles.overStock, width: 3),
                 ),
               )
-            : null,
+            : const BoxDecoration(),
         child: _line(
           layout,
           cell: (column) => _cell(column, line, index),
@@ -471,7 +495,8 @@ class _OrderProductTableState extends State<OrderProductTable> {
     _forgetRow(line);
   }
 
-  void _saveTypedQuantity(
+  /// Returns whether the quantity was saved.
+  bool _saveTypedQuantity(
     ProductSelectedEntity line,
     String value, {
     bool moveToPrice = false,
@@ -481,13 +506,14 @@ class _OrderProductTableState extends State<OrderProductTable> {
     if (error != null) {
       state.quantity.text = '${line.quantity}';
       _showError(error);
-      return;
+      return false;
     }
     state.quantityFocus.unfocus();
     if (moveToPrice) {
       state.active = _RowElement.price;
       _startEditingPrice(line);
     }
+    return true;
   }
 
   /// Shows the price input of [line] (closing any other one) and focuses it.
@@ -499,28 +525,37 @@ class _OrderProductTableState extends State<OrderProductTable> {
       }
       state
         ..isEditingPrice = true
-        ..price.text = '${line.amount}';
+        // Selected, so typing replaces the price.
+        ..price.value = TextEditingValue(
+          text: '${line.amount}',
+          selection: TextSelection(
+            baseOffset: 0,
+            extentOffset: '${line.amount}'.length,
+          ),
+        );
     });
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => state.priceInputFocus.requestFocus(),
     );
   }
 
-  /// Saves the typed price and shows the price text again.
-  void _saveEditingPrice(ProductSelectedEntity line, {bool isDone = false}) {
+  /// Saves the typed price and shows the price text again. Returns whether
+  /// it was saved (or wasn't being edited).
+  bool _saveEditingPrice(ProductSelectedEntity line, {bool isDone = false}) {
     final state = _stateOf(line);
-    if (!state.isEditingPrice) return;
+    if (!state.isEditingPrice) return true;
     final price = int.tryParse(state.price.text);
     final error = price == null
         ? 'Please enter a valid product price'
         : _cart.setPrice(line, price);
     if (error != null) {
       _showError(error);
-      return;
+      return false;
     }
     setState(() => state.isEditingPrice = false);
     state.priceInputFocus.unfocus();
     if (isDone) widget.onLineDone?.call();
+    return true;
   }
 
   // ---- Keyboard ----
@@ -613,32 +648,89 @@ class _OrderProductTableState extends State<OrderProductTable> {
         );
       });
 
-  // Arrow keys on a row never move focus (Tab and Enter do). On the
-  // quantity (its input or its − / + buttons) ↑ → add one and ↓ ← remove one,
-  // down to 1; anywhere else they do nothing, except in the price input,
-  // where they move the cursor.
+  // Arrow keys move like in a spreadsheet: ↑ ↓ to the same control of the
+  // row above / below (↑ on the first row goes back to the search), ← → between
+  // the quantity and the price. A price being typed is saved first, and its
+  // ← → still move the cursor (← at its start, or with all selected, goes to the quantity). + / − change the quantity.
 
   KeyEventResult _onRowKey(ProductSelectedEntity line, KeyEvent event) {
     final key = event.logicalKey;
-    final delta = switch (key) {
-      LogicalKeyboardKey.arrowUp || LogicalKeyboardKey.arrowRight => 1,
-      LogicalKeyboardKey.arrowDown || LogicalKeyboardKey.arrowLeft => -1,
-      _ => 0,
-    };
-    if (delta == 0) return KeyEventResult.ignored;
     final state = _stateOf(line);
-    if (state.priceInputFocus.hasFocus) return KeyEventResult.ignored;
-    if (event is KeyUpEvent) return KeyEventResult.handled;
     final onQuantity =
         state.quantityFocus.hasFocus ||
         state.elements[_RowElement.qtyMinus]!.hasFocus ||
         state.elements[_RowElement.qtyPlus]!.hasFocus;
-    if (onQuantity) {
-      if (delta > 0) {
+
+    final step = switch (key) {
+      LogicalKeyboardKey.add ||
+      LogicalKeyboardKey.numpadAdd ||
+      LogicalKeyboardKey.equal => 1,
+      LogicalKeyboardKey.minus || LogicalKeyboardKey.numpadSubtract => -1,
+      _ => 0,
+    };
+    if (step != 0 && onQuantity) {
+      if (event is KeyUpEvent) return KeyEventResult.handled;
+      if (step > 0) {
         _increment(line);
       } else if (line.quantity > 1) {
         _decrement(line);
       }
+      return KeyEventResult.handled;
+    }
+
+    final isVertical =
+        key == LogicalKeyboardKey.arrowUp ||
+        key == LogicalKeyboardKey.arrowDown;
+    final isHorizontal =
+        key == LogicalKeyboardKey.arrowLeft ||
+        key == LogicalKeyboardKey.arrowRight;
+    if (!isVertical && !isHorizontal) return KeyEventResult.ignored;
+    final inPriceInput = state.priceInputFocus.hasFocus;
+    // In the price input ← → move the cursor; ← at its start leaves it.
+    if (inPriceInput && isHorizontal) {
+      final cursor = state.price.selection;
+      // At the start, or all selected (as it opens).
+      final atStart =
+          cursor.start <= 0 &&
+          (cursor.isCollapsed || cursor.end == state.price.text.length);
+      if (key != LogicalKeyboardKey.arrowLeft || !atStart) {
+        return KeyEventResult.ignored;
+      }
+    }
+    if (event is KeyUpEvent) return KeyEventResult.handled;
+
+    final current = inPriceInput || state.priceFocus.hasFocus
+        ? _RowElement.price
+        : _RowElement.qtyInput;
+    final index = _indexOfKey(OrderProductRules.keyOf(line));
+    var targetIndex = index;
+    var target = current;
+    switch (key) {
+      case LogicalKeyboardKey.arrowUp:
+        targetIndex = index - 1;
+      case LogicalKeyboardKey.arrowDown:
+        targetIndex = index + 1;
+      case LogicalKeyboardKey.arrowLeft:
+        target = _RowElement.qtyInput;
+      default:
+        target = _RowElement.price;
+    }
+    if (targetIndex == index && target == current) {
+      return KeyEventResult.handled;
+    }
+
+    // Leave the current control, keeping what was typed; stay on an error.
+    final saved = inPriceInput
+        ? _saveEditingPrice(line)
+        : !state.quantityFocus.hasFocus ||
+              _saveTypedQuantity(line, state.quantity.text);
+    if (!saved) return KeyEventResult.handled;
+
+    if (targetIndex < 0) {
+      widget.onNavigatePastStart?.call();
+    } else {
+      // Found again: saving may have replaced the cart's lines.
+      _focusRow(targetIndex, target);
     }
     return KeyEventResult.handled;
   }
@@ -700,6 +792,11 @@ abstract final class _Styles {
   /// Rows wanting more than the stock.
   static const overStock = Color(0xFFE53935);
   static const overStockFill = Color(0x0FE53935);
+
+  /// The row holding the keyboard focus.
+  static final focusedBorder = AppColors.purple.withValues(alpha: 0.35);
+  static final focusedFill = AppColors.purpleLight.withValues(alpha: 0.35);
+  static const focusedRadius = BorderRadius.all(Radius.circular(8));
 
   static const header = TextStyle(
     fontSize: 13,

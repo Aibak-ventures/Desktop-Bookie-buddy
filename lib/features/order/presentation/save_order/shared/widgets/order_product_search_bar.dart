@@ -19,6 +19,11 @@ class OrderProductSearchBar extends StatelessWidget {
   /// were open (the key is then used up, and focus stays in the field).
   final bool Function()? onEscape;
 
+  /// ↓ in the field: returns `true` when it used the key (e.g. moved focus
+  /// out to the selected products while the results are closed); otherwise
+  /// ↓ goes into the results.
+  final bool Function()? onArrowDown;
+
   // Optional: focus/keyboard navigation (new booking only)
   final FocusNode? focusNode;
   final ValueNotifier<List<ProductEntity>>? overlayProducts;
@@ -41,6 +46,7 @@ class OrderProductSearchBar extends StatelessWidget {
     required this.onFilterTap,
     this.onTabOut,
     this.onEscape,
+    this.onArrowDown,
     this.focusNode,
     this.overlayProducts,
     this.getOverlayItemFocusNode,
@@ -139,6 +145,7 @@ class OrderProductSearchBar extends StatelessWidget {
         if (event is KeyDownEvent &&
             (event.logicalKey == LogicalKeyboardKey.arrowDown ||
                 event.logicalKey == LogicalKeyboardKey.numpad2)) {
+          if (onArrowDown?.call() ?? false) return KeyEventResult.handled;
           if (overlayProducts!.value.isNotEmpty) {
             getOverlayItemFocusNode!(0).requestFocus();
             return KeyEventResult.handled;

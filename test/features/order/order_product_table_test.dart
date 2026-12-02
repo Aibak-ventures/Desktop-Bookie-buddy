@@ -39,6 +39,7 @@ Future<OrderProductCartController> _pumpTable(
   required double width,
   ValueNotifier<int?>? quantityFocusRequest,
   OrderRentalDays? days,
+  VoidCallback? onNavigatePastStart,
 }) async {
   final cart = OrderProductCartController(
     type: days == null ? OrderType.sales : OrderType.booking,
@@ -55,6 +56,7 @@ Future<OrderProductCartController> _pumpTable(
               cart: cart,
               days: days,
               quantityFocusRequest: quantityFocusRequest,
+              onNavigatePastStart: onNavigatePastStart,
             ),
           ),
         ),
@@ -105,34 +107,88 @@ void main() {
     expect(cart.products.single.quantity, 2);
   });
 
-  testWidgets('arrows on the focused quantity change the number shown, not '
-      'the focus', (tester) async {
+  testWidgets('+ / − on the focused quantity change it, down to 1', (
+    tester,
+  ) async {
     final cart = await _pumpTable(tester, width: 1200);
     final field = find.widgetWithText(TextField, '1');
     await tester.tap(field);
     await tester.pump();
     final node = tester.widget<TextField>(field).focusNode!;
     for (final key in [
-      LogicalKeyboardKey.arrowUp,
-      LogicalKeyboardKey.arrowRight,
+      LogicalKeyboardKey.numpadAdd,
+      LogicalKeyboardKey.numpadAdd,
     ]) {
       await tester.sendKeyEvent(key);
       await tester.pump();
     }
     expect(cart.products.single.quantity, 3);
     expect(find.widgetWithText(TextField, '3'), findsOneWidget);
-    for (final key in [
-      LogicalKeyboardKey.arrowDown,
-      LogicalKeyboardKey.arrowLeft,
-    ]) {
-      await tester.sendKeyEvent(key);
+    for (var i = 0; i < 3; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.numpadSubtract);
       await tester.pump();
     }
-    expect(find.widgetWithText(TextField, '1'), findsOneWidget);
+    expect(cart.products.single.quantity, 1, reason: 'stops at 1');
+    expect(node.hasFocus, isTrue);
+  });
+
+  testWidgets('arrows move between rows and between quantity and price', (
+    tester,
+  ) async {
+    var wentUp = 0;
+    final cart = await _pumpTable(
+      tester,
+      width: 1200,
+      onNavigatePastStart: () => wentUp++,
+    );
+    cart.add(
+      _product,
+      const ProductVariantEntity(id: 11, attribute: 'L', stock: 9),
+    );
+    await tester.pump();
+    final fields = find.byType(TextField);
+    await tester.tap(fields.first);
+    await tester.pump();
+
+    // → opens the first row's price.
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    await tester.pump();
+    expect(find.widgetWithText(TextField, '500'), findsOneWidget);
+
+    // ↓ saves it and opens the second row's price.
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pump();
+    await tester.pump();
+    final secondPrice = tester
+        .widgetList<TextField>(find.byType(TextField))
+        .last
+        .focusNode!;
+    expect(secondPrice.hasFocus, isTrue);
+
+    // ← moves the cursor, and at its start goes to the quantity.
+    tester
+        .widget<TextField>(find.byType(TextField).last)
+        .controller!
+        .selection = const TextSelection.collapsed(
+      offset: 0,
+    );
+    await tester.pump();
+    // ← to the second row's quantity, ↑ to the first's, ↑ out of the table.
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
     await tester.pump();
-    expect(cart.products.single.quantity, 1, reason: 'stops at 1');
-    expect(node.hasFocus, isTrue, reason: 'arrows never move focus');
+    await tester.pump();
+    final quantities = tester
+        .widgetList<TextField>(find.byType(TextField))
+        .toList();
+    expect(quantities[1].focusNode!.hasFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pump();
+    await tester.pump();
+    expect(quantities[0].focusNode!.hasFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pump();
+    expect(wentUp, 1);
   });
 
   testWidgets('Tab from the quantity keeps it and goes to the price', (
