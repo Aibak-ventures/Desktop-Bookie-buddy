@@ -191,9 +191,9 @@ Shared infrastructure in `lib/core/`:
 Shared utilities in `lib/utils/`:
 
 - `network/dio_client/` — Dio setup (`DioConfig`) and auth interceptor; this is where `DioClient.dio` comes from
-- `error/` — typed exceptions per feature (`AuthException`, `BookingException`, etc.) and `Failures`
+- `error/` — `AppException` (product) and `PrinterException`; HTTP errors are turned into messages by `safeApiCall`, so datasources don't check status codes themselves
 - `extensions/` — Dart/Flutter extensions (string, date, list, context, widget, etc.)
-- `safe_api_call.dart` — wraps datasource calls; used in every repository impl
+- `safe_api_call.dart` — wraps datasource calls; used in every repository impl. Non-2xx JSON responses come back as normal responses (see `AuthInterceptor.validateStatus`), so the repository checks `response.status.isSuccess`
 - `shared_preference_helper.dart` — SharedPreferences wrapper
 - `responsive_*.dart` — responsive layout helpers and mixins
 - `app_date_utils.dart`, `app_input_validators.dart`, `debouncer.dart` — general-purpose utilities

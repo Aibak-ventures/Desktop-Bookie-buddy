@@ -103,28 +103,6 @@ extension DesktopDashboardResponseExtensions on DesktopDashboardResponse {
         completedCount: completedCount,
         expiredCount: expiredCount,
       );
-
-  /// Returns a combined next-page URL that advances whichever list(s) still
-  /// have pages remaining. Both page numbers are always included so the API
-  /// returns the correct slice for each list in a single request.
-  String? get nextPageUrl {
-    final hasMoreUpcoming = pagination.upcoming.next != null;
-    final hasMoreOngoing = pagination.ongoing.next != null;
-
-    if (!hasMoreUpcoming && !hasMoreOngoing) return null;
-
-    final upcomingNextPage = hasMoreUpcoming
-        ? pagination.upcoming.currentPage + 1
-        : pagination.upcoming.currentPage;
-    final ongoingNextPage = hasMoreOngoing
-        ? pagination.ongoing.currentPage + 1
-        : pagination.ongoing.currentPage;
-
-    return '?upcoming_page=$upcomingNextPage&ongoing_page=$ongoingNextPage';
-  }
-
-  int get currentPage => pagination.ongoing.currentPage;
-  int get totalPages => pagination.ongoing.totalPages;
 }
 
 /// Helper function to group bookings by date
@@ -212,12 +190,23 @@ extension DesktopDashboardCarouselModelMapper on DesktopDashboardCarouselModel {
 }
 
 extension DesktopDashboardResponseMapper on DesktopDashboardResponse {
+  /// The next page of each list, or `null` when neither has more.
+  DashboardNextPageEntity? get _nextPage {
+    final hasMoreUpcoming = pagination.upcoming.next != null;
+    final hasMoreOngoing = pagination.ongoing.next != null;
+    if (!hasMoreUpcoming && !hasMoreOngoing) return null;
+    return DashboardNextPageEntity(
+      upcomingPage: pagination.upcoming.currentPage + (hasMoreUpcoming ? 1 : 0),
+      ongoingPage: pagination.ongoing.currentPage + (hasMoreOngoing ? 1 : 0),
+      hasMoreUpcoming: hasMoreUpcoming,
+      hasMoreOngoing: hasMoreOngoing,
+    );
+  }
+
   DesktopDashboardEntity toEntity() => DesktopDashboardEntity(
     upcoming: upcoming.map((e) => e.toEntity()).toList(),
     ongoingBookings: ongoingBookings.map((e) => e.toEntity()).toList(),
     carouselData: carouselData.toEntity(),
-    nextPageUrl: nextPageUrl,
-    currentPage: currentPage,
-    totalPages: totalPages,
+    nextPage: _nextPage,
   );
 }

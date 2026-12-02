@@ -1,9 +1,8 @@
 import 'dart:developer';
 
-import 'package:bookie_buddy_web/core/common/entities/user_entity/user_entity.dart';
-import 'package:bookie_buddy_web/features/auth/presentation/bloc/user_cubit/user_cubit.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_entity/booking_entity.dart';
 import 'package:bookie_buddy_web/features/dashboard/domain/entities/desktop_dashboard_carousel_entity/desktop_dashboard_carousel_entity.dart';
+import 'package:bookie_buddy_web/features/dashboard/domain/entities/desktop_dashboard_entity/desktop_dashboard_entity.dart';
 import 'package:bookie_buddy_web/features/dashboard/domain/usecases/get_dashboard_desktop_data_usecase.dart';
 import 'package:bookie_buddy_web/utils/bloc_transforms.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -15,13 +14,10 @@ part 'dashboard_state.dart';
 
 class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   final GetDashboardDesktopDataUseCase _getDashboardDesktopDataUseCase;
-  final UserCubit? _userCubit;
 
   DashboardBloc({
     required GetDashboardDesktopDataUseCase getDashboardDesktopDataUseCase,
-    UserCubit? userCubit,
   }) : _getDashboardDesktopDataUseCase = getDashboardDesktopDataUseCase,
-       _userCubit = userCubit,
        super(const _Loading()) {
     on<_LoadDashboardData>(_onLoadDashboardData);
     on<_LoadDashboardNextPageData>(
@@ -114,11 +110,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     previousCarousel = carouselResponse;
 
     try {
-      final activeShop = event.activeShop ?? _userCubit?.state;
-      final entity = await _getDashboardDesktopDataUseCase.call(
-        page: 1,
-        activeShop: activeShop,
-      );
+      final entity = await _getDashboardDesktopDataUseCase();
 
       final upcomingGrouped = _groupData(entity.upcoming, useReturnDate: false);
       final returnsGrouped = _groupData(
@@ -132,10 +124,8 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
         _Loaded(
           upcomingGrouped: upcomingGrouped,
           returnsGrouped: returnsGrouped,
-          nextPageUrl: entity.nextPageUrl,
+          nextPage: entity.nextPage,
           carouselData: carouselResponse,
-          currentPage: entity.currentPage,
-          totalPages: entity.totalPages,
           isPaginating: false,
         ),
       );
@@ -151,16 +141,13 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     if (state is! _Loaded) return;
     final s = state as _Loaded;
 
-    if (s.nextPageUrl == null || s.isPaginating) return;
+    if (s.nextPage == null || s.isPaginating) return;
 
     emit(s.copyWith(isPaginating: true));
 
     try {
-      final activeShop = _userCubit?.state;
-      final entity = await _getDashboardDesktopDataUseCase.call(
-        page: 1,
-        nextPageUrl: s.nextPageUrl,
-        activeShop: activeShop,
+      final entity = await _getDashboardDesktopDataUseCase(
+        nextPage: s.nextPage,
       );
 
       final newUpcomingGrouped = _groupData(
@@ -195,10 +182,8 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
         s.copyWith(
           upcomingGrouped: mergedUpcomingGrouped,
           returnsGrouped: mergedReturnsGrouped,
-          nextPageUrl: entity.nextPageUrl,
+          nextPage: entity.nextPage,
           carouselData: entity.carouselData,
-          currentPage: entity.currentPage,
-          totalPages: entity.totalPages,
           isPaginating: false,
         ),
       );
@@ -213,7 +198,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
   ) async {
     if (event.shouldRefresh) {
       log('refreshing dashboard data');
-      add(DashboardEvent.loadDashboardData(activeShop: _userCubit?.state));
+      add(const DashboardEvent.loadDashboardData());
       return;
     }
 
@@ -267,7 +252,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
 
   void _loadIfNot(_LoadIfNot event, Emitter<DashboardState> emit) {
     if (state is! _Loaded) {
-      add(DashboardEvent.loadDashboardData(activeShop: _userCubit?.state));
+      add(const DashboardEvent.loadDashboardData());
     }
   }
 

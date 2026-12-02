@@ -64,9 +64,9 @@ class _DashboardBookingsColumnsState extends State<DashboardBookingsColumns> {
 
   void _tryLoadNextPage() {
     final bloc = context.read<DashboardBloc>();
-    bloc.state.maybeWhen(
-      loaded: (_, __, ___, nextPageUrl, ____, _____, isPaginating) {
-        if (nextPageUrl != null && !isPaginating) {
+    bloc.state.maybeMap(
+      loaded: (s) {
+        if (s.nextPage != null && !s.isPaginating) {
           bloc.add(const DashboardEvent.loadDashboardNextPageData());
         }
       },
@@ -87,9 +87,9 @@ class _DashboardBookingsColumnsState extends State<DashboardBookingsColumns> {
       height: 600,
       child: BlocConsumer<DashboardBloc, DashboardState>(
         listener: (context, state) {
-          state.maybeWhen(
-            loaded: (_, __, ___, nextPageUrl, ____, _____, isPaginating) {
-              if (nextPageUrl != null && !isPaginating) {
+          state.maybeMap(
+            loaded: (s) {
+              if (s.nextPage != null && !s.isPaginating) {
                 _checkAndLoadIfContentFitsViewport();
               }
             },
@@ -97,8 +97,8 @@ class _DashboardBookingsColumnsState extends State<DashboardBookingsColumns> {
           );
         },
         builder: (context, state) {
-          return state.maybeWhen(
-            loading: () => Row(
+          return state.maybeMap(
+            loading: (_) => Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
@@ -118,52 +118,48 @@ class _DashboardBookingsColumnsState extends State<DashboardBookingsColumns> {
                 ),
               ],
             ),
-            loaded:
-                (
-                  upcomingGrouped,
-                  returnsGrouped,
-                  carouselData,
-                  nextPageUrl,
-                  __,
-                  ___,
-                  isPaginating,
-                ) {
-                  final upcomingCount = carouselData.upcomingCount;
-                  final returnsCount = carouselData.alterationBookingCount;
+            loaded: (loaded) {
+              final upcomingGrouped = loaded.upcomingGrouped;
+              final returnsGrouped = loaded.returnsGrouped;
+              final carouselData = loaded.carouselData;
+              final nextPage = loaded.nextPage;
+              final isPaginating = loaded.isPaginating;
+              final upcomingCount = carouselData.upcomingCount;
+              final returnsCount = carouselData.alterationBookingCount;
 
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: _BookingColumn(
-                          title: 'Upcoming Bookings',
-                          icon: Icons.schedule,
-                          groupedBookings: upcomingGrouped,
-                          totalCount: upcomingCount,
-                          color: const Color(0xFF667eea),
-                          useReturnDate: false,
-                          scrollController: _upcomingScrollController,
-                          isPaginating: isPaginating,
-                          hasMore: nextPageUrl != null,
-                        ),
-                      ),
-                      const SizedBox(width: 24),
-                      Expanded(
-                        child: _BookingColumn(
-                          title: 'Returns Booking',
-                          icon: Icons.assignment_return,
-                          groupedBookings: returnsGrouped,
-                          totalCount: returnsCount,
-                          color: const Color(0xFFff8a00),
-                          useReturnDate: true,
-                          scrollController: _returnsScrollController,
-                          isPaginating: isPaginating,
-                          hasMore: nextPageUrl != null,
-                        ),
-                      ),
-                    ],
-                  );
-                },
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: _BookingColumn(
+                      title: 'Upcoming Bookings',
+                      icon: Icons.schedule,
+                      groupedBookings: upcomingGrouped,
+                      totalCount: upcomingCount,
+                      color: const Color(0xFF667eea),
+                      useReturnDate: false,
+                      scrollController: _upcomingScrollController,
+                      isPaginating: isPaginating,
+                      hasMore: nextPage?.hasMoreUpcoming ?? false,
+                    ),
+                  ),
+                  const SizedBox(width: 24),
+                  Expanded(
+                    child: _BookingColumn(
+                      title: 'Returns Booking',
+                      icon: Icons.assignment_return,
+                      groupedBookings: returnsGrouped,
+                      totalCount: returnsCount,
+                      color: const Color(0xFFff8a00),
+                      useReturnDate: true,
+                      scrollController: _returnsScrollController,
+                      isPaginating: isPaginating,
+                      hasMore: nextPage?.hasMoreOngoing ?? false,
+                    ),
+                  ),
+                ],
+              );
+            },
             orElse: () => const SizedBox.shrink(),
           );
         },
