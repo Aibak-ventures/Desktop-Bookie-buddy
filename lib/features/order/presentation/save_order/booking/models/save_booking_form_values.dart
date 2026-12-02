@@ -1,4 +1,4 @@
-import 'package:bookie_buddy_shared/core/core/common/entities/additional_charges_entity/additional_charges_entity.dart';
+import 'package:bookie_buddy_shared/core/core/common/entities/additional_charge_request_entity/additional_charge_request_entity.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/booking_status_enums.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/payment_method_enums.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_other_details_entity/booking_other_details_entity.dart';
@@ -38,7 +38,7 @@ abstract class SaveBookingFormValues with _$SaveBookingFormValues {
 
     /// Priced for the current rental days.
     required List<BookingVariantEntity> variants,
-    required List<AdditionalChargesEntity> additionalCharges,
+    required List<AdditionalChargeRequestEntity> additionalCharges,
 
     /// Absolute amount (a percentage is already resolved).
     required int discountAmount,

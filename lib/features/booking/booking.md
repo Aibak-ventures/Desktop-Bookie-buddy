@@ -1,6 +1,6 @@
 # Booking Feature
 
-The largest feature in the app. Manages the full lifecycle of bookings and sales — creation, editing, status tracking, payments, refunds, invoices, and historical records.
+The largest feature in the app. Manages the full lifecycle of bookings — status tracking, payments, refunds, invoices, and the data/domain layers for creating and editing them. The create/edit **screens** live in the `order` feature (`lib/features/order/presentation/save_order/`), which calls this feature's use cases.
 
 ---
 
@@ -26,7 +26,11 @@ booking/
 │   ├── models/
 │   │   ├── booking_model/                       # List-view booking (mobile-oriented)
 │   │   ├── booking_details_model/               # Full single booking details
-│   │   ├── booking_request_model/               # POST/PATCH request payload
+│   │   ├── booking_create_request_model/        # Create payload (order form)
+│   │   ├── booking_update_request_model/        # Partial update payload (order form)
+│   │   ├── old_booking_create_request_model/    # Historical booking payload
+│   │   ├── additional_charge_request_model/     # A charge inside create/update payloads
+│   │   ├── booking_request_model/               # Legacy request payload (old create path)
 │   │   ├── desktop_booking_model/               # Desktop list item + status counts
 │   │   ├── booking_details_payment_history_model/
 │   │   ├── additional_charges_model/
@@ -39,7 +43,12 @@ booking/
 │   ├── entities/
 │   │   ├── booking_entity/                      # Summary/list view
 │   │   ├── booking_details_entity/              # Full details with computed getters
-│   │   ├── booking_request_entity/              # Write request data
+│   │   ├── booking_create_entity/               # Create request (built by the order form)
+│   │   ├── booking_update_entity/               # Partial update (only the fields that changed)
+│   │   ├── old_booking_create_entity/
+│   │   ├── booking_schedule_entity/             # Dates, times, cooling period
+│   │   ├── booking_variant_entity/              # A product line sent in a request
+│   │   ├── booking_request_entity/              # Legacy write request (old create path)
 │   │   ├── desktop_booking_item_entity/
 │   │   ├── booking_other_details_entity/
 │   │   ├── additional_charges_entity/
@@ -50,7 +59,7 @@ booking/
 │   │   └── document_file_entity/
 │   ├── repositories/
 │   │   └── i_booking_repository.dart
-│   └── usecases/                                # 17 use cases — one per operation
+│   └── usecases/                                # One use case per operation
 └── presentation/
     ├── all_booking/
     │   ├── bloc/
@@ -64,55 +73,49 @@ booking/
     │   │   ├── booking_details_bloc/            # Single booking + all status/payment ops
     │   │   └── booking_details_payment_history_cubit/
     │   └── widgets/                             # Dialogs, buttons, history tiles
-    ├── new_booking/
-    │   ├── pages/
-    │   │   └── new_booking_screen.dart          # Create booking / sale
-    │   ├── helpers/                             # Product, validation, text field builders
-    │   └── widgets/                             # App bar, customization, document upload
-    ├── edit_new_booking/
-    │   └── pages/
-    │       └── edit_new_booking_screen.dart
     └── common/
         ├── bloc/
         │   └── booking_selection_cubit/         # Multi-select for batch ops
         ├── booking_form/
-        │   ├── booking_form_controllers.dart    # All TextEditingControllers + ValueNotifiers
-        │   ├── booking_form_mixin.dart          # Shared search, product, date logic
         │   └── booking_type_enum.dart           # booking / sales / oldBooking / customWork
-        ├── models/
-        │   └── measurement_field_form_state.dart  # UI-only state for measurement inputs
-        └── widgets/                             # Reusable panels, product rows, search overlay
+        ├── extensions/                          # Web-only BookingDetailsEntity getters, delivery status
+        ├── helpers/                             # Payment calculator, product helpers (legacy callers)
+        └── widgets/                             # Booking card, filters, layout helpers
 ```
 
 ---
 
 ## Key Flows
 
+All three come from `SaveOrderScreen` in the `order` feature; each form has its own cubit (`SaveBookingFormCubit`, `SaveOldBookingFormCubit`, `SaveSalesFormCubit`). The form builds the **entity**; the repository builds the model.
+
 ### Create Booking
 
 ```text
-NewBookingScreen (BookingFormMixin)
-  → AddBookingUseCase.call(BookingRequestEntity)
-    → BookingRequestModel.fromEntity(entity)
-    → POST /api/v5/bookings/bookings/
-  → Success → _showSuccessDialog(bookingId)
-```
-
-### Create Sale (from New Booking tab)
-
-```text
-NewBookingScreen
-  → CreateSaleBookingUseCase.call(saleData)
-    → POST /api/v4/sales/sales/
+SaveBookingFormCubit (order feature)
+  → CreateBookingUseCase.call(BookingCreateEntity)
+    → BookingCreateRequestModel.fromEntity(entity)
+    → POST /api/v5/bookings/bookings/      # JSON, or multipart when documents are attached
 ```
 
 ### Edit Booking
 
 ```text
-EditNewBookingScreen (BookingFormMixin)
-  → UpdateBookingPartialUseCase.call(bookingId, entity, newDocs?, removedUrls?)
-    → PATCH /api/v5/bookings/update-details/{id}/     # with FormData for file uploads
+SaveBookingFormCubit (order feature, edit mode)
+  → UpdateBookingFieldsUseCase.call(bookingId, BookingUpdateEntity)   # only changed fields
+    → BookingUpdateRequestModel.fromEntity(update).toJson()
+    → PATCH /api/v5/bookings/update-details/{id}/     # FormData, with new/removed documents
 ```
+
+### Record Old Booking
+
+```text
+SaveOldBookingFormCubit (order feature)
+  → RecordOldBookingUseCase.call(OldBookingCreateEntity)
+    → POST /api/v5/bookings/bookings/old-bookings/
+```
+
+Sales are created and edited through the `sales` feature's `CreateSaleUseCase` / `UpdateSaleUseCase`.
 
 ### Payment / Status Update
 
@@ -125,17 +128,14 @@ BookingDetailsBloc
   → AddRefundUseCase         → POST /api/v5/bookings/refund/{id}/
 ```
 
-### Product Search in Booking Form
+### Product Search in the Order Form
 
 ```text
-BookingFormMixin.onSearchChanged()
-  → SelectProductBloc.searchProducts(query, type, dates)
-    → GET /api/v3/bookings/bookings/desktop-available-products/  # for booking type
-    → GET /api/v3/service/product-search/                        # for sales type
-  → SelectProductBloc emits _Loaded
-  → BookingFormMixin._selectProductBlocSubscription listener
-    → form.overlayProducts.value = products
-    → showSearchOverlay()
+OrderProductSearchCubit (order feature)
+  → booking:     GetAvailableProductsPaginatedUseCase    # free for the booking's dates
+    → GET /api/v3/bookings/bookings/desktop-available-products/
+  → sales / old: SearchAndFilterProductsUseCase
+    → GET /api/v3/service/product-search/
 ```
 
 ---
@@ -164,10 +164,6 @@ BookingFormMixin.onSearchChanged()
 | `CancelBooking` | Cancel + optional refund | `success(didPop: true)` |
 | `DeleteBooking` | Permanently delete | `success(didPop: true, needRefresh: true)` |
 
-### `BookingFormMixin` (shared across New + Edit screens)
-
-Handles: product search, date selection, product add/remove/quantity, price editing, cooling period, service filtering, scroll-based pagination of search results. Both `NewBookingScreen` and `EditNewBookingScreen` use it via mixin.
-
 ---
 
 ## Entities
@@ -175,7 +171,6 @@ Handles: product search, date selection, product add/remove/quantity, price edit
 | Entity | Key computed getters |
 | --- | --- |
 | `BookingDetailsEntity` | Now from `bookie_buddy_shared` (core/) (shared with mobile — see `docs/shared-packages-plan.md` in the mobile repo). `actualPaidAmount`, `remainingSecurityBalance`, `netBalance`, `hasPartialSecurityRefund` live in `booking_details_entity_web_extensions.dart` (web-local, no mobile equivalent) |
-| `BookingRequestEntity` | `hasChanges` — compares to original for partial update detection |
 | `StatusCountsEntity` | `Map<BookingListFilter, int>` of tab counts, keyed by the enum |
 
 ---
@@ -205,7 +200,7 @@ Handles: product search, date selection, product add/remove/quantity, price edit
 
 | Dependency | Source |
 | --- | --- |
-| `SelectProductBloc` | `product` feature — product search in booking form |
+| `order` feature | Create/edit screens for bookings, old bookings and sales |
 | `ServiceBloc` | `shop` feature — service category filter |
 | `StaffSearchCubit` | `staff` feature — staff assignment |
 | `ClientCubit` | `client` feature — client search/selection |
@@ -217,8 +212,7 @@ Handles: product search, date selection, product add/remove/quantity, price edit
 
 ## Gotchas
 
-- **File uploads use FormData** — `updateBookingPartial` sends multipart/form-data; nested objects use bracket notation (`other_details[end]`).
-- **`BookingFormMixin` stream subscription** — `setupSelectProductBlocListener()` must be called in `initState` and `disposeSelectProductBlocListener()` in `dispose`. Without this, search results do not appear in the overlay even though the API succeeds.
-- **Two separate request models** — `BookingRequestModel` (entity-driven, for booking) and a raw `Map` (for sales via `createSale`). These exist for historical reasons.
+- **File uploads use FormData** — `updateBookingFields` sends multipart/form-data; nested objects use bracket notation (`other_details[end]`), but `details` goes as a JSON string (the backend only expands brackets for `client`).
+- **Partial updates** — `BookingUpdateEntity` carries only the fields that changed; a `null` field is left untouched on the server. An empty `additionalCharges` list means "remove all charges".
+- **Additional charges** — responses use `AdditionalChargesEntity` (nullable name/amount); requests use `AdditionalChargeRequestEntity` (from `bookie_buddy_shared`), where both are required.
 - **Cooling period** — extends the `returnDate` by N days; affects available product API call dates.
-- **`SelectProductBloc` is instantiated per form** — it lives in `BookingFormControllers`, not in the DI container. Each booking form has its own instance.

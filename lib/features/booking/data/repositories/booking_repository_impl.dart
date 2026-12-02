@@ -7,7 +7,6 @@ import 'package:bookie_buddy_shared/core/core/common/utils/cancellation_token.da
 import 'package:bookie_buddy_shared/core/core/constants/enums/booking_status_enums.dart';
 import 'package:bookie_buddy_shared/core/core/constants/payment_notes.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_details_entity/booking_details_entity.dart';
-import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_other_details_entity/booking_other_details_entity.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_payment_history_entity/booking_payment_history_entity.dart';
 import 'package:bookie_buddy_web/core/common/models/custom_response_model/custom_response_model.dart';
 import 'package:bookie_buddy_web/core/constants/enums/booking_list_filter_enum.dart';
@@ -274,34 +273,18 @@ class BookingRepositoryImpl implements IBookingRepository {
     }
   }
 
-  // Typed partial update: entity → model → the same multipart request as
-  // [updateBookingPartial]. TODO(order-refactor): once the old edit screen
-  // is deleted, inline [updateBookingPartial] here and drop the Map API.
+  // Sends only what [update] sets, as multipart form data (documents are
+  // uploaded alongside the fields).
   @override
   Future<CustomResponseModel> updateBookingFields(
     int bookingId,
     BookingUpdateEntity update,
-  ) => updateBookingPartial(
-    bookingId,
-    BookingUpdateRequestModel.fromEntity(update).toJson(),
-    otherDetails: update.otherDetails,
-    newDocuments: update.newDocuments.isEmpty ? null : update.newDocuments,
-    removedDocumentUrls: update.removedDocumentUrls.isEmpty
-        ? null
-        : update.removedDocumentUrls,
-  );
+  ) async {
+    final partialData = BookingUpdateRequestModel.fromEntity(update).toJson();
+    final otherDetails = update.otherDetails;
+    final newDocuments = update.newDocuments;
+    final removedDocumentUrls = update.removedDocumentUrls;
 
-  // Update booking with partial data (only changed fields)
-  // Used for incremental updates in edit mode
-  // Supports FormData for file uploads and document management
-  @override
-  Future<CustomResponseModel> updateBookingPartial(
-    int bookingId,
-    Map<String, dynamic> partialData, {
-    BookingOtherDetailsEntity? otherDetails,
-    List<DocumentFileEntity>? newDocuments,
-    List<String>? removedDocumentUrls,
-  }) async {
     // `details` is merged key-by-key into the stored JSON on the backend, so
     // only the non-null keys of [otherDetails] are touched; everything else
     // already saved in `details` (locations, room data, cooling type, …) is
@@ -318,10 +301,14 @@ class BookingRepositoryImpl implements IBookingRepository {
         () => _datasource.updateBookingPartial(
           bookingId,
           payload,
-          newDocuments: newDocuments
-              ?.map((doc) => DocumentFileModel.fromEntity(doc))
-              .toList(),
-          removedDocumentUrls: removedDocumentUrls,
+          newDocuments: newDocuments.isEmpty
+              ? null
+              : newDocuments
+                    .map((doc) => DocumentFileModel.fromEntity(doc))
+                    .toList(),
+          removedDocumentUrls: removedDocumentUrls.isEmpty
+              ? null
+              : removedDocumentUrls,
         ),
       );
       if (response.status.isSuccess) {

@@ -55,7 +55,7 @@ class SaveBookingAdditionalChargesField extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        charge.name ?? 'Charge',
+                        charge.name,
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
@@ -73,7 +73,7 @@ class SaveBookingAdditionalChargesField extends StatelessWidget {
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
-                        (charge.amount ?? 0).toCurrency(),
+                        charge.amount.toCurrency(),
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,

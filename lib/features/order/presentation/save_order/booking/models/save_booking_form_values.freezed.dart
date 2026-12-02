@@ -19,7 +19,7 @@ mixin _$SaveBookingFormValues {
  int get extraDays;/// Only a past booked date (create).
  DateTime? get bookedDate;/// The client's fields; `id` is set while linked to a saved client.
  ClientRequestEntity get client; String get clientAddress; int? get staffId;/// Priced for the current rental days.
- List<BookingVariantEntity> get variants; List<AdditionalChargesEntity> get additionalCharges;/// Absolute amount (a percentage is already resolved).
+ List<BookingVariantEntity> get variants; List<AdditionalChargeRequestEntity> get additionalCharges;/// Absolute amount (a percentage is already resolved).
  int get discountAmount;/// The advance typed (create), and the payments it makes.
  int get advanceAmount; List<BookingPaymentRequestEntity> get advancePayments;/// Amount 0 means no deposit.
  BookingSecurityEntity get security; PurchaseMode get purchaseMode; DeliveryStatus get deliveryStatus;/// Every shown field as typed (see `SaveBookingOtherDetailsController`).
@@ -60,7 +60,7 @@ abstract mixin class $SaveBookingFormValuesCopyWith<$Res>  {
   factory $SaveBookingFormValuesCopyWith(SaveBookingFormValues value, $Res Function(SaveBookingFormValues) _then) = _$SaveBookingFormValuesCopyWithImpl;
 @useResult
 $Res call({
- BookingScheduleEntity schedule, int extraDays, DateTime? bookedDate, ClientRequestEntity client, String clientAddress, int? staffId, List<BookingVariantEntity> variants, List<AdditionalChargesEntity> additionalCharges, int discountAmount, int advanceAmount, List<BookingPaymentRequestEntity> advancePayments, BookingSecurityEntity security, PurchaseMode purchaseMode, DeliveryStatus deliveryStatus, BookingOtherDetailsEntity otherDetails, String description, List<DocumentFileEntity> documents, bool sendInvoice, bool? isTaxApplied
+ BookingScheduleEntity schedule, int extraDays, DateTime? bookedDate, ClientRequestEntity client, String clientAddress, int? staffId, List<BookingVariantEntity> variants, List<AdditionalChargeRequestEntity> additionalCharges, int discountAmount, int advanceAmount, List<BookingPaymentRequestEntity> advancePayments, BookingSecurityEntity security, PurchaseMode purchaseMode, DeliveryStatus deliveryStatus, BookingOtherDetailsEntity otherDetails, String description, List<DocumentFileEntity> documents, bool sendInvoice, bool? isTaxApplied
 });
 
 
@@ -87,7 +87,7 @@ as ClientRequestEntity,clientAddress: null == clientAddress ? _self.clientAddres
 as String,staffId: freezed == staffId ? _self.staffId : staffId // ignore: cast_nullable_to_non_nullable
 as int?,variants: null == variants ? _self.variants : variants // ignore: cast_nullable_to_non_nullable
 as List<BookingVariantEntity>,additionalCharges: null == additionalCharges ? _self.additionalCharges : additionalCharges // ignore: cast_nullable_to_non_nullable
-as List<AdditionalChargesEntity>,discountAmount: null == discountAmount ? _self.discountAmount : discountAmount // ignore: cast_nullable_to_non_nullable
+as List<AdditionalChargeRequestEntity>,discountAmount: null == discountAmount ? _self.discountAmount : discountAmount // ignore: cast_nullable_to_non_nullable
 as int,advanceAmount: null == advanceAmount ? _self.advanceAmount : advanceAmount // ignore: cast_nullable_to_non_nullable
 as int,advancePayments: null == advancePayments ? _self.advancePayments : advancePayments // ignore: cast_nullable_to_non_nullable
 as List<BookingPaymentRequestEntity>,security: null == security ? _self.security : security // ignore: cast_nullable_to_non_nullable
@@ -219,7 +219,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( BookingScheduleEntity schedule,  int extraDays,  DateTime? bookedDate,  ClientRequestEntity client,  String clientAddress,  int? staffId,  List<BookingVariantEntity> variants,  List<AdditionalChargesEntity> additionalCharges,  int discountAmount,  int advanceAmount,  List<BookingPaymentRequestEntity> advancePayments,  BookingSecurityEntity security,  PurchaseMode purchaseMode,  DeliveryStatus deliveryStatus,  BookingOtherDetailsEntity otherDetails,  String description,  List<DocumentFileEntity> documents,  bool sendInvoice,  bool? isTaxApplied)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( BookingScheduleEntity schedule,  int extraDays,  DateTime? bookedDate,  ClientRequestEntity client,  String clientAddress,  int? staffId,  List<BookingVariantEntity> variants,  List<AdditionalChargeRequestEntity> additionalCharges,  int discountAmount,  int advanceAmount,  List<BookingPaymentRequestEntity> advancePayments,  BookingSecurityEntity security,  PurchaseMode purchaseMode,  DeliveryStatus deliveryStatus,  BookingOtherDetailsEntity otherDetails,  String description,  List<DocumentFileEntity> documents,  bool sendInvoice,  bool? isTaxApplied)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SaveBookingFormValues() when $default != null:
 return $default(_that.schedule,_that.extraDays,_that.bookedDate,_that.client,_that.clientAddress,_that.staffId,_that.variants,_that.additionalCharges,_that.discountAmount,_that.advanceAmount,_that.advancePayments,_that.security,_that.purchaseMode,_that.deliveryStatus,_that.otherDetails,_that.description,_that.documents,_that.sendInvoice,_that.isTaxApplied);case _:
@@ -240,7 +240,7 @@ return $default(_that.schedule,_that.extraDays,_that.bookedDate,_that.client,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( BookingScheduleEntity schedule,  int extraDays,  DateTime? bookedDate,  ClientRequestEntity client,  String clientAddress,  int? staffId,  List<BookingVariantEntity> variants,  List<AdditionalChargesEntity> additionalCharges,  int discountAmount,  int advanceAmount,  List<BookingPaymentRequestEntity> advancePayments,  BookingSecurityEntity security,  PurchaseMode purchaseMode,  DeliveryStatus deliveryStatus,  BookingOtherDetailsEntity otherDetails,  String description,  List<DocumentFileEntity> documents,  bool sendInvoice,  bool? isTaxApplied)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( BookingScheduleEntity schedule,  int extraDays,  DateTime? bookedDate,  ClientRequestEntity client,  String clientAddress,  int? staffId,  List<BookingVariantEntity> variants,  List<AdditionalChargeRequestEntity> additionalCharges,  int discountAmount,  int advanceAmount,  List<BookingPaymentRequestEntity> advancePayments,  BookingSecurityEntity security,  PurchaseMode purchaseMode,  DeliveryStatus deliveryStatus,  BookingOtherDetailsEntity otherDetails,  String description,  List<DocumentFileEntity> documents,  bool sendInvoice,  bool? isTaxApplied)  $default,) {final _that = this;
 switch (_that) {
 case _SaveBookingFormValues():
 return $default(_that.schedule,_that.extraDays,_that.bookedDate,_that.client,_that.clientAddress,_that.staffId,_that.variants,_that.additionalCharges,_that.discountAmount,_that.advanceAmount,_that.advancePayments,_that.security,_that.purchaseMode,_that.deliveryStatus,_that.otherDetails,_that.description,_that.documents,_that.sendInvoice,_that.isTaxApplied);case _:
@@ -260,7 +260,7 @@ return $default(_that.schedule,_that.extraDays,_that.bookedDate,_that.client,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( BookingScheduleEntity schedule,  int extraDays,  DateTime? bookedDate,  ClientRequestEntity client,  String clientAddress,  int? staffId,  List<BookingVariantEntity> variants,  List<AdditionalChargesEntity> additionalCharges,  int discountAmount,  int advanceAmount,  List<BookingPaymentRequestEntity> advancePayments,  BookingSecurityEntity security,  PurchaseMode purchaseMode,  DeliveryStatus deliveryStatus,  BookingOtherDetailsEntity otherDetails,  String description,  List<DocumentFileEntity> documents,  bool sendInvoice,  bool? isTaxApplied)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( BookingScheduleEntity schedule,  int extraDays,  DateTime? bookedDate,  ClientRequestEntity client,  String clientAddress,  int? staffId,  List<BookingVariantEntity> variants,  List<AdditionalChargeRequestEntity> additionalCharges,  int discountAmount,  int advanceAmount,  List<BookingPaymentRequestEntity> advancePayments,  BookingSecurityEntity security,  PurchaseMode purchaseMode,  DeliveryStatus deliveryStatus,  BookingOtherDetailsEntity otherDetails,  String description,  List<DocumentFileEntity> documents,  bool sendInvoice,  bool? isTaxApplied)?  $default,) {final _that = this;
 switch (_that) {
 case _SaveBookingFormValues() when $default != null:
 return $default(_that.schedule,_that.extraDays,_that.bookedDate,_that.client,_that.clientAddress,_that.staffId,_that.variants,_that.additionalCharges,_that.discountAmount,_that.advanceAmount,_that.advancePayments,_that.security,_that.purchaseMode,_that.deliveryStatus,_that.otherDetails,_that.description,_that.documents,_that.sendInvoice,_that.isTaxApplied);case _:
@@ -275,7 +275,7 @@ return $default(_that.schedule,_that.extraDays,_that.bookedDate,_that.client,_th
 
 
 class _SaveBookingFormValues implements SaveBookingFormValues {
-  const _SaveBookingFormValues({required this.schedule, required this.extraDays, this.bookedDate, required this.client, required this.clientAddress, this.staffId, required  List<BookingVariantEntity> variants, required  List<AdditionalChargesEntity> additionalCharges, required this.discountAmount, required this.advanceAmount, required  List<BookingPaymentRequestEntity> advancePayments, required this.security, required this.purchaseMode, required this.deliveryStatus, required this.otherDetails, required this.description, required  List<DocumentFileEntity> documents, required this.sendInvoice, this.isTaxApplied}): _variants = variants,_additionalCharges = additionalCharges,_advancePayments = advancePayments,_documents = documents;
+  const _SaveBookingFormValues({required this.schedule, required this.extraDays, this.bookedDate, required this.client, required this.clientAddress, this.staffId, required  List<BookingVariantEntity> variants, required  List<AdditionalChargeRequestEntity> additionalCharges, required this.discountAmount, required this.advanceAmount, required  List<BookingPaymentRequestEntity> advancePayments, required this.security, required this.purchaseMode, required this.deliveryStatus, required this.otherDetails, required this.description, required  List<DocumentFileEntity> documents, required this.sendInvoice, this.isTaxApplied}): _variants = variants,_additionalCharges = additionalCharges,_advancePayments = advancePayments,_documents = documents;
   
 
 @override final  BookingScheduleEntity schedule;
@@ -296,8 +296,8 @@ class _SaveBookingFormValues implements SaveBookingFormValues {
   return EqualUnmodifiableListView(_variants);
 }
 
- final  List<AdditionalChargesEntity> _additionalCharges;
-@override List<AdditionalChargesEntity> get additionalCharges {
+ final  List<AdditionalChargeRequestEntity> _additionalCharges;
+@override List<AdditionalChargeRequestEntity> get additionalCharges {
   if (_additionalCharges is EqualUnmodifiableListView) return _additionalCharges;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_additionalCharges);
@@ -364,7 +364,7 @@ abstract mixin class _$SaveBookingFormValuesCopyWith<$Res> implements $SaveBooki
   factory _$SaveBookingFormValuesCopyWith(_SaveBookingFormValues value, $Res Function(_SaveBookingFormValues) _then) = __$SaveBookingFormValuesCopyWithImpl;
 @override @useResult
 $Res call({
- BookingScheduleEntity schedule, int extraDays, DateTime? bookedDate, ClientRequestEntity client, String clientAddress, int? staffId, List<BookingVariantEntity> variants, List<AdditionalChargesEntity> additionalCharges, int discountAmount, int advanceAmount, List<BookingPaymentRequestEntity> advancePayments, BookingSecurityEntity security, PurchaseMode purchaseMode, DeliveryStatus deliveryStatus, BookingOtherDetailsEntity otherDetails, String description, List<DocumentFileEntity> documents, bool sendInvoice, bool? isTaxApplied
+ BookingScheduleEntity schedule, int extraDays, DateTime? bookedDate, ClientRequestEntity client, String clientAddress, int? staffId, List<BookingVariantEntity> variants, List<AdditionalChargeRequestEntity> additionalCharges, int discountAmount, int advanceAmount, List<BookingPaymentRequestEntity> advancePayments, BookingSecurityEntity security, PurchaseMode purchaseMode, DeliveryStatus deliveryStatus, BookingOtherDetailsEntity otherDetails, String description, List<DocumentFileEntity> documents, bool sendInvoice, bool? isTaxApplied
 });
 
 
@@ -391,7 +391,7 @@ as ClientRequestEntity,clientAddress: null == clientAddress ? _self.clientAddres
 as String,staffId: freezed == staffId ? _self.staffId : staffId // ignore: cast_nullable_to_non_nullable
 as int?,variants: null == variants ? _self._variants : variants // ignore: cast_nullable_to_non_nullable
 as List<BookingVariantEntity>,additionalCharges: null == additionalCharges ? _self._additionalCharges : additionalCharges // ignore: cast_nullable_to_non_nullable
-as List<AdditionalChargesEntity>,discountAmount: null == discountAmount ? _self.discountAmount : discountAmount // ignore: cast_nullable_to_non_nullable
+as List<AdditionalChargeRequestEntity>,discountAmount: null == discountAmount ? _self.discountAmount : discountAmount // ignore: cast_nullable_to_non_nullable
 as int,advanceAmount: null == advanceAmount ? _self.advanceAmount : advanceAmount // ignore: cast_nullable_to_non_nullable
 as int,advancePayments: null == advancePayments ? _self._advancePayments : advancePayments // ignore: cast_nullable_to_non_nullable
 as List<BookingPaymentRequestEntity>,security: null == security ? _self.security : security // ignore: cast_nullable_to_non_nullable

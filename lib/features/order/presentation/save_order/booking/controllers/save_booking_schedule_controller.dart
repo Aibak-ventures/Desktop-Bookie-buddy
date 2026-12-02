@@ -92,8 +92,6 @@ class SaveBookingScheduleController extends ChangeNotifier
 
   DateTime? get bookedDateToSend => rules.bookedDateToSend(_dates);
 
-  // TODO(order-refactor): delete `PaymentCalculator.calculateRentalDays`
-  // (old screens) once they are removed — [BookingDateRules] replaces it.
   int get rentalDays => rules.rentalDays(_dates);
 
   int get effectiveRentalDays => rules.effectiveRentalDays(_dates);

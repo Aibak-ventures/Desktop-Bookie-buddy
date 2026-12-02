@@ -9,57 +9,6 @@ import 'package:material_ui/material_ui.dart';
 /// Pure calculation logic for booking and payment operations.
 /// All methods are static and side-effect free for easy testing.
 class PaymentCalculator {
-  /// Calculate number of days between pickup and return dates.
-  ///
-  /// Business logic:
-  /// - Below 24 hours = 1 day
-  /// - Every started 24-hour block = +1 day
-  /// - Considers time component for accurate calculation
-  /// - Return date must be after pickup date (enforced)
-  ///
-  /// Defaults:
-  /// - Pickup time: 23:59 (if not specified)
-  /// - Return time: 00:00 (if not specified)
-  static int calculateRentalDays({
-    required DateTime pickupDate,
-    required DateTime returnDate,
-    TimeOfDay? pickupTime,
-    TimeOfDay? returnTime,
-  }) {
-    // Default pickup time: 23:59 if not selected
-    final pickupDateTime = DateTime(
-      pickupDate.year,
-      pickupDate.month,
-      pickupDate.day,
-      pickupTime?.hour ?? 23,
-      pickupTime?.minute ?? 59,
-    );
-
-    // Default return time: 00:00 if not selected
-    final returnDateTime = DateTime(
-      returnDate.year,
-      returnDate.month,
-      returnDate.day,
-      returnTime?.hour ?? 0,
-      returnTime?.minute ?? 0,
-    );
-
-    // Safety: return date must be after pickup
-    if (!returnDateTime.isAfter(pickupDateTime)) {
-      return 1;
-    }
-
-    final difference = returnDateTime.difference(pickupDateTime);
-
-    // Convert to hours (include minutes precision)
-    final hours = difference.inMinutes / 60;
-
-    // Business rule:
-    // Below 24 hours = 1 day
-    // Every started 24h block = +1 day
-    return hours <= 24 ? 1 : (hours / 24).ceil();
-  }
-
   /// Get effective rental days including manually added extra days.
   ///
   /// Always returns at least 1 day.

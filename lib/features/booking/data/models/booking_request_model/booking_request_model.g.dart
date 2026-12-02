@@ -100,6 +100,7 @@ const _$DeliveryStatusEnumMap = {
   DeliveryStatus.booked: 'booked',
   DeliveryStatus.readyToDeliver: 'readyToDeliver',
   DeliveryStatus.delivered: 'delivered',
+  DeliveryStatus.washing: 'washing',
   DeliveryStatus.returned: 'returned',
   DeliveryStatus.cancelled: 'cancelled',
 };

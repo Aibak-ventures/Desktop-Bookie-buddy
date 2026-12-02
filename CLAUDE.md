@@ -14,7 +14,7 @@ Flutter version is managed via **fvm** (Flutter Version Manager). The pinned ver
 
 ## Current State: Clean Architecture (Complete)
 
-All 9 features are fully migrated to Clean Architecture with entity/model separation. One known violation remains (see Migration Status). All new features must follow the established pattern.
+All 9 features are fully migrated to Clean Architecture with entity/model separation. All new features must follow the established pattern.
 
 ---
 
@@ -31,7 +31,7 @@ Use `package:web` + `dart:js_interop` only — never `dart:html`, `dart:js`, `da
 ## Tech Stack
 
 | Concern | Library |
-|---|---|
+| --- | --- |
 | Framework | Flutter (via fvm — see `.fvmrc`) |
 | State management | `flutter_bloc` — BLoC and Cubit |
 | Dependency injection | `get_it` (lazy singletons) |
@@ -46,7 +46,7 @@ Use `package:web` + `dart:js_interop` only — never `dart:html`, `dart:js`, `da
 
 Every migrated feature has exactly three layers:
 
-```
+```text
 features/<feature>/
 ├── data/
 │   ├── datasources/         # API calls only — no business logic
@@ -71,7 +71,7 @@ features/<feature>/
 This is the most important architectural rule. Every data type has two representations:
 
 | Aspect | Entity (`domain/entities/`) | Model (`data/models/`) |
-|---|---|---|
+| --- | --- | --- |
 | Purpose | Business data used across domain + presentation | JSON serialization for API I/O |
 | JSON | ❌ No `.fromJson()`, no `@JsonKey` | ✅ `.fromJson()`, `@JsonKey`, custom converters |
 | Business logic | ✅ Computed getters, helpers | ❌ API mapping only |
@@ -153,7 +153,7 @@ Presentation constructs the **entity**; the repository impl calls `fromEntity()`
 ## Naming Conventions
 
 | Thing | Convention | Example |
-|---|---|---|
+| --- | --- | --- |
 | Files | `snake_case.dart` | `add_booking_bloc.dart` |
 | Entity | `PascalCaseEntity` | `BookingEntity` |
 | Model | `PascalCaseModel` | `BookingModel` |
@@ -248,10 +248,12 @@ Navigation uses Flutter's built-in `Navigator` (imperative push/pop). There is n
 ## Migration Status
 
 ### ✅ Migrated (Clean Architecture + Entity/Model Separation)
+
 `auth`, `booking`, `client`, `dashboard`, `product`, `sales`, `shop`, `splash`, `staff`
 
-### 🔧 Known Violations (Phase 4 — needs cleanup)
-- **`SalesRequestModel` constructed in presentation** — screens should build the entity; repository builds the model
+### Presentation-only features
+
+- **`order`** — the shared add/edit form for bookings and sales (`presentation/save_order/`). It has no data or domain layer of its own; it calls the `booking` and `sales` use cases.
 
 When working on a feature, see `booking` or `shop` as the reference implementation.
 

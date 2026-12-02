@@ -4,7 +4,6 @@ import 'package:bookie_buddy_shared/core/core/common/models/pagination_model/pag
 import 'package:bookie_buddy_shared/core/core/common/utils/cancellation_token.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/booking_status_enums.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_details_entity/booking_details_entity.dart';
-import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_other_details_entity/booking_other_details_entity.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_payment_history_entity/booking_payment_history_entity.dart';
 import 'package:bookie_buddy_web/core/common/models/custom_response_model/custom_response_model.dart';
 import 'package:bookie_buddy_web/core/constants/enums/booking_list_filter_enum.dart';
@@ -51,16 +50,7 @@ abstract interface class IBookingRepository {
     BookingRequestEntity updatedBooking,
   );
 
-  Future<CustomResponseModel> updateBookingPartial(
-    int bookingId,
-    Map<String, dynamic> partialData, {
-    BookingOtherDetailsEntity? otherDetails,
-    List<DocumentFileEntity>? newDocuments,
-    List<String>? removedDocumentUrls,
-  });
-
-  /// Sends only what [update] sets (typed replacement for
-  /// [updateBookingPartial]; used by the new order screens).
+  /// Sends only what [update] sets.
   Future<CustomResponseModel> updateBookingFields(
     int bookingId,
     BookingUpdateEntity update,

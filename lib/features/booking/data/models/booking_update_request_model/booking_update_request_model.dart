@@ -73,11 +73,9 @@ abstract class BookingUpdateRequestModel with _$BookingUpdateRequestModel {
       variants: entity.variants
           ?.map(BookingVariantRequestModel.fromEntity)
           .toList(),
-      additionalCharges: entity.additionalCharges == null
-          ? null
-          : AdditionalChargeRequestModel.fromEntities(
-              entity.additionalCharges!,
-            ),
+      additionalCharges: entity.additionalCharges
+          ?.map(AdditionalChargeRequestModel.fromEntity)
+          .toList(),
       purchaseMode: entity.purchaseMode?.value,
       deliveryStatus: entity.deliveryStatus?.value,
       description: entity.description,

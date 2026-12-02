@@ -90,7 +90,7 @@ class _SendInvoiceOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    //TODO: use a feature gate to handle the feature related hiding and showing for this whatsapp message feature
+    //TODO: use a feature gate to handle the feature related hiding and showing for this whatsapp message feature. not important
     final canSendWhatsApp = context.read<UserCubit>().hasFeature(
       AppPremiumFeatures.whatsappMessage,
     );

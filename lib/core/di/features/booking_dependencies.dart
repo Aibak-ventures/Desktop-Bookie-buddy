@@ -23,16 +23,12 @@ import 'package:bookie_buddy_web/features/booking/domain/usecases/load_desktop_b
 import 'package:bookie_buddy_web/features/booking/domain/usecases/record_old_booking_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/send_invoice_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_booking_fields_usecase.dart';
-import 'package:bookie_buddy_web/features/booking/domain/usecases/update_booking_partial_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_booking_status_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_booking_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_delivery_status_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_partial_return_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_payment_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_security_refund_usecase.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/edit_new_booking/bloc/edit_booking_cubit.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/new_booking/bloc/add_booking_cubit.dart';
-import 'package:bookie_buddy_web/features/sales/domain/usecases/update_sale_usecase.dart';
 import 'package:bookie_buddy_web/utils/network/dio_client/dio_config.dart';
 
 class BookingDependencies implements IAppDependency {
@@ -79,11 +75,6 @@ class BookingDependencies implements IAppDependency {
     if (!getIt.isRegistered<UpdateBookingUseCase>()) {
       getIt.registerLazySingleton(
         () => UpdateBookingUseCase(getIt<IBookingRepository>()),
-      );
-    }
-    if (!getIt.isRegistered<UpdateBookingPartialUseCase>()) {
-      getIt.registerLazySingleton(
-        () => UpdateBookingPartialUseCase(getIt<IBookingRepository>()),
       );
     }
     if (!getIt.isRegistered<RecordOldBookingUseCase>()) {
@@ -181,24 +172,6 @@ class BookingDependencies implements IAppDependency {
 
     if (!getIt.isRegistered<UpdatePartialReturnUseCase>()) {
       getIt.registerLazySingleton(() => UpdatePartialReturnUseCase(getIt()));
-    }
-
-    if (!getIt.isRegistered<AddBookingCubit>()) {
-      getIt.registerFactory(
-        () => AddBookingCubit(
-          addBooking: getIt<AddBookingUseCase>(),
-          createSale: getIt<CreateSaleBookingUseCase>(),
-          createOldBooking: getIt<CreateOldBookingUseCase>(),
-        ),
-      );
-    }
-    if (!getIt.isRegistered<EditBookingCubit>()) {
-      getIt.registerFactory(
-        () => EditBookingCubit(
-          updateBookingPartial: getIt<UpdateBookingPartialUseCase>(),
-          updateSale: getIt<UpdateSaleUseCase>(),
-        ),
-      );
     }
   }
 }
