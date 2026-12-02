@@ -49,6 +49,14 @@ class AccountSelectionFieldTheme {
     borderRadius: 8,
   );
 
+  /// [compact] at the height of the order forms' text fields (48 overall,
+  /// with the field's 4px top and bottom padding).
+  static const order = AccountSelectionFieldTheme(
+    layout: AccountSelectionLayout.compact,
+    height: 42,
+    borderRadius: 8,
+  );
+
   /// Default labelled dropdown matching other form fields.
   static const standard = AccountSelectionFieldTheme(
     layout: AccountSelectionLayout.standard,
@@ -382,6 +390,10 @@ class _CompactAccountFieldState extends State<_CompactAccountField> {
             size: iconSize,
             color: resolvedIconColor,
           ),
+          // Dense, and the icon only sets a width: otherwise each makes the
+          // field at least 48 tall, overriding [AccountSelectionFieldTheme.height].
+          isDense: true,
+          prefixIconConstraints: const BoxConstraints(minWidth: 48),
         ),
         // The dropdown is the focus stop: Tab reaches it, Enter or Space
         // opens the list, ↑ ↓ move in it, Enter chooses.

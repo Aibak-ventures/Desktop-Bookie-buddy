@@ -89,6 +89,7 @@ class OrderSplitPaymentFields extends StatelessWidget {
   Widget _accounts() {
     if (!payment.isSplit) {
       return AccountSelectionField(
+        fieldTheme: .order,
         selectedAccount: payment.singleAccount,
         onChanged: payment.selectSingleAccount,
         initialAccountId: payment.initialAccountIdOf(
@@ -101,6 +102,7 @@ class OrderSplitPaymentFields extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AccountSelectionField(
+          fieldTheme: .order,
           selectedAccount: payment.cashAccount,
           onChanged: payment.selectCashAccount,
           initialAccountId: payment.initialAccountIdOf(
@@ -120,6 +122,7 @@ class OrderSplitPaymentFields extends StatelessWidget {
         ),
         OrderFormWidgets.standardGap,
         AccountSelectionField(
+          fieldTheme: .order,
           selectedAccount: payment.bankAccount,
           onChanged: payment.selectBankAccount,
           initialAccountId: payment.initialAccountIdOf(
