@@ -10,7 +10,11 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// The split toggle stays with the caller, since its placement differs per
 /// form.
-class OrderSplitPaymentFields extends StatelessWidget {
+///
+/// Enter goes down the fields in order: amount → account (or, split, the
+/// bank/UPI amount → its account) → [nextFocusNode]. It never stops on
+/// [amountSuffix] (e.g. the split menu): only Tab or the mouse reach it.
+class OrderSplitPaymentFields extends StatefulWidget {
   const OrderSplitPaymentFields({
     required this.payment,
     this.cashAmountLabel = 'Amount (Cash)',
@@ -58,27 +62,50 @@ class OrderSplitPaymentFields extends StatelessWidget {
   final FocusNode? bankAmountFocusNode;
   final FocusNode? nextFocusNode;
 
+  @override
+  State<OrderSplitPaymentFields> createState() =>
+      _OrderSplitPaymentFieldsState();
+}
+
+class _OrderSplitPaymentFieldsState extends State<OrderSplitPaymentFields> {
+  final _singleAccount = FocusNode(debugLabel: 'payment account');
+  final _cashAccount = FocusNode(debugLabel: 'cash account');
+  final _bankAccount = FocusNode(debugLabel: 'bank/UPI account');
+
+  OrderSplitPaymentController get payment => widget.payment;
+  bool get showAccounts => widget.showAccounts;
+
   /// The bank/UPI amount shows with the split accounts.
   bool get _showsBankAmount => payment.isSplit && showAccounts;
+
+  @override
+  void dispose() {
+    _singleAccount.dispose();
+    _cashAccount.dispose();
+    _bankAccount.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      if (payment.isSplit || amountLabel != null) ...[
+      if (payment.isSplit || widget.amountLabel != null) ...[
         OrderTextField(
           controller: payment.amount,
-          label: payment.isSplit ? cashAmountLabel : amountLabel,
-          hintText: payment.isSplit ? cashAmountHint : amountHint ?? '',
+          label: payment.isSplit ? widget.cashAmountLabel : widget.amountLabel,
+          hintText: payment.isSplit
+              ? widget.cashAmountHint
+              : widget.amountHint ?? '',
           digitsOnly: true,
-          suffix: amountSuffix,
-          focusNode: amountFocusNode,
-          // The account picker follows (Tab order) while accounts show.
+          suffix: widget.amountSuffix,
+          focusNode: widget.amountFocusNode,
+          // Named, so Enter skips the suffix (the next stop in Tab order).
           nextFocusNode: _showsBankAmount
-              ? bankAmountFocusNode
+              ? widget.bankAmountFocusNode
               : showAccounts
-              ? null
-              : nextFocusNode,
+              ? _singleAccount
+              : widget.nextFocusNode,
         ),
         if (showAccounts) OrderFormWidgets.standardGap,
       ],
@@ -95,7 +122,9 @@ class OrderSplitPaymentFields extends StatelessWidget {
         initialAccountId: payment.initialAccountIdOf(
           OrderPaymentLegKind.single,
         ),
-        label: singleAccountLabel,
+        label: widget.singleAccountLabel,
+        focusNode: _singleAccount,
+        nextFocusNode: widget.nextFocusNode,
       );
     }
     return Column(
@@ -109,16 +138,18 @@ class OrderSplitPaymentFields extends StatelessWidget {
             OrderPaymentLegKind.cash,
           ),
           label: 'Cash Account',
+          focusNode: _cashAccount,
+          nextFocusNode: widget.bankAmountFocusNode,
           filterType: AccountFilterType.cashOnly,
         ),
         OrderFormWidgets.largeGap,
         OrderTextField(
           controller: payment.bankAmount,
-          hintText: bankAmountHint,
-          label: bankAmountLabel,
+          hintText: widget.bankAmountHint,
+          label: widget.bankAmountLabel,
           digitsOnly: true,
-          focusNode: bankAmountFocusNode,
-          // The bank/UPI account follows.
+          focusNode: widget.bankAmountFocusNode,
+          nextFocusNode: _bankAccount,
         ),
         OrderFormWidgets.standardGap,
         AccountSelectionField(
@@ -129,6 +160,8 @@ class OrderSplitPaymentFields extends StatelessWidget {
             OrderPaymentLegKind.bank,
           ),
           label: 'Bank/UPI Account',
+          focusNode: _bankAccount,
+          nextFocusNode: widget.nextFocusNode,
           filterType: AccountFilterType.bankOnly,
           width: double.infinity,
         ),
