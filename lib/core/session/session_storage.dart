@@ -104,7 +104,7 @@ class SessionStorage {
 
       if (payloadMap is! Map<String, dynamic>) return null;
 
-      final exp = payloadMap['exp'] as int?;
+      final exp = (payloadMap['exp'] as num?)?.toInt();
       if (exp == null) return null;
 
       return DateTime.fromMillisecondsSinceEpoch(

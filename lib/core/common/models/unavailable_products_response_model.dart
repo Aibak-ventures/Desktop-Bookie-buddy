@@ -23,7 +23,7 @@ class UnavailableProductsResponseModel {
 
   factory UnavailableProductsResponseModel.fromJson(Map<String, dynamic> json) {
     final stockBetween = json['out_of_stock_between'] as Map<String, dynamic>?;
-    final variantId = json['variant_id'] as int? ?? 0;
+    final variantId = (json['variant_id'] as num?)?.toInt() ?? 0;
 
     return UnavailableProductsResponseModel(
       message: json['message'] as String?,
@@ -31,7 +31,7 @@ class UnavailableProductsResponseModel {
       dateTo: stockBetween?['to'] as String?,
       unavailableProducts: [variantId],
       bookingInvoiceId: json['shop_booking_id'] as String?,
-      bookingId: json['booking_id'] as int?,
+      bookingId: (json['booking_id'] as num?)?.toInt(),
     );
   }
 }

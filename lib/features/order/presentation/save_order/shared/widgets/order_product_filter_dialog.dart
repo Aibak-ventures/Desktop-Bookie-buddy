@@ -214,7 +214,7 @@ class _OrderOrderProductFilterDialogState
                           spacing: 10,
                           runSpacing: 10,
                           children: allOptions.map((option) {
-                            final id = option['id'] as int;
+                            final id = (option['id'] as num).toInt();
                             final name = option['name'] as String;
                             final isSelected =
                                 selectedId == id ||
