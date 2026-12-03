@@ -108,4 +108,11 @@ extension NumXNullable on num? {
   bool get isNullOrZero => this == null || this == 0;
 
   bool get isNotNullOrZero => !isNullOrZero;
+
+  /// Formats the number with [NumX.toCurrency], or returns [fallback] when
+  /// it is null.
+  ///
+  /// Example: null.toCurrencyOr() => "-"
+  String toCurrencyOr([String fallback = '-']) =>
+      this?.toCurrency() ?? fallback;
 }

@@ -3,9 +3,9 @@ import 'package:bookie_buddy_web/core/common/widgets/custom_network_image.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_variant_entity/product_variant_entity.dart';
+import 'package:bookie_buddy_web/utils/extensions/number_extensions.dart';
 import 'package:bookie_buddy_web/utils/extensions/string_extensions.dart';
 import 'package:flutter/gestures.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Left panel for [ProductDetailsScreen]: image, name, price, variants,
@@ -26,6 +26,9 @@ class ProductDetailsLeftPanel extends StatelessWidget {
     required this.onAddVariant,
     required this.mainServiceType,
   });
+
+  /// Only products with variants have a sale price.
+  int? get _salePrice => product.variants.isNotEmpty ? product.salePrice : null;
 
   @override
   Widget build(BuildContext context) {
@@ -91,7 +94,7 @@ class ProductDetailsLeftPanel extends StatelessWidget {
                       if (product.purchaseAmount != null &&
                           product.purchaseAmount! > 0)
                         Text(
-                          'Purchase: ₹${NumberFormat('#,###').format(product.purchaseAmount)}',
+                          'Purchase: ${product.purchaseAmount!.toCurrency()}',
                           style: const TextStyle(
                             color: Colors.black,
                             fontSize: 12,
@@ -107,7 +110,7 @@ class ProductDetailsLeftPanel extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      '₹${NumberFormat('#,###').format(product.price ?? 0)}',
+                      (product.price ?? 0).toCurrency(),
                       textAlign: TextAlign.right,
                       style: const TextStyle(
                         color: AppColors.purple,
@@ -117,41 +120,30 @@ class ProductDetailsLeftPanel extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    Builder(
-                      builder: (context) {
-                        int? salePrice;
-                        if (product.variants.isNotEmpty) {
-                          salePrice = product.salePrice;
-                        }
-                        return Text.rich(
-                          TextSpan(
-                            children: [
-                              const TextSpan(
-                                text: 'Sale:',
-                                style: TextStyle(
-                                  color: Color(0xFF8E8E8E),
-                                  fontSize: 12,
-                                  fontFamily: 'Inter',
-                                  fontWeight: FontWeight.w400,
-                                ),
-                              ),
-                              TextSpan(
-                                //TODO: refactor the number format to be consistent and to a shared file
-                                text: salePrice != null
-                                    ? ' ₹${NumberFormat('#,###').format(salePrice)}'
-                                    : ' -',
-                                style: const TextStyle(
-                                  color: Color(0xFFFFA93A),
-                                  fontSize: 12,
-                                  fontFamily: 'Inter',
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          const TextSpan(
+                            text: 'Sale:',
+                            style: TextStyle(
+                              color: Color(0xFF8E8E8E),
+                              fontSize: 12,
+                              fontFamily: 'Inter',
+                              fontWeight: FontWeight.w400,
+                            ),
                           ),
-                          textAlign: TextAlign.right,
-                        );
-                      },
+                          TextSpan(
+                            text: ' ${_salePrice.toCurrencyOr()}',
+                            style: const TextStyle(
+                              color: Color(0xFFFFA93A),
+                              fontSize: 12,
+                              fontFamily: 'Inter',
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                      textAlign: TextAlign.right,
                     ),
                   ],
                 ),
