@@ -1,117 +1,162 @@
 import 'dart:convert';
 import 'dart:developer';
 
-import 'package:bookie_buddy_web/core/constants/app_constants.dart';
+import 'package:bookie_buddy_web/core/constants/app_storage_keys.dart';
 import 'package:bookie_buddy_web/utils/extensions/date_time_extensions.dart';
 import 'package:bookie_buddy_web/utils/shared_preference_helper.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+/// Keeps the session tokens. Tokens live in [FlutterSecureStorage]
+/// (encrypted with WebCrypto on web) and are cached in memory so reads stay
+/// synchronous. The expiry time is not secret and stays in prefs.
 class SessionStorage {
+  SessionStorage(this._preferences, this._secureStorage);
+
   final SharedPreferenceHelper _preferences;
+  final FlutterSecureStorage _secureStorage;
+
+  String? _accessToken;
+  String? _refreshToken;
   DateTime? _tokenExpiryTime;
 
-  SessionStorage(this._preferences);
+  static const _tokenKeys = [
+    AppStorageKeys.accessToken,
+    AppStorageKeys.refreshToken,
+  ];
+
+  /// Refresh this long before the access token actually expires.
+  static const _expiryBuffer = Duration(minutes: 7);
+
+  /// Used when the access token carries no readable `exp` claim.
+  static const _fallbackTokenLifetime = Duration(minutes: 30);
+
+  SharedPreferences get _prefs => _preferences.instance;
+
+  String? get accessToken => _accessToken;
+  String? get refreshToken => _refreshToken;
+
+  bool get hasTokens =>
+      (_accessToken?.isNotEmpty ?? false) &&
+      (_refreshToken?.isNotEmpty ?? false);
 
   bool get isTokenExpiringSoon {
-    // Always safe-guard nulls
-    if (_tokenExpiryTime == null) {
+    final expiry = _tokenExpiryTime;
+    if (expiry == null) {
       log('Token expiry time is null, cannot check expiring soon');
       return false;
     }
 
-    final buffer = const Duration(minutes: 7); // <- Consistent buffer
     final now = DateTime.now();
-    final isExpiring = now.isAfter(_tokenExpiryTime!.subtract(buffer));
+    final refreshAt = expiry.subtract(_expiryBuffer);
+    final isExpiring = now.isAfter(refreshAt);
 
     log(
-      'Token is expiring soon: now = ${now.timeFormat()}, expiry - buffer = ${_tokenExpiryTime!.subtract(buffer).timeFormat()}, remaining = ${_tokenExpiryTime!.difference(now).inMinutes} min => $isExpiring',
+      'Token is expiring soon: now = ${now.timeFormat()}, '
+      'expiry - buffer = ${refreshAt.timeFormat()}, '
+      'remaining = ${expiry.difference(now).inMinutes} min => $isExpiring',
     );
 
     return isExpiring;
   }
 
-  Future<void> setTokenExpiry(DateTime expiryTime) async {
-    log('Token expiry time set to $expiryTime');
-    _tokenExpiryTime = expiryTime;
-    await _preferences.instance.setString(
-      AppConstants.tokenExpiryKey,
-      expiryTime.toIso8601String(),
-    ); // Persist it
-  }
-
-  Future<void> loadTokenExpiry() async {
-    final expiryString = _preferences.instance.getString(
-      AppConstants.tokenExpiryKey,
-    );
-    if (expiryString != null) {
-      final parsed = DateTime.tryParse(expiryString);
-      if (parsed != null) {
-        _tokenExpiryTime = parsed;
-        log('Token expiry restored from storage: $_tokenExpiryTime');
-      }
+  /// Loads the session into memory. Moves any tokens left in
+  /// SharedPreferences by older builds into secure storage first.
+  /// Call once at startup, before anything reads [accessToken].
+  Future<void> init() async {
+    _loadTokenExpiry();
+    try {
+      await _migrateFromPreferences();
+      _accessToken = await _secureStorage.read(key: AppStorageKeys.accessToken);
+      _refreshToken = await _secureStorage.read(
+        key: AppStorageKeys.refreshToken,
+      );
+    } catch (e, stack) {
+      log('Failed to load tokens from secure storage: $e', stackTrace: stack);
     }
   }
 
-  /// Save refresh token
   Future<void> saveTokens({String? accessToken, String? refreshToken}) async {
     try {
       if (accessToken != null) {
-        await _preferences.instance.setString(
-          AppConstants.accessTokenKey,
-          accessToken,
+        _accessToken = accessToken;
+        await _secureStorage.write(
+          key: AppStorageKeys.accessToken,
+          value: accessToken,
         );
-        final expiryTime =
-            getTokenExpiry(accessToken) ??
-            DateTime.now().add(const Duration(minutes: 30));
-        await setTokenExpiry(expiryTime);
+        await _setTokenExpiry(
+          _decodeExpiry(accessToken) ??
+              DateTime.now().add(_fallbackTokenLifetime),
+        );
       }
       if (refreshToken != null) {
-        await _preferences.instance.setString(
-          AppConstants.refreshTokenKey,
-          refreshToken,
+        _refreshToken = refreshToken;
+        await _secureStorage.write(
+          key: AppStorageKeys.refreshToken,
+          value: refreshToken,
         );
       }
     } catch (e, stack) {
-      log(e.toString(), stackTrace: stack);
+      log('Failed to save tokens: $e', stackTrace: stack);
     }
   }
 
-  /// Get access token
-  String? get accessToken =>
-      _preferences.instance.getString(AppConstants.accessTokenKey);
-
-  /// Get refresh token
-  String? get refreshToken =>
-      _preferences.instance.getString(AppConstants.refreshTokenKey);
-
-  /// Clear SharedPreferences
+  /// Clears the session from memory and from both stores (prefs too, in
+  /// case a legacy copy was never migrated).
   Future<void> clearTokens() async {
-    await _preferences.instance.remove(AppConstants.accessTokenKey);
-    await _preferences.instance.remove(AppConstants.refreshTokenKey);
-    await _preferences.instance.remove(AppConstants.tokenExpiryKey);
+    _accessToken = null;
+    _refreshToken = null;
     _tokenExpiryTime = null;
+    await Future.wait([
+      for (final key in _tokenKeys) ...[
+        _secureStorage.delete(key: key),
+        _prefs.remove(key),
+      ],
+      _prefs.remove(AppStorageKeys.tokenExpiry),
+    ]);
   }
 
-  DateTime? getTokenExpiry(String token) {
+  Future<void> _migrateFromPreferences() async {
+    for (final key in _tokenKeys) {
+      final legacy = _prefs.getString(key);
+      if (legacy == null) continue;
+      await _secureStorage.write(key: key, value: legacy);
+      await _prefs.remove(key);
+      log('Migrated $key from SharedPreferences to secure storage');
+    }
+  }
+
+  void _loadTokenExpiry() {
+    final stored = _prefs.getString(AppStorageKeys.tokenExpiry);
+    _tokenExpiryTime = stored == null ? null : DateTime.tryParse(stored);
+  }
+
+  Future<void> _setTokenExpiry(DateTime expiryTime) async {
+    log('Token expiry time set to $expiryTime');
+    _tokenExpiryTime = expiryTime;
+    await _prefs.setString(
+      AppStorageKeys.tokenExpiry,
+      expiryTime.toIso8601String(),
+    );
+  }
+
+  /// Reads the `exp` claim (seconds since epoch) from a JWT.
+  static DateTime? _decodeExpiry(String token) {
     try {
       final parts = token.split('.');
       if (parts.length != 3) return null;
 
-      final payload = utf8.decode(
-        base64Url.decode(base64Url.normalize(parts[1])),
+      final payload = json.decode(
+        utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))),
       );
-      final payloadMap = json.decode(payload);
+      if (payload is! Map<String, dynamic>) return null;
 
-      if (payloadMap is! Map<String, dynamic>) return null;
-
-      final exp = (payloadMap['exp'] as num?)?.toInt();
-      if (exp == null) return null;
-
-      return DateTime.fromMillisecondsSinceEpoch(
-        exp * 1000,
-      ); // exp is in seconds
+      final exp = (payload['exp'] as num?)?.toInt();
+      return exp == null
+          ? null
+          : DateTime.fromMillisecondsSinceEpoch(exp * 1000);
     } catch (e) {
-      debugPrint('Token decode error: $e');
+      log('Token decode error: $e');
       return null;
     }
   }

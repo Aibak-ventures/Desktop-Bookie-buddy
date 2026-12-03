@@ -20,6 +20,7 @@ import 'package:bookie_buddy_web/features/auth/domain/repositories/i_auth_reposi
 import 'package:bookie_buddy_web/features/splash/domain/usecases/splash_initialization_usecase.dart';
 import 'package:bookie_buddy_web/utils/network/dio_client/dio_config.dart';
 import 'package:bookie_buddy_web/utils/shared_preference_helper.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -70,7 +71,10 @@ class _CommonDependencies implements IAppDependency {
       () => EnvironmentManager(dio: DioClient.dio, prefs: getIt()),
     );
     getIt.registerLazySingleton(
-      () => SessionStorage(getIt<SharedPreferenceHelper>()),
+      () => SessionStorage(
+        getIt<SharedPreferenceHelper>(),
+        const FlutterSecureStorage(),
+      ),
     );
     getIt.registerLazySingleton<TokenRefreshManager>(
       () => TokenRefreshManager(

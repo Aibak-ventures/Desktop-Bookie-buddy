@@ -1,6 +1,7 @@
 import 'package:bookie_buddy_web/core/app/my_app.dart';
 import 'package:bookie_buddy_web/core/config/environment_manager.dart';
 import 'package:bookie_buddy_web/core/di/app_dependencies.dart';
+import 'package:bookie_buddy_web/core/session/session_storage.dart';
 import 'package:bookie_buddy_web/core/session/token_refresh_manager.dart';
 import 'package:bookie_buddy_web/utils/network/dio_client/dio_config.dart';
 import 'package:feedback/feedback.dart';
@@ -28,6 +29,7 @@ void main() async {
 
   final prefs = await SharedPreferences.getInstance();
   AppDependencies.init(prefs);
+  await getIt<SessionStorage>().init();
   DioClient.init();
   getIt<EnvironmentManager>().applyOverride(); // no-op in production
   if (!kIsWeb) {

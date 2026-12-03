@@ -1,4 +1,4 @@
-import 'package:bookie_buddy_web/core/constants/app_constants.dart';
+import 'package:bookie_buddy_web/core/constants/app_storage_keys.dart';
 import 'package:bookie_buddy_web/core/constants/endpoints/baseurl.dart';
 import 'package:bookie_buddy_web/core/pwa/pwa_update_service.dart';
 import 'package:bookie_buddy_web/utils/shared_preference_helper.dart';
@@ -19,7 +19,7 @@ class EnvironmentManager {
   final Dio _dio;
   final SharedPreferenceHelper _prefs;
 
-  static const _key = AppConstants.devBaseUrlTypeKey;
+  static const _key = AppStorageKeys.devBaseUrlType;
 
   /// Applies the stored override, if any. Call once after `DioClient.init`.
   void applyOverride() {
