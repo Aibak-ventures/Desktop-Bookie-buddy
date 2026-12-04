@@ -21,6 +21,7 @@
 ///   selectionStrategy: ExclusiveCheckboxStrategy(['sales']),
 /// );
 /// ```
+import 'package:bookie_buddy_web/core/common/widgets/custom_filter_chip.dart';
 import 'package:bookie_buddy_web/core/common/widgets/show_custom_bottom_sheet.dart';
 import 'package:bookie_buddy_web/core/constants/app_constants.dart';
 import 'package:bookie_buddy_web/core/constants/enums/ledger_enums.dart';
@@ -110,6 +111,7 @@ Future<void> showDateFilterDialog({
   String? title,
   void Function(bool, DateTime?, DateTime?)? onApplyButtonPressed,
   String? buttonText,
+  bool showExportTypeSelector = true,
 }) async {
   showDialog(
     context: context,
@@ -123,6 +125,7 @@ Future<void> showDateFilterDialog({
             child: CustomDateFilterWidget(
               buttonText: buttonText,
               isGeneratePdf: isGeneratePdf,
+              showExportTypeSelector: showExportTypeSelector,
               onDateFilterChanged: (startDate, endDate) {
                 onDateFilterChanged(startDate, endDate);
                 // Don't auto-close if checkboxes are shown
@@ -188,6 +191,10 @@ class CustomDateFilterWidget extends StatefulWidget {
   /// Custom text for the Apply button
   final String? buttonText;
 
+  /// Whether to show the PDF/Excel selector when [isGeneratePdf] is true.
+  /// Turn off for PDF-only exports.
+  final bool showExportTypeSelector;
+
   const CustomDateFilterWidget({
     required this.onDateFilterChanged,
     super.key,
@@ -201,6 +208,7 @@ class CustomDateFilterWidget extends StatefulWidget {
     this.onApplyFilter,
     this.buttonText,
     required this.isGeneratePdf,
+    this.showExportTypeSelector = true,
   });
 
   @override
@@ -270,7 +278,7 @@ class _CustomDateFilterWidgetState extends State<CustomDateFilterWidget> {
         if (widget.showCheckboxOptions) ...[
           const SizedBox(height: 20),
           const Divider(),
-          if (widget.isGeneratePdf) ...[
+          if (widget.isGeneratePdf && widget.showExportTypeSelector) ...[
             const SizedBox(height: 16),
             _buildExportTypeSelector(),
           ],
@@ -355,13 +363,15 @@ class _CustomDateFilterWidgetState extends State<CustomDateFilterWidget> {
   );
 
   // Quick filter chips for date range selection for common filters
-  List<_QuickFilterChip> get _quickFilterDates => [
-    _QuickFilterChip(
+  List<Widget> get _quickFilterDates => [
+    CustomFilterChip(
+      size: CustomFilterChipSize.small,
       label: 'Today',
       isSelected: _startDate == _endDate && _startDate == AppDateUtils.today(),
       onTap: () => _setQuickFilter(AppDateUtils.today(), AppDateUtils.today()),
     ),
-    _QuickFilterChip(
+    CustomFilterChip(
+      size: CustomFilterChipSize.small,
       label: 'This Week',
       isSelected:
           _startDate == AppDateUtils.thisWeekStart() &&
@@ -371,7 +381,8 @@ class _CustomDateFilterWidgetState extends State<CustomDateFilterWidget> {
         AppDateUtils.thisWeekEnd(),
       ),
     ),
-    _QuickFilterChip(
+    CustomFilterChip(
+      size: CustomFilterChipSize.small,
       label: 'This Month',
       isSelected:
           _startDate == AppDateUtils.thisMonthStart() &&
@@ -381,7 +392,8 @@ class _CustomDateFilterWidgetState extends State<CustomDateFilterWidget> {
         AppDateUtils.thisMonthEnd(),
       ),
     ),
-    _QuickFilterChip(
+    CustomFilterChip(
+      size: CustomFilterChipSize.small,
       label: 'Last Month',
       isSelected:
           _startDate == AppDateUtils.lastMonthStart() &&
@@ -391,7 +403,8 @@ class _CustomDateFilterWidgetState extends State<CustomDateFilterWidget> {
         AppDateUtils.lastMonthEnd(),
       ),
     ),
-    _QuickFilterChip(
+    CustomFilterChip(
+      size: CustomFilterChipSize.small,
       label: 'Last 7 Days',
       isSelected:
           _startDate == AppDateUtils.last7Days() &&
@@ -399,7 +412,8 @@ class _CustomDateFilterWidgetState extends State<CustomDateFilterWidget> {
       onTap: () =>
           _setQuickFilter(AppDateUtils.last7Days(), AppDateUtils.today()),
     ),
-    _QuickFilterChip(
+    CustomFilterChip(
+      size: CustomFilterChipSize.small,
       label: 'Last 30 Days',
       isSelected:
           _startDate == AppDateUtils.last30Days() &&
@@ -410,14 +424,16 @@ class _CustomDateFilterWidgetState extends State<CustomDateFilterWidget> {
   ];
 
   // Separate quick selection chips for PDF generation
-  List<_QuickFilterChip> get _quickSelectionDates => [
-    _QuickFilterChip(
+  List<Widget> get _quickSelectionDates => [
+    CustomFilterChip(
+      size: CustomFilterChipSize.small,
       label: 'Today',
       isSelected: _startDate == _endDate && _startDate == AppDateUtils.today(),
       onTap: () => _setQuickFilter(AppDateUtils.today(), AppDateUtils.today()),
     ),
 
-    _QuickFilterChip(
+    CustomFilterChip(
+      size: CustomFilterChipSize.small,
       label: 'This Month',
       isSelected:
           _startDate == AppDateUtils.thisMonthStart() &&
@@ -427,7 +443,8 @@ class _CustomDateFilterWidgetState extends State<CustomDateFilterWidget> {
         AppDateUtils.thisMonthEnd(),
       ),
     ),
-    _QuickFilterChip(
+    CustomFilterChip(
+      size: CustomFilterChipSize.small,
       label: 'Last Month',
       isSelected:
           _startDate == AppDateUtils.lastMonthStart() &&
@@ -437,7 +454,8 @@ class _CustomDateFilterWidgetState extends State<CustomDateFilterWidget> {
         AppDateUtils.lastMonthEnd(),
       ),
     ),
-    _QuickFilterChip(
+    CustomFilterChip(
+      size: CustomFilterChipSize.small,
       label: 'This Quarter',
       isSelected:
           _startDate == AppDateUtils.thisQuarterStart() &&
@@ -447,7 +465,8 @@ class _CustomDateFilterWidgetState extends State<CustomDateFilterWidget> {
         AppDateUtils.thisQuarterEnd(),
       ),
     ),
-    _QuickFilterChip(
+    CustomFilterChip(
+      size: CustomFilterChipSize.small,
       label: 'This Year',
       isSelected:
           _startDate == AppDateUtils.thisYearStart() &&
@@ -789,39 +808,6 @@ class _FilterTypeChip extends StatelessWidget {
           fontSize: 12.sp,
           fontWeight: FontWeight.w500,
           color: isSelected ? Colors.white : Colors.grey.shade700,
-        ),
-      ),
-    ),
-  );
-}
-
-/// A chip widget for quick filter presets (Today, This Week, etc.)
-class _QuickFilterChip extends StatelessWidget {
-  final String label;
-  final VoidCallback onTap;
-  final bool isSelected;
-
-  const _QuickFilterChip({
-    required this.label,
-    required this.onTap,
-    this.isSelected = false,
-  });
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-    onTap: onTap,
-    child: Container(
-      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
-      decoration: BoxDecoration(
-        color: isSelected ? AppColors.purple : Colors.grey.shade50,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade300),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          fontSize: 11.sp,
-          color: isSelected ? AppColors.white : Colors.grey.shade700,
         ),
       ),
     ),

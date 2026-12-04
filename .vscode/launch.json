@@ -17,8 +17,21 @@
             "name": "Flutter: Run Dev",
             "request": "launch",
             "type": "dart",
+            "preLaunchTask": "ensure-auto-login",
             "toolArgs": [
                 "--dart-define=PROD=false",
+                "--dart-define=SKIP_ONBOARDING=true",
+                "--dart-define-from-file=.vscode/auto_login.json"
+            ],
+            "deviceId": "chrome"
+        },
+        {
+            "name": "Flutter: Run Dev (Prod URL)",
+            "request": "launch",
+            "type": "dart",
+            "preLaunchTask": "ensure-auto-login",
+            "toolArgs": [
+                "--dart-define=PROD=true",
                 "--dart-define=SKIP_ONBOARDING=true",
                 "--dart-define-from-file=.vscode/auto_login.json"
             ],
@@ -50,6 +63,19 @@
             "type": "dart",
             "toolArgs": [
                 "--dart-define=PROD=true"
+            ],
+            "deviceId": "chrome"
+        },
+        {
+            "name": "Flutter: Run Dev (wasm)",
+            "request": "launch",
+            "type": "dart",
+            "preLaunchTask": "ensure-auto-login",
+            "toolArgs": [
+                "--dart-define=PROD=false",
+                "--dart-define=SKIP_ONBOARDING=true",
+                "--dart-define-from-file=.vscode/auto_login.json",
+                "--wasm"
             ],
             "deviceId": "chrome"
         },

@@ -96,10 +96,23 @@ extension RecordX on (num, num) {
   /// ```
   EdgeInsetsGeometry get padding =>
       EdgeInsets.symmetric(horizontal: this.$1.w, vertical: this.$2.w);
+
+  ///
+  EdgeInsetsGeometry get paddingHW => EdgeInsets.symmetric(
+    horizontal: this.$1.toDouble(),
+    vertical: this.$2.toDouble(),
+  );
 }
 
 extension NumXNullable on num? {
   bool get isNullOrZero => this == null || this == 0;
 
   bool get isNotNullOrZero => !isNullOrZero;
+
+  /// Formats the number with [NumX.toCurrency], or returns [fallback] when
+  /// it is null.
+  ///
+  /// Example: null.toCurrencyOr() => "-"
+  String toCurrencyOr([String fallback = '-']) =>
+      this?.toCurrency() ?? fallback;
 }

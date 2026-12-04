@@ -1,8 +1,8 @@
 import 'package:bookie_buddy_web/core/constants/enums/booking_list_filter_enum.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/all_booking/pages/all_bookings_desktop_screen.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/new_booking/pages/new_booking_screen.dart';
+import 'package:bookie_buddy_web/features/booking/presentation/all_booking/pages/all_bookings_screen.dart';
 import 'package:bookie_buddy_web/features/dashboard/presentation/pages/dashboard_screen.dart';
 import 'package:bookie_buddy_web/features/global_search/presentation/pages/global_search_screen.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/pages/save_order_screen.dart';
 import 'package:bookie_buddy_web/features/product/presentation/stock_management/pages/stock_management_screen.dart';
 import 'package:bookie_buddy_web/features/settings/presentation/pages/settings_screen.dart';
 import 'package:lucide_icons_flutter/lucide_icons_500.dart';
@@ -30,8 +30,8 @@ class ShellNavItem {
 List<ShellNavItem> buildShellNavItems({
   required VoidCallback onNewOrderClosed,
   required void Function(BookingListFilter statusTab) onNavigateToBookings,
-  required GlobalKey<NewBookingScreenState> newBookingKey,
-  required GlobalKey<AllBookingsDesktopScreenState> allBookingsKey,
+  required GlobalKey<SaveOrderScreenState> newOrderKey,
+  required GlobalKey<AllBookingsScreenState> allBookingsKey,
   required BookingListFilter? Function() pendingOrdersFilter,
 }) => [
   ShellNavItem(
@@ -39,7 +39,7 @@ List<ShellNavItem> buildShellNavItems({
     icon: Icons.add_box_outlined,
     label: 'New Order',
     screenBuilder: (_) =>
-        NewBookingScreen(key: newBookingKey, onClose: onNewOrderClosed),
+        SaveOrderScreen(key: newOrderKey, onClose: onNewOrderClosed),
   ),
   ShellNavItem(
     id: ShellTabId.dashboard,
@@ -58,7 +58,7 @@ List<ShellNavItem> buildShellNavItems({
     id: ShellTabId.orders,
     icon: Icons.list_alt,
     label: 'Orders',
-    screenBuilder: (_) => AllBookingsDesktopScreen(
+    screenBuilder: (_) => AllBookingsScreen(
       key: allBookingsKey,
       pendingStatusTab: pendingOrdersFilter,
     ),

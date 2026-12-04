@@ -1,6 +1,7 @@
 import 'dart:developer';
 
 import 'package:bookie_buddy_shared/core/core/common/models/pagination_model/pagination_model.dart';
+import 'package:bookie_buddy_shared/core/core/constants/enums/booking_status_enums.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/booking_model/booking_model.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_entity/booking_entity.dart';
 import 'package:bookie_buddy_web/features/product/data/datasources/product_action_remote_datasource.dart';
@@ -179,14 +180,14 @@ class ProductRepositoryImpl implements IProductRepository {
   Future<PaginationModel<BookingEntity>> getProductBookings({
     required int productId,
     int page = 1,
-    String? status,
+    BookingStatus? status,
   }) async {
     try {
       final response = await safeApiCall(
         () => _queryDatasource.getProductBookings(
           productId: productId,
           page: page,
-          status: status,
+          status: status?.value,
         ),
       );
       if (response.status.isSuccess) {
@@ -300,9 +301,9 @@ class ProductRepositoryImpl implements IProductRepository {
       if (response.status.isSuccess) {
         return (response.data as List<dynamic>)
             .map(
-              (item) => ProductMonthlyDataModel.fromJson(
-                item as Map<String, dynamic>,
-              ).toEntity(),
+              (item) =>
+                  ProductMonthlyDataModel.fromJson(item as Map<String, dynamic>)
+                      .toEntity(),
             )
             .toList();
       }

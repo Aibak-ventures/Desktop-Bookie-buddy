@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:bookie_buddy_web/core/di/app_dependencies.dart';
 import 'package:bookie_buddy_web/features/staff/domain/entities/staff_entity/staff_entity.dart';
 import 'package:bookie_buddy_web/features/staff/domain/usecases/get_staffs_usecase.dart';
 import 'package:bookie_buddy_web/utils/extensions/list_extensions.dart';
@@ -11,8 +12,8 @@ part 'staff_search_state.dart';
 
 class StaffSearchCubit extends Cubit<StaffSearchState> {
   final GetStaffsUseCase _getStaffs;
-  StaffSearchCubit({required GetStaffsUseCase getStaffs})
-    : _getStaffs = getStaffs,
+  StaffSearchCubit({GetStaffsUseCase? getStaffs})
+    : _getStaffs = getStaffs ?? getIt(),
       super(const StaffSearchState());
 
   void selectStaff(StaffEntity staff) {

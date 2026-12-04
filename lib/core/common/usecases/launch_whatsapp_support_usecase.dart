@@ -5,8 +5,7 @@ class LaunchWhatsappSupportUsecase {
 
   Future<void> call() async {
     await OpenExternalApplications.launchWhatsApp(
-      phone: '9744898185', // Removed +91 as utility adds it
-      countryCode: 91,
+      phone: '+919744898185',
       message: 'Hi Team, I need support',
     );
   }

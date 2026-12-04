@@ -61,6 +61,12 @@ class _AddEditProductDialogState extends State<AddEditProductDialog> {
   int? selectedServiceId;
   bool _servicesLoaded = false;
 
+  /// Set when a submit found no service, so the dropdown shows its error
+  /// until one is picked.
+  bool _serviceErrorShown = false;
+
+  static const _serviceRequiredError = 'Please select a service category';
+
   @override
   void initState() {
     super.initState();
@@ -74,6 +80,11 @@ class _AddEditProductDialogState extends State<AddEditProductDialog> {
     }
     return uniqueById.values.toList();
   }
+
+  /// [id] when it is one of [services], else `null`. The screen's filter can
+  /// be "All" (-1) or a service missing from the list, which isn't a choice.
+  int? _knownServiceId(List<ServiceEntity> services, int? id) =>
+      services.any((s) => s.id == id) ? id : null;
 
   void _initializeServices() {
     context.read<ServiceBloc>().add(
@@ -97,7 +108,7 @@ class _AddEditProductDialogState extends State<AddEditProductDialog> {
                       orElse: () => services.first,
                     )
                     .id
-              : widget.serviceId;
+              : _knownServiceId(services, widget.serviceId);
 
           mainServiceType = MainServiceType.fromServiceList(
             services,
@@ -117,7 +128,7 @@ class _AddEditProductDialogState extends State<AddEditProductDialog> {
             _categoryController.text = product.category ?? '';
             _colorController.text = product.color ?? '';
             _priceController.text = product.price?.toString() ?? '';
-            _salePriceController.text = product.salePrice ?? '';
+            _salePriceController.text = product.salePrice?.toString() ?? '';
             _purchaseAmountController.text =
                 product.purchaseAmount?.toString() ?? '';
             _descriptionController.text = product.description ?? '';
@@ -245,9 +256,10 @@ class _AddEditProductDialogState extends State<AddEditProductDialog> {
                         final uniqueServices = _uniqueServices(services);
                         if (services.isNotEmpty && !_servicesLoaded) {
                           setState(() {
-                            if (selectedServiceId == null) {
-                              selectedServiceId = widget.serviceId;
-                            }
+                            selectedServiceId = _knownServiceId(
+                              uniqueServices,
+                              selectedServiceId ?? widget.serviceId,
+                            );
                             mainServiceType = MainServiceType.fromServiceList(
                               uniqueServices,
                               selectedServiceId,
@@ -263,18 +275,21 @@ class _AddEditProductDialogState extends State<AddEditProductDialog> {
                     return state.maybeWhen(
                       loaded: (services) {
                         final uniqueServices = _uniqueServices(services);
-                        final validServiceId =
-                            selectedServiceId != null &&
-                                uniqueServices.any(
-                                  (s) => s.id == selectedServiceId,
-                                )
-                            ? selectedServiceId
-                            : null;
+                        final validServiceId = _knownServiceId(
+                          uniqueServices,
+                          selectedServiceId,
+                        );
+                        final showError =
+                            _serviceErrorShown && validServiceId == null;
 
-                        return Container(
+                        final dropdown = Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           decoration: BoxDecoration(
-                            border: Border.all(color: Colors.grey.shade300),
+                            border: Border.all(
+                              color: showError
+                                  ? Colors.red
+                                  : Colors.grey.shade300,
+                            ),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: DropdownButtonHideUnderline(
@@ -292,6 +307,7 @@ class _AddEditProductDialogState extends State<AddEditProductDialog> {
                                 if (value != null) {
                                   setState(() {
                                     selectedServiceId = value;
+                                    _serviceErrorShown = false;
                                     mainServiceType =
                                         MainServiceType.fromServiceList(
                                           uniqueServices,
@@ -302,6 +318,23 @@ class _AddEditProductDialogState extends State<AddEditProductDialog> {
                               },
                             ),
                           ),
+                        );
+                        if (!showError) return dropdown;
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            dropdown,
+                            const Padding(
+                              padding: EdgeInsets.only(left: 12, top: 6),
+                              child: Text(
+                                _serviceRequiredError,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.red,
+                                ),
+                              ),
+                            ),
+                          ],
                         );
                       },
                       orElse: () => const CircularProgressIndicator(),
@@ -417,15 +450,14 @@ class _AddEditProductDialogState extends State<AddEditProductDialog> {
     print('🔍 Product has existing image: ${widget.product?.image != null}');
 
     if (_formKey.currentState!.validate()) {
-      if (widget.product == null && selectedServiceId == null) {
-        print('❌ No service selected');
-        context.showSnackBar('Please select a service category', isError: true);
-        return;
-      }
-
-      if (widget.product == null && _imageNotifier.value == null) {
-        print('❌ No image provided for new product');
-        context.showSnackBar('Please select an image', isError: true);
+      final services = _uniqueServices(
+        context.read<ServiceBloc>().getServices(),
+      );
+      // Editing keeps the product's own service (not sent, not shown).
+      if (widget.product == null &&
+          _knownServiceId(services, selectedServiceId) == null) {
+        setState(() => _serviceErrorShown = true);
+        context.showSnackBar(_serviceRequiredError, isError: true);
         return;
       }
 

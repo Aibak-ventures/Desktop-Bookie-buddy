@@ -10,9 +10,9 @@ import 'package:bookie_buddy_web/core/constants/enums/booking_list_filter_enum.d
 import 'package:bookie_buddy_web/core/di/app_dependencies.dart';
 import 'package:bookie_buddy_web/features/auth/presentation/bloc/user_cubit/user_cubit.dart';
 import 'package:bookie_buddy_web/features/auth/presentation/pages/login_screen.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/all_booking/pages/all_bookings_desktop_screen.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/new_booking/pages/new_booking_screen.dart';
+import 'package:bookie_buddy_web/features/booking/presentation/all_booking/pages/all_bookings_screen.dart';
 import 'package:bookie_buddy_web/features/dashboard/presentation/bloc/dashboard_bloc/dashboard_bloc.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/pages/save_order_screen.dart';
 import 'package:bookie_buddy_web/features/printer/domain/usecases/check_print_bridge_available_usecase.dart';
 import 'package:bookie_buddy_web/utils/extensions/context_extensions.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -30,8 +30,8 @@ class AppShellScreenState extends State<AppShellScreen> {
   late PageController pageController;
   late final List<ShellNavItem> navItems;
 
-  final GlobalKey<NewBookingScreenState> _newBookingKey = GlobalKey();
-  final GlobalKey<AllBookingsDesktopScreenState> _allBookingsKey = GlobalKey();
+  final GlobalKey<SaveOrderScreenState> _newOrderKey = GlobalKey();
+  final GlobalKey<AllBookingsScreenState> _allBookingsKey = GlobalKey();
 
   /// Set by [_navigateToBookingsTab] just before the Orders screen's very
   /// first mount, so its `initState` can pick up the real target status
@@ -44,7 +44,7 @@ class AppShellScreenState extends State<AppShellScreen> {
     navItems = buildShellNavItems(
       onNewOrderClosed: () => navigateTo(ShellTabId.dashboard),
       onNavigateToBookings: _navigateToBookingsTab,
-      newBookingKey: _newBookingKey,
+      newOrderKey: _newOrderKey,
       allBookingsKey: _allBookingsKey,
       pendingOrdersFilter: () {
         final pending = _pendingOrdersFilter;
@@ -108,15 +108,19 @@ class AppShellScreenState extends State<AppShellScreen> {
     _pendingOrdersFilter = statusTab;
   }
 
-  Future<bool> _checkNavigationFromNewBooking() async {
-    return await _newBookingKey.currentState?.confirmLeave() ?? true;
+  /// Whether leaving the current screen is fine: asks to discard an unsaved
+  /// order when one is open, else true.
+  Future<bool> confirmLeave() async {
+    if (activeTab != ShellTabId.newOrder) return true;
+    return await _newOrderKey.currentState?.confirmLeave() ?? true;
   }
 
   /// Single navigation entry point for both sidebar taps and any external
   /// caller holding a [GlobalKey<AppShellScreenState>] for this screen.
   Future<void> navigateTo(ShellTabId tab) async {
     if (activeTab == ShellTabId.newOrder && tab != ShellTabId.newOrder) {
-      final shouldNavigate = await _checkNavigationFromNewBooking();
+      final shouldNavigate =
+          await _newOrderKey.currentState?.confirmLeave() ?? true;
       if (!shouldNavigate) return;
     }
     if (tab != activeTab) {

@@ -1,3 +1,4 @@
+import 'package:bookie_buddy_web/core/app/app_shell_screen.dart';
 import 'package:bookie_buddy_web/core/common/entities/user_entity/user_entity.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/features/auth/presentation/bloc/user_cubit/user_cubit.dart';
@@ -17,6 +18,7 @@ Future<void> showShopSelector(BuildContext context, UserEntity user) async {
   final bloc = context.read<ShopListBloc>();
   final userCubit = context.read<UserCubit>();
   final navigator = Navigator.of(context, rootNavigator: true);
+  final shell = context.findAncestorStateOfType<AppShellScreenState>();
 
   // Capture the button's screen position before any async work.
   // After the dialog closes, the original render box may be detached
@@ -126,6 +128,8 @@ Future<void> showShopSelector(BuildContext context, UserEntity user) async {
   );
 
   if (selectedShopId == null || selectedShopId == user.shopDetails.id) return;
+  // The switch reopens the app fresh: an unsaved order would be lost.
+  if (!(await shell?.confirmLeave() ?? true)) return;
 
   navigator.push(
     PageRouteBuilder(
@@ -142,7 +146,13 @@ Future<void> showShopSelector(BuildContext context, UserEntity user) async {
       ),
     );
     await userCubit.switchShop(selectedShopId, null);
-    navigator.pop();
+    // The shop's data was all recreated (see MyApp); reopen the shell on a
+    // clean stack (also removes the loading route) so no screen keeps the
+    // previous shop's state.
+    await navigator.pushAndRemoveUntil(
+      MaterialPageRoute<void>(builder: (_) => const AppShellScreen()),
+      (_) => false,
+    );
     if (navigator.context.mounted) {
       navigator.context.showSnackBar('Shop switched successfully');
     }

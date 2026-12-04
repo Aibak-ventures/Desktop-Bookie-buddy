@@ -4,11 +4,10 @@ part of 'dashboard_bloc.dart';
 abstract class DashboardEvent with _$DashboardEvent {
   /// Load initial desktop dashboard data using v4 API
   const factory DashboardEvent.loadDashboardData({
-    UserEntity? activeShop,
     @Default(false) bool useOldState,
   }) = _LoadDashboardData;
 
-  /// Load next page dashboard data and the page number is taken from the nextPageUrl
+  /// Load the next page of each list (from the loaded state's `nextPage`)
   const factory DashboardEvent.loadDashboardNextPageData() =
       _LoadDashboardNextPageData;
 

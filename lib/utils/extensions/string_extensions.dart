@@ -1,7 +1,9 @@
 import 'dart:developer';
 
 import 'package:bookie_buddy_shared/core/core/common/utils/string_date_extensions.dart';
+import 'package:bookie_buddy_shared/core/utils/extensions/string_extensions.dart';
 import 'package:bookie_buddy_shared/ui/utils/extensions/string_date_extensions.dart';
+import 'package:bookie_buddy_web/core/constants/app_constants.dart';
 import 'package:bookie_buddy_web/utils/extensions/number_extensions.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -161,13 +163,28 @@ extension StringXPhoneNumber on String {
   }
 
   /// Parses the string to a PhoneNumber object, returning `null` if parsing fails.
-  PhoneNumber? tryParsePhoneNumber() {
+  ///
+  /// [defaultCountry] is used for a number without a country code
+  /// (e.g. `9876543210`); a number starting with `+` keeps its own.
+  PhoneNumber? tryParsePhoneNumber({IsoCode? defaultCountry}) {
     try {
-      return PhoneNumber.parse(this);
+      // A `+` number carries its own country; the default would override it.
+      return PhoneNumber.parse(
+        this,
+        destinationCountry: startsWith('+') ? null : defaultCountry,
+      );
     } catch (e) {
       log('Failed to parse phone number: $this, error: $e');
       return null;
     }
+  }
+
+  /// This number in E.164 (`+919876543210`), or `null` when it can't be
+  /// read. A number without a country code is taken as Indian, the app's
+  /// default (`AppConstants.defaultCountryDialCode`).
+  String? toE164OrNull() {
+    final phone = trim().tryParsePhoneNumber(defaultCountry: IsoCode.IN);
+    return phone == null || phone.nsn.isEmpty ? null : phone.international;
   }
 
   /// Formats a raw e164 phone number string into a more readable format.
@@ -184,4 +201,9 @@ extension StringXPhoneNumber on String {
       return this; // If parsing fails, return the original string
     }
   }
+}
+
+extension StringInvoiceIdX on String {
+  String get toDisplayInvoiceId =>
+      AppConstants.stripInvoiceIdLeadingZeros ? stripLeadingZeros() : this;
 }

@@ -10,4 +10,10 @@ class AutoLoginConfig {
   static const String password = String.fromEnvironment('AUTO_PASSWORD');
 
   static bool get isEnabled => phone.isNotEmpty && password.isNotEmpty;
+
+  static bool _isFirstTime = false;
+
+  static bool get isFirstTime => _isFirstTime;
+
+  static void markAsLogin() => _isFirstTime = true;
 }

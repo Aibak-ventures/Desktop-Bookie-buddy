@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ProductEntity {
 
- int get id; String get name; String? get description; MainServiceType? get mainServiceType; String? get color; String? get model; String? get image; String? get thumbnailImage; String? get category; int? get purchaseAmount; int? get price; String? get salePrice; String? get registrationNumber; String? get pollutionExpiry; String? get insuranceExpiry; String? get fitnessExpiry; String? get barcode; String? get generalServiceName; String? get createdAt; Map<String, dynamic> get attributes; List<ProductVariantEntity> get variants;
+ int get id; String get name; String? get description; MainServiceType? get mainServiceType; String? get color; String? get model; String? get image; String? get thumbnailImage; String? get category; int? get purchaseAmount; int? get price; int? get salePrice; String? get registrationNumber; String? get pollutionExpiry; String? get insuranceExpiry; String? get fitnessExpiry; String? get barcode; String? get generalServiceName; String? get createdAt; Map<String, dynamic> get attributes; List<ProductVariantEntity> get variants;
 /// Create a copy of ProductEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -51,7 +51,7 @@ abstract mixin class $ProductEntityCopyWith<$Res>  {
   factory $ProductEntityCopyWith(ProductEntity value, $Res Function(ProductEntity) _then) = _$ProductEntityCopyWithImpl;
 @useResult
 $Res call({
- int id, String name, String? description, MainServiceType? mainServiceType, String? color, String? model, String? image, String? thumbnailImage, String? category, int? purchaseAmount, int? price, String? salePrice, String? registrationNumber, String? pollutionExpiry, String? insuranceExpiry, String? fitnessExpiry, String? barcode, String? generalServiceName, String? createdAt, Map<String, dynamic> attributes, List<ProductVariantEntity> variants
+ int id, String name, String? description, MainServiceType? mainServiceType, String? color, String? model, String? image, String? thumbnailImage, String? category, int? purchaseAmount, int? price, int? salePrice, String? registrationNumber, String? pollutionExpiry, String? insuranceExpiry, String? fitnessExpiry, String? barcode, String? generalServiceName, String? createdAt, Map<String, dynamic> attributes, List<ProductVariantEntity> variants
 });
 
 
@@ -82,7 +82,7 @@ as String?,category: freezed == category ? _self.category : category // ignore: 
 as String?,purchaseAmount: freezed == purchaseAmount ? _self.purchaseAmount : purchaseAmount // ignore: cast_nullable_to_non_nullable
 as int?,price: freezed == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
 as int?,salePrice: freezed == salePrice ? _self.salePrice : salePrice // ignore: cast_nullable_to_non_nullable
-as String?,registrationNumber: freezed == registrationNumber ? _self.registrationNumber : registrationNumber // ignore: cast_nullable_to_non_nullable
+as int?,registrationNumber: freezed == registrationNumber ? _self.registrationNumber : registrationNumber // ignore: cast_nullable_to_non_nullable
 as String?,pollutionExpiry: freezed == pollutionExpiry ? _self.pollutionExpiry : pollutionExpiry // ignore: cast_nullable_to_non_nullable
 as String?,insuranceExpiry: freezed == insuranceExpiry ? _self.insuranceExpiry : insuranceExpiry // ignore: cast_nullable_to_non_nullable
 as String?,fitnessExpiry: freezed == fitnessExpiry ? _self.fitnessExpiry : fitnessExpiry // ignore: cast_nullable_to_non_nullable
@@ -176,7 +176,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String name,  String? description,  MainServiceType? mainServiceType,  String? color,  String? model,  String? image,  String? thumbnailImage,  String? category,  int? purchaseAmount,  int? price,  String? salePrice,  String? registrationNumber,  String? pollutionExpiry,  String? insuranceExpiry,  String? fitnessExpiry,  String? barcode,  String? generalServiceName,  String? createdAt,  Map<String, dynamic> attributes,  List<ProductVariantEntity> variants)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String name,  String? description,  MainServiceType? mainServiceType,  String? color,  String? model,  String? image,  String? thumbnailImage,  String? category,  int? purchaseAmount,  int? price,  int? salePrice,  String? registrationNumber,  String? pollutionExpiry,  String? insuranceExpiry,  String? fitnessExpiry,  String? barcode,  String? generalServiceName,  String? createdAt,  Map<String, dynamic> attributes,  List<ProductVariantEntity> variants)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProductEntity() when $default != null:
 return $default(_that.id,_that.name,_that.description,_that.mainServiceType,_that.color,_that.model,_that.image,_that.thumbnailImage,_that.category,_that.purchaseAmount,_that.price,_that.salePrice,_that.registrationNumber,_that.pollutionExpiry,_that.insuranceExpiry,_that.fitnessExpiry,_that.barcode,_that.generalServiceName,_that.createdAt,_that.attributes,_that.variants);case _:
@@ -197,7 +197,7 @@ return $default(_that.id,_that.name,_that.description,_that.mainServiceType,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String name,  String? description,  MainServiceType? mainServiceType,  String? color,  String? model,  String? image,  String? thumbnailImage,  String? category,  int? purchaseAmount,  int? price,  String? salePrice,  String? registrationNumber,  String? pollutionExpiry,  String? insuranceExpiry,  String? fitnessExpiry,  String? barcode,  String? generalServiceName,  String? createdAt,  Map<String, dynamic> attributes,  List<ProductVariantEntity> variants)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String name,  String? description,  MainServiceType? mainServiceType,  String? color,  String? model,  String? image,  String? thumbnailImage,  String? category,  int? purchaseAmount,  int? price,  int? salePrice,  String? registrationNumber,  String? pollutionExpiry,  String? insuranceExpiry,  String? fitnessExpiry,  String? barcode,  String? generalServiceName,  String? createdAt,  Map<String, dynamic> attributes,  List<ProductVariantEntity> variants)  $default,) {final _that = this;
 switch (_that) {
 case _ProductEntity():
 return $default(_that.id,_that.name,_that.description,_that.mainServiceType,_that.color,_that.model,_that.image,_that.thumbnailImage,_that.category,_that.purchaseAmount,_that.price,_that.salePrice,_that.registrationNumber,_that.pollutionExpiry,_that.insuranceExpiry,_that.fitnessExpiry,_that.barcode,_that.generalServiceName,_that.createdAt,_that.attributes,_that.variants);case _:
@@ -217,7 +217,7 @@ return $default(_that.id,_that.name,_that.description,_that.mainServiceType,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String name,  String? description,  MainServiceType? mainServiceType,  String? color,  String? model,  String? image,  String? thumbnailImage,  String? category,  int? purchaseAmount,  int? price,  String? salePrice,  String? registrationNumber,  String? pollutionExpiry,  String? insuranceExpiry,  String? fitnessExpiry,  String? barcode,  String? generalServiceName,  String? createdAt,  Map<String, dynamic> attributes,  List<ProductVariantEntity> variants)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String name,  String? description,  MainServiceType? mainServiceType,  String? color,  String? model,  String? image,  String? thumbnailImage,  String? category,  int? purchaseAmount,  int? price,  int? salePrice,  String? registrationNumber,  String? pollutionExpiry,  String? insuranceExpiry,  String? fitnessExpiry,  String? barcode,  String? generalServiceName,  String? createdAt,  Map<String, dynamic> attributes,  List<ProductVariantEntity> variants)?  $default,) {final _that = this;
 switch (_that) {
 case _ProductEntity() when $default != null:
 return $default(_that.id,_that.name,_that.description,_that.mainServiceType,_that.color,_that.model,_that.image,_that.thumbnailImage,_that.category,_that.purchaseAmount,_that.price,_that.salePrice,_that.registrationNumber,_that.pollutionExpiry,_that.insuranceExpiry,_that.fitnessExpiry,_that.barcode,_that.generalServiceName,_that.createdAt,_that.attributes,_that.variants);case _:
@@ -246,7 +246,7 @@ class _ProductEntity extends ProductEntity {
 @override final  String? category;
 @override final  int? purchaseAmount;
 @override final  int? price;
-@override final  String? salePrice;
+@override final  int? salePrice;
 @override final  String? registrationNumber;
 @override final  String? pollutionExpiry;
 @override final  String? insuranceExpiry;
@@ -301,7 +301,7 @@ abstract mixin class _$ProductEntityCopyWith<$Res> implements $ProductEntityCopy
   factory _$ProductEntityCopyWith(_ProductEntity value, $Res Function(_ProductEntity) _then) = __$ProductEntityCopyWithImpl;
 @override @useResult
 $Res call({
- int id, String name, String? description, MainServiceType? mainServiceType, String? color, String? model, String? image, String? thumbnailImage, String? category, int? purchaseAmount, int? price, String? salePrice, String? registrationNumber, String? pollutionExpiry, String? insuranceExpiry, String? fitnessExpiry, String? barcode, String? generalServiceName, String? createdAt, Map<String, dynamic> attributes, List<ProductVariantEntity> variants
+ int id, String name, String? description, MainServiceType? mainServiceType, String? color, String? model, String? image, String? thumbnailImage, String? category, int? purchaseAmount, int? price, int? salePrice, String? registrationNumber, String? pollutionExpiry, String? insuranceExpiry, String? fitnessExpiry, String? barcode, String? generalServiceName, String? createdAt, Map<String, dynamic> attributes, List<ProductVariantEntity> variants
 });
 
 
@@ -332,7 +332,7 @@ as String?,category: freezed == category ? _self.category : category // ignore: 
 as String?,purchaseAmount: freezed == purchaseAmount ? _self.purchaseAmount : purchaseAmount // ignore: cast_nullable_to_non_nullable
 as int?,price: freezed == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
 as int?,salePrice: freezed == salePrice ? _self.salePrice : salePrice // ignore: cast_nullable_to_non_nullable
-as String?,registrationNumber: freezed == registrationNumber ? _self.registrationNumber : registrationNumber // ignore: cast_nullable_to_non_nullable
+as int?,registrationNumber: freezed == registrationNumber ? _self.registrationNumber : registrationNumber // ignore: cast_nullable_to_non_nullable
 as String?,pollutionExpiry: freezed == pollutionExpiry ? _self.pollutionExpiry : pollutionExpiry // ignore: cast_nullable_to_non_nullable
 as String?,insuranceExpiry: freezed == insuranceExpiry ? _self.insuranceExpiry : insuranceExpiry // ignore: cast_nullable_to_non_nullable
 as String?,fitnessExpiry: freezed == fitnessExpiry ? _self.fitnessExpiry : fitnessExpiry // ignore: cast_nullable_to_non_nullable

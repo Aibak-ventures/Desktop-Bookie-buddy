@@ -3,32 +3,28 @@ import 'package:bookie_buddy_web/core/di/i_app_dependency.dart';
 import 'package:bookie_buddy_web/features/booking/data/datasources/booking_remote_datasource.dart';
 import 'package:bookie_buddy_web/features/booking/data/repositories/booking_repository_impl.dart';
 import 'package:bookie_buddy_web/features/booking/domain/repositories/i_booking_repository.dart';
-import 'package:bookie_buddy_web/features/booking/domain/usecases/add_booking_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/add_refund_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/cancel_booking_usecase.dart';
+import 'package:bookie_buddy_web/features/booking/domain/usecases/create_booking_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/create_old_booking_usecase.dart';
-import 'package:bookie_buddy_web/features/booking/domain/usecases/create_sale_booking_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/delete_booking_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/delete_payment_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/delete_refund_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/delete_security_refunded_payment_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/download_booking_invoice_usecase.dart';
+import 'package:bookie_buddy_web/features/booking/domain/usecases/download_booking_report_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/get_booking_invoice_pdf_bytes_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/get_booking_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/get_payment_history_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/load_bookings_pagination_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/load_desktop_bookings_pagination_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/send_invoice_usecase.dart';
-import 'package:bookie_buddy_web/features/booking/domain/usecases/update_booking_partial_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_booking_status_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_booking_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_delivery_status_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_partial_return_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_payment_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_security_refund_usecase.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/edit_new_booking/bloc/edit_booking_cubit.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/new_booking/bloc/add_booking_cubit.dart';
-import 'package:bookie_buddy_web/features/sales/domain/usecases/update_sale_usecase.dart';
 import 'package:bookie_buddy_web/utils/network/dio_client/dio_config.dart';
 
 class BookingDependencies implements IAppDependency {
@@ -52,14 +48,9 @@ class BookingDependencies implements IAppDependency {
         () => GetBookingUseCase(getIt<IBookingRepository>()),
       );
     }
-    if (!getIt.isRegistered<AddBookingUseCase>()) {
+    if (!getIt.isRegistered<UpdatePaymentUseCase>()) {
       getIt.registerLazySingleton(
-        () => AddBookingUseCase(getIt<IBookingRepository>()),
-      );
-    }
-    if (!getIt.isRegistered<CreateSaleBookingUseCase>()) {
-      getIt.registerLazySingleton(
-        () => CreateSaleBookingUseCase(getIt<IBookingRepository>()),
+        () => UpdatePaymentUseCase(getIt<IBookingRepository>()),
       );
     }
     if (!getIt.isRegistered<CreateOldBookingUseCase>()) {
@@ -67,19 +58,14 @@ class BookingDependencies implements IAppDependency {
         () => CreateOldBookingUseCase(getIt<IBookingRepository>()),
       );
     }
-    if (!getIt.isRegistered<UpdatePaymentUseCase>()) {
+    if (!getIt.isRegistered<CreateBookingUseCase>()) {
       getIt.registerLazySingleton(
-        () => UpdatePaymentUseCase(getIt<IBookingRepository>()),
+        () => CreateBookingUseCase(getIt<IBookingRepository>()),
       );
     }
     if (!getIt.isRegistered<UpdateBookingUseCase>()) {
       getIt.registerLazySingleton(
         () => UpdateBookingUseCase(getIt<IBookingRepository>()),
-      );
-    }
-    if (!getIt.isRegistered<UpdateBookingPartialUseCase>()) {
-      getIt.registerLazySingleton(
-        () => UpdateBookingPartialUseCase(getIt<IBookingRepository>()),
       );
     }
     if (!getIt.isRegistered<DeleteBookingUseCase>()) {
@@ -137,6 +123,11 @@ class BookingDependencies implements IAppDependency {
         () => GetBookingInvoicePdfBytesUseCase(getIt<IBookingRepository>()),
       );
     }
+    if (!getIt.isRegistered<DownloadBookingReportUseCase>()) {
+      getIt.registerLazySingleton(
+        () => DownloadBookingReportUseCase(getIt<IBookingRepository>()),
+      );
+    }
     if (!getIt.isRegistered<AddRefundUseCase>()) {
       getIt.registerLazySingleton(() => AddRefundUseCase(getIt()));
     }
@@ -157,24 +148,6 @@ class BookingDependencies implements IAppDependency {
 
     if (!getIt.isRegistered<UpdatePartialReturnUseCase>()) {
       getIt.registerLazySingleton(() => UpdatePartialReturnUseCase(getIt()));
-    }
-
-    if (!getIt.isRegistered<AddBookingCubit>()) {
-      getIt.registerFactory(
-        () => AddBookingCubit(
-          addBooking: getIt<AddBookingUseCase>(),
-          createSale: getIt<CreateSaleBookingUseCase>(),
-          createOldBooking: getIt<CreateOldBookingUseCase>(),
-        ),
-      );
-    }
-    if (!getIt.isRegistered<EditBookingCubit>()) {
-      getIt.registerFactory(
-        () => EditBookingCubit(
-          updateBookingPartial: getIt<UpdateBookingPartialUseCase>(),
-          updateSale: getIt<UpdateSaleUseCase>(),
-        ),
-      );
     }
   }
 }

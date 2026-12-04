@@ -3,16 +3,12 @@ import 'package:bookie_buddy_shared/core/features/booking/domain/entities/bookin
 import 'package:bookie_buddy_web/core/app/bloc/details_drawer_cubit/details_drawer_cubit.dart';
 import 'package:bookie_buddy_web/core/common/widgets/dialogs/perform_secure_action_dialog.dart';
 import 'package:bookie_buddy_web/core/constants/enums/secret_password_locations_enum.dart';
-import 'package:bookie_buddy_web/core/di/app_dependencies.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
+import 'package:bookie_buddy_web/features/auth/presentation/bloc/user_cubit/user_cubit.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/all_booking/bloc/all_booking_bloc/all_booking_bloc.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/booking_details/widgets/booking_invoice_actions.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/common/extensions/booking_details_entity_web_extensions.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/edit_new_booking/pages/edit_new_booking_screen.dart';
-import 'package:bookie_buddy_web/features/client/presentation/bloc/client_cubit/client_cubit.dart';
-import 'package:bookie_buddy_web/features/product/presentation/common/bloc/selected_products_cubit/selected_products_cubit.dart';
-import 'package:bookie_buddy_web/features/shop/presentation/bloc/service_bloc/service_bloc.dart';
-import 'package:bookie_buddy_web/features/staff/presentation/bloc/staff_search_cubit/staff_search_cubit.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/pages/save_order_screen.dart';
 import 'package:bookie_buddy_web/utils/extensions/context_extensions.dart';
 import 'package:bookie_buddy_web/utils/extensions/string_extensions.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -45,10 +41,41 @@ class BookingDetailsActionBar extends StatelessWidget {
     );
   }
 
+  /// Opens the order screen's booking edit; reloads the list after a save.
+  void _onEdit(BuildContext context) {
+    performSecureActionDialog(
+      context,
+      SecretPasswordLocations.bookingEdit,
+      onSuccess: () async {
+        // As the old edit: read the list bloc before the drawer closes and
+        // this context goes away.
+        final allBookingBloc = context.read<AllBookingBloc>();
+        context.read<DetailsDrawerCubit>().closeDrawer();
+        final saved = await Navigator.of(context).push<bool>(
+          MaterialPageRoute(
+            builder: (_) => SaveOrderScreen(editBooking: booking),
+          ),
+        );
+        if (saved != true) return;
+        allBookingBloc.state.mapOrNull(
+          loaded: (s) => allBookingBloc.add(
+            AllBookingEvent.loadBookings(
+              status: s.status,
+              startDate: s.startDate,
+              endDate: s.endDate,
+              searchQuery: s.searchQuery,
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   Widget _buildActionButtons(BuildContext context) {
     final isCompleted = booking.bookingStatus == BookingStatus.completed;
     final isCancelled = booking.deliveryStatus == DeliveryStatus.cancelled;
     final isCompletedButCancelled = isCompleted && isCancelled;
+    final isOwner = context.read<UserCubit>().shopRole.isOwner;
 
     return Row(
       children: [
@@ -102,61 +129,7 @@ class BookingDetailsActionBar extends StatelessWidget {
             context,
             icon: Icons.edit_outlined,
             color: AppColors.purple,
-            onTap: () async {
-              performSecureActionDialog(
-                context,
-                SecretPasswordLocations.bookingEdit,
-                onSuccess: () async {
-                  // Capture the list bloc BEFORE closing the drawer: closing it
-                  // collapses this action bar's subtree to a SizedBox, so once
-                  // the edit screen returns `context` is unmounted and reading
-                  // the bloc from it (or gating on context.mounted) would skip
-                  // the list refresh — the exact bug we're fixing here.
-                  final allBookingBloc = context.read<AllBookingBloc>();
-                  context.read<DetailsDrawerCubit>().closeDrawer();
-
-                  final result = await Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => MultiBlocProvider(
-                        providers: [
-                          BlocProvider(
-                            create: (_) =>
-                                ServiceBloc(getShopServices: getIt()),
-                          ),
-                          BlocProvider(
-                            create: (_) => ClientCubit(
-                              getClients: getIt(),
-                              getClientDetails: getIt(),
-                            ),
-                          ),
-                          BlocProvider(
-                            create: (_) => StaffSearchCubit(getStaffs: getIt()),
-                          ),
-                          BlocProvider(create: (_) => SelectedProductsCubit()),
-                        ],
-                        child: EditNewBookingScreen(
-                          bookingDetails: booking,
-                          bookingId: booking.id,
-                        ),
-                      ),
-                    ),
-                  );
-
-                  if (result == true) {
-                    allBookingBloc.state.mapOrNull(
-                      loaded: (s) => allBookingBloc.add(
-                        AllBookingEvent.loadBookings(
-                          status: s.status,
-                          startDate: s.startDate,
-                          endDate: s.endDate,
-                          searchQuery: s.searchQuery,
-                        ),
-                      ),
-                    );
-                  }
-                },
-              );
-            },
+            onTap: () => _onEdit(context),
           ),
           const SizedBox(width: 12),
         ],
@@ -222,6 +195,19 @@ class BookingDetailsActionBar extends StatelessWidget {
               );
             },
           ),
+
+        if (isCompleted && isOwner && booking.deliveryStatus == .returned) ...[
+          const SizedBox(width: 12),
+          Tooltip(
+            message: 'Move to Upcoming',
+            child: _buildIconActionButton(
+              context,
+              icon: Icons.undo,
+              color: AppColors.purple,
+              onTap: () => _onMoveToUpcoming(context),
+            ),
+          ),
+        ],
         if (isCompleted) const SizedBox(width: 12),
         if (isCompleted)
           Expanded(
@@ -282,6 +268,7 @@ class BookingDetailsActionBar extends StatelessWidget {
               ),
             ),
           ),
+
         if (!isCompleted) const Spacer(),
         // Mark as Completed / Complete cancelled work
         if (!isCompleted)
@@ -382,6 +369,35 @@ class BookingDetailsActionBar extends StatelessWidget {
           ),
       ],
     );
+  }
+
+  Future<void> _onMoveToUpcoming(BuildContext context) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Move to Upcoming'),
+        content: const Text(
+          'Are you sure you want to move this completed booking back to upcoming?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Confirm'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true && context.mounted) {
+      context.read<AllBookingBloc>().add(
+        AllBookingEvent.markAsUpcoming(bookingId: booking.id),
+      );
+      context.read<DetailsDrawerCubit>().closeDrawer();
+    }
   }
 
   Widget _buildIconActionButton(

@@ -12,7 +12,10 @@ _SaleDetailsModel _$SaleDetailsModelFromJson(Map<String, dynamic> json) =>
       client: json['client'] == null
           ? null
           : ClientModel.fromJson(json['client'] as Map<String, dynamic>),
-      clientPhone: json['client_phone_e164'] as String?,
+      clientPhone: SaleDetailsModel._readClientPhone(
+        json,
+        'client_phone_e164',
+      ) as String?,
       address: json['address'] as String? ?? '',
       description: json['description'] as String,
       saleDate: json['sale_date'] as String,

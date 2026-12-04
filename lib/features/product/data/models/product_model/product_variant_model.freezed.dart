@@ -17,7 +17,9 @@ T _$identity<T>(T value) => value;
 mixin _$ProductVariantModel {
 
  int get id;/// E.g. "S, L, XL, XXL"
- String get attribute; int get stock;@JsonKey(name: 'remaining_stock') int? get remainingStock;@JsonKey(name: 'price') int? get price;@JsonKey(name: 'sale_price') int? get salePrice;@JsonKey(name: 'external_qr_code') String? get externalQrCode;
+ String get attribute; int get stock;@JsonKey(name: 'remaining_stock') int? get remainingStock;@JsonKey(name: 'price') int? get price;@JsonKey(name: 'sale_price') int? get salePrice;@JsonKey(name: 'external_qr_code') String? get externalQrCode;/// Bookings holding this variant on the checked dates (availability
+/// check only).
+@JsonKey(name: 'conflicts', includeToJson: false) List<ProductVariantConflictModel> get conflicts;
 /// Create a copy of ProductVariantModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,20 +33,20 @@ $ProductVariantModelCopyWith<ProductVariantModel> get copyWith => _$ProductVaria
 @override
 bool operator ==(Object other) {
   final _this = this as ProductVariantModel;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProductVariantModel&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.attribute, _this.attribute) || other.attribute == _this.attribute)&&(identical(other.stock, _this.stock) || other.stock == _this.stock)&&(identical(other.remainingStock, _this.remainingStock) || other.remainingStock == _this.remainingStock)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.salePrice, _this.salePrice) || other.salePrice == _this.salePrice)&&(identical(other.externalQrCode, _this.externalQrCode) || other.externalQrCode == _this.externalQrCode));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProductVariantModel&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.attribute, _this.attribute) || other.attribute == _this.attribute)&&(identical(other.stock, _this.stock) || other.stock == _this.stock)&&(identical(other.remainingStock, _this.remainingStock) || other.remainingStock == _this.remainingStock)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.salePrice, _this.salePrice) || other.salePrice == _this.salePrice)&&(identical(other.externalQrCode, _this.externalQrCode) || other.externalQrCode == _this.externalQrCode)&&const DeepCollectionEquality().equals(other.conflicts, _this.conflicts));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ProductVariantModel;
-  return Object.hash(runtimeType,_this.id,_this.attribute,_this.stock,_this.remainingStock,_this.price,_this.salePrice,_this.externalQrCode);
+  return Object.hash(runtimeType,_this.id,_this.attribute,_this.stock,_this.remainingStock,_this.price,_this.salePrice,_this.externalQrCode,const DeepCollectionEquality().hash(_this.conflicts));
 }
 
 @override
 String toString() {
   final _this = this as ProductVariantModel;
-  return 'ProductVariantModel(id: ${_this.id}, attribute: ${_this.attribute}, stock: ${_this.stock}, remainingStock: ${_this.remainingStock}, price: ${_this.price}, salePrice: ${_this.salePrice}, externalQrCode: ${_this.externalQrCode})';
+  return 'ProductVariantModel(id: ${_this.id}, attribute: ${_this.attribute}, stock: ${_this.stock}, remainingStock: ${_this.remainingStock}, price: ${_this.price}, salePrice: ${_this.salePrice}, externalQrCode: ${_this.externalQrCode}, conflicts: ${_this.conflicts})';
 }
 
 
@@ -55,7 +57,7 @@ abstract mixin class $ProductVariantModelCopyWith<$Res>  {
   factory $ProductVariantModelCopyWith(ProductVariantModel value, $Res Function(ProductVariantModel) _then) = _$ProductVariantModelCopyWithImpl;
 @useResult
 $Res call({
- int id, String attribute, int stock,@JsonKey(name: 'remaining_stock') int? remainingStock,@JsonKey(name: 'price') int? price,@JsonKey(name: 'sale_price') int? salePrice,@JsonKey(name: 'external_qr_code') String? externalQrCode
+ int id, String attribute, int stock,@JsonKey(name: 'remaining_stock') int? remainingStock,@JsonKey(name: 'price') int? price,@JsonKey(name: 'sale_price') int? salePrice,@JsonKey(name: 'external_qr_code') String? externalQrCode,@JsonKey(name: 'conflicts', includeToJson: false) List<ProductVariantConflictModel> conflicts
 });
 
 
@@ -72,7 +74,7 @@ class _$ProductVariantModelCopyWithImpl<$Res>
 
 /// Create a copy of ProductVariantModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? attribute = null,Object? stock = null,Object? remainingStock = freezed,Object? price = freezed,Object? salePrice = freezed,Object? externalQrCode = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? attribute = null,Object? stock = null,Object? remainingStock = freezed,Object? price = freezed,Object? salePrice = freezed,Object? externalQrCode = freezed,Object? conflicts = null,}) {
   return _then(ProductVariantModel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,attribute: null == attribute ? _self.attribute : attribute // ignore: cast_nullable_to_non_nullable
@@ -81,7 +83,8 @@ as int,remainingStock: freezed == remainingStock ? _self.remainingStock : remain
 as int?,price: freezed == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
 as int?,salePrice: freezed == salePrice ? _self.salePrice : salePrice // ignore: cast_nullable_to_non_nullable
 as int?,externalQrCode: freezed == externalQrCode ? _self.externalQrCode : externalQrCode // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,conflicts: null == conflicts ? _self.conflicts : conflicts // ignore: cast_nullable_to_non_nullable
+as List<ProductVariantConflictModel>,
   ));
 }
 
@@ -166,10 +169,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String attribute,  int stock, @JsonKey(name: 'remaining_stock')  int? remainingStock, @JsonKey(name: 'price')  int? price, @JsonKey(name: 'sale_price')  int? salePrice, @JsonKey(name: 'external_qr_code')  String? externalQrCode)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String attribute,  int stock, @JsonKey(name: 'remaining_stock')  int? remainingStock, @JsonKey(name: 'price')  int? price, @JsonKey(name: 'sale_price')  int? salePrice, @JsonKey(name: 'external_qr_code')  String? externalQrCode, @JsonKey(name: 'conflicts', includeToJson: false)  List<ProductVariantConflictModel> conflicts)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProductVariantModel() when $default != null:
-return $default(_that.id,_that.attribute,_that.stock,_that.remainingStock,_that.price,_that.salePrice,_that.externalQrCode);case _:
+return $default(_that.id,_that.attribute,_that.stock,_that.remainingStock,_that.price,_that.salePrice,_that.externalQrCode,_that.conflicts);case _:
   return orElse();
 
 }
@@ -187,10 +190,10 @@ return $default(_that.id,_that.attribute,_that.stock,_that.remainingStock,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String attribute,  int stock, @JsonKey(name: 'remaining_stock')  int? remainingStock, @JsonKey(name: 'price')  int? price, @JsonKey(name: 'sale_price')  int? salePrice, @JsonKey(name: 'external_qr_code')  String? externalQrCode)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String attribute,  int stock, @JsonKey(name: 'remaining_stock')  int? remainingStock, @JsonKey(name: 'price')  int? price, @JsonKey(name: 'sale_price')  int? salePrice, @JsonKey(name: 'external_qr_code')  String? externalQrCode, @JsonKey(name: 'conflicts', includeToJson: false)  List<ProductVariantConflictModel> conflicts)  $default,) {final _that = this;
 switch (_that) {
 case _ProductVariantModel():
-return $default(_that.id,_that.attribute,_that.stock,_that.remainingStock,_that.price,_that.salePrice,_that.externalQrCode);case _:
+return $default(_that.id,_that.attribute,_that.stock,_that.remainingStock,_that.price,_that.salePrice,_that.externalQrCode,_that.conflicts);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -207,10 +210,10 @@ return $default(_that.id,_that.attribute,_that.stock,_that.remainingStock,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String attribute,  int stock, @JsonKey(name: 'remaining_stock')  int? remainingStock, @JsonKey(name: 'price')  int? price, @JsonKey(name: 'sale_price')  int? salePrice, @JsonKey(name: 'external_qr_code')  String? externalQrCode)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String attribute,  int stock, @JsonKey(name: 'remaining_stock')  int? remainingStock, @JsonKey(name: 'price')  int? price, @JsonKey(name: 'sale_price')  int? salePrice, @JsonKey(name: 'external_qr_code')  String? externalQrCode, @JsonKey(name: 'conflicts', includeToJson: false)  List<ProductVariantConflictModel> conflicts)?  $default,) {final _that = this;
 switch (_that) {
 case _ProductVariantModel() when $default != null:
-return $default(_that.id,_that.attribute,_that.stock,_that.remainingStock,_that.price,_that.salePrice,_that.externalQrCode);case _:
+return $default(_that.id,_that.attribute,_that.stock,_that.remainingStock,_that.price,_that.salePrice,_that.externalQrCode,_that.conflicts);case _:
   return null;
 
 }
@@ -222,7 +225,7 @@ return $default(_that.id,_that.attribute,_that.stock,_that.remainingStock,_that.
 @JsonSerializable()
 
 class _ProductVariantModel implements ProductVariantModel {
-  const _ProductVariantModel({required this.id, required this.attribute, required this.stock, @JsonKey(name: 'remaining_stock') this.remainingStock, @JsonKey(name: 'price') this.price, @JsonKey(name: 'sale_price') this.salePrice, @JsonKey(name: 'external_qr_code') this.externalQrCode});
+  const _ProductVariantModel({required this.id, required this.attribute, required this.stock, @JsonKey(name: 'remaining_stock') this.remainingStock, @JsonKey(name: 'price') this.price, @JsonKey(name: 'sale_price') this.salePrice, @JsonKey(name: 'external_qr_code') this.externalQrCode, @JsonKey(name: 'conflicts', includeToJson: false)  List<ProductVariantConflictModel> conflicts = const []}): _conflicts = conflicts;
   factory _ProductVariantModel.fromJson(Map<String, dynamic> json) => _$ProductVariantModelFromJson(json);
 
 @override final  int id;
@@ -233,6 +236,17 @@ class _ProductVariantModel implements ProductVariantModel {
 @override@JsonKey(name: 'price') final  int? price;
 @override@JsonKey(name: 'sale_price') final  int? salePrice;
 @override@JsonKey(name: 'external_qr_code') final  String? externalQrCode;
+/// Bookings holding this variant on the checked dates (availability
+/// check only).
+ final  List<ProductVariantConflictModel> _conflicts;
+/// Bookings holding this variant on the checked dates (availability
+/// check only).
+@override@JsonKey(name: 'conflicts', includeToJson: false) List<ProductVariantConflictModel> get conflicts {
+  if (_conflicts is EqualUnmodifiableListView) return _conflicts;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_conflicts);
+}
+
 
 /// Create a copy of ProductVariantModel
 /// with the given fields replaced by the non-null parameter values.
@@ -247,18 +261,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProductVariantModel&&(identical(other.id, id) || other.id == id)&&(identical(other.attribute, attribute) || other.attribute == attribute)&&(identical(other.stock, stock) || other.stock == stock)&&(identical(other.remainingStock, remainingStock) || other.remainingStock == remainingStock)&&(identical(other.price, price) || other.price == price)&&(identical(other.salePrice, salePrice) || other.salePrice == salePrice)&&(identical(other.externalQrCode, externalQrCode) || other.externalQrCode == externalQrCode));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProductVariantModel&&(identical(other.id, id) || other.id == id)&&(identical(other.attribute, attribute) || other.attribute == attribute)&&(identical(other.stock, stock) || other.stock == stock)&&(identical(other.remainingStock, remainingStock) || other.remainingStock == remainingStock)&&(identical(other.price, price) || other.price == price)&&(identical(other.salePrice, salePrice) || other.salePrice == salePrice)&&(identical(other.externalQrCode, externalQrCode) || other.externalQrCode == externalQrCode)&&const DeepCollectionEquality().equals(other.conflicts, _conflicts));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,attribute,stock,remainingStock,price,salePrice,externalQrCode);
+    return Object.hash(runtimeType,id,attribute,stock,remainingStock,price,salePrice,externalQrCode,const DeepCollectionEquality().hash(_conflicts));
 }
 
 @override
 String toString() {
-    return 'ProductVariantModel(id: $id, attribute: $attribute, stock: $stock, remainingStock: $remainingStock, price: $price, salePrice: $salePrice, externalQrCode: $externalQrCode)';
+    return 'ProductVariantModel(id: $id, attribute: $attribute, stock: $stock, remainingStock: $remainingStock, price: $price, salePrice: $salePrice, externalQrCode: $externalQrCode, conflicts: $conflicts)';
 }
 
 
@@ -269,7 +283,7 @@ abstract mixin class _$ProductVariantModelCopyWith<$Res> implements $ProductVari
   factory _$ProductVariantModelCopyWith(_ProductVariantModel value, $Res Function(_ProductVariantModel) _then) = __$ProductVariantModelCopyWithImpl;
 @override @useResult
 $Res call({
- int id, String attribute, int stock,@JsonKey(name: 'remaining_stock') int? remainingStock,@JsonKey(name: 'price') int? price,@JsonKey(name: 'sale_price') int? salePrice,@JsonKey(name: 'external_qr_code') String? externalQrCode
+ int id, String attribute, int stock,@JsonKey(name: 'remaining_stock') int? remainingStock,@JsonKey(name: 'price') int? price,@JsonKey(name: 'sale_price') int? salePrice,@JsonKey(name: 'external_qr_code') String? externalQrCode,@JsonKey(name: 'conflicts', includeToJson: false) List<ProductVariantConflictModel> conflicts
 });
 
 
@@ -286,7 +300,7 @@ class __$ProductVariantModelCopyWithImpl<$Res>
 
 /// Create a copy of ProductVariantModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? attribute = null,Object? stock = null,Object? remainingStock = freezed,Object? price = freezed,Object? salePrice = freezed,Object? externalQrCode = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? attribute = null,Object? stock = null,Object? remainingStock = freezed,Object? price = freezed,Object? salePrice = freezed,Object? externalQrCode = freezed,Object? conflicts = null,}) {
   return _then(_ProductVariantModel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,attribute: null == attribute ? _self.attribute : attribute // ignore: cast_nullable_to_non_nullable
@@ -295,7 +309,8 @@ as int,remainingStock: freezed == remainingStock ? _self.remainingStock : remain
 as int?,price: freezed == price ? _self.price : price // ignore: cast_nullable_to_non_nullable
 as int?,salePrice: freezed == salePrice ? _self.salePrice : salePrice // ignore: cast_nullable_to_non_nullable
 as int?,externalQrCode: freezed == externalQrCode ? _self.externalQrCode : externalQrCode // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,conflicts: null == conflicts ? _self._conflicts : conflicts // ignore: cast_nullable_to_non_nullable
+as List<ProductVariantConflictModel>,
   ));
 }
 

@@ -26,6 +26,7 @@ class AppColors {
   static const greenLight = Color(0xFFA7FF8F);
 
   // Neutrals / Backgrounds
+  static const transparent = Colors.transparent;
   static const white = Colors.white;
   static const black = Colors.black;
   static const black54 = Colors.black54;
@@ -49,6 +50,7 @@ class AppColors {
   static final grey300 = Colors.grey.shade300;
   static final grey200 = Colors.grey.shade200;
   static final grey100 = Colors.grey.shade100;
+  static final grey50 = Colors.grey.shade50;
 
   // Background layers for dashboard sections
   static const background = Color(0xFFF7F8FA);

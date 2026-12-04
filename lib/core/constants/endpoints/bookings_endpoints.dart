@@ -14,7 +14,7 @@ class BookingsEndpoints {
   final bookingsV5 = _bookingsV5;
   final desktopList = '${_rootV5}bookings/desktop-list/';
   final oldBookings = '${_bookingsV3}old-bookings/';
-  final dashboard = '${_rootV4}dashboard/';
+  final desktopDashboard = '${_rootV4}desktop-dashboard/';
 
   String bookingDetailV3(int id) => '${_bookingsV3}$id/';
   String bookingDetailV5(int id) => '${_bookingsV5}$id/';

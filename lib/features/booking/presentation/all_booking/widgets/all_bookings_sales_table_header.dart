@@ -53,7 +53,7 @@ class AllBookingsSalesTableHeader extends StatelessWidget {
               ),
             ),
           ),
-          SizedBox(width: 12),
+          SizedBox(width: 18),
           Expanded(
             child: Text(
               'Items',

@@ -1,5 +1,6 @@
 import 'package:bookie_buddy_web/core/app/app_shell_screen.dart';
 import 'package:bookie_buddy_web/core/common/usecases/launch_whatsapp_support_usecase.dart';
+import 'package:bookie_buddy_web/core/common/widgets/dev_base_url_switcher.dart';
 import 'package:bookie_buddy_web/core/config/auto_login_config.dart';
 import 'package:bookie_buddy_web/core/di/app_dependencies.dart';
 import 'package:bookie_buddy_web/features/auth/presentation/bloc/auth_bloc/auth_bloc.dart';
@@ -30,7 +31,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void initState() {
     super.initState();
-    if (AutoLoginConfig.isEnabled) {
+    if (AutoLoginConfig.isEnabled && !AutoLoginConfig.isFirstTime) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _login());
     }
   }
@@ -69,6 +70,8 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
 
           Positioned(bottom: 24, left: 0, right: 0, child: _contactSupport()),
+
+          const Positioned(top: 24, right: 24, child: DevBaseUrlSwitcher()),
         ],
       ),
     );
@@ -230,6 +233,7 @@ class _LoginScreenState extends State<LoginScreen> {
           const DashboardEvent.loadDashboardData(),
         );
         context.pushAndRemoveUntil(const AppShellScreen());
+        AutoLoginConfig.markAsLogin();
       },
       error: (e) => context.showSnackBar(e, isError: true),
       orElse: () {},

@@ -1,4 +1,5 @@
 import 'package:bookie_buddy_shared/core/core/common/models/pagination_model/pagination_model.dart';
+import 'package:bookie_buddy_shared/core/core/constants/enums/booking_status_enums.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_entity/booking_entity.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_monthly_data_entity/product_monthly_data_entity.dart';
@@ -76,7 +77,7 @@ abstract interface class IProductRepository {
   Future<PaginationModel<BookingEntity>> getProductBookings({
     required int productId,
     int page,
-    String? status,
+    BookingStatus? status,
   });
 
   Future<List<ProductMonthlyDataEntity>> getProductGrowthData(int productId);

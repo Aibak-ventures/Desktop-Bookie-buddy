@@ -1,3 +1,4 @@
+import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,6 +7,7 @@ class KeyboardNavigableDatePicker extends StatefulWidget {
   final DateTime firstDate;
   final DateTime lastDate;
   final Color? selectedColor;
+  final Color? backgroundColor;
   final ValueChanged<DateTime>? onDateSelected;
 
   const KeyboardNavigableDatePicker({
@@ -14,6 +16,7 @@ class KeyboardNavigableDatePicker extends StatefulWidget {
     required this.firstDate,
     required this.lastDate,
     this.selectedColor,
+    this.backgroundColor,
     this.onDateSelected,
   });
 
@@ -155,7 +158,8 @@ class _KeyboardNavigableDatePickerState
         width: 320,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
+          color:
+              widget.backgroundColor ?? Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Column(
@@ -334,6 +338,7 @@ Future<DateTime?> showKeyboardDatePicker({
         firstDate: firstDate,
         lastDate: lastDate,
         selectedColor: selectedColor,
+        backgroundColor: AppColors.white,
       ),
     ),
   );

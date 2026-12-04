@@ -14,9 +14,8 @@ class StockManagementCategoryTabs extends StatelessWidget {
       builder: (context, serviceState) {
         return BlocBuilder<StockManagementCubit, StockManagementState>(
           builder: (context, state) {
-            final selectedServiceId = state.maybeWhen(
-              loaded: (_, __, ___, ____, _____, selected, ______, _______) =>
-                  selected,
+            final selectedServiceId = state.maybeMap(
+              loaded: (s) => s.selectedServiceId,
               orElse: () => -1,
             );
 

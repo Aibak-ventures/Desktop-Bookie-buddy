@@ -35,7 +35,7 @@ No data layer — the use case reads directly from `SharedPreferenceHelper` and 
 SplashScreen.initState
   → SplashInitializationUseCase.call()
     → await Future.delayed(2 seconds)
-    → SharedPreferenceHelper.getBool(AppConstants.onboardingKey)
+    → SharedPreferenceHelper.getBool(AppStorageKeys.onboarding)
       → false → navigatorKey.pushReplacement(OnboardingScreen)
     → SessionStorage.hasTokens()
       → false → navigatorKey.pushReplacement(LoginScreen)
