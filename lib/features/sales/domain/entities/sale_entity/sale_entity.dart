@@ -8,7 +8,7 @@ abstract class SaleEntity with _$SaleEntity {
     required int id,
     String? shopSaleId,
     String? clientName,
-    dynamic clientPhone,
+    String? clientPhone,
     required int totalAmount,
     required int paidAmount,
     required int discountAmount,

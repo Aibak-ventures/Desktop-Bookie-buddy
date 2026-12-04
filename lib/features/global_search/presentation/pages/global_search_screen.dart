@@ -150,6 +150,17 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                       ),
                     ),
                     15.width,
+                    // Active Date Filter Indicator
+                    ValueListenableBuilder(
+                      valueListenable: dateFilterNotifier,
+                      builder: (context, value, child) => value.hasActiveFilter
+                          ? CustomActiveFilterIndicator(
+                              dateFilterNotifier: dateFilterNotifier,
+                              onClearFilter: (ctx) => _clearDateFilter(),
+                              padding: 10.paddingOnly(right: true),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
                     ValueListenableBuilder(
                       valueListenable: dateFilterNotifier,
                       builder: (context, value, _) => DateFilterButton(
@@ -164,18 +175,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
               },
             ),
 
-            // Active Date Filter Indicator
-            ValueListenableBuilder(
-              valueListenable: dateFilterNotifier,
-              builder: (context, value, child) => value.hasActiveFilter
-                  ? CustomActiveFilterIndicator(
-                      dateFilterNotifier: dateFilterNotifier,
-                      onClearFilter: (ctx) => _clearDateFilter(),
-                      padding: 20.paddingOnly(top: true),
-                    )
-                  : 10.height,
-            ),
-
+            10.height,
             // Results
             Expanded(
               child: GlobalSearchInvoiceSearchResults(

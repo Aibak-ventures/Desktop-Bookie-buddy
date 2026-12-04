@@ -11,7 +11,6 @@ import 'package:bookie_buddy_web/utils/extensions/string_extensions.dart';
 import 'package:bookie_buddy_web/utils/safe_api_call.dart';
 import 'package:bookie_buddy_web/utils/shared_preference_helper.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/rendering.dart';
 
 class UserRepositoryImpl implements IUserRepository {
   final UserRemoteDatasource _datasource;
@@ -33,7 +32,6 @@ class UserRepositoryImpl implements IUserRepository {
   Future<UserEntity> fetchUserData() async {
     try {
       final res = await safeApiCall(_datasource.fetchUserData);
-      debugPrint('Fetched user data: ${res.toJson()}');
       if (res.status.isSuccess) {
         return UserModel.fromJson(res.data).toEntity();
       }

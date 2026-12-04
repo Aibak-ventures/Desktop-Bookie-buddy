@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// - Left/Right arrows move between the hour, minute and AM/PM segments.
 /// - Up/Down arrows increase/decrease the focused segment.
+/// - Digits type into the hour/minute segment (advancing once it's
+///   complete); A/P set AM/PM; Backspace clears the typed digits.
 /// - Enter confirms and closes; Escape cancels.
 /// - Segments are also tappable, with +/- buttons for mouse users.
 class KeyboardNavigableTimePicker extends StatefulWidget {
@@ -30,6 +32,9 @@ class _KeyboardNavigableTimePickerState
 
   /// 0 = hour, 1 = minute, 2 = meridiem.
   int _segment = 0;
+
+  /// Digits typed so far into the focused hour/minute segment.
+  String _typed = '';
 
   final FocusNode _focusNode = FocusNode();
 
@@ -67,6 +72,7 @@ class _KeyboardNavigableTimePickerState
 
   void _increment() {
     setState(() {
+      _typed = '';
       switch (_segment) {
         case 0:
           _hour = (_hour % 12) + 1;
@@ -83,6 +89,7 @@ class _KeyboardNavigableTimePickerState
 
   void _decrement() {
     setState(() {
+      _typed = '';
       switch (_segment) {
         case 0:
           _hour = ((_hour - 2 + 12) % 12) + 1;
@@ -97,14 +104,69 @@ class _KeyboardNavigableTimePickerState
     });
   }
 
+  void _focusSegment(int index) {
+    _segment = index;
+    _typed = '';
+  }
+
+  /// Types [digit] into the focused segment. A segment advances to the
+  /// next once no further digit could extend it (e.g. hour `3`, `11`).
+  void _typeDigit(int digit) {
+    if (_segment == 2) return;
+    if (_segment == 0 && _typed.isNotEmpty && int.parse('$_typed$digit') > 12) {
+      // `1` then `5`: keep hour 1 and carry the 5 into the minutes.
+      _focusSegment(1);
+      return _typeDigit(digit);
+    }
+    setState(() {
+      final max = _segment == 0 ? 12 : 59;
+      var candidate = int.parse('$_typed$digit');
+      if (_typed.length >= 2 || candidate > max) {
+        _typed = '';
+        candidate = digit;
+      }
+      _typed = '$_typed$digit';
+      if (_segment == 0) {
+        if (candidate >= 1) _hour = candidate;
+      } else {
+        _minute = candidate;
+      }
+      final complete = _typed.length == 2 || candidate * 10 > max;
+      if (complete) _focusSegment(_segment + 1);
+    });
+  }
+
+  int? _digitOf(KeyEvent event) {
+    final char = event.character;
+    if (char != null && char.length == 1) {
+      final code = char.codeUnitAt(0);
+      if (code >= 48 && code <= 57) return code - 48;
+    }
+    return null;
+  }
+
   void _handleKeyEvent(KeyEvent event) {
     if (event is! KeyDownEvent) return;
+    final digit = _digitOf(event);
+    if (digit != null) {
+      _typeDigit(digit);
+      return;
+    }
     switch (event.logicalKey) {
+      case LogicalKeyboardKey.keyA:
+        setState(() => _isAm = true);
+        break;
+      case LogicalKeyboardKey.keyP:
+        setState(() => _isAm = false);
+        break;
+      case LogicalKeyboardKey.backspace:
+        setState(() => _typed = '');
+        break;
       case LogicalKeyboardKey.arrowLeft:
-        setState(() => _segment = (_segment - 1 + 3) % 3);
+        setState(() => _focusSegment((_segment - 1 + 3) % 3));
         break;
       case LogicalKeyboardKey.arrowRight:
-        setState(() => _segment = (_segment + 1) % 3);
+        setState(() => _focusSegment((_segment + 1) % 3));
         break;
       case LogicalKeyboardKey.arrowUp:
         _increment();
@@ -142,7 +204,7 @@ class _KeyboardNavigableTimePickerState
             Text('Select time', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
             Text(
-              'Use ← → to move, ↑ ↓ to change, Enter to confirm',
+              'Type the time, or use ← → to move, ↑ ↓ to change; Enter to confirm',
               style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(color: Theme.of(context).hintColor),
               textAlign: TextAlign.center,
@@ -193,7 +255,7 @@ class _KeyboardNavigableTimePickerState
   Widget _buildSegment({required int index, required String text}) {
     final isFocused = _segment == index;
     return GestureDetector(
-      onTap: () => setState(() => _segment = index),
+      onTap: () => setState(() => _focusSegment(index)),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -201,7 +263,7 @@ class _KeyboardNavigableTimePickerState
             visualDensity: VisualDensity.compact,
             icon: const Icon(Icons.keyboard_arrow_up),
             onPressed: () {
-              setState(() => _segment = index);
+              setState(() => _focusSegment(index));
               _increment();
             },
           ),
@@ -230,7 +292,7 @@ class _KeyboardNavigableTimePickerState
             visualDensity: VisualDensity.compact,
             icon: const Icon(Icons.keyboard_arrow_down),
             onPressed: () {
-              setState(() => _segment = index);
+              setState(() => _focusSegment(index));
               _decrement();
             },
           ),

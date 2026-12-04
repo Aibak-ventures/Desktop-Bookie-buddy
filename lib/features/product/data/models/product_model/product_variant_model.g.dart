@@ -15,6 +15,15 @@ _ProductVariantModel _$ProductVariantModelFromJson(Map<String, dynamic> json) =>
       price: (json['price'] as num?)?.toInt(),
       salePrice: (json['sale_price'] as num?)?.toInt(),
       externalQrCode: json['external_qr_code'] as String?,
+      conflicts:
+          (json['conflicts'] as List<dynamic>?)
+              ?.map(
+                (e) => ProductVariantConflictModel.fromJson(
+                  e as Map<String, dynamic>,
+                ),
+              )
+              .toList() ??
+          const [],
     );
 
 Map<String, dynamic> _$ProductVariantModelToJson(

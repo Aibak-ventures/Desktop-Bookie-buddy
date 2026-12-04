@@ -43,9 +43,12 @@ class DioClient {
             ),
         ]);
 
+  /// The base URL in use — the compile-time default or a dev override.
+  static String get currentBaseUrl => dio.options.baseUrl;
+
   static Dio newDio() => Dio(
     BaseOptions(
-      baseUrl: baseUrl,
+      baseUrl: currentBaseUrl,
       connectTimeout: const Duration(seconds: 15),
       receiveTimeout: const Duration(seconds: 15),
       headers: {'Accept': 'application/json'},

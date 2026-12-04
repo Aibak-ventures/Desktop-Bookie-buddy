@@ -1,4 +1,5 @@
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/unavailable_products_entity/unavailable_products_entity.dart';
+import 'package:bookie_buddy_web/utils/extensions/string_extensions.dart';
 
 /// Parses the insufficient-stock payload the API returns in `data` — the shape
 /// is flat rather than a list, so a single conflicting variant comes back per
@@ -22,7 +23,7 @@ class UnavailableProductsResponseModel {
 
   factory UnavailableProductsResponseModel.fromJson(Map<String, dynamic> json) {
     final stockBetween = json['out_of_stock_between'] as Map<String, dynamic>?;
-    final variantId = json['variant_id'] as int? ?? 0;
+    final variantId = (json['variant_id'] as num?)?.toInt() ?? 0;
 
     return UnavailableProductsResponseModel(
       message: json['message'] as String?,
@@ -30,7 +31,7 @@ class UnavailableProductsResponseModel {
       dateTo: stockBetween?['to'] as String?,
       unavailableProducts: [variantId],
       bookingInvoiceId: json['shop_booking_id'] as String?,
-      bookingId: json['booking_id'] as int?,
+      bookingId: (json['booking_id'] as num?)?.toInt(),
     );
   }
 }
@@ -42,7 +43,7 @@ extension UnavailableProductsResponseModelMapper
     dateFrom: dateFrom,
     dateTo: dateTo,
     unavailableProducts: unavailableProducts,
-    bookingInvoiceId: bookingInvoiceId,
+    bookingInvoiceId: bookingInvoiceId?.toDisplayInvoiceId,
     bookingId: bookingId,
   );
 }

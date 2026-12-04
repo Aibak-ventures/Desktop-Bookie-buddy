@@ -1,5 +1,7 @@
 import 'dart:developer';
 
+import 'package:bookie_buddy_shared/core/core/common/entities/user_shop_entity/user_shop_entity.dart';
+import 'package:bookie_buddy_shared/core/core/constants/enums/shop_based_enums.dart';
 import 'package:bookie_buddy_web/core/common/entities/user_entity/user_entity.dart';
 import 'package:bookie_buddy_web/core/constants/enums/app_premium_features_enum.dart';
 import 'package:bookie_buddy_web/features/auth/domain/repositories/i_user_repository.dart';
@@ -69,6 +71,12 @@ class UserCubit extends Cubit<UserEntity?> {
       rethrow;
     }
   }
+
+  int? get userId => state?.id;
+
+  UserShopEntity? get shopDetails => state?.shopDetails;
+
+  ShopRole get shopRole => state?.shopRole ?? ShopRole.staff;
 
   Set<AppPremiumFeatures> get shopPremiumFeatures =>
       state?.subscription?.features ?? {};

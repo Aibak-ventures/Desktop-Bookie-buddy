@@ -21,7 +21,7 @@ _ProductModel _$ProductModelFromJson(Map<String, dynamic> json) =>
       category: json['category'] as String?,
       purchaseAmount: (json['purchase_price'] as num?)?.toInt(),
       price: (json['price'] as num?)?.toInt(),
-      salePrice: _salePriceFromJson(json['sale_price']),
+      salePrice: StringNumberX.toIntFromStringNullable(json['sale_price']),
       registrationNumber: json['registration_number'] as String?,
       pollutionExpiry: json['pollution_expiry'] as String?,
       insuranceExpiry: json['insurance_expiry'] as String?,

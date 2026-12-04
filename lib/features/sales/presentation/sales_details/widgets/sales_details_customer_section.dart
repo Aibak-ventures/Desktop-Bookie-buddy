@@ -1,7 +1,7 @@
 import 'package:bookie_buddy_shared/core/features/sales/domain/entities/sale_details_entity/sale_details_entity.dart';
 import 'package:bookie_buddy_web/utils/extensions/string_extensions.dart';
+import 'package:bookie_buddy_web/utils/open_external_applications.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// Customer details section for [SalesDetailsDrawer].
 class SalesDetailsCustomerSection extends StatelessWidget {
@@ -97,18 +97,13 @@ class SalesDetailsCustomerSection extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             InkWell(
-              onTap: () async {
-                final uri = Uri.parse('tel:$phone');
-                if (await canLaunchUrl(uri)) await launchUrl(uri);
-              },
+              onTap: () => OpenExternalApplications.makePhoneCall(phone: phone),
               child: Icon(Icons.phone, size: 18, color: Colors.grey.shade600),
             ),
             const SizedBox(width: 8),
             InkWell(
-              onTap: () async {
-                final uri = Uri.parse('https://wa.me/${phone.toWaPhone}');
-                if (await canLaunchUrl(uri)) await launchUrl(uri);
-              },
+              onTap: () =>
+                  OpenExternalApplications.launchWhatsApp(phone: phone),
               child: Icon(
                 Icons.message,
                 size: 18,

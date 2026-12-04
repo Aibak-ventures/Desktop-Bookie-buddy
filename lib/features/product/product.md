@@ -18,7 +18,7 @@ Manages the product/inventory catalog. Handles browsing, searching, filtering, a
 
 ## Directory Structure
 
-```
+```text
 product/
 ├── data/
 │   ├── datasources/
@@ -60,30 +60,27 @@ product/
     │   └── widgets/                                # Header, left/right panels, bar chart
     └── common/
         ├── bloc/
-        │   ├── select_product_bloc/                # Used by booking + sales forms for product search
-        │   ├── product_search_cubit/               # Global product search (type-ahead)
-        │   └── selected_products_cubit/            # Multi-select product state (deprecated path)
-        └── widgets/                                # Select product dialog, variant tiles
+        │   └── product_search_cubit/               # Global product search (type-ahead)
+        └── widgets/                                # Variant tiles
 ```
 
 ---
 
 ## Key Flows
 
-### Product Search in Booking Form
-```
-BookingFormMixin.onSearchChanged()
-  → SelectProductBloc.add(searchProducts(query, type, dates, useAvailableProductsApi))
-    → useAvailableProductsApi=true (booking):
+### Product Search in the Order Form
+
+```text
+OrderProductSearchCubit (order feature)
+  → booking:     GetAvailableProductsPaginatedUseCase
         GET /api/v3/bookings/bookings/desktop-available-products/
-    → useAvailableProductsApi=false (sales/stock):
+  → sales / old: SearchAndFilterProductsUseCase
         GET /api/v3/service/product-search/
-  → Emits _Loaded(products, isSearching: true)
-  → _selectProductBlocSubscription → form.overlayProducts.value = products
 ```
 
 ### Add / Edit Product (with image)
-```
+
+```text
 SaveProductCubit.saveProduct(ProductRequestEntity)
   → SaveProductUseCase → IProductRepository.saveProduct()
     → ProductRequestModel.fromEntity(entity)
@@ -93,7 +90,9 @@ SaveProductCubit.saveProduct(ProductRequestEntity)
 ```
 
 ### Vehicle-Specific Attributes
+
 Products with `MainServiceType.vehicle` use bracket-notation fields in FormData:
+
 - `attributes[registration_number]`
 - `attributes[pollution_expiry]`
 - `attributes[insurance_expiry]`
@@ -106,7 +105,7 @@ Products with `MainServiceType.vehicle` use bracket-notation fields in FormData:
 ### `StockManagementCubit` (stock screen)
 
 | Method | Description |
-|---|---|
+| --- | --- |
 | `loadProducts()` | Load with current filters (service, search, price) |
 | `loadNextPage()` | Append next page |
 | `filterByService(serviceId?)` | Reset filter to service category |
@@ -114,19 +113,10 @@ Products with `MainServiceType.vehicle` use bracket-notation fields in FormData:
 | `showProductDetails(productId)` | Set selectedProductId in state |
 | `deleteProduct(productId)` | Delete then reload |
 
-### `SelectProductBloc` (booking/sales form — one instance per form)
-
-| Event | Description |
-|---|---|
-| `loadProducts` | Initial product load for the form |
-| `loadNextPageProducts` | Scroll pagination (throttled) |
-| `searchProducts` | Debounced search with type + price filters |
-| `loadNextSearchResults` | Paginate within search results (throttled) |
-
 ### `ProductDetailsCubit`
 
 | Method | Description |
-|---|---|
+| --- | --- |
 | `loadProductDetails(productId, status?)` | Parallel: product info + bookings + growth data |
 | `reloadBookingsWithStatus(productId, status?)` | Filter bookings tab |
 | `loadMoreBookings(productId, page, status?)` | Paginate bookings |
@@ -138,7 +128,7 @@ Products with `MainServiceType.vehicle` use bracket-notation fields in FormData:
 ## Entities
 
 | Entity | Key fields / notes |
-|---|---|
+| --- | --- |
 | `ProductEntity` | Full product; has computed getters for vehicle attributes (`effectiveRegistrationNumber`, etc.) |
 | `ProductVariantEntity` | id, attribute, stock, remainingStock, price, salePrice, externalQrCode |
 | `ProductInfoEntity` | Variant in booking context — includes variantId, mainServiceType, peopleMeasurements (one named measurement set per person) |
@@ -150,7 +140,7 @@ Products with `MainServiceType.vehicle` use bracket-notation fields in FormData:
 ## API Endpoints
 
 | Method | Endpoint | Operation |
-|---|---|---|
+| --- | --- | --- |
 | GET | `/api/v3/service/product-search/` | Search/filter products (paginated) |
 | GET | `/api/v3/service/products/` | List products by service (paginated) |
 | GET | `/api/v3/service/products/{id}/` | Get single product |
@@ -168,7 +158,7 @@ Products with `MainServiceType.vehicle` use bracket-notation fields in FormData:
 ## Dependencies
 
 | Dependency | Source |
-|---|---|
+| --- | --- |
 | `BookingEntity`, `SaleModel` | `booking` / `sales` — product details screen shows booking history |
 | `ServiceBloc` | `shop` feature — service category for product filtering |
 | `UserCubit` | `auth` feature — shop context |
@@ -179,6 +169,5 @@ Products with `MainServiceType.vehicle` use bracket-notation fields in FormData:
 ## Gotchas
 
 - **Dual datasource** — query and action operations are split into two datasource classes (`ProductQueryRemoteDatasource`, `ProductActionRemoteDatasource`). Both are injected into `ProductRepositoryImpl`.
-- **`SelectProductBloc` is not in the DI container** — it is instantiated inside `BookingFormControllers` so each booking/sales form has its own instance and lifecycle.
 - **Available products API parses differently** — the response nests products under `data.products` instead of the standard `data` key. `ProductRepositoryImpl` handles this custom extraction.
 - **BLoC event transformers** — `searchProducts` uses `debounceDroppable()` (waits for typing to stop); `loadNextPageProducts` uses `throttleDroppable()` (prevents rapid scroll triggers).

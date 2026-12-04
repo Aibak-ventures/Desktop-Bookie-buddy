@@ -15,20 +15,15 @@ class TokenRefreshManager {
   Timer? _refreshTimer;
   bool _isRefreshing = false;
 
-  bool get isTokenValid =>
-      (_sessionStorage.accessToken != null &&
-          _sessionStorage.accessToken!.isNotEmpty) &&
-      (_sessionStorage.refreshToken != null &&
-          _sessionStorage.refreshToken!.isNotEmpty);
+  static const _checkInterval = Duration(minutes: 5);
 
-  void startProactiveRefresh() async {
-    await _sessionStorage.loadTokenExpiry();
+  /// Checks now, then every [_checkInterval]. The timer is set up before the
+  /// first check so a [stopProactiveRefresh] during that check still wins.
+  Future<void> startProactiveRefresh() async {
     log('Proactive token refresh started');
     _refreshTimer?.cancel();
+    _refreshTimer = Timer.periodic(_checkInterval, (_) => _checkTokenExpiry());
     await _checkTokenExpiry();
-    _refreshTimer = Timer.periodic(const Duration(minutes: 5), (_) async {
-      await _checkTokenExpiry();
-    });
   }
 
   Future<void> _checkTokenExpiry() async {
@@ -39,8 +34,8 @@ class TokenRefreshManager {
 
     log('Proactive token refresh checking...');
 
-    if (_sessionStorage.refreshToken == null) {
-      log('No refresh token available, skipping proactive refresh');
+    if (!_sessionStorage.hasTokens) {
+      log('No session tokens, skipping proactive refresh');
       return;
     }
     if (_sessionStorage.isTokenExpiringSoon) {

@@ -129,10 +129,10 @@ return loadIfNot(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( UserEntity? activeShop,  bool useOldState)?  loadDashboardData,TResult Function()?  loadDashboardNextPageData,TResult Function( BookingEntity? updateBooking,  bool shouldRefresh,  bool isDeleted)?  updateData,TResult Function()?  loadIfNot,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( bool useOldState)?  loadDashboardData,TResult Function()?  loadDashboardNextPageData,TResult Function( BookingEntity? updateBooking,  bool shouldRefresh,  bool isDeleted)?  updateData,TResult Function()?  loadIfNot,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LoadDashboardData() when loadDashboardData != null:
-return loadDashboardData(_that.activeShop,_that.useOldState);case _LoadDashboardNextPageData() when loadDashboardNextPageData != null:
+return loadDashboardData(_that.useOldState);case _LoadDashboardNextPageData() when loadDashboardNextPageData != null:
 return loadDashboardNextPageData();case _UpdateData() when updateData != null:
 return updateData(_that.updateBooking,_that.shouldRefresh,_that.isDeleted);case _LoadIfNot() when loadIfNot != null:
 return loadIfNot();case _:
@@ -153,10 +153,10 @@ return loadIfNot();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( UserEntity? activeShop,  bool useOldState)  loadDashboardData,required TResult Function()  loadDashboardNextPageData,required TResult Function( BookingEntity? updateBooking,  bool shouldRefresh,  bool isDeleted)  updateData,required TResult Function()  loadIfNot,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( bool useOldState)  loadDashboardData,required TResult Function()  loadDashboardNextPageData,required TResult Function( BookingEntity? updateBooking,  bool shouldRefresh,  bool isDeleted)  updateData,required TResult Function()  loadIfNot,}) {final _that = this;
 switch (_that) {
 case _LoadDashboardData():
-return loadDashboardData(_that.activeShop,_that.useOldState);case _LoadDashboardNextPageData():
+return loadDashboardData(_that.useOldState);case _LoadDashboardNextPageData():
 return loadDashboardNextPageData();case _UpdateData():
 return updateData(_that.updateBooking,_that.shouldRefresh,_that.isDeleted);case _LoadIfNot():
 return loadIfNot();case _:
@@ -176,10 +176,10 @@ return loadIfNot();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( UserEntity? activeShop,  bool useOldState)?  loadDashboardData,TResult? Function()?  loadDashboardNextPageData,TResult? Function( BookingEntity? updateBooking,  bool shouldRefresh,  bool isDeleted)?  updateData,TResult? Function()?  loadIfNot,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( bool useOldState)?  loadDashboardData,TResult? Function()?  loadDashboardNextPageData,TResult? Function( BookingEntity? updateBooking,  bool shouldRefresh,  bool isDeleted)?  updateData,TResult? Function()?  loadIfNot,}) {final _that = this;
 switch (_that) {
 case _LoadDashboardData() when loadDashboardData != null:
-return loadDashboardData(_that.activeShop,_that.useOldState);case _LoadDashboardNextPageData() when loadDashboardNextPageData != null:
+return loadDashboardData(_that.useOldState);case _LoadDashboardNextPageData() when loadDashboardNextPageData != null:
 return loadDashboardNextPageData();case _UpdateData() when updateData != null:
 return updateData(_that.updateBooking,_that.shouldRefresh,_that.isDeleted);case _LoadIfNot() when loadIfNot != null:
 return loadIfNot();case _:
@@ -194,10 +194,9 @@ return loadIfNot();case _:
 
 
 class _LoadDashboardData implements DashboardEvent {
-  const _LoadDashboardData({this.activeShop, this.useOldState = false});
+  const _LoadDashboardData({this.useOldState = false});
   
 
- final  UserEntity? activeShop;
 @JsonKey() final  bool useOldState;
 
 /// Create a copy of DashboardEvent
@@ -210,18 +209,18 @@ _$LoadDashboardDataCopyWith<_LoadDashboardData> get copyWith => __$LoadDashboard
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LoadDashboardData&&(identical(other.activeShop, activeShop) || other.activeShop == activeShop)&&(identical(other.useOldState, useOldState) || other.useOldState == useOldState));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LoadDashboardData&&(identical(other.useOldState, useOldState) || other.useOldState == useOldState));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,activeShop,useOldState);
+    return Object.hash(runtimeType,useOldState);
 }
 
 @override
 String toString() {
-    return 'DashboardEvent.loadDashboardData(activeShop: $activeShop, useOldState: $useOldState)';
+    return 'DashboardEvent.loadDashboardData(useOldState: $useOldState)';
 }
 
 
@@ -232,11 +231,11 @@ abstract mixin class _$LoadDashboardDataCopyWith<$Res> implements $DashboardEven
   factory _$LoadDashboardDataCopyWith(_LoadDashboardData value, $Res Function(_LoadDashboardData) _then) = __$LoadDashboardDataCopyWithImpl;
 @useResult
 $Res call({
- UserEntity? activeShop, bool useOldState
+ bool useOldState
 });
 
 
-$UserEntityCopyWith<$Res>? get activeShop;
+
 
 }
 /// @nodoc
@@ -249,27 +248,14 @@ class __$LoadDashboardDataCopyWithImpl<$Res>
 
 /// Create a copy of DashboardEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? activeShop = freezed,Object? useOldState = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? useOldState = null,}) {
   return _then(_LoadDashboardData(
-activeShop: freezed == activeShop ? _self.activeShop : activeShop // ignore: cast_nullable_to_non_nullable
-as UserEntity?,useOldState: null == useOldState ? _self.useOldState : useOldState // ignore: cast_nullable_to_non_nullable
+useOldState: null == useOldState ? _self.useOldState : useOldState // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
 
-/// Create a copy of DashboardEvent
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$UserEntityCopyWith<$Res>? get activeShop {
-    if (_self.activeShop == null) {
-    return null;
-  }
 
-  return $UserEntityCopyWith<$Res>(_self.activeShop!, (value) {
-    return _then(_self.copyWith(activeShop: value));
-  });
-}
 }
 
 /// @nodoc
@@ -534,11 +520,11 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( Map<String, List<BookingEntity>> upcomingGrouped,  Map<String, List<BookingEntity>> returnsGrouped,  DesktopDashboardCarouselEntity carouselData,  String? nextPageUrl,  int currentPage,  int totalPages,  bool isPaginating)?  loaded,TResult Function( String error)?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( Map<String, List<BookingEntity>> upcomingGrouped,  Map<String, List<BookingEntity>> returnsGrouped,  DesktopDashboardCarouselEntity carouselData,  DashboardNextPageEntity? nextPage,  bool isPaginating)?  loaded,TResult Function( String error)?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Loading() when loading != null:
 return loading();case _Loaded() when loaded != null:
-return loaded(_that.upcomingGrouped,_that.returnsGrouped,_that.carouselData,_that.nextPageUrl,_that.currentPage,_that.totalPages,_that.isPaginating);case _Error() when error != null:
+return loaded(_that.upcomingGrouped,_that.returnsGrouped,_that.carouselData,_that.nextPage,_that.isPaginating);case _Error() when error != null:
 return error(_that.error);case _:
   return orElse();
 
@@ -557,11 +543,11 @@ return error(_that.error);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( Map<String, List<BookingEntity>> upcomingGrouped,  Map<String, List<BookingEntity>> returnsGrouped,  DesktopDashboardCarouselEntity carouselData,  String? nextPageUrl,  int currentPage,  int totalPages,  bool isPaginating)  loaded,required TResult Function( String error)  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( Map<String, List<BookingEntity>> upcomingGrouped,  Map<String, List<BookingEntity>> returnsGrouped,  DesktopDashboardCarouselEntity carouselData,  DashboardNextPageEntity? nextPage,  bool isPaginating)  loaded,required TResult Function( String error)  error,}) {final _that = this;
 switch (_that) {
 case _Loading():
 return loading();case _Loaded():
-return loaded(_that.upcomingGrouped,_that.returnsGrouped,_that.carouselData,_that.nextPageUrl,_that.currentPage,_that.totalPages,_that.isPaginating);case _Error():
+return loaded(_that.upcomingGrouped,_that.returnsGrouped,_that.carouselData,_that.nextPage,_that.isPaginating);case _Error():
 return error(_that.error);case _:
   throw StateError('Unexpected subclass');
 
@@ -579,11 +565,11 @@ return error(_that.error);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( Map<String, List<BookingEntity>> upcomingGrouped,  Map<String, List<BookingEntity>> returnsGrouped,  DesktopDashboardCarouselEntity carouselData,  String? nextPageUrl,  int currentPage,  int totalPages,  bool isPaginating)?  loaded,TResult? Function( String error)?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( Map<String, List<BookingEntity>> upcomingGrouped,  Map<String, List<BookingEntity>> returnsGrouped,  DesktopDashboardCarouselEntity carouselData,  DashboardNextPageEntity? nextPage,  bool isPaginating)?  loaded,TResult? Function( String error)?  error,}) {final _that = this;
 switch (_that) {
 case _Loading() when loading != null:
 return loading();case _Loaded() when loaded != null:
-return loaded(_that.upcomingGrouped,_that.returnsGrouped,_that.carouselData,_that.nextPageUrl,_that.currentPage,_that.totalPages,_that.isPaginating);case _Error() when error != null:
+return loaded(_that.upcomingGrouped,_that.returnsGrouped,_that.carouselData,_that.nextPage,_that.isPaginating);case _Error() when error != null:
 return error(_that.error);case _:
   return null;
 
@@ -628,7 +614,7 @@ String toString() {
 
 
 class _Loaded implements DashboardState {
-  const _Loaded({required  Map<String, List<BookingEntity>> upcomingGrouped, required  Map<String, List<BookingEntity>> returnsGrouped, required this.carouselData, required this.nextPageUrl, required this.currentPage, required this.totalPages, this.isPaginating = false}): _upcomingGrouped = upcomingGrouped,_returnsGrouped = returnsGrouped;
+  const _Loaded({required  Map<String, List<BookingEntity>> upcomingGrouped, required  Map<String, List<BookingEntity>> returnsGrouped, required this.carouselData, required this.nextPage, this.isPaginating = false}): _upcomingGrouped = upcomingGrouped,_returnsGrouped = returnsGrouped;
   
 
  final  Map<String, List<BookingEntity>> _upcomingGrouped;
@@ -646,9 +632,7 @@ class _Loaded implements DashboardState {
 }
 
  final  DesktopDashboardCarouselEntity carouselData;
- final  String? nextPageUrl;
- final  int currentPage;
- final  int totalPages;
+ final  DashboardNextPageEntity? nextPage;
 @JsonKey() final  bool isPaginating;
 
 /// Create a copy of DashboardState
@@ -661,18 +645,18 @@ _$LoadedCopyWith<_Loaded> get copyWith => __$LoadedCopyWithImpl<_Loaded>(this, _
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Loaded&&const DeepCollectionEquality().equals(other.upcomingGrouped, _upcomingGrouped)&&const DeepCollectionEquality().equals(other.returnsGrouped, _returnsGrouped)&&(identical(other.carouselData, carouselData) || other.carouselData == carouselData)&&(identical(other.nextPageUrl, nextPageUrl) || other.nextPageUrl == nextPageUrl)&&(identical(other.currentPage, currentPage) || other.currentPage == currentPage)&&(identical(other.totalPages, totalPages) || other.totalPages == totalPages)&&(identical(other.isPaginating, isPaginating) || other.isPaginating == isPaginating));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Loaded&&const DeepCollectionEquality().equals(other.upcomingGrouped, _upcomingGrouped)&&const DeepCollectionEquality().equals(other.returnsGrouped, _returnsGrouped)&&(identical(other.carouselData, carouselData) || other.carouselData == carouselData)&&(identical(other.nextPage, nextPage) || other.nextPage == nextPage)&&(identical(other.isPaginating, isPaginating) || other.isPaginating == isPaginating));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_upcomingGrouped),const DeepCollectionEquality().hash(_returnsGrouped),carouselData,nextPageUrl,currentPage,totalPages,isPaginating);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_upcomingGrouped),const DeepCollectionEquality().hash(_returnsGrouped),carouselData,nextPage,isPaginating);
 }
 
 @override
 String toString() {
-    return 'DashboardState.loaded(upcomingGrouped: $upcomingGrouped, returnsGrouped: $returnsGrouped, carouselData: $carouselData, nextPageUrl: $nextPageUrl, currentPage: $currentPage, totalPages: $totalPages, isPaginating: $isPaginating)';
+    return 'DashboardState.loaded(upcomingGrouped: $upcomingGrouped, returnsGrouped: $returnsGrouped, carouselData: $carouselData, nextPage: $nextPage, isPaginating: $isPaginating)';
 }
 
 
@@ -683,11 +667,11 @@ abstract mixin class _$LoadedCopyWith<$Res> implements $DashboardStateCopyWith<$
   factory _$LoadedCopyWith(_Loaded value, $Res Function(_Loaded) _then) = __$LoadedCopyWithImpl;
 @useResult
 $Res call({
- Map<String, List<BookingEntity>> upcomingGrouped, Map<String, List<BookingEntity>> returnsGrouped, DesktopDashboardCarouselEntity carouselData, String? nextPageUrl, int currentPage, int totalPages, bool isPaginating
+ Map<String, List<BookingEntity>> upcomingGrouped, Map<String, List<BookingEntity>> returnsGrouped, DesktopDashboardCarouselEntity carouselData, DashboardNextPageEntity? nextPage, bool isPaginating
 });
 
 
-$DesktopDashboardCarouselEntityCopyWith<$Res> get carouselData;
+$DesktopDashboardCarouselEntityCopyWith<$Res> get carouselData;$DashboardNextPageEntityCopyWith<$Res>? get nextPage;
 
 }
 /// @nodoc
@@ -700,15 +684,13 @@ class __$LoadedCopyWithImpl<$Res>
 
 /// Create a copy of DashboardState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? upcomingGrouped = null,Object? returnsGrouped = null,Object? carouselData = null,Object? nextPageUrl = freezed,Object? currentPage = null,Object? totalPages = null,Object? isPaginating = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? upcomingGrouped = null,Object? returnsGrouped = null,Object? carouselData = null,Object? nextPage = freezed,Object? isPaginating = null,}) {
   return _then(_Loaded(
 upcomingGrouped: null == upcomingGrouped ? _self._upcomingGrouped : upcomingGrouped // ignore: cast_nullable_to_non_nullable
 as Map<String, List<BookingEntity>>,returnsGrouped: null == returnsGrouped ? _self._returnsGrouped : returnsGrouped // ignore: cast_nullable_to_non_nullable
 as Map<String, List<BookingEntity>>,carouselData: null == carouselData ? _self.carouselData : carouselData // ignore: cast_nullable_to_non_nullable
-as DesktopDashboardCarouselEntity,nextPageUrl: freezed == nextPageUrl ? _self.nextPageUrl : nextPageUrl // ignore: cast_nullable_to_non_nullable
-as String?,currentPage: null == currentPage ? _self.currentPage : currentPage // ignore: cast_nullable_to_non_nullable
-as int,totalPages: null == totalPages ? _self.totalPages : totalPages // ignore: cast_nullable_to_non_nullable
-as int,isPaginating: null == isPaginating ? _self.isPaginating : isPaginating // ignore: cast_nullable_to_non_nullable
+as DesktopDashboardCarouselEntity,nextPage: freezed == nextPage ? _self.nextPage : nextPage // ignore: cast_nullable_to_non_nullable
+as DashboardNextPageEntity?,isPaginating: null == isPaginating ? _self.isPaginating : isPaginating // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -721,6 +703,18 @@ $DesktopDashboardCarouselEntityCopyWith<$Res> get carouselData {
   
   return $DesktopDashboardCarouselEntityCopyWith<$Res>(_self.carouselData, (value) {
     return _then(_self.copyWith(carouselData: value));
+  });
+}/// Create a copy of DashboardState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$DashboardNextPageEntityCopyWith<$Res>? get nextPage {
+    if (_self.nextPage == null) {
+    return null;
+  }
+
+  return $DashboardNextPageEntityCopyWith<$Res>(_self.nextPage!, (value) {
+    return _then(_self.copyWith(nextPage: value));
   });
 }
 }

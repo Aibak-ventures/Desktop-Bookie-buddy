@@ -8,9 +8,7 @@ abstract class DashboardState with _$DashboardState {
     required Map<String, List<BookingEntity>> upcomingGrouped,
     required Map<String, List<BookingEntity>> returnsGrouped,
     required DesktopDashboardCarouselEntity carouselData,
-    required String? nextPageUrl,
-    required int currentPage,
-    required int totalPages,
+    required DashboardNextPageEntity? nextPage,
     @Default(false) bool isPaginating,
   }) = _Loaded;
 

@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SaleEntity {
 
- int get id; String? get shopSaleId; String? get clientName; dynamic get clientPhone; int get totalAmount; int get paidAmount; int get discountAmount; String get saleDate; String get createdAt; String get products; String? get staffColor; String? get staffName;
+ int get id; String? get shopSaleId; String? get clientName; String? get clientPhone; int get totalAmount; int get paidAmount; int get discountAmount; String get saleDate; String get createdAt; String get products; String? get staffColor; String? get staffName;
 /// Create a copy of SaleEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,14 +27,14 @@ $SaleEntityCopyWith<SaleEntity> get copyWith => _$SaleEntityCopyWithImpl<SaleEnt
 @override
 bool operator ==(Object other) {
   final _this = this as SaleEntity;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SaleEntity&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.shopSaleId, _this.shopSaleId) || other.shopSaleId == _this.shopSaleId)&&(identical(other.clientName, _this.clientName) || other.clientName == _this.clientName)&&const DeepCollectionEquality().equals(other.clientPhone, _this.clientPhone)&&(identical(other.totalAmount, _this.totalAmount) || other.totalAmount == _this.totalAmount)&&(identical(other.paidAmount, _this.paidAmount) || other.paidAmount == _this.paidAmount)&&(identical(other.discountAmount, _this.discountAmount) || other.discountAmount == _this.discountAmount)&&(identical(other.saleDate, _this.saleDate) || other.saleDate == _this.saleDate)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.products, _this.products) || other.products == _this.products)&&(identical(other.staffColor, _this.staffColor) || other.staffColor == _this.staffColor)&&(identical(other.staffName, _this.staffName) || other.staffName == _this.staffName));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SaleEntity&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.shopSaleId, _this.shopSaleId) || other.shopSaleId == _this.shopSaleId)&&(identical(other.clientName, _this.clientName) || other.clientName == _this.clientName)&&(identical(other.clientPhone, _this.clientPhone) || other.clientPhone == _this.clientPhone)&&(identical(other.totalAmount, _this.totalAmount) || other.totalAmount == _this.totalAmount)&&(identical(other.paidAmount, _this.paidAmount) || other.paidAmount == _this.paidAmount)&&(identical(other.discountAmount, _this.discountAmount) || other.discountAmount == _this.discountAmount)&&(identical(other.saleDate, _this.saleDate) || other.saleDate == _this.saleDate)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.products, _this.products) || other.products == _this.products)&&(identical(other.staffColor, _this.staffColor) || other.staffColor == _this.staffColor)&&(identical(other.staffName, _this.staffName) || other.staffName == _this.staffName));
 }
 
 
 @override
 int get hashCode {
   final _this = this as SaleEntity;
-  return Object.hash(runtimeType,_this.id,_this.shopSaleId,_this.clientName,const DeepCollectionEquality().hash(_this.clientPhone),_this.totalAmount,_this.paidAmount,_this.discountAmount,_this.saleDate,_this.createdAt,_this.products,_this.staffColor,_this.staffName);
+  return Object.hash(runtimeType,_this.id,_this.shopSaleId,_this.clientName,_this.clientPhone,_this.totalAmount,_this.paidAmount,_this.discountAmount,_this.saleDate,_this.createdAt,_this.products,_this.staffColor,_this.staffName);
 }
 
 @override
@@ -51,7 +51,7 @@ abstract mixin class $SaleEntityCopyWith<$Res>  {
   factory $SaleEntityCopyWith(SaleEntity value, $Res Function(SaleEntity) _then) = _$SaleEntityCopyWithImpl;
 @useResult
 $Res call({
- int id, String? shopSaleId, String? clientName, dynamic clientPhone, int totalAmount, int paidAmount, int discountAmount, String saleDate, String createdAt, String products, String? staffColor, String? staffName
+ int id, String? shopSaleId, String? clientName, String? clientPhone, int totalAmount, int paidAmount, int discountAmount, String saleDate, String createdAt, String products, String? staffColor, String? staffName
 });
 
 
@@ -74,7 +74,7 @@ id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,shopSaleId: freezed == shopSaleId ? _self.shopSaleId : shopSaleId // ignore: cast_nullable_to_non_nullable
 as String?,clientName: freezed == clientName ? _self.clientName : clientName // ignore: cast_nullable_to_non_nullable
 as String?,clientPhone: freezed == clientPhone ? _self.clientPhone : clientPhone // ignore: cast_nullable_to_non_nullable
-as dynamic,totalAmount: null == totalAmount ? _self.totalAmount : totalAmount // ignore: cast_nullable_to_non_nullable
+as String?,totalAmount: null == totalAmount ? _self.totalAmount : totalAmount // ignore: cast_nullable_to_non_nullable
 as int,paidAmount: null == paidAmount ? _self.paidAmount : paidAmount // ignore: cast_nullable_to_non_nullable
 as int,discountAmount: null == discountAmount ? _self.discountAmount : discountAmount // ignore: cast_nullable_to_non_nullable
 as int,saleDate: null == saleDate ? _self.saleDate : saleDate // ignore: cast_nullable_to_non_nullable
@@ -167,7 +167,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String? shopSaleId,  String? clientName,  dynamic clientPhone,  int totalAmount,  int paidAmount,  int discountAmount,  String saleDate,  String createdAt,  String products,  String? staffColor,  String? staffName)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String? shopSaleId,  String? clientName,  String? clientPhone,  int totalAmount,  int paidAmount,  int discountAmount,  String saleDate,  String createdAt,  String products,  String? staffColor,  String? staffName)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SaleEntity() when $default != null:
 return $default(_that.id,_that.shopSaleId,_that.clientName,_that.clientPhone,_that.totalAmount,_that.paidAmount,_that.discountAmount,_that.saleDate,_that.createdAt,_that.products,_that.staffColor,_that.staffName);case _:
@@ -188,7 +188,7 @@ return $default(_that.id,_that.shopSaleId,_that.clientName,_that.clientPhone,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String? shopSaleId,  String? clientName,  dynamic clientPhone,  int totalAmount,  int paidAmount,  int discountAmount,  String saleDate,  String createdAt,  String products,  String? staffColor,  String? staffName)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String? shopSaleId,  String? clientName,  String? clientPhone,  int totalAmount,  int paidAmount,  int discountAmount,  String saleDate,  String createdAt,  String products,  String? staffColor,  String? staffName)  $default,) {final _that = this;
 switch (_that) {
 case _SaleEntity():
 return $default(_that.id,_that.shopSaleId,_that.clientName,_that.clientPhone,_that.totalAmount,_that.paidAmount,_that.discountAmount,_that.saleDate,_that.createdAt,_that.products,_that.staffColor,_that.staffName);case _:
@@ -208,7 +208,7 @@ return $default(_that.id,_that.shopSaleId,_that.clientName,_that.clientPhone,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String? shopSaleId,  String? clientName,  dynamic clientPhone,  int totalAmount,  int paidAmount,  int discountAmount,  String saleDate,  String createdAt,  String products,  String? staffColor,  String? staffName)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String? shopSaleId,  String? clientName,  String? clientPhone,  int totalAmount,  int paidAmount,  int discountAmount,  String saleDate,  String createdAt,  String products,  String? staffColor,  String? staffName)?  $default,) {final _that = this;
 switch (_that) {
 case _SaleEntity() when $default != null:
 return $default(_that.id,_that.shopSaleId,_that.clientName,_that.clientPhone,_that.totalAmount,_that.paidAmount,_that.discountAmount,_that.saleDate,_that.createdAt,_that.products,_that.staffColor,_that.staffName);case _:
@@ -229,7 +229,7 @@ class _SaleEntity implements SaleEntity {
 @override final  int id;
 @override final  String? shopSaleId;
 @override final  String? clientName;
-@override final  dynamic clientPhone;
+@override final  String? clientPhone;
 @override final  int totalAmount;
 @override final  int paidAmount;
 @override final  int discountAmount;
@@ -249,13 +249,13 @@ _$SaleEntityCopyWith<_SaleEntity> get copyWith => __$SaleEntityCopyWithImpl<_Sal
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SaleEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.shopSaleId, shopSaleId) || other.shopSaleId == shopSaleId)&&(identical(other.clientName, clientName) || other.clientName == clientName)&&const DeepCollectionEquality().equals(other.clientPhone, clientPhone)&&(identical(other.totalAmount, totalAmount) || other.totalAmount == totalAmount)&&(identical(other.paidAmount, paidAmount) || other.paidAmount == paidAmount)&&(identical(other.discountAmount, discountAmount) || other.discountAmount == discountAmount)&&(identical(other.saleDate, saleDate) || other.saleDate == saleDate)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.products, products) || other.products == products)&&(identical(other.staffColor, staffColor) || other.staffColor == staffColor)&&(identical(other.staffName, staffName) || other.staffName == staffName));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SaleEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.shopSaleId, shopSaleId) || other.shopSaleId == shopSaleId)&&(identical(other.clientName, clientName) || other.clientName == clientName)&&(identical(other.clientPhone, clientPhone) || other.clientPhone == clientPhone)&&(identical(other.totalAmount, totalAmount) || other.totalAmount == totalAmount)&&(identical(other.paidAmount, paidAmount) || other.paidAmount == paidAmount)&&(identical(other.discountAmount, discountAmount) || other.discountAmount == discountAmount)&&(identical(other.saleDate, saleDate) || other.saleDate == saleDate)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.products, products) || other.products == products)&&(identical(other.staffColor, staffColor) || other.staffColor == staffColor)&&(identical(other.staffName, staffName) || other.staffName == staffName));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,shopSaleId,clientName,const DeepCollectionEquality().hash(clientPhone),totalAmount,paidAmount,discountAmount,saleDate,createdAt,products,staffColor,staffName);
+    return Object.hash(runtimeType,id,shopSaleId,clientName,clientPhone,totalAmount,paidAmount,discountAmount,saleDate,createdAt,products,staffColor,staffName);
 }
 
 @override
@@ -271,7 +271,7 @@ abstract mixin class _$SaleEntityCopyWith<$Res> implements $SaleEntityCopyWith<$
   factory _$SaleEntityCopyWith(_SaleEntity value, $Res Function(_SaleEntity) _then) = __$SaleEntityCopyWithImpl;
 @override @useResult
 $Res call({
- int id, String? shopSaleId, String? clientName, dynamic clientPhone, int totalAmount, int paidAmount, int discountAmount, String saleDate, String createdAt, String products, String? staffColor, String? staffName
+ int id, String? shopSaleId, String? clientName, String? clientPhone, int totalAmount, int paidAmount, int discountAmount, String saleDate, String createdAt, String products, String? staffColor, String? staffName
 });
 
 
@@ -294,7 +294,7 @@ id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,shopSaleId: freezed == shopSaleId ? _self.shopSaleId : shopSaleId // ignore: cast_nullable_to_non_nullable
 as String?,clientName: freezed == clientName ? _self.clientName : clientName // ignore: cast_nullable_to_non_nullable
 as String?,clientPhone: freezed == clientPhone ? _self.clientPhone : clientPhone // ignore: cast_nullable_to_non_nullable
-as dynamic,totalAmount: null == totalAmount ? _self.totalAmount : totalAmount // ignore: cast_nullable_to_non_nullable
+as String?,totalAmount: null == totalAmount ? _self.totalAmount : totalAmount // ignore: cast_nullable_to_non_nullable
 as int,paidAmount: null == paidAmount ? _self.paidAmount : paidAmount // ignore: cast_nullable_to_non_nullable
 as int,discountAmount: null == discountAmount ? _self.discountAmount : discountAmount // ignore: cast_nullable_to_non_nullable
 as int,saleDate: null == saleDate ? _self.saleDate : saleDate // ignore: cast_nullable_to_non_nullable

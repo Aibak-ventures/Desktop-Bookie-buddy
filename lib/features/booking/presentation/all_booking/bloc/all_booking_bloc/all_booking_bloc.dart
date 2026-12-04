@@ -47,6 +47,7 @@ class AllBookingBloc extends Bloc<AllBookingEvent, AllBookingState> {
     on<_UpdateDeliveryStatus>(_onUpdateDeliveryStatus);
     on<_DeleteBooking>(_onDeleteBooking);
     on<_MarkAsCompleted>(_onMarkAsCompleted);
+    on<_MarkAsUpcoming>(_onMarkAsUpcoming);
   }
 
   Future<void> _onUpdateDeliveryStatus(
@@ -112,6 +113,36 @@ class AllBookingBloc extends Bloc<AllBookingEvent, AllBookingState> {
     }
   }
 
+  Future<void> _onMarkAsUpcoming(
+    _MarkAsUpcoming event,
+    Emitter<AllBookingState> emit,
+  ) async {
+    try {
+      await _updateBookingStatus(event.bookingId, BookingStatus.upcoming);
+
+      if (state is _Loaded) {
+        final s = state as _Loaded;
+        add(
+          AllBookingEvent.loadBookings(
+            status: s.status,
+            startDate: s.startDate,
+            endDate: s.endDate,
+            searchQuery: s.searchQuery,
+            purchaseMode: s.purchaseMode,
+          ),
+        );
+      }
+    } catch (e, stack) {
+      log(e.toString(), stackTrace: stack);
+      if (state is _Loaded) {
+        emit((state as _Loaded).copyWith(actionError: e.toString()));
+        emit((state as _Loaded).copyWith(actionError: null));
+      } else {
+        emit(_Error(e.toString()));
+      }
+    }
+  }
+
   Future<void> _onMarkAsCompleted(
     _MarkAsCompleted event,
     Emitter<AllBookingState> emit,
@@ -131,8 +162,7 @@ class AllBookingBloc extends Bloc<AllBookingEvent, AllBookingState> {
         // Reload to ensure data consistency
         add(
           AllBookingEvent.loadBookings(
-            status: s
-                .status, // If status was BookingListFilter.pending, removing item should happen via reload naturally
+            status: s.status, // If status was BookingListFilter.pending, removing item should happen via reload naturally
             startDate: s.startDate,
             endDate: s.endDate,
             searchQuery: s.searchQuery,
@@ -163,6 +193,10 @@ class AllBookingBloc extends Bloc<AllBookingEvent, AllBookingState> {
 
     if (shouldShowLoading) {
       emit(const _Loading());
+    } else {
+      // Drop the previous query's cursor so a scroll while this reload is in
+      // flight can't request a page that doesn't exist for the new filters.
+      emit(currentState.copyWith(nextPageUrl: null, isPaginating: false));
     }
 
     try {
@@ -214,6 +248,15 @@ class AllBookingBloc extends Bloc<AllBookingEvent, AllBookingState> {
         searchQuery: s.searchQuery,
         purchaseMode: s.purchaseMode,
       );
+
+      // Filters changed (or a reload started) while this page was loading;
+      // its rows belong to the old query, so discard them.
+      final latest = state;
+      if (latest is! _Loaded ||
+          latest.nextPageUrl != s.nextPageUrl ||
+          latest.searchQuery != s.searchQuery) {
+        return;
+      }
 
       final mergedBookings = [...s.bookings, ...result.pagination.data];
       final uniqueBookings = <int, DesktopBookingItemEntity>{

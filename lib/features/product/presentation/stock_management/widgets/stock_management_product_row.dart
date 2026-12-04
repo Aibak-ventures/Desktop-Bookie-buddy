@@ -1,7 +1,7 @@
 import 'package:bookie_buddy_web/core/common/widgets/zoomable_image_dialog.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
-import 'package:intl/intl.dart';
+import 'package:bookie_buddy_web/utils/extensions/number_extensions.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A single product row in the stock-management table.
@@ -161,25 +161,14 @@ class StockManagementProductRow extends StatelessWidget {
                   // Sale Price column
                   Expanded(
                     flex: 2,
-                    child: Builder(
-                      builder: (context) {
-                        double? salePriceValue;
-                        if (product.salePrice != null &&
-                            product.salePrice!.isNotEmpty) {
-                          salePriceValue = double.tryParse(product.salePrice!);
-                        }
-                        return Text(
-                          salePriceValue != null
-                              ? '₹ ${NumberFormat('#,###.##').format(salePriceValue)}'
-                              : '-',
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.darkSlate,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        );
-                      },
+                    child: Text(
+                      product.salePrice.toCurrencyOr(),
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.darkSlate,
+                      ),
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   const SizedBox(width: 16),
@@ -187,9 +176,7 @@ class StockManagementProductRow extends StatelessWidget {
                   Expanded(
                     flex: 2,
                     child: Text(
-                      product.price != null
-                          ? '₹ ${NumberFormat('#,###').format(product.price)}'
-                          : '-',
+                      product.price.toCurrencyOr(),
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,

@@ -22,9 +22,9 @@ class TaxConfigurationRepositoryImpl implements ITaxConfigurationRepository {
       if (response.status.isSuccess) {
         return (response.data as List)
             .map(
-              (data) => TaxConfigurationModel.fromJson(
-                data as Map<String, dynamic>,
-              ).toEntity(),
+              (data) =>
+                  TaxConfigurationModel.fromJson(data as Map<String, dynamic>)
+                      .toEntity(),
             )
             .toList();
       }

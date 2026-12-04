@@ -6,6 +6,6 @@ class CreateSaleUseCase {
 
   CreateSaleUseCase(this._repository);
 
-  Future<void> call(SalesRequestEntity salesRequest) =>
+  Future<int?> call(SalesRequestEntity salesRequest) =>
       _repository.createSale(salesRequest);
 }

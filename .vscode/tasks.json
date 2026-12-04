@@ -1,0 +1,13 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "ensure-auto-login",
+            "type": "shell",
+            "command": "[ -s .vscode/auto_login.json ] || echo '{}' > .vscode/auto_login.json",
+            "presentation": {
+                "reveal": "silent"
+            }
+        }
+    ]
+}

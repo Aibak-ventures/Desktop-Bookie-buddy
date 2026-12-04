@@ -217,15 +217,14 @@ class StockManagementCubit extends Cubit<StockManagementState> {
   }
 
   Future<void> searchProducts(String query) async {
-    await state.maybeWhen(
-      loaded:
-          (_, __, ___, ____, _____, selectedServiceId, ______, _______) async {
-            await loadProducts(
-              serviceId: selectedServiceId,
-              searchQuery: query,
-              page: 1,
-            );
-          },
+    await state.maybeMap(
+      loaded: (s) async {
+        await loadProducts(
+          serviceId: s.selectedServiceId,
+          searchQuery: query,
+          page: 1,
+        );
+      },
       orElse: () async {
         await loadProducts(searchQuery: query, page: 1);
       },

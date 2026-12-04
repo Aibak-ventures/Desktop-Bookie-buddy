@@ -29,6 +29,7 @@ abstract class UserEntity with _$UserEntity {
 
 extension UserEntityX on UserEntity {
   String get userFullName => '$firstName $lastName'.trim();
+  ShopRole get shopRole => shopDetails.shopRole;
 }
 
 @freezed

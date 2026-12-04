@@ -253,6 +253,7 @@ class BookingDetailsSecurityRefundSection extends StatelessWidget {
           context: context,
           balanceAmount: pendingAmount,
           minPaymentDate: securityPaidDate,
+          defaultDeductionAccountId: securityPayment?.accountId,
           paymentHistory: securityPaymentHistory,
           onSubmit:
               ({
@@ -282,9 +283,7 @@ class BookingDetailsSecurityRefundSection extends StatelessWidget {
     String? note,
     String? paymentDate,
   }) async {
-    final accountId = action.isDeduction
-        ? (booking.securityPayment?.accountId ?? account?.id)
-        : account?.id;
+    final accountId = account?.id;
 
     if (accountId == null) {
       return 'Please select an account';

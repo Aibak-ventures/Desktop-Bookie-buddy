@@ -1,6 +1,6 @@
 import 'dart:developer';
 
-import 'package:bookie_buddy_web/core/constants/app_constants.dart';
+import 'package:bookie_buddy_web/core/constants/app_storage_keys.dart';
 import 'package:bookie_buddy_web/core/session/session_storage.dart';
 import 'package:bookie_buddy_web/features/auth/data/datasources/auth_remote_datasource.dart';
 import 'package:bookie_buddy_web/features/auth/domain/repositories/i_auth_repository.dart';
@@ -42,7 +42,7 @@ class AuthRepositoryImpl implements IAuthRepository {
           accessToken: accessToken,
           refreshToken: refreshToken,
         );
-        await _prefs.instance.setBool(AppConstants.onboardingKey, true);
+        await _prefs.instance.setBool(AppStorageKeys.onboarding, true);
         log('Login successful, ${response.devMessage}');
       } else {
         log('Login failed: ${response.devMessage}');

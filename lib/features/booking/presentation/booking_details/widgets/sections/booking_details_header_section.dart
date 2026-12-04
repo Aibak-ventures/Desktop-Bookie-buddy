@@ -10,7 +10,9 @@ import 'package:bookie_buddy_web/features/booking/presentation/booking_details/w
 import 'package:bookie_buddy_web/features/booking/presentation/booking_details/widgets/dialogs/partial_return_dialogs.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/common/extensions/booking_details_entity_web_extensions.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/common/extensions/delivery_status_extensions.dart';
+import 'package:bookie_buddy_web/utils/extensions/context_extensions.dart';
 import 'package:bookie_buddy_web/utils/extensions/date_time_extensions.dart';
+import 'package:bookie_buddy_web/utils/extensions/number_extensions.dart';
 import 'package:bookie_buddy_web/utils/extensions/string_extensions.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,6 +27,7 @@ class BookingDetailsHeaderSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final status = booking.deliveryStatus;
     final isCompleted = booking.bookingStatus == BookingStatus.completed;
+    final isReturned = booking.deliveryStatus == DeliveryStatus.returned;
     final isCancelled = booking.deliveryStatus == DeliveryStatus.cancelled;
     final mainServiceType = booking.mainServiceType;
 
@@ -101,9 +104,8 @@ class BookingDetailsHeaderSection extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              if (isCompleted ||
-                  isCancelled ||
-                  status == DeliveryStatus.returned)
+              // a cancelled booking can still be moved back to an active status
+              if (isCompleted || isReturned)
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
@@ -137,6 +139,15 @@ class BookingDetailsHeaderSection extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   onSelected: (newStatus) async {
+                    // the refund has to be deleted before un-cancelling
+                    if (isCancelled && booking.refundTotal > 0) {
+                      context.showSnackBar(
+                        'This booking is already cancelled with a refund of ${booking.refundTotal.toCurrency()}. Please delete the refund from Payment history before proceeding.',
+                        isError: true,
+                      );
+                      return;
+                    }
+
                     if (newStatus == DeliveryStatus.cancelled) {
                       performSecureActionDialog(
                         context,
@@ -211,34 +222,43 @@ class BookingDetailsHeaderSection extends StatelessWidget {
                     }
                   },
                   itemBuilder: (context) =>
-                      DeliveryStatus.getServiceSpecificStatus(
-                        mainServiceType,
-                      ).map((s) {
-                        return PopupMenuItem(
-                          value: s,
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 8,
-                                height: 8,
-                                decoration: BoxDecoration(
-                                  color: s.color,
-                                  shape: BoxShape.circle,
-                                ),
+                      DeliveryStatus.getUpdateStatus(
+                            mainServiceType,
+                            current: status,
+                          )
+                          // from cancelled, only active statuses can be picked
+                          .where(
+                            (s) =>
+                                !isCancelled ||
+                                (!s.isCancelled && !s.isReturned),
+                          )
+                          .map((s) {
+                            return PopupMenuItem(
+                              value: s,
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 8,
+                                    height: 8,
+                                    decoration: BoxDecoration(
+                                      color: s.color,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    s.getServiceSpecificLabel(mainServiceType),
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      color: s.color,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(width: 8),
-                              Text(
-                                s.getServiceSpecificLabel(mainServiceType),
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: s.color,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }).toList(),
+                            );
+                          })
+                          .toList(),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,

@@ -78,9 +78,18 @@ class QzTrayDatasource {
     log('Finding printers...', name: _logName);
     try {
       final result = await qzTray.printers.find().toDart;
-      final names = (result as JSArray).toDart
-          .map((e) => (e as JSString).toDart)
-          .toList();
+      // Checked with isA<>() rather than `as`: JS-type casts are unchecked
+      // under dart2js but strict under Wasm, so an unexpected shape (null, a
+      // single string) must not throw a TypeError there.
+      final names = switch (result) {
+        final JSAny r when r.isA<JSArray>() => (r as JSArray).toDart
+            .whereType<JSAny>()
+            .where((e) => e.isA<JSString>())
+            .map((e) => (e as JSString).toDart)
+            .toList(),
+        final JSAny r when r.isA<JSString>() => [(r as JSString).toDart],
+        _ => <String>[],
+      };
       log('Found ${names.length} printer(s): $names', name: _logName);
       return names;
     } catch (e, stack) {

@@ -34,9 +34,8 @@ class TaxAndComplianceScreen extends StatelessWidget {
     canPop: false,
     onPopInvokedWithResult: (didPop, result) {
       if (didPop) return;
-      Navigator.of(
-        context,
-      ).pop(context.read<TaxAndComplianceCubit>().hasChanges);
+      Navigator.of(context)
+          .pop(context.read<TaxAndComplianceCubit>().hasChanges);
     },
     child: Scaffold(
       backgroundColor: const Color(0xFFF5F7FA),
@@ -217,9 +216,9 @@ class _Header extends StatelessWidget {
     return Row(
       children: [
         InkWell(
-          onTap: () => Navigator.of(
-            context,
-          ).maybePop(context.read<TaxAndComplianceCubit>().hasChanges),
+          onTap: () =>
+              Navigator.of(context)
+                  .maybePop(context.read<TaxAndComplianceCubit>().hasChanges),
           borderRadius: BorderRadius.circular(8),
           child: const Padding(
             padding: EdgeInsets.all(4),

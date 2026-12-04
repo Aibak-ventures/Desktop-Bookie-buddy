@@ -2,7 +2,6 @@ import 'package:bookie_buddy_web/core/common/models/date_filter_model.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/utils/extensions/color_extensions.dart';
 import 'package:bookie_buddy_web/utils/extensions/number_extensions.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CustomActiveFilterIndicator extends StatelessWidget {
@@ -19,27 +18,27 @@ class CustomActiveFilterIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    margin: padding ?? (16, 8).padding,
-    padding: (12, 8).padding,
+    margin: padding ?? (16, 8).paddingHW,
+    padding: (12, 14).paddingHW,
     decoration: BoxDecoration(
       color: AppColors.purple.changeOpacity(0.1),
       borderRadius: 8.radiusBorder,
       border: Border.all(color: AppColors.purple),
     ),
     child: Row(
+      mainAxisSize: .min,
       children: [
         const Icon(Icons.filter_list, size: 16, color: AppColors.purple),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            dateFilterNotifier.value.getFilterDisplayText,
-            style: TextStyle(
-              fontSize: 12.sp,
-              color: AppColors.purple,
-              fontWeight: FontWeight.w500,
-            ),
+        8.width,
+        Text(
+          dateFilterNotifier.value.getFilterDisplayText,
+          style: TextStyle(
+            fontSize: 12,
+            color: AppColors.purple,
+            fontWeight: FontWeight.w500,
           ),
         ),
+        8.width,
         GestureDetector(
           onTap: () => onClearFilter(context),
           child: Container(

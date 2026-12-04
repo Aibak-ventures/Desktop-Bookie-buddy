@@ -9,7 +9,6 @@ import 'package:bookie_buddy_web/features/booking/presentation/common/extensions
 import 'package:bookie_buddy_web/utils/extensions/date_time_extensions.dart';
 import 'package:bookie_buddy_web/utils/extensions/number_extensions.dart';
 import 'package:bookie_buddy_web/utils/extensions/string_extensions.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shimmer/shimmer.dart';
@@ -76,8 +75,8 @@ class BookingCard extends StatelessWidget {
               children: [
                 // Date Section
                 Container(
-                  width: 80.w,
-                  height: 80.w,
+                  width: 80,
+                  height: 80,
                   decoration: BoxDecoration(
                     color: isAfterReturnDate
                         ? AppColors.redLight
@@ -102,7 +101,7 @@ class BookingCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 17.sp,
+                          fontSize: 17,
                           fontWeight: FontWeight.w600,
                           color: AppColors.black,
                         ),
@@ -112,14 +111,14 @@ class BookingCard extends StatelessWidget {
                           Icon(
                             Icons.shopping_cart_outlined,
                             color: AppColors.purple,
-                            size: 20.sp,
+                            size: 20,
                           ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               'Items : ${booking.bookedItems.join(', ')}',
                               style: TextStyle(
-                                fontSize: 14.sp,
+                                fontSize: 14,
                                 color: AppColors.grey,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -152,7 +151,7 @@ class BookingCard extends StatelessWidget {
                             child: Text(
                               deliveryStatus.label,
                               style: TextStyle(
-                                fontSize: 11.sp,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w600,
                                 color: deliveryStatus.color,
                               ),
@@ -177,11 +176,7 @@ class BookingCard extends StatelessWidget {
                 ),
 
                 // Arrow Icon
-                Icon(
-                  Icons.arrow_forward_ios,
-                  color: AppColors.grey,
-                  size: 16.sp,
-                ),
+                Icon(Icons.arrow_forward_ios, color: AppColors.grey, size: 16),
               ],
             ),
           ),
@@ -201,7 +196,7 @@ class BookingCard extends StatelessWidget {
         Text(
           displayDate.day.toString(),
           style: TextStyle(
-            fontSize: 24.sp,
+            fontSize: 24,
             fontWeight: FontWeight.w600,
             color: textColor,
           ),
@@ -209,7 +204,7 @@ class BookingCard extends StatelessWidget {
         Text(
           Month.shortNameFromInt((displayDate.month)),
           style: TextStyle(
-            fontSize: 12.sp,
+            fontSize: 12,
             color: AppColors.grey,
             fontWeight: FontWeight.w500,
           ),

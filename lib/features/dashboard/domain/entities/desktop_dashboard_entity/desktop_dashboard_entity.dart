@@ -10,8 +10,21 @@ abstract class DesktopDashboardEntity with _$DesktopDashboardEntity {
     required List<BookingEntity> upcoming,
     required List<BookingEntity> ongoingBookings,
     required DesktopDashboardCarouselEntity carouselData,
-    required String? nextPageUrl,
-    required int currentPage,
-    required int totalPages,
+
+    /// The pages to load next; `null` when both lists are fully loaded.
+    required DashboardNextPageEntity? nextPage,
   }) = _DesktopDashboardEntity;
+}
+
+/// The next page of each dashboard list. The API pages both lists in one
+/// request, so both numbers are always sent; a list with no more pages
+/// keeps its current one (and its `hasMore…` is false).
+@freezed
+abstract class DashboardNextPageEntity with _$DashboardNextPageEntity {
+  const factory DashboardNextPageEntity({
+    required int upcomingPage,
+    required int ongoingPage,
+    required bool hasMoreUpcoming,
+    required bool hasMoreOngoing,
+  }) = _DashboardNextPageEntity;
 }

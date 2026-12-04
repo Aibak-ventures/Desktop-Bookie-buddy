@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'dart:developer';
 import 'dart:typed_data';
 
 import 'package:bookie_buddy_shared/core/core/common/models/pagination_model/pagination_model.dart';
+import 'package:bookie_buddy_shared/core/core/common/utils/cancellation_token.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/booking_status_enums.dart';
 import 'package:bookie_buddy_shared/core/core/constants/payment_notes.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_details_entity/booking_details_entity.dart';
@@ -9,20 +11,25 @@ import 'package:bookie_buddy_shared/core/features/booking/domain/entities/bookin
 import 'package:bookie_buddy_web/core/common/models/custom_response_model/custom_response_model.dart';
 import 'package:bookie_buddy_web/core/constants/enums/booking_list_filter_enum.dart';
 import 'package:bookie_buddy_web/features/booking/data/datasources/booking_remote_datasource.dart';
+import 'package:bookie_buddy_web/features/booking/data/models/booking_create_request_model/booking_create_request_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/booking_details_model/booking_details_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/booking_details_payment_history_model/booking_details_payment_history_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/booking_model/booking_model.dart';
-import 'package:bookie_buddy_web/features/booking/data/models/booking_request_model/booking_request_model.dart';
+import 'package:bookie_buddy_web/features/booking/data/models/booking_other_details_model/booking_other_details_model.dart';
+import 'package:bookie_buddy_web/features/booking/data/models/booking_report_request_model/booking_report_request_model.dart';
+import 'package:bookie_buddy_web/features/booking/data/models/booking_update_request_model/booking_update_request_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/desktop_booking_model/desktop_booking_item_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/desktop_booking_model/status_counts_model.dart';
 import 'package:bookie_buddy_web/features/booking/data/models/document_file_model.dart';
+import 'package:bookie_buddy_web/features/booking/data/models/old_booking_create_request_model/old_booking_create_request_model.dart';
+import 'package:bookie_buddy_web/features/booking/domain/entities/booking_create_entity/booking_create_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_entity/booking_entity.dart';
-import 'package:bookie_buddy_web/features/booking/domain/entities/booking_request_entity/booking_request_entity.dart';
+import 'package:bookie_buddy_web/features/booking/domain/entities/booking_report_request_entity/booking_report_request_entity.dart';
+import 'package:bookie_buddy_web/features/booking/domain/entities/booking_update_entity/booking_update_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/desktop_booking_item_entity/desktop_booking_item_entity.dart';
-import 'package:bookie_buddy_web/features/booking/domain/entities/document_file_entity/document_file_entity.dart';
+import 'package:bookie_buddy_web/features/booking/domain/entities/old_booking_create_entity/old_booking_create_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/status_counts_entity/status_counts_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/repositories/i_booking_repository.dart';
-import 'package:bookie_buddy_web/features/sales/domain/entities/sales_request_entity/sales_request_entity.dart';
 import 'package:bookie_buddy_web/utils/safe_api_call.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path_provider/path_provider.dart';
@@ -49,109 +56,50 @@ class BookingRepositoryImpl implements IBookingRepository {
     }
   }
 
-  // Create a booking
   @override
-  Future<int> addBooking(
-    BookingRequestEntity bookingData, {
-    List<DocumentFileEntity>? documents,
-  }) async {
+  Future<int?> createBooking(BookingCreateEntity booking) async {
     try {
       final response = await safeApiCall(
-        () => _datasource.addBooking(
-          BookingRequestModel.fromEntity(bookingData),
-          documents: documents == null
-              ? null
-              : DocumentFileModel.fromEntityList(documents),
+        () => _datasource.createBooking(
+          BookingCreateRequestModel.fromEntity(booking),
+          documents: DocumentFileModel.fromEntityList(booking.documents),
         ),
       );
-      if (response.status.isSuccess) {
-        if (response.data is Map) {
-          final data = response.data as Map;
-          if (data.containsKey('id')) return data['id'] as int;
-          if (data.containsKey('booking_id')) return data['booking_id'] as int;
-          if (data.containsKey('sale_id')) return data['sale_id'] as int;
-        }
-        if (response.data is int) return response.data as int;
-        return 0; // Or handle error
-      }
-      log('Error adding booking: ${response.devMessage}');
-      throw response.message ?? 'Failed to add booking';
+      return _newBookingId(response);
     } catch (e, stack) {
-      log('Error adding booking: $e', stackTrace: stack);
+      log('Error creating booking: $e', stackTrace: stack);
       rethrow;
     }
   }
 
-  // Create a sale
-  @override
-  Future<int> createSale(SalesRequestEntity saleData) async {
-    try {
-      final map = <String, dynamic>{
-        if (saleData.staffId != null) 'staff_id': saleData.staffId,
-        if (saleData.clientPhone != null && saleData.clientPhone!.isNotEmpty)
-          'client_phone': saleData.clientPhone,
-        if (saleData.address != null && saleData.address!.isNotEmpty)
-          'client_address': saleData.address,
-        if (saleData.saleDate != null) 'sale_date': saleData.saleDate,
-        if (saleData.description != null) 'description': saleData.description,
-        'send_invoice': saleData.sendPdfToWhatsApp,
-        'variants': (saleData.products ?? [])
-            .map(
-              (p) => {
-                'id': p.variant.variantId,
-                'quantity': p.quantity,
-                'amount': p.amount * p.quantity,
-              },
-            )
-            .toList(),
-        'paid_amount': saleData.paidAmount ?? 0,
-        if (saleData.payments != null && saleData.payments!.isNotEmpty)
-          'payments': saleData.payments!
-              .map(
-                (p) => <String, dynamic>{
-                  if (p.id != null) 'id': p.id,
-                  'account_id': p.accountId,
-                  'amount': p.amount,
-                },
-              )
-              .toList(),
-        'discount': saleData.discountAmount ?? 0,
-        'decrease_stock': saleData.stockCountDecrease ?? true,
-      };
-      final response = await safeApiCall(() => _datasource.createSale(map));
-      if (response.status.isSuccess) {
-        if (response.data is Map) {
-          final data = response.data as Map;
-          if (data.containsKey('sale_id')) return data['sale_id'] as int;
-          if (data.containsKey('id')) return data['id'] as int;
-        }
-        if (response.data is int) return response.data as int;
-        return 0;
-      }
-      log('Error creating sale: ${response.devMessage}');
-      throw response.message ?? 'Failed to create sale';
-    } catch (e, stack) {
-      log('Error creating sale: $e', stackTrace: stack);
-      rethrow;
+  /// The new booking's id from a create response (an int or numeric
+  /// string under `id` or `booking_id`; null when none); throws the
+  /// backend's message on failure.
+  int? _newBookingId(CustomResponseModel response) {
+    if (!response.status.isSuccess) {
+      log('Error saving booking: ${response.devMessage}');
+      throw response.message ?? 'Failed to save booking';
     }
+    final data = response.data;
+    final ids = data is Map ? [data['id'], data['booking_id']] : [data];
+    for (final id in ids) {
+      final parsed = id is int ? id : int.tryParse('${id ?? ''}');
+      if (parsed != null) return parsed;
+    }
+    return null;
   }
 
-  // Create old booking
   @override
-  Future<void> createOldBooking(BookingRequestEntity bookingData) async {
+  Future<int?> createOldBooking(OldBookingCreateEntity booking) async {
     try {
       final response = await safeApiCall(
         () => _datasource.createOldBooking(
-          BookingRequestModel.fromEntity(bookingData),
+          OldBookingCreateRequestModel.fromEntity(booking),
         ),
       );
-      if (response.status.isSuccess) {
-        return;
-      }
-      log('Error creating old booking: ${response.devMessage}');
-      throw response.message ?? 'Failed to create old booking';
+      return _newBookingId(response);
     } catch (e, stack) {
-      log('Error creating old booking: $e', stackTrace: stack);
+      log('Error recording old booking: $e', stackTrace: stack);
       rethrow;
     }
   }
@@ -201,49 +149,42 @@ class BookingRepositoryImpl implements IBookingRepository {
     }
   }
 
-  // Update full booking data
+  // Sends only what [update] sets, as multipart form data (documents are
+  // uploaded alongside the fields).
   @override
   Future<CustomResponseModel> updateBooking(
     int bookingId,
-    BookingRequestEntity updatedBooking,
+    BookingUpdateEntity update,
   ) async {
-    try {
-      final response = await safeApiCall(
-        () => _datasource.updateBooking(
-          bookingId,
-          BookingRequestModel.fromEntity(updatedBooking),
-        ),
-      );
-      if (response.status.isSuccess || response.status.isInsufficientStock) {
-        return response;
-      }
-      log('Error updating booking: ${response.devMessage}');
-      throw response.message ?? 'Failed to update booking';
-    } catch (e, stack) {
-      log('Error updating booking: $e', stackTrace: stack);
-      rethrow;
-    }
-  }
+    final partialData = BookingUpdateRequestModel.fromEntity(update).toJson();
+    final otherDetails = update.otherDetails;
+    final newDocuments = update.newDocuments;
+    final removedDocumentUrls = update.removedDocumentUrls;
 
-  // Update booking with partial data (only changed fields)
-  // Used for incremental updates in edit mode
-  // Supports FormData for file uploads and document management
-  @override
-  Future<CustomResponseModel> updateBookingPartial(
-    int bookingId,
-    Map<String, dynamic> partialData, {
-    List<DocumentFileEntity>? newDocuments,
-    List<String>? removedDocumentUrls,
-  }) async {
+    // `details` is merged key-by-key into the stored JSON on the backend, so
+    // only the non-null keys of [otherDetails] are touched; everything else
+    // already saved in `details` (locations, room data, cooling type, …) is
+    // preserved. It must be sent as a JSON string — the backend only expands
+    // bracket notation (`details[key]`) for `client`, not for `details`.
+    final payload = otherDetails == null
+        ? partialData
+        : {
+            ...partialData,
+            'details': jsonEncode(otherDetails.toModel().toJson()),
+          };
     try {
       final response = await safeApiCall(
         () => _datasource.updateBookingPartial(
           bookingId,
-          partialData,
-          newDocuments: newDocuments
-              ?.map((doc) => DocumentFileModel.fromEntity(doc))
-              .toList(),
-          removedDocumentUrls: removedDocumentUrls,
+          payload,
+          newDocuments: newDocuments.isEmpty
+              ? null
+              : newDocuments
+                    .map((doc) => DocumentFileModel.fromEntity(doc))
+                    .toList(),
+          removedDocumentUrls: removedDocumentUrls.isEmpty
+              ? null
+              : removedDocumentUrls,
         ),
       );
       if (response.status.isSuccess) {
@@ -445,9 +386,9 @@ class BookingRepositoryImpl implements IBookingRepository {
       if (response.status.isSuccess) {
         final pagination = PaginationModel.fromJson(
           response.data,
-          (json) => DesktopBookingItemModel.fromJson(
-            json as Map<String, dynamic>,
-          ).toEntity(),
+          (json) =>
+              DesktopBookingItemModel.fromJson(json as Map<String, dynamic>)
+                  .toEntity(),
           customJsonParser: (dataJson, itemFromJson) {
             // dataJson is already the List of bookings from json['data']
             final dataList = dataJson as List<dynamic>?;
@@ -601,6 +542,24 @@ class BookingRepositoryImpl implements IBookingRepository {
       return await _datasource.getInvoicePdfBytes(bookingId);
     } catch (e, stack) {
       log('Error getting invoice PDF: $e', stackTrace: stack);
+      rethrow;
+    }
+  }
+
+  @override
+  Future<Uint8List> downloadBookingReport({
+    required BookingReportRequestEntity request,
+    CancellationToken? cancelToken,
+  }) async {
+    try {
+      return await safeApiCall(
+        () => _datasource.downloadBookingReportPdf(
+          BookingReportRequestModel.fromEntity(request),
+          cancelToken: cancelToken,
+        ),
+      );
+    } catch (e, stack) {
+      log('Error downloading booking report: $e', stackTrace: stack);
       rethrow;
     }
   }

@@ -20,7 +20,7 @@ abstract class ProductEntity with _$ProductEntity {
     String? category,
     int? purchaseAmount,
     int? price,
-    String? salePrice,
+    int? salePrice,
     String? registrationNumber,
     String? pollutionExpiry,
     String? insuranceExpiry,

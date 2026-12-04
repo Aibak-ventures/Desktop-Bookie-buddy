@@ -80,11 +80,7 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
     final selectedServiceId = await context
         .read<StockManagementCubit>()
         .state
-        .maybeWhen(
-          loaded: (_, __, ___, ____, _____, serviceId, ______, _______) =>
-              serviceId,
-          orElse: () => null,
-        );
+        .maybeMap(loaded: (s) => s.selectedServiceId, orElse: () => null);
 
     if (!mounted) return;
 
@@ -202,9 +198,8 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
       }
     }
 
-    final selectedServiceId = currentState.maybeWhen(
-      loaded: (_, __, ___, ____, _____, serviceId, ______, _______) =>
-          serviceId,
+    final selectedServiceId = currentState.maybeMap(
+      loaded: (s) => s.selectedServiceId,
       orElse: () => -1,
     );
 
@@ -364,7 +359,6 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
                                           serviceId: selectedServiceId,
                                           mainServiceType:
                                               selectedProduct.mainServiceType,
-                                          productForEdit: selectedProduct,
                                         ),
                                       );
                                     } else {
@@ -404,9 +398,8 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
     return BlocBuilder<StockManagementCubit, StockManagementState>(
       builder: (context, state) {
         final selectedServiceId =
-            state.maybeWhen(
-              loaded: (_, __, ___, ____, _____, selected, ______, _______) =>
-                  selected,
+            state.maybeMap(
+              loaded: (s) => s.selectedServiceId,
               orElse: () => -1,
             ) ??
             -1;
