@@ -113,6 +113,39 @@ flutter build macos --release
 flutter build linux --release
 ```
 
+#### Build Flags (`--dart-define`)
+
+Environment is chosen at build time with `--dart-define`; there is no `.env`
+file. Flags live in `lib/core/config/dev_config.dart` and
+`lib/core/config/auto_login_config.dart`; `.vscode/launch.json` has ready-made
+run configurations.
+
+| Flag | Default | Effect |
+| --- | --- | --- |
+| `PROD` | `true` on release, `false` on debug | `false` builds the dev app (URL switcher, dev tools) |
+| `BASE_URL` | prod on release, `localhost:8000` on debug | API base URL the app starts with |
+| `SKIP_ONBOARDING` | `false` | Skips the onboarding screen on splash |
+| `FULL_NETWORK_LOG` | `false` | Logs full request/response headers and bodies (debug builds only) |
+| `MOCK_PRINTER` | `false` | Uses a mock printer instead of QZ Tray (dev builds only) |
+| `AUTO_PHONE`, `AUTO_PASSWORD` | empty | Logs in automatically when both are set. Keep them in the gitignored `.vscode/auto_login.json` (format: `.vscode/examples/auto_login.example.jsonc`) and pass it with `--dart-define-from-file` |
+
+#### Web Deploy (Vercel)
+
+One project and one build command serve both environments; Vercel injects
+different environment variables per environment:
+
+```bash
+flutter build web --release ${PROD:+--dart-define=PROD=$PROD} ${BASE_URL:+--dart-define=BASE_URL=$BASE_URL}
+```
+
+| Variable | Production (`main`) | Preview (dev branch) |
+| --- | --- | --- |
+| `PROD` | unset | `false` |
+| `BASE_URL` | unset (prod) | `https://dev.bookiebuddy.in` |
+
+The `${VAR:+...}` form passes a flag only when the variable is set. An empty
+`--dart-define=PROD=` would turn a production build into a dev build.
+
 ## 🧪 Testing
 
 ### Running Tests
