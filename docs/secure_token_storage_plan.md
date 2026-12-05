@@ -100,6 +100,18 @@ The web app tells the backend which mode it wants with a header, for example `X-
 7. Splash: decide "logged in" from the flag, then check by calling the user endpoint. A 401 sends the user to login.
 8. `EnvironmentManager.switchTo`: also call logout so the cookies are cleared.
 
+### Implementation status (app)
+
+Done. How it works in this repo:
+
+- `AuthMode.resolve` (`lib/core/session/auth_mode.dart`) picks cookie mode only on web when the page and the API are the same site: both HTTPS hosts under `bookiebuddy.in`, or both `localhost` (any port, which makes local testing possible). Anything else uses header mode.
+- `main()` resolves the mode after the dev base-URL override, passes it to `SessionStorage.init`, and calls `DioClient.applyAuthMode`. In cookie mode that adds `X-Auth-Mode: cookie` and turns on `withCredentials` for the API's Dio (its clones and the retry Dio too). `DioClient.newDio()`, used for files on other hosts, never sends credentials.
+- `AuthInterceptor` sends `Authorization` whenever an access token is held, and `X-CSRFToken` on unsafe methods in cookie mode. It reads both fresh for retries after a refresh. Login state is `SessionStorage.hasSession`.
+- Login and refresh are parsed with `AuthTokensModel`. Tokens in the body are stored as before; a cookie-mode answer (`access_expires_at` + `csrf_token`) is stored with `saveCookieSession`, which also deletes any stored tokens.
+- **Moving existing web users:** a header-mode session already on the device keeps working. Its first refresh sends the stored refresh token with `X-Auth-Mode: cookie`, the API answers with cookies, and the stored tokens are deleted.
+- **If the backend isn't deployed yet:** it ignores `X-Auth-Mode` and returns tokens, so the app just keeps using header mode.
+- **Logout:** `AuthRepositoryImpl.clearSession` calls `POST /api/token/logout/` (best effort), then clears local state.
+
 ### Rollout order
 
 1. Deploy the backend with both modes (no app change yet, so nothing changes for anyone).

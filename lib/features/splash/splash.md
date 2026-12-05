@@ -37,7 +37,7 @@ SplashScreen.initState
     → await Future.delayed(2 seconds)
     → SharedPreferenceHelper.getBool(AppStorageKeys.onboarding)
       → false → navigatorKey.pushReplacement(OnboardingScreen)
-    → SessionStorage.hasTokens()
+    → SessionStorage.hasSession
       → false → navigatorKey.pushReplacement(LoginScreen)
       → true  → navigatorKey.pushReplacement(BottomBarScreen)
 ```

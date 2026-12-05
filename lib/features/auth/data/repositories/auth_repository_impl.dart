@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:bookie_buddy_web/core/constants/app_storage_keys.dart';
 import 'package:bookie_buddy_web/core/session/session_storage.dart';
 import 'package:bookie_buddy_web/features/auth/data/datasources/auth_remote_datasource.dart';
+import 'package:bookie_buddy_web/features/auth/data/models/auth_tokens_model.dart';
 import 'package:bookie_buddy_web/features/auth/domain/repositories/i_auth_repository.dart';
 import 'package:bookie_buddy_web/utils/safe_api_call.dart';
 import 'package:bookie_buddy_web/utils/shared_preference_helper.dart';
@@ -35,13 +36,12 @@ class AuthRepositoryImpl implements IAuthRepository {
         ),
       );
       if (response.status.isSuccess) {
-        final responseData = response.data as Map<String, dynamic>;
-        final String accessToken = responseData['access'];
-        final String refreshToken = responseData['refresh'];
-        await _sessionStorage.saveTokens(
-          accessToken: accessToken,
-          refreshToken: refreshToken,
+        final tokens = AuthTokensModel.fromJson(
+          response.data as Map<String, dynamic>,
         );
+        if (!await _saveSession(tokens)) {
+          throw 'Login failed: the server did not return a session';
+        }
         await _prefs.instance.setBool(AppStorageKeys.onboarding, true);
         log('Login successful, ${response.devMessage}');
       } else {
@@ -72,8 +72,15 @@ class AuthRepositoryImpl implements IAuthRepository {
     }
   }
 
+  /// Ends the session on the API (best effort, so logout never gets stuck
+  /// offline), then clears it locally.
   @override
   Future<void> clearSession() async {
+    try {
+      await _datasource.logout(refreshToken: _sessionStorage.refreshToken);
+    } catch (e, stack) {
+      log('Remote logout failed: $e', stackTrace: stack);
+    }
     try {
       await _datasource.clearUserSession();
     } catch (e, stack) {
@@ -85,18 +92,44 @@ class AuthRepositoryImpl implements IAuthRepository {
   @override
   Future<bool> refreshToken() async {
     try {
-      final refreshToken = _sessionStorage.refreshToken;
-      final newAccessToken = await safeApiCall(
-        () => _datasource.refreshToken(refreshToken: refreshToken),
+      final tokens = await safeApiCall(
+        () => _datasource.refreshToken(
+          refreshToken: _sessionStorage.refreshToken,
+        ),
       );
-
-      // Persist new tokens
-      await _sessionStorage.saveTokens(accessToken: newAccessToken);
-      return true;
+      return tokens != null && await _saveSession(tokens);
     } catch (e, stack) {
       log(e.toString(), stackTrace: stack);
       return false;
     }
+  }
+
+  /// Stores the session from a login or refresh response. Tokens in the body
+  /// are kept as before (header mode, or an API that ignored cookie mode);
+  /// otherwise a cookie-mode answer records the cookie session.
+  /// Returns false when the response carries neither.
+  Future<bool> _saveSession(AuthTokensModel tokens) async {
+    final access = tokens.access;
+    if (access != null && access.isNotEmpty) {
+      await _sessionStorage.saveTokens(
+        accessToken: access,
+        refreshToken: tokens.refresh,
+      );
+      return true;
+    }
+    final expiresAt = tokens.accessExpiresAt;
+    final csrfToken = tokens.csrfToken;
+    if (_sessionStorage.authMode.isCookie &&
+        expiresAt != null &&
+        csrfToken != null) {
+      await _sessionStorage.saveCookieSession(
+        accessExpiresAt: expiresAt,
+        csrfToken: csrfToken,
+      );
+      return true;
+    }
+    log('Auth response carried no session');
+    return false;
   }
 
   @override

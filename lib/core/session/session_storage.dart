@@ -2,22 +2,31 @@ import 'dart:convert';
 import 'dart:developer';
 
 import 'package:bookie_buddy_web/core/constants/app_storage_keys.dart';
+import 'package:bookie_buddy_web/core/session/auth_mode.dart';
 import 'package:bookie_buddy_web/utils/extensions/date_time_extensions.dart';
 import 'package:bookie_buddy_web/utils/shared_preference_helper.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Keeps the session tokens. Tokens live in [FlutterSecureStorage]
-/// (encrypted with WebCrypto on web) and are cached in memory so reads stay
-/// synchronous. The expiry time is not secret and stays in prefs.
+/// Keeps the session.
+///
+/// - [AuthMode.header]: tokens live in [FlutterSecureStorage] (encrypted
+///   with WebCrypto on web), cached in memory so reads stay synchronous.
+/// - [AuthMode.cookie]: the API keeps the tokens in HttpOnly cookies. Only a
+///   "has session" flag and the CSRF token are kept here (prefs).
+///
+/// The expiry time is not secret and stays in prefs in both modes.
 class SessionStorage {
   SessionStorage(this._preferences, this._secureStorage);
 
   final SharedPreferenceHelper _preferences;
   final FlutterSecureStorage _secureStorage;
 
+  AuthMode _authMode = AuthMode.header;
   String? _accessToken;
   String? _refreshToken;
+  String? _csrfToken;
+  bool _hasCookieSession = false;
   DateTime? _tokenExpiryTime;
 
   static const _tokenKeys = [
@@ -33,12 +42,24 @@ class SessionStorage {
 
   SharedPreferences get _prefs => _preferences.instance;
 
+  AuthMode get authMode => _authMode;
+
+  /// Null in cookie mode, unless tokens from a header-mode session are still
+  /// waiting to be exchanged for cookies by the first refresh.
   String? get accessToken => _accessToken;
   String? get refreshToken => _refreshToken;
 
-  bool get hasTokens =>
+  /// Cookie mode only: sent back as `X-CSRFToken` on unsafe requests.
+  String? get csrfToken => _csrfToken;
+
+  bool get _hasTokens =>
       (_accessToken?.isNotEmpty ?? false) &&
       (_refreshToken?.isNotEmpty ?? false);
+
+  /// Whether a user is logged in, as far as the app can tell. In cookie mode
+  /// the cookies themselves are invisible, so the API has the final say
+  /// (401 → refresh → login).
+  bool get hasSession => _hasCookieSession || _hasTokens;
 
   bool get isTokenExpiringSoon {
     final expiry = _tokenExpiryTime;
@@ -63,8 +84,15 @@ class SessionStorage {
   /// Loads the session into memory. Moves any tokens left in
   /// SharedPreferences by older builds into secure storage first.
   /// Call once at startup, before anything reads [accessToken].
-  Future<void> init() async {
+  ///
+  /// In cookie mode, tokens left from a header-mode session are still
+  /// loaded: the first refresh sends them once and gets cookies back, then
+  /// [saveCookieSession] deletes them.
+  Future<void> init(AuthMode authMode) async {
+    _authMode = authMode;
     _loadTokenExpiry();
+    _hasCookieSession = _prefs.getBool(AppStorageKeys.cookieSession) ?? false;
+    _csrfToken = _prefs.getString(AppStorageKeys.csrfToken);
     try {
       await _migrateFromPreferences();
       _accessToken = await _secureStorage.read(key: AppStorageKeys.accessToken);
@@ -101,18 +129,45 @@ class SessionStorage {
     }
   }
 
+  /// Cookie mode: records a session after login or refresh. The tokens are
+  /// in HttpOnly cookies, so any stored tokens are no longer needed.
+  Future<void> saveCookieSession({
+    required DateTime accessExpiresAt,
+    required String csrfToken,
+  }) async {
+    _hasCookieSession = true;
+    _csrfToken = csrfToken;
+    await Future.wait([
+      _prefs.setBool(AppStorageKeys.cookieSession, true),
+      _prefs.setString(AppStorageKeys.csrfToken, csrfToken),
+      _setTokenExpiry(accessExpiresAt),
+      _deleteStoredTokens(),
+    ]);
+  }
+
   /// Clears the session from memory and from both stores (prefs too, in
-  /// case a legacy copy was never migrated).
+  /// case a legacy copy was never migrated). HttpOnly cookies can only be
+  /// cleared by the API's logout endpoint.
   Future<void> clearTokens() async {
+    _hasCookieSession = false;
+    _csrfToken = null;
+    _tokenExpiryTime = null;
+    await Future.wait([
+      _deleteStoredTokens(),
+      _prefs.remove(AppStorageKeys.cookieSession),
+      _prefs.remove(AppStorageKeys.csrfToken),
+      _prefs.remove(AppStorageKeys.tokenExpiry),
+    ]);
+  }
+
+  Future<void> _deleteStoredTokens() async {
     _accessToken = null;
     _refreshToken = null;
-    _tokenExpiryTime = null;
     await Future.wait([
       for (final key in _tokenKeys) ...[
         _secureStorage.delete(key: key),
         _prefs.remove(key),
       ],
-      _prefs.remove(AppStorageKeys.tokenExpiry),
     ]);
   }
 

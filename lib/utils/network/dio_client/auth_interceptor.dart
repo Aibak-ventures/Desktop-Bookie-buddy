@@ -27,8 +27,9 @@ class _QueuedRequest {
 
 class AuthInterceptor extends Interceptor {
   final SessionStorage _sessionStorage;
+  final SharedPreferenceHelper sharedPref;
 
-  const AuthInterceptor(this._sessionStorage);
+  const AuthInterceptor(this._sessionStorage, this.sharedPref);
 
   static bool _isRefreshing = false;
   static final List<_QueuedRequest> _requestQueue = [];
@@ -70,15 +71,7 @@ class AuthInterceptor extends Interceptor {
       handler.next(options);
       return;
     }
-    final token = _sessionStorage.accessToken;
-
-    final shopId = getIt.get<SharedPreferenceHelper>().getShopId;
-    if (token != null && token.isNotEmpty) {
-      options.headers['Authorization'] = 'Bearer $token';
-      if (shopId != null) {
-        options.headers['X-Active-Shop-ID'] = shopId;
-      }
-    }
+    options.headers.addAll(_sessionHeaders(options.method));
 
     // Sanitize sensitive headers in logs
     final sanitizedHeaders = Map.of(options.headers);
@@ -130,12 +123,11 @@ class AuthInterceptor extends Interceptor {
     // Handle 401 unauthorized errors
     if (err.response?.statusCode == 401 &&
         !_isAuthEndpoint(err.requestOptions.path)) {
-      // If there is no refresh token, the user isn't logged in yet (fresh install/logged out).
+      // Without a session the user isn't logged in yet (fresh install/logged out).
       // Don't show session-expired UX or attempt refresh; let the caller route to login/onboarding.
-      final hasRefreshToken = _sessionStorage.refreshToken?.isNotEmpty ?? false;
-      if (!hasRefreshToken) {
+      if (!_sessionStorage.hasSession) {
         log(
-          '401 received without refresh token — likely first launch or logged-out state. Skipping session-expired handling.',
+          '401 received without a session — likely first launch or logged-out state. Skipping session-expired handling.',
         );
         handler.next(err);
         return;
@@ -167,11 +159,50 @@ class AuthInterceptor extends Interceptor {
     handler.next(err);
   }
 
+  static const _unsafeMethods = {'POST', 'PUT', 'PATCH', 'DELETE'};
+
+  /// Headers that carry the session for one request, read fresh each time so
+  /// retries after a refresh use the new access/CSRF token.
+  ///
+  /// - `Authorization: Bearer` whenever an access token is held: always in
+  ///   header mode, and in cookie mode until the first refresh swaps a
+  ///   header-mode session for cookies (or while the API ignores cookie mode).
+  /// - Cookie mode: the browser sends the cookies; unsafe methods add the
+  ///   CSRF token the API gave at login/refresh.
+  Map<String, dynamic> _sessionHeaders(String method) {
+    if (!_sessionStorage.hasSession) return const {};
+    final shopId = sharedPref.getShopId;
+    final accessToken = _sessionStorage.accessToken;
+    final csrfToken = _sessionStorage.csrfToken;
+    final isUnsafe = _unsafeMethods.contains(method.toUpperCase());
+    return {
+      if (accessToken != null && accessToken.isNotEmpty)
+        'Authorization': 'Bearer $accessToken',
+      if (_sessionStorage.authMode.isCookie && csrfToken != null && isUnsafe)
+        'X-CSRFToken': csrfToken,
+      if (shopId != null) 'X-Active-Shop-ID': shopId,
+    };
+  }
+
+  /// The original request's headers with its session headers rebuilt for
+  /// the current session. A stale `Authorization` must not survive: after a
+  /// refresh that moved the session to cookies there is no access token any
+  /// more, and the API would still prefer the expired header over the cookie.
+  Map<String, dynamic> _retryHeaders(RequestOptions options) => {
+    for (final entry in options.headers.entries)
+      if (!_sessionHeaderNames.contains(entry.key.toLowerCase()))
+        entry.key: entry.value,
+    ..._sessionHeaders(options.method),
+  };
+
+  static const _sessionHeaderNames = {'authorization', 'x-csrftoken'};
+
   bool _isAuthEndpoint(String path) {
     final authPaths = [
       '/login',
       // '/register',
       '/refresh',
+      '/token/logout',
       '/forgot-password',
     ];
     return authPaths.any((authPath) => path.contains(authPath));
@@ -279,14 +310,8 @@ class AuthInterceptor extends Interceptor {
     for (final queued in _requestQueue) {
       if (!queued.completer.isCompleted) {
         if (success) {
-          // Update the request with new token
-          final token = _sessionStorage.accessToken;
-          if (token != null && token.isNotEmpty) {
-            // Complete with updated options
-            queued.completer.complete(queued.requestOptions);
-          } else {
-            queued.completer.completeError('No valid token after refresh');
-          }
+          // Headers are rebuilt with the new session in _retryWithNewToken
+          queued.completer.complete(queued.requestOptions);
         } else {
           queued.completer.completeError('Token refresh failed');
         }
@@ -297,16 +322,14 @@ class AuthInterceptor extends Interceptor {
 
   Future<bool> _attemptTokenRefresh() async {
     try {
-      final refreshToken = _sessionStorage.refreshToken;
-      if (refreshToken == null || refreshToken.isEmpty) {
-        log('No refresh token available');
+      if (!_sessionStorage.hasSession) {
+        log('No session to refresh');
         return false;
       }
 
       final isRefreshed = await getIt<IAuthRepository>().refreshToken();
-      final newAccessToken = _sessionStorage.accessToken;
 
-      if (isRefreshed && newAccessToken != null && newAccessToken.isNotEmpty) {
+      if (isRefreshed && _sessionStorage.hasSession) {
         log('Token refresh completed successfully');
         return true;
       } else {
@@ -324,11 +347,6 @@ class AuthInterceptor extends Interceptor {
     ErrorInterceptorHandler handler,
   ) async {
     try {
-      final newAccessToken = _sessionStorage.accessToken;
-      if (newAccessToken == null || newAccessToken.isEmpty) {
-        throw 'No valid access token after refresh';
-      }
-
       // Create a new Dio instance for retry to avoid interceptor loops
       final retryDio = _createRetryDio();
 
@@ -337,10 +355,7 @@ class AuthInterceptor extends Interceptor {
         err.requestOptions.path,
         options: Options(
           method: err.requestOptions.method,
-          headers: {
-            ...err.requestOptions.headers,
-            'Authorization': 'Bearer $newAccessToken',
-          },
+          headers: _retryHeaders(err.requestOptions),
           responseType: err.requestOptions.responseType,
           contentType: err.requestOptions.contentType,
           receiveTimeout: err.requestOptions.receiveTimeout,
@@ -372,11 +387,6 @@ class AuthInterceptor extends Interceptor {
     ErrorInterceptorHandler handler,
   ) async {
     try {
-      final newAccessToken = _sessionStorage.accessToken;
-      if (newAccessToken == null || newAccessToken.isEmpty) {
-        throw 'No valid access token after refresh';
-      }
-
       final retryDio = _createRetryDio();
 
       final response = await safeApiCall(
@@ -384,10 +394,7 @@ class AuthInterceptor extends Interceptor {
           options.path,
           options: Options(
             method: options.method,
-            headers: {
-              ...options.headers,
-              'Authorization': 'Bearer $newAccessToken',
-            },
+            headers: _retryHeaders(options),
             responseType: options.responseType,
             contentType: options.contentType,
             receiveTimeout: options.receiveTimeout,
@@ -416,6 +423,8 @@ class AuthInterceptor extends Interceptor {
         validateStatus: DioClient.dio.options.validateStatus,
       ),
     );
+
+    DioClient.applyAuthMode(retryDio, _sessionStorage.authMode);
 
     if (kDebugMode) {
       final adapter = retryDio.httpClientAdapter;
@@ -514,21 +523,23 @@ class AuthInterceptor extends Interceptor {
   }
 
   Future<void> _clearSessionAndNavigate(BuildContext context) async {
-    try {
-      await getIt.get<IAuthRepository>().clearSession();
-      if (context.mounted) {
-        await context.pushAndRemoveUntil(LoginScreen());
-      }
-    } catch (e) {
-      log('Error clearing session or navigating: $e');
+    await _clearSession();
+    if (context.mounted) {
+      // Not awaited: the future only completes when the login route is
+      // popped, which would leave the failed request hanging.
+      unawaited(context.pushAndRemoveUntil(LoginScreen()));
     }
   }
 
+  /// Clears the expired session, then re-arms the expiry handling for the
+  /// next login. Until then 401s find no session and skip it on their own.
   Future<void> _clearSession() async {
     try {
       await getIt.get<IAuthRepository>().clearSession();
     } catch (e) {
       log('Error clearing session: $e');
+    } finally {
+      _hasHandledSessionExpiry = false;
     }
   }
 

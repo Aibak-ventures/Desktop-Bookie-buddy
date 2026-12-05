@@ -1,8 +1,10 @@
 import 'package:bookie_buddy_web/core/config/dev_config.dart';
 import 'package:bookie_buddy_web/core/constants/endpoints/baseurl.dart';
 import 'package:bookie_buddy_web/core/di/app_dependencies.dart';
+import 'package:bookie_buddy_web/core/session/auth_mode.dart';
 import 'package:bookie_buddy_web/core/session/session_storage.dart';
 import 'package:bookie_buddy_web/utils/network/dio_client/auth_interceptor.dart';
+import 'package:bookie_buddy_web/utils/shared_preference_helper.dart';
 import 'package:dio/browser.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -30,7 +32,10 @@ class DioClient {
         )
         ..silenceCorsPreflightWarning()
         ..interceptors.addAll([
-          AuthInterceptor(getIt<SessionStorage>()),
+          AuthInterceptor(
+            getIt<SessionStorage>(),
+            getIt<SharedPreferenceHelper>(),
+          ),
           if (kDebugMode)
             LogInterceptor(
               request: _kFullNetworkLog,
@@ -45,6 +50,22 @@ class DioClient {
 
   /// The base URL in use — the compile-time default or a dev override.
   static String get currentBaseUrl => dio.options.baseUrl;
+
+  /// Header that asks the API for cookie mode (see [AuthMode]).
+  static const authModeHeader = 'X-Auth-Mode';
+
+  /// Sets up [target] for [mode]. Cookie mode sends `X-Auth-Mode: cookie`
+  /// and lets the browser attach the API's cookies (`withCredentials`).
+  /// Applies to clones of [target] too, as they share its adapter.
+  ///
+  /// Only for clients of our API: [newDio] (file uploads and downloads on
+  /// other hosts) must not send credentials.
+  static void applyAuthMode(Dio target, AuthMode mode) {
+    if (!mode.isCookie) return;
+    target.options.headers[authModeHeader] = AuthMode.cookie.name;
+    final adapter = target.httpClientAdapter;
+    if (adapter is BrowserHttpClientAdapter) adapter.withCredentials = true;
+  }
 
   static Dio newDio() => Dio(
     BaseOptions(
