@@ -2,6 +2,7 @@ import 'package:bookie_buddy_web/core/app/app_shell_screen.dart';
 import 'package:bookie_buddy_web/core/common/usecases/launch_whatsapp_support_usecase.dart';
 import 'package:bookie_buddy_web/core/common/widgets/dev_base_url_switcher.dart';
 import 'package:bookie_buddy_web/core/config/auto_login_config.dart';
+import 'package:bookie_buddy_web/core/constants/app_assets.dart';
 import 'package:bookie_buddy_web/core/di/app_dependencies.dart';
 import 'package:bookie_buddy_web/features/auth/presentation/bloc/auth_bloc/auth_bloc.dart';
 import 'package:bookie_buddy_web/features/auth/presentation/bloc/user_cubit/user_cubit.dart';
@@ -50,7 +51,7 @@ class _LoginScreenState extends State<LoginScreen> {
         children: [
           Positioned.fill(
             child: Image.asset(
-              'assets/images/desktop_login_background.png',
+              AppAssets.desktopLoginBackground,
               fit: BoxFit.cover,
             ),
           ),
@@ -59,10 +60,7 @@ class _LoginScreenState extends State<LoginScreen> {
           Positioned(
             top: 30,
             left: 30,
-            child: SvgPicture.asset(
-              'assets/images/new_splash_color_img.svg',
-              height: 40,
-            ),
+            child: SvgPicture.asset(AppAssets.appLogoSvg, height: 40),
           ),
 
           Center(
@@ -245,7 +243,7 @@ class _LoginScreenState extends State<LoginScreen> {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         const Text("Contact us "),
-        SvgPicture.asset('assets/icons/whatsapp.svg', width: 18, height: 18),
+        SvgPicture.asset(AppAssets.whatsAppSvg, width: 18, height: 18),
         const SizedBox(width: 6),
         const Text("Whatsapp", style: TextStyle(color: Colors.green)),
       ],

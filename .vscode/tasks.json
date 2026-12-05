@@ -8,6 +8,53 @@
             "presentation": {
                 "reveal": "silent"
             }
+        },
+        {
+            "label": "github: create PR",
+            "type": "shell",
+            // Asks for mode (dry run by default) and base branch, then runs the local PR script.
+            // "deploy" pushes + creates the PR, but the script still asks "Create this PR? [y/N]" first.
+            "command": "bash .github/scripts/create_pr.sh \"${input:prBase}\" $([ \"${input:prMode}\" = deploy ] || echo --dry-run)",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "detail": "Create PR 'Merge PR #<n> from <you>' (asks: dry run / deploy, base branch)",
+            "icon": {
+                "id": "git-pull-request",
+                "color": "terminal.ansiGreen"
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "focus": true,
+                "clear": true,
+                "showReuseMessage": false
+            },
+            "problemMatcher": []
+        }
+    ],
+    "inputs": [
+        {
+            "id": "prMode",
+            "type": "pickString",
+            "description": "Dry run only previews. Deploy pushes and creates the PR (asks to confirm first).",
+            "options": [
+                {
+                    "label": "Dry run (preview only)",
+                    "value": "dry-run"
+                },
+                {
+                    "label": "Deploy (push + create PR)",
+                    "value": "deploy"
+                }
+            ],
+            "default": "dry-run"
+        },
+        {
+            "id": "prBase",
+            "type": "promptString",
+            "description": "Base branch to merge the PR into (leave empty = DEFAULT_BASE in create_pr.sh)",
+            "default": ""
         }
     ]
 }

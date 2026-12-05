@@ -33,6 +33,11 @@ class DevConfig {
     defaultValue: kReleaseMode,
   );
 
+  /// API base URL override, e.g. `--dart-define=BASE_URL=https://dev.bookiebuddy.in`
+  /// (in a launch config or the Vercel build command). Empty when not set —
+  /// the app then falls back to its built-in default (see `baseurl.dart`).
+  static const String baseUrlOverride = String.fromEnvironment('BASE_URL');
+
   /// Uses a mock printer for the printer picker/print flow instead of a
   /// real QZ Tray connection — for testing without physical hardware.
   /// Off by default.

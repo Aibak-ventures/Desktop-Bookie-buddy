@@ -10,6 +10,7 @@
 
 {
     "PROD": "false",
+    "BASE_URL": "https://dev.bookiebuddy.in",
     "SKIP_ONBOARDING": "false",
     "MOCK_PRINTER": "false",
     "FULL_NETWORK_LOG": "false"

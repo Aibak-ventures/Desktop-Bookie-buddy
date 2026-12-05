@@ -1,3 +1,4 @@
+import 'package:bookie_buddy_web/core/constants/app_assets.dart';
 import 'package:bookie_buddy_web/features/auth/presentation/pages/login_screen.dart';
 import 'package:flutter_svg/svg.dart' show SvgPicture;
 import 'package:material_ui/material_ui.dart';
@@ -12,7 +13,7 @@ class OnboardingScreen extends StatelessWidget {
         children: [
           Positioned.fill(
             child: Image.asset(
-              'assets/images/desktop_login_background.png',
+              AppAssets.desktopLoginBackground,
               fit: BoxFit.cover,
             ),
           ),
@@ -24,10 +25,7 @@ class OnboardingScreen extends StatelessWidget {
                 children: [
                   const SizedBox(height: 12),
 
-                  SvgPicture.asset(
-                    'assets/images/new_splash_color_img.svg',
-                    height: 40,
-                  ),
+                  SvgPicture.asset(AppAssets.appLogoSvg, height: 40),
 
                   const Spacer(),
 
@@ -90,7 +88,7 @@ class OnboardingScreen extends StatelessWidget {
                             alignment: Alignment.center,
                             children: [
                               Image.asset(
-                                'assets/images/onboarding_dashboard.png',
+                                AppAssets.onboardingDashboard,
                                 fit: BoxFit.contain,
                               ),
                               const Positioned(

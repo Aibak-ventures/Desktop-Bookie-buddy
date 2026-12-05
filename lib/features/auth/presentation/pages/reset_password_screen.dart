@@ -2,6 +2,7 @@ import 'package:bookie_buddy_web/core/app/app_shell_screen.dart';
 import 'package:bookie_buddy_web/core/common/widgets/custom_button.dart';
 import 'package:bookie_buddy_web/core/common/widgets/custom_sized_box.dart';
 import 'package:bookie_buddy_web/core/common/widgets/custom_textfield.dart';
+import 'package:bookie_buddy_web/core/constants/app_assets.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/features/auth/presentation/bloc/reset_password_bloc/reset_password_bloc.dart';
 import 'package:bookie_buddy_web/utils/app_input_validators.dart';
@@ -50,7 +51,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 const CustomSizedBoxHeight(0.02),
                 Center(
                   child: Image.asset(
-                    'assets/images/reset.png',
+                    AppAssets.reset,
                     height: 180.w,
                     width: 180.w,
                   ),

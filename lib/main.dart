@@ -5,7 +5,6 @@ import 'package:bookie_buddy_web/core/session/auth_mode.dart';
 import 'package:bookie_buddy_web/core/session/session_storage.dart';
 import 'package:bookie_buddy_web/core/session/token_refresh_manager.dart';
 import 'package:bookie_buddy_web/utils/network/dio_client/dio_config.dart';
-import 'package:feedback/feedback.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,23 +41,7 @@ void main() async {
     getIt<TokenRefreshManager>().startProactiveRefresh();
   }
 
-  runApp(
-    BetterFeedback(
-      theme: FeedbackThemeData(
-        background: Colors.grey.shade900,
-        feedbackSheetColor: Colors.grey.shade800,
-        drawColors: [
-          Colors.red,
-          Colors.orange,
-          Colors.yellow,
-          Colors.green,
-          Colors.blue,
-          Colors.purple,
-        ],
-      ),
-      child: const _MyEntryPoint(),
-    ),
-  );
+  runApp(const _MyEntryPoint());
 }
 
 class _MyEntryPoint extends StatelessWidget {

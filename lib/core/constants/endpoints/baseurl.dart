@@ -10,9 +10,15 @@ const bool kIsProduction = DevConfig.isProduction;
 /// Whether the app is running in development environment
 const bool kIsDevelopment = !kIsProduction;
 
-/// Compile-time default. At runtime, read `DioClient.currentBaseUrl` instead —
-/// development builds can override it via `EnvironmentManager`.
-const String baseUrl = kIsProduction ? _prodBaseUrl : _localBaseUrl;
+/// Compile-time default: the `BASE_URL` dart-define when given, otherwise
+/// prod on production builds and local on development builds. At runtime,
+/// read `DioClient.currentBaseUrl` instead — development builds can override
+/// it via `EnvironmentManager`.
+const String baseUrl = DevConfig.baseUrlOverride != ''
+    ? DevConfig.baseUrlOverride
+    : kIsProduction
+    ? _prodBaseUrl
+    : _localBaseUrl;
 
 /// Base URLs selectable at runtime from the dev URL switcher.
 enum AppBaseUrlType {
