@@ -34,7 +34,7 @@ class TokenRefreshManager {
 
     log('Proactive token refresh checking...');
 
-    if (!_sessionStorage.hasTokens) {
+    if (!_sessionStorage.hasSession) {
       log('No session tokens, skipping proactive refresh');
       return;
     }

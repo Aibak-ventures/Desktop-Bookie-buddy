@@ -11,5 +11,6 @@ class AuthEndpoints {
   final changePassword = '${_rootV3}change-password/';
   final changeSecondaryPassword = '${_rootV3}update-secondary-password/';
   final refresh = '${ApiConfig.v}/token/refresh/';
+  final logout = '${ApiConfig.v}/token/logout/';
   final profile = '${_rootV5}profile/';
 }

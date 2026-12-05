@@ -1,6 +1,7 @@
 import 'package:bookie_buddy_web/core/app/my_app.dart';
 import 'package:bookie_buddy_web/core/config/environment_manager.dart';
 import 'package:bookie_buddy_web/core/di/app_dependencies.dart';
+import 'package:bookie_buddy_web/core/session/auth_mode.dart';
 import 'package:bookie_buddy_web/core/session/session_storage.dart';
 import 'package:bookie_buddy_web/core/session/token_refresh_manager.dart';
 import 'package:bookie_buddy_web/utils/network/dio_client/dio_config.dart';
@@ -29,9 +30,14 @@ void main() async {
 
   final prefs = await SharedPreferences.getInstance();
   AppDependencies.init(prefs);
-  await getIt<SessionStorage>().init();
   DioClient.init();
   getIt<EnvironmentManager>().applyOverride(); // no-op in production
+
+  // The auth mode depends on the final API URL, so resolve it after the
+  // override and before any request.
+  final authMode = AuthMode.resolve(DioClient.currentBaseUrl);
+  await getIt<SessionStorage>().init(authMode);
+  DioClient.applyAuthMode(DioClient.dio, authMode);
   if (!kIsWeb) {
     getIt<TokenRefreshManager>().startProactiveRefresh();
   }

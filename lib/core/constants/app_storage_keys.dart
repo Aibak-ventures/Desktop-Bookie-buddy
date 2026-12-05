@@ -12,4 +12,9 @@ class AppStorageKeys {
   static const String tokenExpiry = 'tokenExpiry';
   static const String onboarding = 'onboarding';
   static const String devBaseUrlType = 'dev.base_url_type';
+
+  // Cookie auth mode (web): the tokens live in HttpOnly cookies, so only
+  // these are kept on the app side.
+  static const String cookieSession = 'cookieSession';
+  static const String csrfToken = 'csrfToken';
 }

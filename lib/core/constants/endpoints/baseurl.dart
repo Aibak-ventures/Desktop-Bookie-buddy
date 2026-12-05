@@ -1,6 +1,6 @@
 import 'package:bookie_buddy_web/core/config/dev_config.dart';
 
-const String _localBaseUrl = 'http://127.0.0.1:8000';
+const String _localBaseUrl = 'http://localhost:8000';
 const String _stagingBaseUrl = 'http://13.203.220.17';
 const String _devBaseUrl = 'https://dev.bookiebuddy.in';
 const String _prodBaseUrl = 'https://flutter.bookiebuddy.in';

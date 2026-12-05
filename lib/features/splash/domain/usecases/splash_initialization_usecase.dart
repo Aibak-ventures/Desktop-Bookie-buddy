@@ -28,7 +28,7 @@ class SplashInitializationUseCase {
 
       return !(DevConfig.skipOnboarding || (onboarding ?? false))
           ? const OnboardingScreen()
-          : _sessionStorage.hasTokens
+          : _sessionStorage.hasSession
           ? const AppShellScreen()
           : const LoginScreen();
     }, Duration(milliseconds: 2500));

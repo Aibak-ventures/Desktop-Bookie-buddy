@@ -6,6 +6,7 @@ import 'package:bookie_buddy_web/core/constants/endpoints/api_endpoints.dart';
 import 'package:bookie_buddy_web/core/constants/endpoints/auth_endpoints.dart';
 import 'package:bookie_buddy_web/core/session/session_storage.dart';
 import 'package:bookie_buddy_web/core/session/token_refresh_manager.dart';
+import 'package:bookie_buddy_web/features/auth/data/models/auth_tokens_model.dart';
 import 'package:bookie_buddy_web/utils/shared_preference_helper.dart';
 import 'package:dio/dio.dart';
 
@@ -36,9 +37,11 @@ class AuthRemoteDatasource {
       await clearUserSession();
       log('Attempting login for phone: $phone and fcmToken: $fcmToken');
       // Clone the Dio instance and clear its interceptors
-      final dio = _dio.clone()
-        ..interceptors.clear()
-        ..options.validateStatus = (status) => true;
+      // Own options copy: clone() shares the options object, so setting
+      // validateStatus on it would change the app's main Dio as well.
+      final dio = _dio.clone(
+        options: _dio.options.copyWith(validateStatus: (_) => true),
+      )..interceptors.clear();
       final response = await dio.post(
         _endpoint.login,
         data: {
@@ -134,37 +137,31 @@ class AuthRemoteDatasource {
     }
   }
 
-  /// Refresh the access token using the stored refresh token.
+  /// Asks the API for a new access token.
   ///
-  /// This method sends a request to the token refresh endpoint to obtain a new
-  /// access token. If successful, the new access token is saved. Errors during
-  /// the process are logged.
-  Future<String?> refreshToken({required String? refreshToken}) async {
+  /// [refreshToken] goes in the body when held (header mode, or a
+  /// header-mode session being swapped for cookies). Without it the body is
+  /// empty and the browser sends the HttpOnly `bb_refresh` cookie.
+  /// Returns null when the response carries no session.
+  Future<AuthTokensModel?> refreshToken({required String? refreshToken}) async {
     try {
       final response = await _dio.post(
         _endpoint.refresh,
-        data: {'refresh': refreshToken},
+        data: {if (refreshToken != null) 'refresh': refreshToken},
       );
-      // IMPORTANT: Do NOT mutate response.data when masking; it caused the real
-      // access token to be replaced with the mask previously, storing '*****'.
-      final data = response.data is Map
-          ? Map<String, dynamic>.from(response.data)
-          : <String, dynamic>{};
-      final rawAccessToken = data['access'];
-      if (rawAccessToken is! String || rawAccessToken.isEmpty) {
-        log('Refresh response missing access token');
+      log('status code for refresh token api: ${response.statusCode}');
+      final body = response.data;
+      if (response.statusCode != 200 || body is! Map<String, dynamic>) {
         return null;
       }
-
-      // Mask token for logs without altering stored value
-      final maskedTail = rawAccessToken.length > 10
-          ? '***${rawAccessToken.substring(rawAccessToken.length - 6)}'
-          : '***';
-      log(
-        'status code for refresh token api: ${response.statusCode}, access: $maskedTail',
+      // The refresh endpoint answers with a flat body ({access} or
+      // {access_expires_at, csrf_token}), not the standard envelope. Accept
+      // the envelope too, in case the API starts wrapping it.
+      final data = body['data'];
+      // Never log the response body: in header mode it holds the token.
+      return AuthTokensModel.fromJson(
+        data is Map<String, dynamic> ? data : body,
       );
-
-      return rawAccessToken;
     } on DioException catch (e, stack) {
       log(e.toString(), stackTrace: stack);
       if (e.type == DioExceptionType.connectionTimeout) {
@@ -175,5 +172,15 @@ class AuthRemoteDatasource {
       log(e.toString(), stackTrace: stack);
       return null;
     }
+  }
+
+  /// Ends this device's session on the API: blacklists the refresh token
+  /// ([refreshToken] in the body, or the `bb_refresh` cookie) and clears the
+  /// auth cookies, which the app can't delete itself.
+  Future<void> logout({required String? refreshToken}) async {
+    await _dio.post(
+      _endpoint.logout,
+      data: {if (refreshToken != null) 'refresh': refreshToken},
+    );
   }
 }
