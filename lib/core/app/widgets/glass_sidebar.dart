@@ -4,6 +4,7 @@ import 'package:bookie_buddy_web/core/app/widgets/sidebar_dev_url_button.dart';
 import 'package:bookie_buddy_web/core/app/widgets/sidebar_logout_button.dart';
 import 'package:bookie_buddy_web/core/app/widgets/sidebar_nav_item.dart';
 import 'package:bookie_buddy_web/core/app/widgets/sidebar_profile_header.dart';
+import 'package:bookie_buddy_web/core/constants/app_assets.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Hover-expandable glass sidebar for [AppShellScreen].
@@ -48,7 +49,7 @@ class _GlassSidebarState extends State<GlassSidebar> {
         clipBehavior: Clip.hardEdge,
         decoration: BoxDecoration(
           image: const DecorationImage(
-            image: AssetImage('assets/images/bottom_bar_background.png'),
+            image: AssetImage(AppAssets.sidebarBackground),
             fit: BoxFit.cover,
           ),
           boxShadow: [

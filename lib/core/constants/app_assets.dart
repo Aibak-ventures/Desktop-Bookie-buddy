@@ -1,6 +1,3 @@
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:material_ui/material_ui.dart';
-
 class AppAssets {
   const AppAssets._();
 
@@ -13,31 +10,30 @@ class AppAssets {
 
   // icons
   static const String infoDangerSvg = '${_icons}info_danger.svg';
-  static const String unknownProduct = '${_images}unknown_product.png';
-  static const String reset = '${_images}reset.png';
-  static const String upiIcon = '${_icons}upi-icon.webp';
-  static const String cashIcon = '${_icons}cash-icon.png';
-  static const String product3d = '${_images}product_3d.webp';
   static const String whatsAppSvg = '${_icons}whatsapp.svg';
-  // widgets
-  static final Image upi = Image.asset(upiIcon, height: 38.w, width: 38.w);
-  static final Image cash = Image.asset(cashIcon, width: 38.w, height: 38.w);
 
   // images
-  static const String appLogoLight = '${_images}logo_light.png';
+  static const String appLogoSvg = '${_images}new_splash_color_img.svg';
   static const String companyBrandLight = '${_images}brand_light_img.png';
+  static const String desktopLoginBackground =
+      '${_images}desktop_login_background.png';
+  static const String onboardingDashboard =
+      '${_images}onboarding_dashboard.png';
+  static const String sidebarBackground = '${_images}bottom_bar_background.png';
+  static const String unknownProduct = '${_images}unknown_product.png';
+  static const String reset = '${_images}reset.png';
+  static const String product3d = '${_images}product_3d.webp';
 
   // animations
   static const String noDataAnimation = '${_animations}nodata.json';
   static const String noProductAnimation =
       '${_animations}no_product_animation.json';
   static const String searchAnimation = '${_animations}search.json';
+  static const String splashAnimation = '${_animations}splash_animation.json';
 
   // fonts
   static const String interRegularFont = '${_fonts}Inter_Regular.ttf';
   static const String interSemiBoldFont = '${_fonts}Inter_SemiBold.ttf';
   static const String interExtraBoldFont = '${_fonts}Inter_ExtraBold.ttf';
   static const String notoSansMalayalamFont = '${_fonts}NotoSansMalayalam.ttf';
-
-  static const String crown = '${_icons}crown.png';
 }

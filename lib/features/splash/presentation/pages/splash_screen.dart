@@ -1,3 +1,4 @@
+import 'package:bookie_buddy_web/core/constants/app_assets.dart';
 import 'package:bookie_buddy_web/core/di/app_dependencies.dart';
 import 'package:bookie_buddy_web/features/splash/domain/usecases/splash_initialization_usecase.dart';
 import 'package:bookie_buddy_web/utils/extensions/context_extensions.dart';
@@ -13,10 +14,6 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
-  static const _brandImagePath = 'assets/images/brand_light_img.png';
-  static const _logoImagePath = 'assets/images/new_splash_color_img.svg';
-  static const _logoAnimationPath = 'assets/animations/splash_animation.json';
-
   @override
   void initState() {
     super.initState();
@@ -48,7 +45,7 @@ class _SplashScreenState extends State<SplashScreen> {
               width: animationWidth,
               child: ClipRect(
                 child: LottieBuilder.asset(
-                  _logoAnimationPath,
+                  AppAssets.splashAnimation,
                   fit: BoxFit.contain,
                   addRepaintBoundary: true,
                   repeat: false,
@@ -56,7 +53,7 @@ class _SplashScreenState extends State<SplashScreen> {
                     return Transform.scale(
                       scale: 0.5,
                       child: SvgPicture.asset(
-                        _logoImagePath,
+                        AppAssets.appLogoSvg,
                         fit: BoxFit.contain,
                         width: animationWidth,
                       ),
@@ -81,7 +78,10 @@ class _SplashScreenState extends State<SplashScreen> {
                 const SizedBox(height: 8),
                 Container(
                   constraints: BoxConstraints(maxWidth: 200),
-                  child: Image.asset(_brandImagePath, fit: BoxFit.contain),
+                  child: Image.asset(
+                    AppAssets.companyBrandLight,
+                    fit: BoxFit.contain,
+                  ),
                 ),
               ],
             ),
