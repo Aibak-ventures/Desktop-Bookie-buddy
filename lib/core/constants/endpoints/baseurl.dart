@@ -1,4 +1,5 @@
 import 'package:bookie_buddy_web/core/config/dev_config.dart';
+import 'package:flutter/foundation.dart';
 
 const String _localBaseUrl = 'http://localhost:8000';
 const String _stagingBaseUrl = 'http://13.203.220.17';
@@ -18,7 +19,9 @@ const String baseUrl = DevConfig.baseUrlOverride != ''
     ? DevConfig.baseUrlOverride
     : kIsProduction
     ? _prodBaseUrl
-    : _localBaseUrl;
+    : kDebugMode
+    ? _localBaseUrl
+    : _devBaseUrl;
 
 /// Base URLs selectable at runtime from the dev URL switcher.
 enum AppBaseUrlType {
