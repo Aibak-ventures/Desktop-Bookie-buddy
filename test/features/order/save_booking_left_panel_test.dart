@@ -94,7 +94,6 @@ class _FakeAvailable implements GetAvailableProductsPaginatedUseCase {
   @override
   Future<PaginationModel<ProductEntity>> call({
     int? serviceId,
-    required int page,
     required String pickupDate,
     required String returnDate,
     required String? nextPageUrl,

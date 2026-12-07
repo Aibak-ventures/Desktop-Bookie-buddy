@@ -5,7 +5,6 @@ import 'package:bookie_buddy_web/features/product/data/datasources/product_query
 import 'package:bookie_buddy_web/features/product/data/repositories/product_repository_impl.dart';
 import 'package:bookie_buddy_web/features/product/domain/repositories/i_product_repository.dart';
 import 'package:bookie_buddy_web/features/product/domain/usecases/add_product_variants_usecase.dart';
-import 'package:bookie_buddy_web/features/product/domain/usecases/check_variant_availability_usecase.dart';
 import 'package:bookie_buddy_web/features/product/domain/usecases/delete_product_usecase.dart';
 import 'package:bookie_buddy_web/features/product/domain/usecases/get_available_products_paginated_usecase.dart';
 import 'package:bookie_buddy_web/features/product/domain/usecases/get_matching_products_from_another_shop_usecase.dart';
@@ -111,11 +110,6 @@ class ProductDependencies implements IAppDependency {
         () => GetMatchingProductsFromAnotherShopUseCase(
           getIt<IProductRepository>(),
         ),
-      );
-    }
-    if (!getIt.isRegistered<CheckVariantAvailabilityUseCase>()) {
-      getIt.registerLazySingleton(
-        () => CheckVariantAvailabilityUseCase(getIt<IProductRepository>()),
       );
     }
   }
