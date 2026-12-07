@@ -7,12 +7,15 @@ void CustomSnackBar({
   bool isError = true,
   bool isTitleVisible = true,
   Duration duration = const Duration(seconds: 4),
-}) async {
-  final context = navigatorKey.currentContext!;
+}) {
+  // The navigator's own context sits above its overlay, so `Overlay.of` can't
+  // find it from there. Null only before the navigator is mounted.
+  final overlay = navigatorKey.currentState?.overlay;
+  if (overlay == null) return;
 
   // Use custom overlay for all platforms
   _showWebSnackBar(
-    context: context,
+    overlay: overlay,
     message: message,
     title: title,
     isError: isError,
@@ -22,14 +25,13 @@ void CustomSnackBar({
 }
 
 void _showWebSnackBar({
-  required BuildContext context,
+  required OverlayState overlay,
   required String message,
   String? title,
   required bool isError,
   required bool isTitleVisible,
   required Duration duration,
 }) {
-  final overlay = Overlay.of(context);
   late OverlayEntry overlayEntry;
 
   overlayEntry = OverlayEntry(
