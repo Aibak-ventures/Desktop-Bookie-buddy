@@ -13,6 +13,10 @@ import 'package:material_ui/material_ui.dart';
 /// Records the arguments of each search.
 class _FakeSearch implements SearchAndFilterProductsUseCase {
   final calls = <Map<String, Object?>>[];
+  final pages = <int>[];
+
+  /// The link each call answers with.
+  String? nextPageUrl;
 
   @override
   Future<PaginationModel<ProductEntity>> call({
@@ -24,6 +28,7 @@ class _FakeSearch implements SearchAndFilterProductsUseCase {
     int page = 1,
     bool includeInStockOnly = true,
   }) async {
+    pages.add(page);
     calls.add({
       'serviceId': serviceId,
       'query': query,
@@ -31,7 +36,7 @@ class _FakeSearch implements SearchAndFilterProductsUseCase {
       'startPrice': startPrice,
       'endPrice': endPrice,
     });
-    return PaginationModel(data: const []);
+    return PaginationModel(data: const [], nextPageUrl: nextPageUrl);
   }
 }
 
@@ -42,10 +47,12 @@ class _FakeAvailable implements GetAvailableProductsPaginatedUseCase {
   /// Pages to answer with a "next page" link.
   int morePages = 0;
 
+  /// Fails the next call.
+  bool failNext = false;
+
   @override
   Future<PaginationModel<ProductEntity>> call({
     int? serviceId,
-    required int page,
     required String pickupDate,
     required String returnDate,
     required String? nextPageUrl,
@@ -69,6 +76,10 @@ class _FakeAvailable implements GetAvailableProductsPaginatedUseCase {
       'bookingId': bookingId,
       'variantIds': variantIds,
     });
+    if (failNext) {
+      failNext = false;
+      throw 'offline';
+    }
     final hasMore = calls.length <= morePages;
     return PaginationModel(
       data: const [],
@@ -126,6 +137,15 @@ void main() {
         'startPrice': 100,
         'endPrice': 900,
       });
+    });
+
+    test('the next page number comes from the link', () async {
+      search.nextPageUrl = 'https://api.test/x/?page=2';
+      await cubit.search('');
+      search.nextPageUrl = null;
+      await cubit.loadMore();
+      await cubit.loadMore();
+      expect(search.pages, [1, 2]);
     });
   });
 
@@ -215,6 +235,52 @@ void main() {
       ));
       await loading;
       expect(cubit.state.hasSearched, isFalse);
+    });
+
+    List<Object?> links() => [
+      for (final c in available.calls) c['nextPageUrl'],
+    ];
+
+    test('each page follows the last link, until there is none', () async {
+      available.morePages = 2;
+      cubit.setWindow(window);
+      await cubit.search('');
+      await cubit.loadMore();
+      await cubit.loadMore();
+      await cubit.loadMore();
+      expect(links(), [null, 'page-2', 'page-3']);
+    });
+
+    test('loads one page at a time', () async {
+      available.morePages = 5;
+      cubit.setWindow(window);
+      await cubit.search('');
+      await Future.wait([cubit.loadMore(), cubit.loadMore()]);
+      expect(links(), [null, 'page-2']);
+    });
+
+    test('a failed page is asked for again', () async {
+      available.morePages = 5;
+      cubit.setWindow(window);
+      await cubit.search('');
+      available.failNext = true;
+      await cubit.loadMore();
+      await cubit.loadMore();
+      expect(links(), [null, 'page-2', 'page-2']);
+    });
+
+    test('a new filter starts over and drops a page still loading', () async {
+      available.morePages = 5;
+      cubit.setWindow(window);
+      await cubit.search('');
+      final stalePage = cubit.loadMore();
+      final filtered = cubit.applyFilter(
+        const OrderProductFilter(service: _dress),
+      );
+      await Future.wait([stalePage, filtered]);
+      await cubit.loadMore();
+      // The third call answered the new filter with a link to page 4.
+      expect(links(), [null, 'page-2', null, 'page-4']);
     });
 
     test('checks the cart lines for the dates, whatever is searched', () async {

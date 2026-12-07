@@ -237,7 +237,6 @@ class ProductRepositoryImpl implements IProductRepository {
   @override
   Future<PaginationModel<ProductEntity>> getAvailableProductsPaginated({
     int? serviceId,
-    required int page,
     required String pickupDate,
     required String returnDate,
     required String? nextPageUrl,
@@ -254,7 +253,6 @@ class ProductRepositoryImpl implements IProductRepository {
       final response = await safeApiCall(
         () => _queryDatasource.fetchAvailableProductsPaginated(
           serviceId: serviceId,
-          page: page,
           pickupDate: pickupDate,
           returnDate: returnDate,
           nextPageUrl: nextPageUrl,
@@ -395,69 +393,6 @@ class ProductRepositoryImpl implements IProductRepository {
     } catch (e, stack) {
       log('Error transferring product: $e', stackTrace: stack);
       rethrow;
-    }
-  }
-
-  @override
-  Future<VariantAvailabilityResult> checkVariantAvailability({
-    required String pickupDate,
-    required String returnDate,
-    required List<int> variantIds,
-    int? bookingId,
-    TimeOfDay? pickupTime,
-    TimeOfDay? returnTime,
-  }) async {
-    try {
-      final response = await safeApiCall(
-        () => _queryDatasource.checkVariantAvailability(
-          pickupDate: pickupDate,
-          returnDate: returnDate,
-          variantIds: variantIds,
-          bookingId: bookingId,
-          pickupTime: pickupTime,
-          returnTime: returnTime,
-        ),
-      );
-      if (response.status.isSuccess) {
-        final dataMap = response.data as Map<String, dynamic>?;
-        final innerData = dataMap?['data'] as Map<String, dynamic>?;
-        final products = (innerData?['products'] as List<dynamic>?) ?? [];
-
-        final unavailableIds = <int>[];
-        final remainingStockByVariantId = <int, int>{};
-        for (final product in products) {
-          final productMap = product as Map<String, dynamic>?;
-          final variants = (productMap?['variants'] as List<dynamic>?) ?? [];
-          for (final variant in variants) {
-            final variantMap = variant as Map<String, dynamic>?;
-            final variantId = (variantMap?['id'] as num?)?.toInt();
-            final remainingStock =
-                (variantMap?['remaining_stock'] as num?)?.toInt() ?? 0;
-            if (variantId != null) {
-              remainingStockByVariantId[variantId] = remainingStock;
-              if (remainingStock == 0) unavailableIds.add(variantId);
-            }
-          }
-        }
-        log(
-          'checkVariantAvailability: variants with remaining_stock=0: $unavailableIds',
-        );
-        return VariantAvailabilityResult(
-          unavailableVariantIds: unavailableIds,
-          remainingStockByVariantId: remainingStockByVariantId,
-        );
-      }
-      log('checkVariantAvailability failed: ${response.devMessage}');
-      return const VariantAvailabilityResult(
-        unavailableVariantIds: [],
-        remainingStockByVariantId: {},
-      );
-    } catch (e, stack) {
-      log('Error checking variant availability: $e', stackTrace: stack);
-      return const VariantAvailabilityResult(
-        unavailableVariantIds: [],
-        remainingStockByVariantId: {},
-      );
     }
   }
 }

@@ -9,7 +9,6 @@ class GetAvailableProductsPaginatedUseCase {
 
   Future<PaginationModel<ProductEntity>> call({
     int? serviceId,
-    required int page,
     required String pickupDate,
     required String returnDate,
     required String? nextPageUrl,
@@ -23,7 +22,6 @@ class GetAvailableProductsPaginatedUseCase {
     List<int>? variantIds,
   }) => _repository.getAvailableProductsPaginated(
     serviceId: serviceId,
-    page: page,
     pickupDate: pickupDate,
     returnDate: returnDate,
     nextPageUrl: nextPageUrl,

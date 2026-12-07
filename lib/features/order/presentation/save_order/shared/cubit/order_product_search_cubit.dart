@@ -23,7 +23,9 @@ sealed class OrderProductSearchState with _$OrderProductSearchState {
   const factory OrderProductSearchState.loading() = _Loading;
   const factory OrderProductSearchState.loaded({
     required List<ProductEntity> products,
-    required bool hasMore,
+
+    /// The backend's link to the next page; `null` on the last one.
+    required String? nextPageUrl,
   }) = _Loaded;
   const factory OrderProductSearchState.error(String message) = _Error;
 
@@ -71,27 +73,31 @@ class OrderProductSearchCubit extends Cubit<OrderProductSearchState> {
   /// The current filter; applied to every search and page.
   OrderProductFilter get filter => _filter;
   OrderProductFilter _filter = const OrderProductFilter();
-  int _page = 1;
   bool _isLoadingMore = false;
 
   /// First page for [query] (empty = everything).
   Future<void> search(String query) async {
     _query = query.trim();
-    _page = 1;
-    final window = _window;
+    final (searched, filter, window) = (_query, _filter, _window);
+    // A newer search, filter or dates may come while this one loads.
+    bool isOutdated() =>
+        isClosed ||
+        searched != _query ||
+        filter != _filter ||
+        window != _window;
     emit(const OrderProductSearchState.loading());
     try {
-      final result = await _fetch(page: 1);
-      // A newer search, or new dates, may have come while this one loaded.
-      if (query.trim() != _query || window != _window) return;
+      final result = await _fetch();
+      if (isOutdated()) return;
       emit(
         OrderProductSearchState.loaded(
           products: result.data,
-          hasMore: result.nextPageUrl != null,
+          nextPageUrl: result.nextPageUrl,
         ),
       );
     } catch (e, stack) {
       log('Product search failed: $e', stackTrace: stack);
+      if (isOutdated()) return;
       emit(OrderProductSearchState.error(e.toString()));
     }
   }
@@ -116,10 +122,8 @@ class OrderProductSearchCubit extends Cubit<OrderProductSearchState> {
     if (window == null || variantIds.isEmpty) return const [];
     final products = <ProductEntity>[];
     String? nextPageUrl;
-    var page = 1;
     do {
       final result = await _availableProducts(
-        page: page++,
         nextPageUrl: nextPageUrl,
         pickupDate: window.pickupDate.format(),
         returnDate: window.returnDate.format(),
@@ -140,20 +144,22 @@ class OrderProductSearchCubit extends Cubit<OrderProductSearchState> {
     return search(_query);
   }
 
-  /// Appends the next page, if there is one.
+  /// Appends the next page, if there is one. After a failure the next call
+  /// asks for the same page again.
   Future<void> loadMore() async {
     final current = state;
-    if (current is! _Loaded || !current.hasMore || _isLoadingMore) return;
+    if (current is! _Loaded || current.nextPageUrl == null || _isLoadingMore) {
+      return;
+    }
     _isLoadingMore = true;
     try {
-      final query = _query;
-      final result = await _fetch(page: _page + 1);
-      if (query != _query) return;
-      _page++;
+      final result = await _fetch(nextPageUrl: current.nextPageUrl);
+      // The list started over meanwhile: this page belongs to the old one.
+      if (isClosed || !identical(state, current)) return;
       emit(
         current.copyWith(
           products: [...current.products, ...result.data],
-          hasMore: result.nextPageUrl != null,
+          nextPageUrl: result.nextPageUrl,
         ),
       );
     } catch (e, stack) {
@@ -163,38 +169,40 @@ class OrderProductSearchCubit extends Cubit<OrderProductSearchState> {
     }
   }
 
-  Future<PaginationModel<ProductEntity>> _fetch({required int page}) {
+  /// The first page, or the one [nextPageUrl] links to.
+  Future<PaginationModel<ProductEntity>> _fetch({String? nextPageUrl}) {
     final window = _window;
+    final serviceId = _filter.service?.id;
+    final query = _query.isEmpty ? null : _query;
+    final searchType = query == null ? null : _filter.apiSearchType;
+    final startPrice = _filter.priceRange?.start.round();
+    final endPrice = _filter.priceRange?.end.round();
+
     if (type == OrderType.booking && window != null) {
-      return _available(window, page: page);
+      return _availableProducts(
+        nextPageUrl: nextPageUrl,
+        pickupDate: window.pickupDate.format(),
+        returnDate: window.returnDate.format(),
+        pickupTime: window.pickupTime?.timeOfDay,
+        returnTime: window.returnTime?.timeOfDay,
+        bookingId: bookingId,
+        serviceId: serviceId,
+        query: query,
+        type: searchType,
+        startPrice: startPrice,
+        endPrice: endPrice,
+      );
     }
     return _searchProducts(
-      serviceId: _filter.service?.id,
-      query: _query.isEmpty ? null : _query,
-      type: _query.isEmpty ? null : _filter.apiSearchType,
-      startPrice: _filter.priceRange?.start.round(),
-      endPrice: _filter.priceRange?.end.round(),
-      page: page,
+      // The catalogue goes by page number (1 without a link).
+      page: PaginationModel.getPageFromUrl(nextPageUrl),
+      serviceId: serviceId,
+      query: query,
+      type: searchType,
+      startPrice: startPrice,
+      endPrice: endPrice,
       // Only what's in stock can be sold.
       includeInStockOnly: type == OrderType.sales,
     );
   }
-
-  Future<PaginationModel<ProductEntity>> _available(
-    BookingAvailabilityWindow window, {
-    required int page,
-  }) => _availableProducts(
-    serviceId: _filter.service?.id,
-    page: page,
-    pickupDate: window.pickupDate.format(),
-    returnDate: window.returnDate.format(),
-    pickupTime: window.pickupTime?.timeOfDay,
-    returnTime: window.returnTime?.timeOfDay,
-    nextPageUrl: null,
-    query: _query.isEmpty ? null : _query,
-    type: _query.isEmpty ? null : _filter.apiSearchType,
-    startPrice: _filter.priceRange?.start.round(),
-    endPrice: _filter.priceRange?.end.round(),
-    bookingId: bookingId,
-  );
 }
