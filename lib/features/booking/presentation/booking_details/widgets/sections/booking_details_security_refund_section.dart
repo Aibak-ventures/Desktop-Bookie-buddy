@@ -289,9 +289,7 @@ class BookingDetailsSecurityRefundSection extends StatelessWidget {
       return 'Please select an account';
     }
 
-    final bloc = context.read<BookingDetailsBloc>();
-
-    bloc.add(
+    return context.read<BookingDetailsBloc>().addAndWait(
       BookingDetailsEvent.updateSecurityRefund(
         bookingId: booking.id,
         refundAmount: action.isDeduction ? null : amount,
@@ -300,25 +298,7 @@ class BookingDetailsSecurityRefundSection extends StatelessWidget {
         note: note,
         paymentDate: action.isDeduction ? null : paymentDate,
       ),
-    );
-
-    final state = await bloc.stream
-        .firstWhere(
-          (state) => state.maybeWhen(
-            loaded: (_) => true,
-            failed: (_, _, _) => true,
-            orElse: () => false,
-          ),
-        )
-        .timeout(
-          const Duration(seconds: 30),
-          onTimeout: () => throw Exception('Request timed out'),
-        );
-
-    return state.maybeWhen(
-      loaded: (_) => null,
-      failed: (error, _, _) => error,
-      orElse: () => null,
+      booking.id,
     );
   }
 

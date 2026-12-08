@@ -5,7 +5,7 @@ import 'package:bookie_buddy_web/core/common/widgets/dialogs/perform_secure_acti
 import 'package:bookie_buddy_web/core/constants/enums/secret_password_locations_enum.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/features/auth/presentation/bloc/user_cubit/user_cubit.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/all_booking/bloc/all_booking_bloc/all_booking_bloc.dart';
+import 'package:bookie_buddy_web/features/booking/presentation/booking_details/bloc/booking_details_bloc/booking_details_bloc.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/booking_details/widgets/booking_invoice_actions.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/common/extensions/booking_details_entity_web_extensions.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/pages/save_order_screen.dart';
@@ -41,32 +41,14 @@ class BookingDetailsActionBar extends StatelessWidget {
     );
   }
 
-  /// Opens the order screen's booking edit; reloads the list after a save.
+  /// Opens the order screen's booking edit.
   void _onEdit(BuildContext context) {
     performSecureActionDialog(
       context,
       SecretPasswordLocations.bookingEdit,
-      onSuccess: () async {
-        // As the old edit: read the list bloc before the drawer closes and
-        // this context goes away.
-        final allBookingBloc = context.read<AllBookingBloc>();
+      onSuccess: () {
         context.read<DetailsDrawerCubit>().closeDrawer();
-        final saved = await Navigator.of(context).push<bool>(
-          MaterialPageRoute(
-            builder: (_) => SaveOrderScreen(editBooking: booking),
-          ),
-        );
-        if (saved != true) return;
-        allBookingBloc.state.mapOrNull(
-          loaded: (s) => allBookingBloc.add(
-            AllBookingEvent.loadBookings(
-              status: s.status,
-              startDate: s.startDate,
-              endDate: s.endDate,
-              searchQuery: s.searchQuery,
-            ),
-          ),
-        );
+        context.push<bool>(SaveOrderScreen(editBooking: booking));
       },
     );
   }
@@ -85,43 +67,7 @@ class BookingDetailsActionBar extends StatelessWidget {
             context,
             icon: Icons.delete_outline,
             color: Colors.red,
-            onTap: () async {
-              performSecureActionDialog(
-                context,
-                SecretPasswordLocations.bookingDelete,
-                onSuccess: () async {
-                  final confirm = await showDialog<bool>(
-                    context: context,
-                    builder: (context) => AlertDialog(
-                      title: const Text('Delete Booking'),
-                      content: const Text(
-                        'Are you sure you want to delete this booking? This action cannot be undone.',
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(context, false),
-                          child: const Text('Cancel'),
-                        ),
-                        TextButton(
-                          onPressed: () => Navigator.pop(context, true),
-                          style: TextButton.styleFrom(
-                            foregroundColor: Colors.red,
-                          ),
-                          child: const Text('Delete'),
-                        ),
-                      ],
-                    ),
-                  );
-
-                  if (confirm == true && context.mounted) {
-                    context.read<AllBookingBloc>().add(
-                      AllBookingEvent.deleteBooking(bookingId: booking.id),
-                    );
-                    context.read<DetailsDrawerCubit>().closeDrawer();
-                  }
-                },
-              );
-            },
+            onTap: () => _onDelete(context),
           ),
           const SizedBox(width: 12),
           // Edit button
@@ -157,43 +103,7 @@ class BookingDetailsActionBar extends StatelessWidget {
             context,
             icon: Icons.delete_outline,
             color: Colors.red,
-            onTap: () async {
-              performSecureActionDialog(
-                context,
-                SecretPasswordLocations.bookingDelete,
-                onSuccess: () async {
-                  final confirm = await showDialog<bool>(
-                    context: context,
-                    builder: (context) => AlertDialog(
-                      title: const Text('Delete Booking'),
-                      content: const Text(
-                        'Are you sure you want to delete this booking? This action cannot be undone.',
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(context, false),
-                          child: const Text('Cancel'),
-                        ),
-                        TextButton(
-                          onPressed: () => Navigator.pop(context, true),
-                          style: TextButton.styleFrom(
-                            foregroundColor: Colors.red,
-                          ),
-                          child: const Text('Delete'),
-                        ),
-                      ],
-                    ),
-                  );
-
-                  if (confirm == true && context.mounted) {
-                    context.read<AllBookingBloc>().add(
-                      AllBookingEvent.deleteBooking(bookingId: booking.id),
-                    );
-                    context.read<DetailsDrawerCubit>().closeDrawer();
-                  }
-                },
-              );
-            },
+            onTap: () => _onDelete(context),
           ),
 
         if (isCompleted && isOwner && booking.deliveryStatus == .returned) ...[
@@ -339,13 +249,12 @@ class BookingDetailsActionBar extends StatelessWidget {
               );
 
               if (confirm == true && context.mounted) {
-                context.read<AllBookingBloc>().add(
-                  AllBookingEvent.markAsCompleted(
+                context.read<BookingDetailsBloc>().add(
+                  BookingDetailsEvent.updateBookingStatus(
                     bookingId: booking.id,
-                    currentStatus: booking.deliveryStatus,
+                    bookingStatus: BookingStatus.completed,
                   ),
                 );
-                context.read<DetailsDrawerCubit>().closeDrawer();
               }
             },
             style: ElevatedButton.styleFrom(
@@ -371,6 +280,41 @@ class BookingDetailsActionBar extends StatelessWidget {
     );
   }
 
+  void _onDelete(BuildContext context) {
+    performSecureActionDialog(
+      context,
+      SecretPasswordLocations.bookingDelete,
+      onSuccess: () async {
+        final confirm = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Delete Booking'),
+            content: const Text(
+              'Are you sure you want to delete this booking? This action cannot be undone.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Cancel'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                style: TextButton.styleFrom(foregroundColor: Colors.red),
+                child: const Text('Delete'),
+              ),
+            ],
+          ),
+        );
+
+        if (confirm == true && context.mounted) {
+          context.read<BookingDetailsBloc>().add(
+            BookingDetailsEvent.deleteBooking(booking.id),
+          );
+        }
+      },
+    );
+  }
+
   Future<void> _onMoveToUpcoming(BuildContext context) async {
     final confirm = await showDialog<bool>(
       context: context,
@@ -393,10 +337,12 @@ class BookingDetailsActionBar extends StatelessWidget {
     );
 
     if (confirm == true && context.mounted) {
-      context.read<AllBookingBloc>().add(
-        AllBookingEvent.markAsUpcoming(bookingId: booking.id),
+      context.read<BookingDetailsBloc>().add(
+        BookingDetailsEvent.updateBookingStatus(
+          bookingId: booking.id,
+          bookingStatus: BookingStatus.upcoming,
+        ),
       );
-      context.read<DetailsDrawerCubit>().closeDrawer();
     }
   }
 

@@ -10,6 +10,7 @@ import 'package:bookie_buddy_web/core/constants/enums/booking_list_filter_enum.d
 import 'package:bookie_buddy_web/core/di/app_dependencies.dart';
 import 'package:bookie_buddy_web/features/auth/presentation/bloc/user_cubit/user_cubit.dart';
 import 'package:bookie_buddy_web/features/auth/presentation/pages/login_screen.dart';
+import 'package:bookie_buddy_web/features/booking/presentation/all_booking/bloc/all_booking_bloc/all_booking_bloc.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/all_booking/pages/all_bookings_screen.dart';
 import 'package:bookie_buddy_web/features/dashboard/presentation/bloc/dashboard_bloc/dashboard_bloc.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/pages/save_order_screen.dart';
@@ -125,6 +126,9 @@ class AppShellScreenState extends State<AppShellScreen> {
     }
     if (tab != activeTab) {
       context.read<DetailsDrawerCubit>().closeDrawer();
+      if (tab == ShellTabId.orders) {
+        context.read<AllBookingBloc>().reloadIfOutdated();
+      }
     }
     setState(() {
       activeTab = tab;

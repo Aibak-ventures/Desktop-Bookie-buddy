@@ -12,7 +12,6 @@ import 'package:bookie_buddy_web/features/booking/presentation/all_booking/bloc/
 import 'package:bookie_buddy_web/features/booking/presentation/booking_details/bloc/booking_details_bloc/booking_details_bloc.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/booking_details/bloc/booking_details_payment_history_cubit/booking_details_payment_history_cubit.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/booking_details/bloc/booking_details_security_refund_history_cubit/booking_details_security_refund_history_cubit.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/common/bloc/booking_selection_cubit/booking_selection_cubit.dart';
 import 'package:bookie_buddy_web/features/client/presentation/bloc/client_cubit/client_cubit.dart';
 import 'package:bookie_buddy_web/features/dashboard/presentation/bloc/dashboard_bloc/dashboard_bloc.dart';
 import 'package:bookie_buddy_web/features/global_search/presentation/bloc/global_search_bloc/global_search_bloc.dart';
@@ -108,10 +107,8 @@ class _MyAppState extends State<MyApp> {
           providers: [
             BlocProvider(
               create: (context) => AllBookingBloc(
-                updateDeliveryStatus: getIt(),
-                deleteBooking: getIt(),
-                updateBookingStatus: getIt(),
                 loadDesktopBookings: getIt(),
+                bookingChanges: getIt(),
               ),
             ),
             BlocProvider(create: (context) => DetailsDrawerCubit()),
@@ -129,11 +126,14 @@ class _MyAppState extends State<MyApp> {
                 updateSecurityRefund: getIt(),
                 deleteSecurityRefundedPayment: getIt(),
                 updatePartialReturn: getIt(),
+                bookingChanges: getIt(),
               ),
             ),
             BlocProvider(
-              create: (context) =>
-                  GlobalSearchBloc(getGlobalSearchUseCase: getIt()),
+              create: (context) => GlobalSearchBloc(
+                getGlobalSearchUseCase: getIt(),
+                bookingChanges: getIt(),
+              ),
             ),
             BlocProvider(
               create: (context) =>
@@ -141,9 +141,10 @@ class _MyAppState extends State<MyApp> {
                     ..add(const ServiceEvent.loadServices()),
             ),
             BlocProvider(
-              create: (context) =>
-                  DashboardBloc(getDashboardDesktopDataUseCase: getIt())
-                    ..add(const DashboardEvent.loadDashboardData()),
+              create: (context) => DashboardBloc(
+                getDashboardDesktopDataUseCase: getIt(),
+                bookingChanges: getIt(),
+              )..add(const DashboardEvent.loadDashboardData()),
             ),
             BlocProvider(
               create: (context) => BookingDetailsPaymentHistoryCubit(),
@@ -163,7 +164,6 @@ class _MyAppState extends State<MyApp> {
             BlocProvider(
               create: (context) => SaveProductCubit(saveProduct: getIt()),
             ),
-            BlocProvider(create: (context) => BookingSelectionCubit()),
             BlocProvider(
               create: (context) =>
                   ClientCubit(getClients: getIt(), getClientDetails: getIt()),

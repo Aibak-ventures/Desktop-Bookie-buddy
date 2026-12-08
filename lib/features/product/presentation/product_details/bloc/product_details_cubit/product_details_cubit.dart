@@ -2,7 +2,9 @@ import 'dart:developer';
 
 import 'package:bookie_buddy_shared/core/core/common/models/pagination_model/pagination_model.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/booking_status_enums.dart';
+import 'package:bookie_buddy_web/features/booking/domain/booking_changes.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_entity/booking_entity.dart';
+import 'package:bookie_buddy_web/features/booking/presentation/common/bloc/booking_list_mixin.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_monthly_data_entity/product_monthly_data_entity.dart';
 import 'package:bookie_buddy_web/features/product/domain/usecases/add_product_variants_usecase.dart';
@@ -14,7 +16,8 @@ import 'package:bookie_buddy_web/features/product/domain/usecases/update_variant
 import 'package:bookie_buddy_web/features/product/presentation/product_details/bloc/product_details_cubit/product_details_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-class ProductDetailsCubit extends Cubit<ProductDetailsState> {
+class ProductDetailsCubit extends Cubit<ProductDetailsState>
+    with BookingListMixin<ProductDetailsState> {
   final GetProductInfoUseCase _getProductInfo;
   final GetProductBookingsUseCase _getProductBookings;
   final GetProductGrowthDataUseCase _getProductGrowthData;
@@ -29,20 +32,58 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState> {
     required AddProductVariantsUseCase addProductVariants,
     required UpdateVariantUseCase updateVariant,
     required DeleteProductUseCase deleteProduct,
+    required BookingChanges bookingChanges,
   }) : _getProductInfo = getProductInfo,
        _getProductBookings = getProductBookings,
        _getProductGrowthData = getProductGrowthData,
        _addProductVariants = addProductVariants,
        _updateVariant = updateVariant,
        _deleteProduct = deleteProduct,
-       super(const ProductDetailsState.initial());
+       super(const ProductDetailsState.initial()) {
+    listenToBookingChanges(
+      bookingChanges,
+      (change) => applyBookingChange(change, emit),
+    );
+  }
 
+  @override
+  void reloadBookings() {
+    final productId = _productId;
+    if (productId == null) return;
+    loadProductDetails(
+      productId,
+      bookingStatus: _bookingStatus,
+      isRefresh: true,
+    );
+  }
+
+  @override
+  ProductDetailsState? stateAfter(BookingChange change) => state.mapOrNull(
+    loaded: (s) => s.copyWith(bookings: s.bookings.afterBookingChange(change)),
+  );
+
+  /// What is on screen.
+  int? _productId;
+  BookingStatus? _bookingStatus;
+
+  /// Counts the loads, so only the latest one reaches the screen.
+  int _loadCount = 0;
+
+  bool _isOutdated(int loadCount) => isClosed || loadCount != _loadCount;
+
+  /// [isRefresh] reloads quietly: loaded data stays on screen meanwhile, and
+  /// whatever fails to reload is kept as it was.
   Future<void> loadProductDetails(
     int productId, {
     BookingStatus? bookingStatus,
+    bool isRefresh = false,
   }) async {
+    _productId = productId;
+    _bookingStatus = bookingStatus;
+    final loadCount = ++_loadCount;
+    final old = isRefresh ? state.mapOrNull(loaded: (s) => s) : null;
     try {
-      emit(const ProductDetailsState.loading());
+      if (old == null) emit(const ProductDetailsState.loading());
 
       final results = await Future.wait([
         _getProductInfo(productId),
@@ -58,9 +99,11 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState> {
             .then<dynamic>((v) => v)
             .catchError((e) {
               log('Error loading monthly summary: $e');
-              return <ProductMonthlyDataEntity>[];
+              return old?.monthlySummary ?? <ProductMonthlyDataEntity>[];
             }),
       ]);
+
+      if (_isOutdated(loadCount)) return;
 
       final product = results[0] as ProductEntity;
       final bookingsData = results[1] as PaginationModel<BookingEntity>?;
@@ -69,13 +112,16 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState> {
       emit(
         ProductDetailsState.loaded(
           product: product,
-          bookings: bookingsData?.data ?? [],
+          bookings: bookingsData?.data ?? old?.bookings ?? [],
           monthlySummary: monthlyData,
-          nextPageUrl: bookingsData?.nextPageUrl,
+          nextPageUrl: bookingsData == null
+              ? old?.nextPageUrl
+              : bookingsData.nextPageUrl,
         ),
       );
     } catch (e) {
       log('Error loading product details: $e');
+      if (old != null || _isOutdated(loadCount)) return;
       emit(
         ProductDetailsState.error(
           message: 'An error occurred: ${e.toString()}',
@@ -88,6 +134,8 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState> {
     int productId,
     BookingStatus? status,
   ) async {
+    _bookingStatus = status;
+    final loadCount = ++_loadCount;
     await state.maybeMap(
       loaded: (loadedState) async {
         try {
@@ -96,6 +144,7 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState> {
             page: 1,
             status: status,
           );
+          if (_isOutdated(loadCount)) return;
           emit(
             ProductDetailsState.loaded(
               product: loadedState.product,
@@ -172,7 +221,7 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState> {
         attribute: attribute,
         stock: stock,
       );
-      await loadProductDetails(productId);
+      await loadProductDetails(productId, bookingStatus: _bookingStatus);
     } catch (e) {
       log('Error adding product variant: $e');
       rethrow;
@@ -194,7 +243,7 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState> {
         updatedStock: stock,
         externalQrCode: externalQrCode,
       );
-      await loadProductDetails(productId);
+      await loadProductDetails(productId, bookingStatus: _bookingStatus);
     } catch (e) {
       log('Error updating product variant: $e');
       rethrow;
@@ -207,7 +256,7 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState> {
   }) async {
     try {
       await _deleteProduct(productId: productId, variantId: variantId);
-      await loadProductDetails(productId);
+      await loadProductDetails(productId, bookingStatus: _bookingStatus);
     } catch (e) {
       log('Error deleting product variant: $e');
       rethrow;

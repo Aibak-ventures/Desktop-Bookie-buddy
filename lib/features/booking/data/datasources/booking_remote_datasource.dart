@@ -407,24 +407,21 @@ class BookingRemoteDatasource {
     String? endDate,
     String? purchaseMode,
     int page = 1,
-    String? nextPageUrl,
   }) async {
     try {
       final response = await _dio.get(
-        nextPageUrl ?? _endpoint.desktopList,
-        queryParameters: nextPageUrl != null
-            ? null
-            : {
-                'status': status.value,
-                if (searchQuery != null && searchQuery.isNotEmpty)
-                  'search': searchQuery,
-                if (startDate != null && startDate.isNotEmpty)
-                  'start_date': startDate,
-                if (endDate != null && endDate.isNotEmpty) 'end_date': endDate,
-                if (purchaseMode != null && purchaseMode.isNotEmpty)
-                  'purchase_mode': purchaseMode,
-                'page': page,
-              },
+        _endpoint.desktopList,
+        queryParameters: {
+          'status': status.value,
+          if (searchQuery != null && searchQuery.isNotEmpty)
+            'search': searchQuery,
+          if (startDate != null && startDate.isNotEmpty)
+            'start_date': startDate,
+          if (endDate != null && endDate.isNotEmpty) 'end_date': endDate,
+          if (purchaseMode != null && purchaseMode.isNotEmpty)
+            'purchase_mode': purchaseMode,
+          'page': page,
+        },
       );
       log('Desktop bookings API: ');
       return CustomResponseModel.fromJson(response.data);

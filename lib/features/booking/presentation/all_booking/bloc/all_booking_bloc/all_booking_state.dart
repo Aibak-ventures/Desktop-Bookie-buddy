@@ -14,7 +14,6 @@ abstract class AllBookingState with _$AllBookingState {
     BookingListFilter? status,
     PurchaseMode? purchaseMode,
     StatusCountsEntity? statusCounts,
-    String? actionError,
   }) = _Loaded;
   const factory AllBookingState.error(String error) = _Error;
 }

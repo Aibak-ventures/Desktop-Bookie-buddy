@@ -1,10 +1,15 @@
 import 'dart:developer';
+import 'dart:math' show max;
 
+import 'package:bloc_concurrency/bloc_concurrency.dart';
+import 'package:bookie_buddy_web/features/booking/domain/booking_changes.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_entity/booking_entity.dart';
+import 'package:bookie_buddy_web/features/booking/presentation/common/bloc/booking_list_mixin.dart';
 import 'package:bookie_buddy_web/features/dashboard/domain/entities/desktop_dashboard_carousel_entity/desktop_dashboard_carousel_entity.dart';
 import 'package:bookie_buddy_web/features/dashboard/domain/entities/desktop_dashboard_entity/desktop_dashboard_entity.dart';
 import 'package:bookie_buddy_web/features/dashboard/domain/usecases/get_dashboard_desktop_data_usecase.dart';
 import 'package:bookie_buddy_web/utils/bloc_transforms.dart';
+import 'package:bookie_buddy_web/utils/extensions/list_extensions.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -12,20 +17,62 @@ part 'dashboard_bloc.freezed.dart';
 part 'dashboard_event.dart';
 part 'dashboard_state.dart';
 
-class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
+class DashboardBloc extends Bloc<DashboardEvent, DashboardState>
+    with BookingListMixin<DashboardState> {
   final GetDashboardDesktopDataUseCase _getDashboardDesktopDataUseCase;
 
   DashboardBloc({
     required GetDashboardDesktopDataUseCase getDashboardDesktopDataUseCase,
+    required BookingChanges bookingChanges,
   }) : _getDashboardDesktopDataUseCase = getDashboardDesktopDataUseCase,
        super(const _Loading()) {
-    on<_LoadDashboardData>(_onLoadDashboardData);
+    on<_LoadDashboardData>(_onLoadDashboardData, transformer: restartable());
     on<_LoadDashboardNextPageData>(
       _onLoadDashboardNextPageData,
       transformer: throttleDroppable(),
     );
-    on<_UpdateData>(_onUpdateData);
     on<_LoadIfNot>(_loadIfNot);
+    on<_BookingChanged>(
+      (event, emit) => applyBookingChange(event.change, emit.call),
+    );
+
+    listenToBookingChanges(
+      bookingChanges,
+      (change) => add(DashboardEvent.bookingChanged(change)),
+    );
+  }
+
+  @override
+  void reloadBookings() =>
+      add(const DashboardEvent.loadDashboardData(useOldState: true));
+
+  @override
+  DashboardState? stateAfter(BookingChange change) => state.mapOrNull(
+    loaded: (s) => s.copyWith(
+      upcomingGrouped: s.upcomingGrouped.map(
+        (day, rows) => MapEntry(day, rows.afterBookingChange(change)),
+      ),
+      returnsGrouped: s.returnsGrouped.map(
+        (day, rows) => MapEntry(day, rows.afterBookingChange(change)),
+      ),
+    ),
+  );
+
+  /// [loaded] with the [added] rows; a row in both takes its added version.
+  Map<String, List<BookingEntity>> _mergeGroups(
+    Map<String, List<BookingEntity>> loaded,
+    Map<String, List<BookingEntity>> added,
+  ) {
+    final addedIds = {
+      for (final rows in added.values)
+        for (final row in rows) row.id,
+    };
+    return loaded.map(
+      (day, rows) => MapEntry(day, [
+        ...rows.withoutWhere((row) => addedIds.contains(row.id)),
+        ...?added[day],
+      ]),
+    );
   }
 
   DesktopDashboardCarouselEntity? previousCarousel;
@@ -106,7 +153,8 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
     _LoadDashboardData event,
     Emitter<DashboardState> emit,
   ) async {
-    emit(const _Loading());
+    final isQuiet = event.useOldState && state is _Loaded;
+    if (!isQuiet) emit(const _Loading());
     previousCarousel = carouselResponse;
 
     try {
@@ -120,6 +168,7 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
 
       carouselResponse = entity.carouselData;
 
+      havePagesShifted = false;
       emit(
         _Loaded(
           upcomingGrouped: upcomingGrouped,
@@ -129,8 +178,9 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
           isPaginating: false,
         ),
       );
-    } catch (e) {
-      emit(_Error(e.toString()));
+    } catch (e, stack) {
+      log(e.toString(), stackTrace: stack);
+      if (!isQuiet) emit(_Error(e.toString()));
     }
   }
 
@@ -143,111 +193,58 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState> {
 
     if (s.nextPage == null || s.isPaginating) return;
 
+    final nextPage = s.nextPage!;
     emit(s.copyWith(isPaginating: true));
 
     try {
-      final entity = await _getDashboardDesktopDataUseCase(
-        nextPage: s.nextPage,
+      final pages = await loadNextPage(
+        (pagesBack) => _getDashboardDesktopDataUseCase(
+          nextPage: nextPage.copyWith(
+            upcomingPage: max(1, nextPage.upcomingPage - pagesBack),
+            ongoingPage: max(1, nextPage.ongoingPage - pagesBack),
+          ),
+        ),
       );
 
+      // No longer paginating: the dashboard was reloaded meanwhile. Load the
+      // new data's next page instead.
+      final latest = state;
+      if (latest is! _Loaded || !latest.isPaginating) {
+        return await _onLoadDashboardNextPageData(event, emit);
+      }
+
       final newUpcomingGrouped = _groupData(
-        entity.upcoming,
+        [for (final page in pages) ...page.upcoming].uniqueBy((row) => row.id),
         useReturnDate: false,
       );
       final newReturnsGrouped = _groupData(
-        entity.ongoingBookings,
+        [for (final page in pages) ...page.ongoingBookings]
+            .uniqueBy((row) => row.id),
         useReturnDate: true,
       );
 
-      final mergedUpcomingGrouped = {...s.upcomingGrouped};
-      final mergedReturnsGrouped = {...s.returnsGrouped};
-
-      newUpcomingGrouped.forEach((key, value) {
-        final merged = [...?mergedUpcomingGrouped[key], ...value];
-        mergedUpcomingGrouped[key] = <int, BookingEntity>{
-          for (final booking in merged)
-            if (booking.id != null) booking.id!: booking,
-        }.values.toList();
-      });
-
-      newReturnsGrouped.forEach((key, value) {
-        final merged = [...?mergedReturnsGrouped[key], ...value];
-        mergedReturnsGrouped[key] = <int, BookingEntity>{
-          for (final booking in merged)
-            if (booking.id != null) booking.id!: booking,
-        }.values.toList();
-      });
-
       emit(
-        s.copyWith(
-          upcomingGrouped: mergedUpcomingGrouped,
-          returnsGrouped: mergedReturnsGrouped,
-          nextPage: entity.nextPage,
-          carouselData: entity.carouselData,
+        latest.copyWith(
+          upcomingGrouped: _mergeGroups(
+            latest.upcomingGrouped,
+            newUpcomingGrouped,
+          ),
+          returnsGrouped: _mergeGroups(
+            latest.returnsGrouped,
+            newReturnsGrouped,
+          ),
+          nextPage: pages.last.nextPage,
+          carouselData: pages.last.carouselData,
           isPaginating: false,
         ),
       );
     } catch (e) {
+      final latest = state;
+      if (latest is! _Loaded || !latest.isPaginating) {
+        return _onLoadDashboardNextPageData(event, emit);
+      }
       emit(_Error(e.toString()));
     }
-  }
-
-  Future<void> _onUpdateData(
-    _UpdateData event,
-    Emitter<DashboardState> emit,
-  ) async {
-    if (event.shouldRefresh) {
-      log('refreshing dashboard data');
-      add(const DashboardEvent.loadDashboardData());
-      return;
-    }
-
-    if (event.updateBooking == null) {
-      log('booking is null, cancelling update');
-      return;
-    }
-
-    final s = state as _Loaded;
-
-    final updatedUpcomingGrouped = {
-      for (final entry in s.upcomingGrouped.entries)
-        entry.key: List<BookingEntity>.from(entry.value),
-    };
-    final updatedReturnsGrouped = {
-      for (final entry in s.returnsGrouped.entries)
-        entry.key: List<BookingEntity>.from(entry.value),
-    };
-
-    final eventId = event.updateBooking?.id;
-
-    if (event.isDeleted) {
-      updatedUpcomingGrouped.forEach((key, bookingList) {
-        bookingList.removeWhere((b) => b.id == eventId);
-      });
-      updatedReturnsGrouped.forEach((key, bookingList) {
-        bookingList.removeWhere((b) => b.id == eventId);
-      });
-    } else {
-      updatedUpcomingGrouped.forEach((key, bookingList) {
-        final index = bookingList.indexWhere((b) => b.id == eventId);
-        if (index != -1) {
-          bookingList[index] = event.updateBooking!;
-        }
-      });
-      updatedReturnsGrouped.forEach((key, bookingList) {
-        final index = bookingList.indexWhere((b) => b.id == eventId);
-        if (index != -1) {
-          bookingList[index] = event.updateBooking!;
-        }
-      });
-    }
-
-    emit(
-      s.copyWith(
-        upcomingGrouped: updatedUpcomingGrouped,
-        returnsGrouped: updatedReturnsGrouped,
-      ),
-    );
   }
 
   void _loadIfNot(_LoadIfNot event, Emitter<DashboardState> emit) {

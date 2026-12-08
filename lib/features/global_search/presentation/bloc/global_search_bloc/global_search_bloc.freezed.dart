@@ -56,12 +56,13 @@ extension GlobalSearchEventPatterns on GlobalSearchEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _Search value)?  search,TResult Function( _LoadNextSearchResults value)?  loadNextSearchResults,TResult Function( _Reset value)?  reset,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _Search value)?  search,TResult Function( _LoadNextSearchResults value)?  loadNextSearchResults,TResult Function( _BookingChanged value)?  bookingChanged,TResult Function( _Reset value)?  reset,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case _Search() when search != null:
 return search(_that);case _LoadNextSearchResults() when loadNextSearchResults != null:
-return loadNextSearchResults(_that);case _Reset() when reset != null:
+return loadNextSearchResults(_that);case _BookingChanged() when bookingChanged != null:
+return bookingChanged(_that);case _Reset() when reset != null:
 return reset(_that);case _:
   return orElse();
 
@@ -80,12 +81,13 @@ return reset(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _Search value)  search,required TResult Function( _LoadNextSearchResults value)  loadNextSearchResults,required TResult Function( _Reset value)  reset,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _Search value)  search,required TResult Function( _LoadNextSearchResults value)  loadNextSearchResults,required TResult Function( _BookingChanged value)  bookingChanged,required TResult Function( _Reset value)  reset,}){
 final _that = this;
 switch (_that) {
 case _Search():
 return search(_that);case _LoadNextSearchResults():
-return loadNextSearchResults(_that);case _Reset():
+return loadNextSearchResults(_that);case _BookingChanged():
+return bookingChanged(_that);case _Reset():
 return reset(_that);case _:
   throw StateError('Unexpected subclass');
 
@@ -103,12 +105,13 @@ return reset(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _Search value)?  search,TResult? Function( _LoadNextSearchResults value)?  loadNextSearchResults,TResult? Function( _Reset value)?  reset,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _Search value)?  search,TResult? Function( _LoadNextSearchResults value)?  loadNextSearchResults,TResult? Function( _BookingChanged value)?  bookingChanged,TResult? Function( _Reset value)?  reset,}){
 final _that = this;
 switch (_that) {
 case _Search() when search != null:
 return search(_that);case _LoadNextSearchResults() when loadNextSearchResults != null:
-return loadNextSearchResults(_that);case _Reset() when reset != null:
+return loadNextSearchResults(_that);case _BookingChanged() when bookingChanged != null:
+return bookingChanged(_that);case _Reset() when reset != null:
 return reset(_that);case _:
   return null;
 
@@ -126,11 +129,12 @@ return reset(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String query,  String? startDate,  String? endDate)?  search,TResult Function( String query,  String? startDate,  String? endDate)?  loadNextSearchResults,TResult Function()?  reset,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String query,  String? startDate,  String? endDate,  bool isRefresh)?  search,TResult Function( String query,  String? startDate,  String? endDate)?  loadNextSearchResults,TResult Function( BookingChange change)?  bookingChanged,TResult Function()?  reset,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Search() when search != null:
-return search(_that.query,_that.startDate,_that.endDate);case _LoadNextSearchResults() when loadNextSearchResults != null:
-return loadNextSearchResults(_that.query,_that.startDate,_that.endDate);case _Reset() when reset != null:
+return search(_that.query,_that.startDate,_that.endDate,_that.isRefresh);case _LoadNextSearchResults() when loadNextSearchResults != null:
+return loadNextSearchResults(_that.query,_that.startDate,_that.endDate);case _BookingChanged() when bookingChanged != null:
+return bookingChanged(_that.change);case _Reset() when reset != null:
 return reset();case _:
   return orElse();
 
@@ -149,11 +153,12 @@ return reset();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String query,  String? startDate,  String? endDate)  search,required TResult Function( String query,  String? startDate,  String? endDate)  loadNextSearchResults,required TResult Function()  reset,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String query,  String? startDate,  String? endDate,  bool isRefresh)  search,required TResult Function( String query,  String? startDate,  String? endDate)  loadNextSearchResults,required TResult Function( BookingChange change)  bookingChanged,required TResult Function()  reset,}) {final _that = this;
 switch (_that) {
 case _Search():
-return search(_that.query,_that.startDate,_that.endDate);case _LoadNextSearchResults():
-return loadNextSearchResults(_that.query,_that.startDate,_that.endDate);case _Reset():
+return search(_that.query,_that.startDate,_that.endDate,_that.isRefresh);case _LoadNextSearchResults():
+return loadNextSearchResults(_that.query,_that.startDate,_that.endDate);case _BookingChanged():
+return bookingChanged(_that.change);case _Reset():
 return reset();case _:
   throw StateError('Unexpected subclass');
 
@@ -171,11 +176,12 @@ return reset();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String query,  String? startDate,  String? endDate)?  search,TResult? Function( String query,  String? startDate,  String? endDate)?  loadNextSearchResults,TResult? Function()?  reset,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String query,  String? startDate,  String? endDate,  bool isRefresh)?  search,TResult? Function( String query,  String? startDate,  String? endDate)?  loadNextSearchResults,TResult? Function( BookingChange change)?  bookingChanged,TResult? Function()?  reset,}) {final _that = this;
 switch (_that) {
 case _Search() when search != null:
-return search(_that.query,_that.startDate,_that.endDate);case _LoadNextSearchResults() when loadNextSearchResults != null:
-return loadNextSearchResults(_that.query,_that.startDate,_that.endDate);case _Reset() when reset != null:
+return search(_that.query,_that.startDate,_that.endDate,_that.isRefresh);case _LoadNextSearchResults() when loadNextSearchResults != null:
+return loadNextSearchResults(_that.query,_that.startDate,_that.endDate);case _BookingChanged() when bookingChanged != null:
+return bookingChanged(_that.change);case _Reset() when reset != null:
 return reset();case _:
   return null;
 
@@ -188,12 +194,13 @@ return reset();case _:
 
 
 class _Search implements GlobalSearchEvent {
-  const _Search(this.query, {this.startDate, this.endDate});
+  const _Search(this.query, {this.startDate, this.endDate, this.isRefresh = false});
   
 
  final  String query;
  final  String? startDate;
  final  String? endDate;
+@JsonKey() final  bool isRefresh;
 
 /// Create a copy of GlobalSearchEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -205,18 +212,18 @@ _$SearchCopyWith<_Search> get copyWith => __$SearchCopyWithImpl<_Search>(this, _
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Search&&(identical(other.query, query) || other.query == query)&&(identical(other.startDate, startDate) || other.startDate == startDate)&&(identical(other.endDate, endDate) || other.endDate == endDate));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Search&&(identical(other.query, query) || other.query == query)&&(identical(other.startDate, startDate) || other.startDate == startDate)&&(identical(other.endDate, endDate) || other.endDate == endDate)&&(identical(other.isRefresh, isRefresh) || other.isRefresh == isRefresh));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,query,startDate,endDate);
+    return Object.hash(runtimeType,query,startDate,endDate,isRefresh);
 }
 
 @override
 String toString() {
-    return 'GlobalSearchEvent.search(query: $query, startDate: $startDate, endDate: $endDate)';
+    return 'GlobalSearchEvent.search(query: $query, startDate: $startDate, endDate: $endDate, isRefresh: $isRefresh)';
 }
 
 
@@ -227,7 +234,7 @@ abstract mixin class _$SearchCopyWith<$Res> implements $GlobalSearchEventCopyWit
   factory _$SearchCopyWith(_Search value, $Res Function(_Search) _then) = __$SearchCopyWithImpl;
 @useResult
 $Res call({
- String query, String? startDate, String? endDate
+ String query, String? startDate, String? endDate, bool isRefresh
 });
 
 
@@ -244,12 +251,13 @@ class __$SearchCopyWithImpl<$Res>
 
 /// Create a copy of GlobalSearchEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? query = null,Object? startDate = freezed,Object? endDate = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? query = null,Object? startDate = freezed,Object? endDate = freezed,Object? isRefresh = null,}) {
   return _then(_Search(
 null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
 as String,startDate: freezed == startDate ? _self.startDate : startDate // ignore: cast_nullable_to_non_nullable
 as String?,endDate: freezed == endDate ? _self.endDate : endDate // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,isRefresh: null == isRefresh ? _self.isRefresh : isRefresh // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -322,6 +330,74 @@ null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
 as String,startDate: freezed == startDate ? _self.startDate : startDate // ignore: cast_nullable_to_non_nullable
 as String?,endDate: freezed == endDate ? _self.endDate : endDate // ignore: cast_nullable_to_non_nullable
 as String?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class _BookingChanged implements GlobalSearchEvent {
+  const _BookingChanged(this.change);
+  
+
+ final  BookingChange change;
+
+/// Create a copy of GlobalSearchEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$BookingChangedCopyWith<_BookingChanged> get copyWith => __$BookingChangedCopyWithImpl<_BookingChanged>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BookingChanged&&(identical(other.change, change) || other.change == change));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,change);
+}
+
+@override
+String toString() {
+    return 'GlobalSearchEvent.bookingChanged(change: $change)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$BookingChangedCopyWith<$Res> implements $GlobalSearchEventCopyWith<$Res> {
+  factory _$BookingChangedCopyWith(_BookingChanged value, $Res Function(_BookingChanged) _then) = __$BookingChangedCopyWithImpl;
+@useResult
+$Res call({
+ BookingChange change
+});
+
+
+
+
+}
+/// @nodoc
+class __$BookingChangedCopyWithImpl<$Res>
+    implements _$BookingChangedCopyWith<$Res> {
+  __$BookingChangedCopyWithImpl(this._self, this._then);
+
+  final _BookingChanged _self;
+  final $Res Function(_BookingChanged) _then;
+
+/// Create a copy of GlobalSearchEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? change = null,}) {
+  return _then(_BookingChanged(
+null == change ? _self.change : change // ignore: cast_nullable_to_non_nullable
+as BookingChange,
   ));
 }
 

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bookie_buddy_shared/core/core/constants/enums/booking_status_enums.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/cooling_period_mode_enum.dart';
 import 'package:bookie_buddy_web/core/common/models/custom_response_model/custom_response_model.dart';
+import 'package:bookie_buddy_web/features/booking/domain/booking_changes.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_create_entity/booking_create_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_schedule_entity/booking_schedule_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_update_entity/booking_update_entity.dart';
@@ -57,6 +58,7 @@ final _booking = BookingCreateEntity(
 void main() {
   test('create emits saving then saved with the new id', () async {
     final cubit = SaveBookingFormCubit(
+      bookingChanges: BookingChanges(),
       createBooking: _FakeCreate(() async => 55),
       updateBooking: _FakeUpdate(),
     );
@@ -74,6 +76,7 @@ void main() {
   test('update emits saved without an id', () async {
     final update = _FakeUpdate();
     final cubit = SaveBookingFormCubit(
+      bookingChanges: BookingChanges(),
       createBooking: _FakeCreate(() async => 1),
       updateBooking: update,
     );
@@ -86,6 +89,7 @@ void main() {
     final pending = Completer<int?>();
     final create = _FakeCreate(() => pending.future);
     final cubit = SaveBookingFormCubit(
+      bookingChanges: BookingChanges(),
       createBooking: create,
       updateBooking: _FakeUpdate(),
     );
@@ -99,6 +103,7 @@ void main() {
 
   test('stock errors are reworded', () async {
     final cubit = SaveBookingFormCubit(
+      bookingChanges: BookingChanges(),
       createBooking: _FakeCreate(() async => 1),
       updateBooking: _FakeUpdate(
         'Insufficient stock for "Bike (Red)". '

@@ -4,7 +4,6 @@ import 'package:bookie_buddy_shared/core/features/booking/domain/entities/bookin
 import 'package:bookie_buddy_web/core/common/widgets/dialogs/perform_secure_action_dialog.dart';
 import 'package:bookie_buddy_web/core/constants/enums/secret_password_locations_enum.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/all_booking/bloc/all_booking_bloc/all_booking_bloc.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/booking_details/bloc/booking_details_bloc/booking_details_bloc.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/booking_details/widgets/dialogs/cancel_booking_dialog.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/booking_details/widgets/dialogs/partial_return_dialogs.dart';
@@ -209,12 +208,6 @@ class BookingDetailsHeaderSection extends StatelessWidget {
                     if (confirm == true && context.mounted) {
                       context.read<BookingDetailsBloc>().add(
                         BookingDetailsEvent.updateDeliveryStatus(
-                          bookingId: booking.id,
-                          deliveryStatus: newStatus,
-                        ),
-                      );
-                      context.read<AllBookingBloc>().add(
-                        AllBookingEvent.updateDeliveryStatus(
                           bookingId: booking.id,
                           deliveryStatus: newStatus,
                         ),

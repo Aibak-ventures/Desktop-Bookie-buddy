@@ -90,7 +90,7 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
       builder: (dialogContext) => MultiBlocProvider(
         providers: [
           BlocProvider(
-            create: (context) => SaveProductCubit(saveProduct: getIt.get()),
+            create: (context) => SaveProductCubit(saveProduct: getIt()),
           ),
           BlocProvider.value(value: context.read<ServiceBloc>()),
         ],
@@ -345,14 +345,13 @@ class _StockManagementScreenState extends State<StockManagementScreen> {
                                       return BlocProvider(
                                         create: (context) =>
                                             ProductDetailsCubit(
-                                              getProductInfo: getIt.get(),
-                                              updateVariant: getIt.get(),
-                                              deleteProduct: getIt.get(),
-                                              addProductVariants: getIt.get(),
-                                              getProductBookings: getIt.get(),
-                                              getProductGrowthData: getIt.get(),
-                                            )..loadProductDetails(
-                                              selectedProductId,
+                                              getProductInfo: getIt(),
+                                              updateVariant: getIt(),
+                                              deleteProduct: getIt(),
+                                              addProductVariants: getIt(),
+                                              getProductBookings: getIt(),
+                                              getProductGrowthData: getIt(),
+                                              bookingChanges: getIt(),
                                             ),
                                         child: ProductDetailsScreen(
                                           productId: selectedProductId,

@@ -21,7 +21,6 @@ import 'package:bookie_buddy_web/features/booking/presentation/common/widgets/cu
 import 'package:bookie_buddy_web/features/booking/presentation/common/widgets/mode_toggle_widget.dart';
 import 'package:bookie_buddy_web/features/sales/domain/entities/sale_entity/sale_entity.dart';
 import 'package:bookie_buddy_web/features/sales/presentation/common/bloc/all_sales_bloc/all_sales_bloc.dart';
-import 'package:bookie_buddy_web/utils/extensions/context_extensions.dart';
 import 'package:bookie_buddy_web/utils/extensions/date_time_extensions.dart';
 import 'package:bookie_buddy_web/utils/extensions/list_extensions.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -221,10 +220,6 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
               listener: (context, state) {
                 state.mapOrNull(
                   loaded: (s) {
-                    if (s.actionError != null) {
-                      // Show SnackBar
-                      context.showSnackBar(s.actionError!, isError: true);
-                    }
                     // Keeps the status-tab highlight in sync when the active
                     // status is changed externally (e.g. a deep link from
                     // Dashboard dispatching loadBookings directly), not just
@@ -649,30 +644,20 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
           ? _buildSalesContent()
           : BlocBuilder<AllBookingBloc, AllBookingState>(
               builder: (context, state) {
-                return state.maybeWhen(
-                  loading: () => const Center(
+                return state.maybeMap(
+                  loading: (value) => const Center(
                     child: CircularProgressIndicator(
                       color: AppColors.purpleAccent,
                     ),
                   ),
-                  loaded:
-                      (
-                        bookings,
-                        _,
-                        __,
-                        ___,
-                        ____,
-                        _____,
-                        ______,
-                        _______,
-                        ________,
-                        _________,
-                      ) {
-                        if (bookings.isEmpty)
-                          return const Center(child: Text('No bookings found'));
-                        return _buildTable(bookings);
-                      },
-                  error: (msg) => Center(child: Text('Error: $msg')),
+                  loaded: (value) {
+                    final bookings = value.bookings;
+                    if (bookings.isEmpty)
+                      return const Center(child: Text('No bookings found'));
+                    return _buildTable(bookings);
+                  },
+                  error: (value) =>
+                      Center(child: Text('Error: ${value.error}')),
                   orElse: () => const SizedBox.shrink(),
                 );
               },

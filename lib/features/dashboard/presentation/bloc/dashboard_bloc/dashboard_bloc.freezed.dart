@@ -56,13 +56,13 @@ extension DashboardEventPatterns on DashboardEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _LoadDashboardData value)?  loadDashboardData,TResult Function( _LoadDashboardNextPageData value)?  loadDashboardNextPageData,TResult Function( _UpdateData value)?  updateData,TResult Function( _LoadIfNot value)?  loadIfNot,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _LoadDashboardData value)?  loadDashboardData,TResult Function( _LoadDashboardNextPageData value)?  loadDashboardNextPageData,TResult Function( _BookingChanged value)?  bookingChanged,TResult Function( _LoadIfNot value)?  loadIfNot,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case _LoadDashboardData() when loadDashboardData != null:
 return loadDashboardData(_that);case _LoadDashboardNextPageData() when loadDashboardNextPageData != null:
-return loadDashboardNextPageData(_that);case _UpdateData() when updateData != null:
-return updateData(_that);case _LoadIfNot() when loadIfNot != null:
+return loadDashboardNextPageData(_that);case _BookingChanged() when bookingChanged != null:
+return bookingChanged(_that);case _LoadIfNot() when loadIfNot != null:
 return loadIfNot(_that);case _:
   return orElse();
 
@@ -81,13 +81,13 @@ return loadIfNot(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _LoadDashboardData value)  loadDashboardData,required TResult Function( _LoadDashboardNextPageData value)  loadDashboardNextPageData,required TResult Function( _UpdateData value)  updateData,required TResult Function( _LoadIfNot value)  loadIfNot,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _LoadDashboardData value)  loadDashboardData,required TResult Function( _LoadDashboardNextPageData value)  loadDashboardNextPageData,required TResult Function( _BookingChanged value)  bookingChanged,required TResult Function( _LoadIfNot value)  loadIfNot,}){
 final _that = this;
 switch (_that) {
 case _LoadDashboardData():
 return loadDashboardData(_that);case _LoadDashboardNextPageData():
-return loadDashboardNextPageData(_that);case _UpdateData():
-return updateData(_that);case _LoadIfNot():
+return loadDashboardNextPageData(_that);case _BookingChanged():
+return bookingChanged(_that);case _LoadIfNot():
 return loadIfNot(_that);case _:
   throw StateError('Unexpected subclass');
 
@@ -105,13 +105,13 @@ return loadIfNot(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _LoadDashboardData value)?  loadDashboardData,TResult? Function( _LoadDashboardNextPageData value)?  loadDashboardNextPageData,TResult? Function( _UpdateData value)?  updateData,TResult? Function( _LoadIfNot value)?  loadIfNot,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _LoadDashboardData value)?  loadDashboardData,TResult? Function( _LoadDashboardNextPageData value)?  loadDashboardNextPageData,TResult? Function( _BookingChanged value)?  bookingChanged,TResult? Function( _LoadIfNot value)?  loadIfNot,}){
 final _that = this;
 switch (_that) {
 case _LoadDashboardData() when loadDashboardData != null:
 return loadDashboardData(_that);case _LoadDashboardNextPageData() when loadDashboardNextPageData != null:
-return loadDashboardNextPageData(_that);case _UpdateData() when updateData != null:
-return updateData(_that);case _LoadIfNot() when loadIfNot != null:
+return loadDashboardNextPageData(_that);case _BookingChanged() when bookingChanged != null:
+return bookingChanged(_that);case _LoadIfNot() when loadIfNot != null:
 return loadIfNot(_that);case _:
   return null;
 
@@ -129,12 +129,12 @@ return loadIfNot(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( bool useOldState)?  loadDashboardData,TResult Function()?  loadDashboardNextPageData,TResult Function( BookingEntity? updateBooking,  bool shouldRefresh,  bool isDeleted)?  updateData,TResult Function()?  loadIfNot,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( bool useOldState)?  loadDashboardData,TResult Function()?  loadDashboardNextPageData,TResult Function( BookingChange change)?  bookingChanged,TResult Function()?  loadIfNot,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LoadDashboardData() when loadDashboardData != null:
 return loadDashboardData(_that.useOldState);case _LoadDashboardNextPageData() when loadDashboardNextPageData != null:
-return loadDashboardNextPageData();case _UpdateData() when updateData != null:
-return updateData(_that.updateBooking,_that.shouldRefresh,_that.isDeleted);case _LoadIfNot() when loadIfNot != null:
+return loadDashboardNextPageData();case _BookingChanged() when bookingChanged != null:
+return bookingChanged(_that.change);case _LoadIfNot() when loadIfNot != null:
 return loadIfNot();case _:
   return orElse();
 
@@ -153,12 +153,12 @@ return loadIfNot();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( bool useOldState)  loadDashboardData,required TResult Function()  loadDashboardNextPageData,required TResult Function( BookingEntity? updateBooking,  bool shouldRefresh,  bool isDeleted)  updateData,required TResult Function()  loadIfNot,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( bool useOldState)  loadDashboardData,required TResult Function()  loadDashboardNextPageData,required TResult Function( BookingChange change)  bookingChanged,required TResult Function()  loadIfNot,}) {final _that = this;
 switch (_that) {
 case _LoadDashboardData():
 return loadDashboardData(_that.useOldState);case _LoadDashboardNextPageData():
-return loadDashboardNextPageData();case _UpdateData():
-return updateData(_that.updateBooking,_that.shouldRefresh,_that.isDeleted);case _LoadIfNot():
+return loadDashboardNextPageData();case _BookingChanged():
+return bookingChanged(_that.change);case _LoadIfNot():
 return loadIfNot();case _:
   throw StateError('Unexpected subclass');
 
@@ -176,12 +176,12 @@ return loadIfNot();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( bool useOldState)?  loadDashboardData,TResult? Function()?  loadDashboardNextPageData,TResult? Function( BookingEntity? updateBooking,  bool shouldRefresh,  bool isDeleted)?  updateData,TResult? Function()?  loadIfNot,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( bool useOldState)?  loadDashboardData,TResult? Function()?  loadDashboardNextPageData,TResult? Function( BookingChange change)?  bookingChanged,TResult? Function()?  loadIfNot,}) {final _that = this;
 switch (_that) {
 case _LoadDashboardData() when loadDashboardData != null:
 return loadDashboardData(_that.useOldState);case _LoadDashboardNextPageData() when loadDashboardNextPageData != null:
-return loadDashboardNextPageData();case _UpdateData() when updateData != null:
-return updateData(_that.updateBooking,_that.shouldRefresh,_that.isDeleted);case _LoadIfNot() when loadIfNot != null:
+return loadDashboardNextPageData();case _BookingChanged() when bookingChanged != null:
+return bookingChanged(_that.change);case _LoadIfNot() when loadIfNot != null:
 return loadIfNot();case _:
   return null;
 
@@ -293,85 +293,69 @@ String toString() {
 /// @nodoc
 
 
-class _UpdateData implements DashboardEvent {
-  const _UpdateData(this.updateBooking, {this.shouldRefresh = false, this.isDeleted = false});
+class _BookingChanged implements DashboardEvent {
+  const _BookingChanged(this.change);
   
 
- final  BookingEntity? updateBooking;
-@JsonKey() final  bool shouldRefresh;
-@JsonKey() final  bool isDeleted;
+ final  BookingChange change;
 
 /// Create a copy of DashboardEvent
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$UpdateDataCopyWith<_UpdateData> get copyWith => __$UpdateDataCopyWithImpl<_UpdateData>(this, _$identity);
+_$BookingChangedCopyWith<_BookingChanged> get copyWith => __$BookingChangedCopyWithImpl<_BookingChanged>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpdateData&&(identical(other.updateBooking, updateBooking) || other.updateBooking == updateBooking)&&(identical(other.shouldRefresh, shouldRefresh) || other.shouldRefresh == shouldRefresh)&&(identical(other.isDeleted, isDeleted) || other.isDeleted == isDeleted));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BookingChanged&&(identical(other.change, change) || other.change == change));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,updateBooking,shouldRefresh,isDeleted);
+    return Object.hash(runtimeType,change);
 }
 
 @override
 String toString() {
-    return 'DashboardEvent.updateData(updateBooking: $updateBooking, shouldRefresh: $shouldRefresh, isDeleted: $isDeleted)';
+    return 'DashboardEvent.bookingChanged(change: $change)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$UpdateDataCopyWith<$Res> implements $DashboardEventCopyWith<$Res> {
-  factory _$UpdateDataCopyWith(_UpdateData value, $Res Function(_UpdateData) _then) = __$UpdateDataCopyWithImpl;
+abstract mixin class _$BookingChangedCopyWith<$Res> implements $DashboardEventCopyWith<$Res> {
+  factory _$BookingChangedCopyWith(_BookingChanged value, $Res Function(_BookingChanged) _then) = __$BookingChangedCopyWithImpl;
 @useResult
 $Res call({
- BookingEntity? updateBooking, bool shouldRefresh, bool isDeleted
+ BookingChange change
 });
 
 
-$BookingEntityCopyWith<$Res>? get updateBooking;
+
 
 }
 /// @nodoc
-class __$UpdateDataCopyWithImpl<$Res>
-    implements _$UpdateDataCopyWith<$Res> {
-  __$UpdateDataCopyWithImpl(this._self, this._then);
+class __$BookingChangedCopyWithImpl<$Res>
+    implements _$BookingChangedCopyWith<$Res> {
+  __$BookingChangedCopyWithImpl(this._self, this._then);
 
-  final _UpdateData _self;
-  final $Res Function(_UpdateData) _then;
+  final _BookingChanged _self;
+  final $Res Function(_BookingChanged) _then;
 
 /// Create a copy of DashboardEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? updateBooking = freezed,Object? shouldRefresh = null,Object? isDeleted = null,}) {
-  return _then(_UpdateData(
-freezed == updateBooking ? _self.updateBooking : updateBooking // ignore: cast_nullable_to_non_nullable
-as BookingEntity?,shouldRefresh: null == shouldRefresh ? _self.shouldRefresh : shouldRefresh // ignore: cast_nullable_to_non_nullable
-as bool,isDeleted: null == isDeleted ? _self.isDeleted : isDeleted // ignore: cast_nullable_to_non_nullable
-as bool,
+@pragma('vm:prefer-inline') $Res call({Object? change = null,}) {
+  return _then(_BookingChanged(
+null == change ? _self.change : change // ignore: cast_nullable_to_non_nullable
+as BookingChange,
   ));
 }
 
-/// Create a copy of DashboardEvent
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$BookingEntityCopyWith<$Res>? get updateBooking {
-    if (_self.updateBooking == null) {
-    return null;
-  }
 
-  return $BookingEntityCopyWith<$Res>(_self.updateBooking!, (value) {
-    return _then(_self.copyWith(updateBooking: value));
-  });
-}
 }
 
 /// @nodoc
