@@ -62,6 +62,18 @@ class _DashboardBookingsColumnsState extends State<DashboardBookingsColumns> {
     });
   }
 
+  /// Whether paging ended without reaching a new page. Filling the viewport
+  /// then would retry forever while offline.
+  bool _hasNextPageFailed(DashboardState previous, DashboardState current) {
+    final before = previous.mapOrNull(loaded: (s) => s);
+    final after = current.mapOrNull(loaded: (s) => s);
+    return before != null &&
+        after != null &&
+        before.isPaginating &&
+        !after.isPaginating &&
+        before.nextPage == after.nextPage;
+  }
+
   void _tryLoadNextPage() {
     final bloc = context.read<DashboardBloc>();
     bloc.state.maybeMap(
@@ -86,6 +98,8 @@ class _DashboardBookingsColumnsState extends State<DashboardBookingsColumns> {
     return SizedBox(
       height: 600,
       child: BlocConsumer<DashboardBloc, DashboardState>(
+        listenWhen: (previous, current) =>
+            !_hasNextPageFailed(previous, current),
         listener: (context, state) {
           state.maybeMap(
             loaded: (s) {

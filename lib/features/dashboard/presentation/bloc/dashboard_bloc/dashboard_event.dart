@@ -16,6 +16,4 @@ abstract class DashboardEvent with _$DashboardEvent {
 
   const factory DashboardEvent.bookingChanged(BookingChange change) =
       _BookingChanged;
-
-  const factory DashboardEvent.loadIfNot() = _LoadIfNot;
 }

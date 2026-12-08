@@ -27,7 +27,6 @@ import 'package:bookie_buddy_web/features/product/domain/usecases/get_product_gr
 import 'package:bookie_buddy_web/features/product/domain/usecases/get_product_info_usecase.dart';
 import 'package:bookie_buddy_web/features/product/domain/usecases/update_variant_usecase.dart';
 import 'package:bookie_buddy_web/features/product/presentation/product_details/bloc/product_details_cubit/product_details_cubit.dart';
-import 'package:bookie_buddy_web/features/product/presentation/product_details/bloc/product_details_cubit/product_details_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Details extends Fake implements BookingDetailsEntity {
@@ -97,6 +96,9 @@ class _LoadOrders extends Fake implements LoadDesktopBookingsPaginationUseCase {
   _LoadOrders(this.server);
   final _Server server;
 
+  /// The filters of each call.
+  final queries = <Object>[];
+
   @override
   Future<
     ({
@@ -112,6 +114,7 @@ class _LoadOrders extends Fake implements LoadDesktopBookingsPaginationUseCase {
     PurchaseMode? purchaseMode,
     int page = 1,
   }) async {
+    queries.add((status, startDate, endDate, searchQuery, purchaseMode));
     final p = server.page(page);
     await server.gate?.future;
     return (
@@ -191,7 +194,11 @@ class _ProductBookings extends Fake implements GetProductBookingsUseCase {
     BookingStatus? status,
   }) async {
     final p = server.page(page);
-    return PaginationModel(data: p.ids.map(_bookingRow).toList());
+    await server.gate?.future;
+    return PaginationModel(
+      data: p.ids.map(_bookingRow).toList(),
+      nextPageUrl: server.url(p.next),
+    );
   }
 }
 
@@ -217,12 +224,14 @@ void main() {
 
   group('orders', () {
     late AllBookingBloc bloc;
-    setUp(
-      () => bloc = AllBookingBloc(
-        loadDesktopBookings: _LoadOrders(server),
+    late _LoadOrders loadOrders;
+    setUp(() {
+      loadOrders = _LoadOrders(server);
+      bloc = AllBookingBloc(
+        loadDesktopBookings: loadOrders,
         bookingChanges: changes,
-      ),
-    );
+      );
+    });
     tearDown(() => bloc.close());
 
     List<DesktopBookingItemEntity>? rows() =>
@@ -241,6 +250,22 @@ void main() {
     test('an unopened list makes no call', () async {
       await change(const BookingChange.listsOutdated());
       expect(server.pages, isEmpty);
+    });
+
+    test('next pages keep the filters', () async {
+      bloc.add(
+        const AllBookingEvent.loadBookings(
+          status: BookingListFilter.completed,
+          startDate: '01-01-2026',
+          endDate: '31-01-2026',
+          searchQuery: 'abc',
+          purchaseMode: PurchaseMode.normal,
+        ),
+      );
+      await pumpEventQueue();
+      await nextPage();
+      expect(server.pages, [1, 2]);
+      expect(loadOrders.queries.last, loadOrders.queries.first);
     });
 
     test('a change updates its row in place without a call', () async {
@@ -343,6 +368,21 @@ void main() {
     expect(rows(), hasLength(4));
   });
 
+  test('dashboard keeps its rows when the next page fails', () async {
+    final bloc = DashboardBloc(
+      getDashboardDesktopDataUseCase: _LoadDashboard(server),
+      bookingChanges: changes,
+    )..add(const DashboardEvent.loadDashboardData());
+    addTearDown(bloc.close);
+    await pumpEventQueue();
+    server.isOffline = true;
+    bloc.add(const DashboardEvent.loadDashboardNextPageData());
+    await pumpEventQueue();
+    final loaded = bloc.state.mapOrNull(loaded: (s) => s)!;
+    expect(loaded.upcomingGrouped['upcoming'], hasLength(2));
+    expect(loaded.isPaginating, isFalse);
+  });
+
   test('search updates in place, and pages on without a gap', () async {
     final bloc = GlobalSearchBloc(
       getGlobalSearchUseCase: _Search(server),
@@ -397,5 +437,32 @@ void main() {
     await change(const BookingChange.listsOutdated());
     expect(rows(), hasLength(2));
     expect(server.pages, [1, 1]);
+
+    server.isOffline = true;
+    await cubit.loadMoreBookings();
+    expect(rows(), hasLength(2));
+    server
+      ..isOffline = false
+      ..ids.remove(1);
+    await change(const BookingChange.deleted(1));
+    await cubit.loadMoreBookings();
+    expect(rows()!.map((row) => row.id), [2, 3, 4, 5]);
+
+    // A page still loading when the tab changes is dropped.
+    await cubit.loadProductDetails(1, bookingStatus: BookingStatus.upcoming);
+    final gate = server.gate = Completer();
+    final oldPage = cubit.loadMoreBookings();
+    server
+      ..gate = null
+      ..ids = [7, 8];
+    await cubit.reloadBookingsWithStatus(1, BookingStatus.completed);
+    gate.complete();
+    await oldPage;
+    expect(rows()!.map((row) => row.id), [7, 8]);
+
+    // The other tab's rows don't stay when its own can't be loaded.
+    server.isOffline = true;
+    await cubit.reloadBookingsWithStatus(1, BookingStatus.upcoming);
+    expect(rows(), isNull);
   });
 }

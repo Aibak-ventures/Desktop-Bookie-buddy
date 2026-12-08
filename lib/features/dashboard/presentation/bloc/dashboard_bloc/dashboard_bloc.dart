@@ -10,6 +10,7 @@ import 'package:bookie_buddy_web/features/dashboard/domain/entities/desktop_dash
 import 'package:bookie_buddy_web/features/dashboard/domain/usecases/get_dashboard_desktop_data_usecase.dart';
 import 'package:bookie_buddy_web/utils/bloc_transforms.dart';
 import 'package:bookie_buddy_web/utils/extensions/list_extensions.dart';
+import 'package:bookie_buddy_web/utils/extensions/string_extensions.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -31,7 +32,6 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState>
       _onLoadDashboardNextPageData,
       transformer: throttleDroppable(),
     );
-    on<_LoadIfNot>(_loadIfNot);
     on<_BookingChanged>(
       (event, emit) => applyBookingChange(event.change, emit.call),
     );
@@ -49,104 +49,54 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState>
   @override
   DashboardState? stateAfter(BookingChange change) => state.mapOrNull(
     loaded: (s) => s.copyWith(
-      upcomingGrouped: s.upcomingGrouped.map(
-        (day, rows) => MapEntry(day, rows.afterBookingChange(change)),
+      upcomingGrouped: _groupData(
+        _rowsOf(s.upcomingGrouped).afterBookingChange(change),
+        useReturnDate: false,
       ),
-      returnsGrouped: s.returnsGrouped.map(
-        (day, rows) => MapEntry(day, rows.afterBookingChange(change)),
+      returnsGrouped: _groupData(
+        _rowsOf(s.returnsGrouped).afterBookingChange(change),
+        useReturnDate: true,
       ),
     ),
   );
 
-  /// [loaded] with the [added] rows; a row in both takes its added version.
-  Map<String, List<BookingEntity>> _mergeGroups(
-    Map<String, List<BookingEntity>> loaded,
-    Map<String, List<BookingEntity>> added,
-  ) {
-    final addedIds = {
-      for (final rows in added.values)
-        for (final row in rows) row.id,
-    };
-    return loaded.map(
-      (day, rows) => MapEntry(day, [
-        ...rows.withoutWhere((row) => addedIds.contains(row.id)),
-        ...?added[day],
-      ]),
-    );
-  }
+  List<BookingEntity> _rowsOf(Map<String, List<BookingEntity>> groups) => [
+    for (final rows in groups.values) ...rows,
+  ];
 
-  DesktopDashboardCarouselEntity? previousCarousel;
-  DesktopDashboardCarouselEntity carouselResponse =
-      DesktopDashboardCarouselEntity.empty();
-
-  // Groups bookings into 'today', 'tomorrow', and 'upcoming' based on their pickup or return dates.
+  /// Groups bookings into 'today', 'tomorrow' and 'upcoming' by their pickup
+  /// or return date.
   Map<String, List<BookingEntity>> _groupData(
     List<BookingEntity> bookings, {
     required bool useReturnDate,
   }) {
-    final todayList = <BookingEntity>[];
-    final tomorrowList = <BookingEntity>[];
-    final upcomingList = <BookingEntity>[];
-
-    final today = DateTime.now();
-    final tomorrow = today.add(const Duration(days: 1));
+    final groups = <String, List<BookingEntity>>{
+      'today': [],
+      'tomorrow': [],
+      'upcoming': [],
+    };
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
 
     for (final booking in bookings) {
-      final dateString = useReturnDate
-          ? booking.returnDate
-          : booking.pickupDate;
-
-      if (dateString == null || dateString.isEmpty) {
-        upcomingList.add(booking);
+      final text = useReturnDate ? booking.returnDate : booking.pickupDate;
+      final date = text?.tryParseToDateTime();
+      if (date == null && text.isNotNullOrEmpty) {
+        log('Skipped booking ${booking.id}: unreadable date $text');
         continue;
       }
-
-      try {
-        DateTime date;
-
-        if (dateString.contains('-') && dateString.split('-').length == 3) {
-          final parts = dateString.split(' ');
-          final datePart = parts[0];
-          final dateComponents = datePart.split('-');
-
-          if (dateComponents.length == 3) {
-            final day = int.parse(dateComponents[0]);
-            final month = int.parse(dateComponents[1]);
-            final year = int.parse(dateComponents[2]);
-            date = DateTime(year, month, day);
-          } else {
-            continue;
-          }
-        } else {
-          date = DateTime.parse(dateString);
-        }
-
-        final bookingDate = DateTime(date.year, date.month, date.day);
-        final todayDate = DateTime(today.year, today.month, today.day);
-        final tomorrowDate = DateTime(
-          tomorrow.year,
-          tomorrow.month,
-          tomorrow.day,
-        );
-
-        if (bookingDate == todayDate) {
-          todayList.add(booking);
-        } else if (bookingDate == tomorrowDate) {
-          tomorrowList.add(booking);
-        } else {
-          upcomingList.add(booking);
-        }
-      } catch (e) {
-        log('Error parsing date: $dateString - $e');
-        continue;
-      }
+      final day = date == null
+          ? null
+          : DateTime(date.year, date.month, date.day);
+      final group = day == today
+          ? 'today'
+          : day == tomorrow
+          ? 'tomorrow'
+          : 'upcoming';
+      groups[group]!.add(booking);
     }
-
-    return {
-      'today': todayList,
-      'tomorrow': tomorrowList,
-      'upcoming': upcomingList,
-    };
+    return groups;
   }
 
   Future<void> _onLoadDashboardData(
@@ -155,7 +105,6 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState>
   ) async {
     final isQuiet = event.useOldState && state is _Loaded;
     if (!isQuiet) emit(const _Loading());
-    previousCarousel = carouselResponse;
 
     try {
       final entity = await _getDashboardDesktopDataUseCase();
@@ -166,15 +115,13 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState>
         useReturnDate: true,
       );
 
-      carouselResponse = entity.carouselData;
-
       havePagesShifted = false;
       emit(
         _Loaded(
           upcomingGrouped: upcomingGrouped,
           returnsGrouped: returnsGrouped,
           nextPage: entity.nextPage,
-          carouselData: carouselResponse,
+          carouselData: entity.carouselData,
           isPaginating: false,
         ),
       );
@@ -213,48 +160,35 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState>
         return await _onLoadDashboardNextPageData(event, emit);
       }
 
-      final newUpcomingGrouped = _groupData(
-        [for (final page in pages) ...page.upcoming].uniqueBy((row) => row.id),
-        useReturnDate: false,
-      );
-      final newReturnsGrouped = _groupData(
-        [for (final page in pages) ...page.ongoingBookings]
-            .uniqueBy((row) => row.id),
-        useReturnDate: true,
-      );
-
       emit(
         latest.copyWith(
-          upcomingGrouped: _mergeGroups(
-            latest.upcomingGrouped,
-            newUpcomingGrouped,
+          upcomingGrouped: _groupData(
+            [
+              ..._rowsOf(latest.upcomingGrouped),
+              for (final page in pages) ...page.upcoming,
+            ].uniqueBy((row) => row.id),
+            useReturnDate: false,
           ),
-          returnsGrouped: _mergeGroups(
-            latest.returnsGrouped,
-            newReturnsGrouped,
+          returnsGrouped: _groupData(
+            [
+              ..._rowsOf(latest.returnsGrouped),
+              for (final page in pages) ...page.ongoingBookings,
+            ].uniqueBy((row) => row.id),
+            useReturnDate: true,
           ),
           nextPage: pages.last.nextPage,
           carouselData: pages.last.carouselData,
           isPaginating: false,
         ),
       );
-    } catch (e) {
+    } catch (e, stack) {
+      log(e.toString(), stackTrace: stack);
       final latest = state;
       if (latest is! _Loaded || !latest.isPaginating) {
         return _onLoadDashboardNextPageData(event, emit);
       }
-      emit(_Error(e.toString()));
+      // Keep the rows; scrolling on tries again.
+      emit(latest.copyWith(isPaginating: false));
     }
-  }
-
-  void _loadIfNot(_LoadIfNot event, Emitter<DashboardState> emit) {
-    if (state is! _Loaded) {
-      add(const DashboardEvent.loadDashboardData());
-    }
-  }
-
-  void reset() {
-    previousCarousel = null;
-    carouselResponse = DesktopDashboardCarouselEntity.empty();
   }
 }

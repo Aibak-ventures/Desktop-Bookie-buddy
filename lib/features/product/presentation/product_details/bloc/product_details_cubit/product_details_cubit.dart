@@ -13,8 +13,12 @@ import 'package:bookie_buddy_web/features/product/domain/usecases/get_product_bo
 import 'package:bookie_buddy_web/features/product/domain/usecases/get_product_growth_data_usecase.dart';
 import 'package:bookie_buddy_web/features/product/domain/usecases/get_product_info_usecase.dart';
 import 'package:bookie_buddy_web/features/product/domain/usecases/update_variant_usecase.dart';
-import 'package:bookie_buddy_web/features/product/presentation/product_details/bloc/product_details_cubit/product_details_state.dart';
+import 'package:bookie_buddy_web/utils/extensions/list_extensions.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'product_details_state.dart';
+part 'product_details_cubit.freezed.dart';
 
 class ProductDetailsCubit extends Cubit<ProductDetailsState>
     with BookingListMixin<ProductDetailsState> {
@@ -71,6 +75,16 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState>
 
   bool _isOutdated(int loadCount) => isClosed || loadCount != _loadCount;
 
+  _Loaded? get _loaded => state.mapOrNull(loaded: (s) => s);
+
+  /// Stops paging while the bookings reload: a page loaded meanwhile would not
+  /// fit the new list.
+  void _stopPaging() {
+    final s = _loaded;
+    if (s == null) return;
+    emit(s.copyWith(nextPageUrl: null, isPaginatingBookings: false));
+  }
+
   /// [isRefresh] reloads quietly: loaded data stays on screen meanwhile, and
   /// whatever fails to reload is kept as it was.
   Future<void> loadProductDetails(
@@ -81,9 +95,9 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState>
     _productId = productId;
     _bookingStatus = bookingStatus;
     final loadCount = ++_loadCount;
-    final old = isRefresh ? state.mapOrNull(loaded: (s) => s) : null;
+    final old = isRefresh ? _loaded : null;
     try {
-      if (old == null) emit(const ProductDetailsState.loading());
+      old == null ? emit(const ProductDetailsState.loading()) : _stopPaging();
 
       final results = await Future.wait([
         _getProductInfo(productId),
@@ -107,6 +121,7 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState>
 
       final product = results[0] as ProductEntity;
       final bookingsData = results[1] as PaginationModel<BookingEntity>?;
+      if (bookingsData != null) havePagesShifted = false;
       final monthlyData = results[2] as List<ProductMonthlyDataEntity>;
 
       emit(
@@ -121,11 +136,10 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState>
       );
     } catch (e) {
       log('Error loading product details: $e');
-      if (old != null || _isOutdated(loadCount)) return;
+      if (_isOutdated(loadCount)) return;
       emit(
-        ProductDetailsState.error(
-          message: 'An error occurred: ${e.toString()}',
-        ),
+        _loaded?.copyWith(nextPageUrl: old?.nextPageUrl) ??
+            ProductDetailsState.error(message: 'An error occurred: $e'),
       );
     }
   }
@@ -136,77 +150,66 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState>
   ) async {
     _bookingStatus = status;
     final loadCount = ++_loadCount;
-    await state.maybeMap(
-      loaded: (loadedState) async {
-        try {
-          final bookingsData = await _getProductBookings(
-            productId: productId,
-            page: 1,
-            status: status,
-          );
-          if (_isOutdated(loadCount)) return;
-          emit(
-            ProductDetailsState.loaded(
-              product: loadedState.product,
-              bookings: bookingsData.data,
-              monthlySummary: loadedState.monthlySummary,
-              nextPageUrl: bookingsData.nextPageUrl,
-            ),
-          );
-        } catch (e) {
-          log('Error reloading bookings: $e');
-        }
-      },
-      orElse: () async {},
-    );
+    _stopPaging();
+    try {
+      final result = await _getProductBookings(
+        productId: productId,
+        page: 1,
+        status: status,
+      );
+      final latest = _loaded;
+      if (latest == null || _isOutdated(loadCount)) return;
+      havePagesShifted = false;
+      emit(
+        latest.copyWith(bookings: result.data, nextPageUrl: result.nextPageUrl),
+      );
+    } catch (e) {
+      log('Error reloading bookings: $e');
+      if (_isOutdated(loadCount)) return;
+      // The rows on screen belong to the other status.
+      emit(ProductDetailsState.error(message: 'An error occurred: $e'));
+    }
   }
 
-  Future<void> loadMoreBookings(
-    int productId,
-    int page, {
-    BookingStatus? status,
-  }) async {
-    state.maybeMap(
-      loaded: (loadedState) {
-        if (loadedState.isPaginatingBookings || loadedState.nextPageUrl == null)
-          return;
+  /// Loads the next page of the bookings on screen.
+  Future<void> loadMoreBookings() async {
+    final productId = _productId;
+    final s = _loaded;
+    if (productId == null || s == null) return;
+    if (s.isPaginatingBookings || s.nextPageUrl == null) return;
 
-        emit(
-          ProductDetailsState.loaded(
-            product: loadedState.product,
-            bookings: loadedState.bookings,
-            monthlySummary: loadedState.monthlySummary,
-            nextPageUrl: loadedState.nextPageUrl,
-            isPaginatingBookings: true,
-          ),
-        );
+    final loadCount = _loadCount;
+    final status = _bookingStatus;
+    emit(s.copyWith(isPaginatingBookings: true));
+    var pages = <PaginationModel<BookingEntity>>[];
+    try {
+      final nextPage = PaginationModel.getPageFromUrl(s.nextPageUrl);
+      pages = await loadNextPage(
+        (pagesBack) => _getProductBookings(
+          productId: productId,
+          page: nextPage - pagesBack,
+          status: status,
+        ),
+      );
+    } catch (e) {
+      // Keep the rows; scrolling on tries again.
+      log('Error loading more bookings: $e');
+    }
 
-        _getProductBookings(productId: productId, page: page, status: status)
-            .then((moreBookings) {
-              emit(
-                ProductDetailsState.loaded(
-                  product: loadedState.product,
-                  bookings: [...loadedState.bookings, ...moreBookings.data],
-                  monthlySummary: loadedState.monthlySummary,
-                  nextPageUrl: moreBookings.nextPageUrl,
-                  isPaginatingBookings: false,
-                ),
-              );
-            })
-            .catchError((e) {
-              log('Error loading more bookings: $e');
-              emit(
-                ProductDetailsState.loaded(
-                  product: loadedState.product,
-                  bookings: loadedState.bookings,
-                  monthlySummary: loadedState.monthlySummary,
-                  nextPageUrl: loadedState.nextPageUrl,
-                  isPaginatingBookings: false,
-                ),
-              );
-            });
-      },
-      orElse: () {},
+    if (_isOutdated(loadCount)) return;
+    final latest = _loaded;
+    if (latest == null) return;
+    emit(
+      latest.copyWith(
+        bookings: [
+          ...latest.bookings,
+          for (final page in pages) ...page.data,
+        ].uniqueBy((row) => row.id),
+        nextPageUrl: pages.isEmpty
+            ? latest.nextPageUrl
+            : pages.last.nextPageUrl,
+        isPaginatingBookings: false,
+      ),
     );
   }
 

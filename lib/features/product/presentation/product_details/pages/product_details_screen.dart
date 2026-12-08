@@ -4,11 +4,12 @@ import 'package:bookie_buddy_web/core/common/widgets/dialogs/perform_secure_acti
 import 'package:bookie_buddy_web/core/constants/enums/secret_password_locations_enum.dart';
 import 'package:bookie_buddy_web/core/di/app_dependencies.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
+import 'package:bookie_buddy_web/features/booking/domain/entities/booking_entity/booking_entity.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
+import 'package:bookie_buddy_web/features/product/domain/entities/product_monthly_data_entity/product_monthly_data_entity.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_variant_entity/product_variant_entity.dart';
 import 'package:bookie_buddy_web/features/product/presentation/common/widgets/variant_size_type_text_field.dart';
 import 'package:bookie_buddy_web/features/product/presentation/product_details/bloc/product_details_cubit/product_details_cubit.dart';
-import 'package:bookie_buddy_web/features/product/presentation/product_details/bloc/product_details_cubit/product_details_state.dart';
 import 'package:bookie_buddy_web/features/product/presentation/product_details/widgets/product_details_header.dart';
 import 'package:bookie_buddy_web/features/product/presentation/product_details/widgets/product_details_left_panel.dart';
 import 'package:bookie_buddy_web/features/product/presentation/product_details/widgets/product_details_right_panel.dart';
@@ -85,13 +86,20 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
             loading: () => const Center(
               child: CircularProgressIndicator(color: AppColors.purple),
             ),
-            loaded: (
-              product,
-              bookings,
-              monthlySummary,
-              nextPageUrl,
-              isPaginatingBookings,
-            ) => _buildContent(context, product, bookings, monthlySummary),
+            loaded:
+                (
+                  product,
+                  bookings,
+                  monthlySummary,
+                  nextPageUrl,
+                  isPaginatingBookings,
+                ) => _buildContent(
+                  context,
+                  product,
+                  bookings,
+                  monthlySummary,
+                  isPaginatingBookings,
+                ),
             error: (message) => Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -132,8 +140,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
   Widget _buildContent(
     BuildContext context,
     ProductEntity product,
-    bookings,
-    monthlySummary,
+    List<BookingEntity> bookings,
+    List<ProductMonthlyDataEntity> monthlySummary,
+    bool isPaginatingBookings,
   ) {
     return Padding(
       padding: const EdgeInsets.all(3),
@@ -178,6 +187,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen>
                     bookings: bookings,
                     monthlySummary: monthlySummary,
                     tabController: _tabController,
+                    isPaginating: isPaginatingBookings,
+                    onLoadMore: context
+                        .read<ProductDetailsCubit>()
+                        .loadMoreBookings,
                   ),
                 ),
               ],

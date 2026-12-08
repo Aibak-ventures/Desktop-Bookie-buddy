@@ -14,6 +14,10 @@ class ProductDetailsRightPanel extends StatelessWidget {
   final List<BookingEntity> bookings;
   final List<ProductMonthlyDataEntity> monthlySummary;
   final TabController tabController;
+  final bool isPaginating;
+
+  /// Called when the bookings are scrolled near their end.
+  final VoidCallback onLoadMore;
 
   const ProductDetailsRightPanel({
     super.key,
@@ -21,6 +25,8 @@ class ProductDetailsRightPanel extends StatelessWidget {
     required this.bookings,
     required this.monthlySummary,
     required this.tabController,
+    required this.isPaginating,
+    required this.onLoadMore,
   });
 
   @override
@@ -126,6 +132,19 @@ class ProductDetailsRightPanel extends StatelessWidget {
     );
   }
 
+  bool _onListNotification(Notification notification) {
+    final metrics = switch (notification) {
+      ScrollUpdateNotification(:final metrics) => metrics,
+      // A list too short to scroll sends no scroll updates.
+      ScrollMetricsNotification(:final metrics)
+          when metrics.maxScrollExtent == 0 =>
+        metrics,
+      _ => null,
+    };
+    if (metrics != null && metrics.extentAfter < 200) onLoadMore();
+    return false;
+  }
+
   Widget _buildBookingsList(
     BuildContext context,
     List<BookingEntity> bookings,
@@ -159,22 +178,33 @@ class ProductDetailsRightPanel extends StatelessWidget {
       );
     }
 
-    return ListView.builder(
-      padding: const EdgeInsets.only(top: 12),
-      itemCount: bookings.length,
-      itemBuilder: (context, index) {
-        final booking = bookings[index];
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: BookingCard(
-            booking: booking,
-            useReturnDate: isOngoing,
-            onTap: () {
-              context.read<DetailsDrawerCubit>().openBooking(booking.id!);
-            },
-          ),
-        );
-      },
+    return NotificationListener<Notification>(
+      onNotification: _onListNotification,
+      child: ListView.builder(
+        padding: const EdgeInsets.only(top: 12),
+        itemCount: bookings.length + (isPaginating ? 1 : 0),
+        itemBuilder: (context, index) {
+          if (index == bookings.length) {
+            return const Padding(
+              padding: EdgeInsets.all(12),
+              child: Center(
+                child: CircularProgressIndicator(color: AppColors.purple),
+              ),
+            );
+          }
+          final booking = bookings[index];
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: BookingCard(
+              booking: booking,
+              useReturnDate: isOngoing,
+              onTap: () {
+                context.read<DetailsDrawerCubit>().openBooking(booking.id!);
+              },
+            ),
+          );
+        },
+      ),
     );
   }
 }
