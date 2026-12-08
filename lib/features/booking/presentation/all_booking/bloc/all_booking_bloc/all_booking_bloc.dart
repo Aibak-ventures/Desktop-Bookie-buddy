@@ -3,12 +3,13 @@ import 'dart:developer';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:bookie_buddy_shared/core/core/common/models/pagination_model/pagination_model.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/payment_method_enums.dart';
+import 'package:bookie_buddy_web/core/common/changes/list_changes_mixin.dart';
+import 'package:bookie_buddy_web/core/common/changes/paging_position.dart';
 import 'package:bookie_buddy_web/core/constants/enums/booking_list_filter_enum.dart';
 import 'package:bookie_buddy_web/features/booking/domain/booking_changes.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/desktop_booking_item_entity/desktop_booking_item_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/status_counts_entity/status_counts_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/load_desktop_bookings_pagination_usecase.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/common/bloc/booking_list_mixin.dart';
 import 'package:bookie_buddy_web/utils/bloc_transforms.dart';
 import 'package:bookie_buddy_web/utils/extensions/list_extensions.dart';
 import 'package:bookie_buddy_web/utils/extensions/string_extensions.dart';
@@ -20,7 +21,7 @@ part 'all_booking_event.dart';
 part 'all_booking_state.dart';
 
 class AllBookingBloc extends Bloc<AllBookingEvent, AllBookingState>
-    with BookingListMixin<AllBookingState> {
+    with ListChangesMixin<AllBookingState, BookingChange> {
   final LoadDesktopBookingsPaginationUseCase _loadDesktopBookings;
 
   AllBookingBloc({
@@ -36,7 +37,7 @@ class AllBookingBloc extends Bloc<AllBookingEvent, AllBookingState>
 
     on<_BookingChanged>(_onBookingChanged);
 
-    listenToBookingChanges(
+    listenToChanges(
       bookingChanges,
       (change) => add(AllBookingEvent.bookingChanged(change)),
     );
@@ -52,16 +53,16 @@ class AllBookingBloc extends Bloc<AllBookingEvent, AllBookingState>
   /// Reloads the list if a booking changed since it was loaded. Called when
   /// the user comes back to the order list.
   void reloadIfOutdated() {
-    if (_isOutdated) reloadBookings();
+    if (_isOutdated) reloadList();
   }
 
   void _onBookingChanged(_BookingChanged event, Emitter<AllBookingState> emit) {
     _isOutdated = true;
-    applyBookingChange(event.change, emit.call);
+    applyChange(event.change, emit.call);
   }
 
   @override
-  void reloadBookings() {
+  void reloadList() {
     final lastLoad = _lastLoad;
     if (lastLoad != null) add(lastLoad);
   }
@@ -128,8 +129,15 @@ class AllBookingBloc extends Bloc<AllBookingEvent, AllBookingState>
       _isOutdated = true;
       havePagesShifted = true;
       // The rows on screen still match the filters: keep them.
-      if (currentState is _Loaded && _isSameQuery(currentState, event)) {
-        emit(currentState.copyWith(isPaginating: false));
+      final latest = state;
+      if (latest is _Loaded && _isSameQuery(latest, event)) {
+        emit(
+          latest.copyWith(
+            nextPageUrl: currentState is _Loaded
+                ? currentState.nextPageUrl
+                : null,
+          ),
+        );
       } else {
         emit(_Error(e.toString()));
       }

@@ -3,7 +3,6 @@ import 'package:bookie_buddy_web/core/common/widgets/dialogs/perform_secure_acti
 import 'package:bookie_buddy_web/core/constants/enums/secret_password_locations_enum.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/pages/save_order_screen.dart';
-import 'package:bookie_buddy_web/features/sales/presentation/common/bloc/all_sales_bloc/all_sales_bloc.dart';
 import 'package:bookie_buddy_web/features/sales/presentation/sales_details/bloc/sales_details_bloc/sales_details_bloc.dart';
 import 'package:bookie_buddy_web/features/sales/presentation/sales_details/widgets/sales_invoice_actions.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -114,16 +113,12 @@ class SalesDetailsActionBar extends StatelessWidget {
           context,
           MaterialPageRoute(builder: (_) => SaveOrderScreen(editSale: sale)),
         );
-        if (saved == true && context.mounted) _refresh(context);
+        if (saved == true && context.mounted) {
+          context.read<SalesDetailsBloc>().add(
+            SalesDetailsEvent.fetchSaleDetails(sale.id),
+          );
+        }
       },
-    );
-  }
-
-  /// Reloads the sales list and this sale after an edit.
-  void _refresh(BuildContext context) {
-    context.read<AllSalesBloc>().add(const AllSalesEvent.loadSales());
-    context.read<SalesDetailsBloc>().add(
-      SalesDetailsEvent.fetchSaleDetails(sale.id),
     );
   }
 

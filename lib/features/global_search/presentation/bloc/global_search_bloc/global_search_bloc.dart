@@ -2,8 +2,8 @@ import 'dart:developer';
 
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:bookie_buddy_shared/core/core/common/models/pagination_model/pagination_model.dart';
+import 'package:bookie_buddy_web/core/common/changes/list_changes_mixin.dart';
 import 'package:bookie_buddy_web/features/booking/domain/booking_changes.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/common/bloc/booking_list_mixin.dart';
 import 'package:bookie_buddy_web/features/global_search/domain/entities/global_search_entity/global_search_entity.dart';
 import 'package:bookie_buddy_web/features/global_search/domain/usecases/get_global_search_usecase.dart';
 import 'package:bookie_buddy_web/utils/extensions/list_extensions.dart';
@@ -15,7 +15,7 @@ part 'global_search_event.dart';
 part 'global_search_state.dart';
 
 class GlobalSearchBloc extends Bloc<GlobalSearchEvent, GlobalSearchState>
-    with BookingListMixin<GlobalSearchState> {
+    with ListChangesMixin<GlobalSearchState, BookingChange> {
   final GetGlobalSearchUseCase _getGlobalSearchUseCase;
   GlobalSearchBloc({
     required GetGlobalSearchUseCase getGlobalSearchUseCase,
@@ -29,11 +29,9 @@ class GlobalSearchBloc extends Bloc<GlobalSearchEvent, GlobalSearchState>
     );
     on<_Reset>(_onReset);
 
-    on<_BookingChanged>(
-      (event, emit) => applyBookingChange(event.change, emit.call),
-    );
+    on<_BookingChanged>((event, emit) => applyChange(event.change, emit.call));
 
-    listenToBookingChanges(
+    listenToChanges(
       bookingChanges,
       (change) => add(GlobalSearchEvent.bookingChanged(change)),
     );
@@ -43,7 +41,7 @@ class GlobalSearchBloc extends Bloc<GlobalSearchEvent, GlobalSearchState>
   _Search? _lastSearch;
 
   @override
-  void reloadBookings() {
+  void reloadList() {
     final lastSearch = _lastSearch;
     if (lastSearch != null) add(lastSearch.copyWith(isRefresh: true));
   }

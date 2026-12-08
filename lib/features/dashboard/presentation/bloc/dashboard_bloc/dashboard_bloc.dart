@@ -2,9 +2,10 @@ import 'dart:developer';
 import 'dart:math' show max;
 
 import 'package:bloc_concurrency/bloc_concurrency.dart';
+import 'package:bookie_buddy_web/core/common/changes/list_changes_mixin.dart';
+import 'package:bookie_buddy_web/core/common/changes/paging_position.dart';
 import 'package:bookie_buddy_web/features/booking/domain/booking_changes.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_entity/booking_entity.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/common/bloc/booking_list_mixin.dart';
 import 'package:bookie_buddy_web/features/dashboard/domain/entities/desktop_dashboard_carousel_entity/desktop_dashboard_carousel_entity.dart';
 import 'package:bookie_buddy_web/features/dashboard/domain/entities/desktop_dashboard_entity/desktop_dashboard_entity.dart';
 import 'package:bookie_buddy_web/features/dashboard/domain/usecases/get_dashboard_desktop_data_usecase.dart';
@@ -19,7 +20,7 @@ part 'dashboard_event.dart';
 part 'dashboard_state.dart';
 
 class DashboardBloc extends Bloc<DashboardEvent, DashboardState>
-    with BookingListMixin<DashboardState> {
+    with ListChangesMixin<DashboardState, BookingChange> {
   final GetDashboardDesktopDataUseCase _getDashboardDesktopDataUseCase;
 
   DashboardBloc({
@@ -32,18 +33,16 @@ class DashboardBloc extends Bloc<DashboardEvent, DashboardState>
       _onLoadDashboardNextPageData,
       transformer: throttleDroppable(),
     );
-    on<_BookingChanged>(
-      (event, emit) => applyBookingChange(event.change, emit.call),
-    );
+    on<_BookingChanged>((event, emit) => applyChange(event.change, emit.call));
 
-    listenToBookingChanges(
+    listenToChanges(
       bookingChanges,
       (change) => add(DashboardEvent.bookingChanged(change)),
     );
   }
 
   @override
-  void reloadBookings() =>
+  void reloadList() =>
       add(const DashboardEvent.loadDashboardData(useOldState: true));
 
   @override

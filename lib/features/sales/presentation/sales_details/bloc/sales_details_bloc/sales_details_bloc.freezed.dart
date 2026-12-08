@@ -353,30 +353,87 @@ as int,
 /// @nodoc
 mixin _$SalesDetailsState {
 
-
+/// The sale being shown, set as soon as its load starts.
+ int? get saleId;/// Its details; `null` until loaded.
+ SaleDetailsEntity? get sale;/// Why the details couldn't be loaded.
+ String? get loadError; bool get isDeleting;/// How the last delete ended. It may belong to a sale that is no longer
+/// the one shown, so check its `saleId`.
+ SaleDeleteOutcome? get deleteOutcome;
+/// Create a copy of SalesDetailsState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SalesDetailsStateCopyWith<SalesDetailsState> get copyWith => _$SalesDetailsStateCopyWithImpl<SalesDetailsState>(this as SalesDetailsState, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is SalesDetailsState);
+  final _this = this as SalesDetailsState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SalesDetailsState&&(identical(other.saleId, _this.saleId) || other.saleId == _this.saleId)&&(identical(other.sale, _this.sale) || other.sale == _this.sale)&&(identical(other.loadError, _this.loadError) || other.loadError == _this.loadError)&&(identical(other.isDeleting, _this.isDeleting) || other.isDeleting == _this.isDeleting)&&(identical(other.deleteOutcome, _this.deleteOutcome) || other.deleteOutcome == _this.deleteOutcome));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode {
+  final _this = this as SalesDetailsState;
+  return Object.hash(runtimeType,_this.saleId,_this.sale,_this.loadError,_this.isDeleting,_this.deleteOutcome);
+}
 
 @override
 String toString() {
-    return 'SalesDetailsState()';
+  final _this = this as SalesDetailsState;
+  return 'SalesDetailsState(saleId: ${_this.saleId}, sale: ${_this.sale}, loadError: ${_this.loadError}, isDeleting: ${_this.isDeleting}, deleteOutcome: ${_this.deleteOutcome})';
 }
 
 
 }
 
 /// @nodoc
-class $SalesDetailsStateCopyWith<$Res>  {
-$SalesDetailsStateCopyWith(SalesDetailsState _, $Res Function(SalesDetailsState) __);
+abstract mixin class $SalesDetailsStateCopyWith<$Res>  {
+  factory $SalesDetailsStateCopyWith(SalesDetailsState value, $Res Function(SalesDetailsState) _then) = _$SalesDetailsStateCopyWithImpl;
+@useResult
+$Res call({
+ int? saleId, SaleDetailsEntity? sale, String? loadError, bool isDeleting, SaleDeleteOutcome? deleteOutcome
+});
+
+
+$SaleDetailsEntityCopyWith<$Res>? get sale;
+
+}
+/// @nodoc
+class _$SalesDetailsStateCopyWithImpl<$Res>
+    implements $SalesDetailsStateCopyWith<$Res> {
+  _$SalesDetailsStateCopyWithImpl(this._self, this._then);
+
+  final SalesDetailsState _self;
+  final $Res Function(SalesDetailsState) _then;
+
+/// Create a copy of SalesDetailsState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? saleId = freezed,Object? sale = freezed,Object? loadError = freezed,Object? isDeleting = null,Object? deleteOutcome = freezed,}) {
+  return _then(SalesDetailsState(
+saleId: freezed == saleId ? _self.saleId : saleId // ignore: cast_nullable_to_non_nullable
+as int?,sale: freezed == sale ? _self.sale : sale // ignore: cast_nullable_to_non_nullable
+as SaleDetailsEntity?,loadError: freezed == loadError ? _self.loadError : loadError // ignore: cast_nullable_to_non_nullable
+as String?,isDeleting: null == isDeleting ? _self.isDeleting : isDeleting // ignore: cast_nullable_to_non_nullable
+as bool,deleteOutcome: freezed == deleteOutcome ? _self.deleteOutcome : deleteOutcome // ignore: cast_nullable_to_non_nullable
+as SaleDeleteOutcome?,
+  ));
+}
+/// Create a copy of SalesDetailsState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SaleDetailsEntityCopyWith<$Res>? get sale {
+    if (_self.sale == null) {
+    return null;
+  }
+
+  return $SaleDetailsEntityCopyWith<$Res>(_self.sale!, (value) {
+    return _then(_self.copyWith(sale: value));
+  });
+}
 }
 
 
@@ -394,15 +451,11 @@ extension SalesDetailsStatePatterns on SalesDetailsState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _Initial value)?  initial,TResult Function( _Loading value)?  loading,TResult Function( _Loaded value)?  loaded,TResult Function( _Error value)?  error,TResult Function( _Success value)?  success,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SalesDetailsState value)?  $default,{required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _Initial() when initial != null:
-return initial(_that);case _Loading() when loading != null:
-return loading(_that);case _Loaded() when loaded != null:
-return loaded(_that);case _Error() when error != null:
-return error(_that);case _Success() when success != null:
-return success(_that);case _:
+case _SalesDetailsState() when $default != null:
+return $default(_that);case _:
   return orElse();
 
 }
@@ -420,15 +473,11 @@ return success(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _Initial value)  initial,required TResult Function( _Loading value)  loading,required TResult Function( _Loaded value)  loaded,required TResult Function( _Error value)  error,required TResult Function( _Success value)  success,}){
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SalesDetailsState value)  $default,){
 final _that = this;
 switch (_that) {
-case _Initial():
-return initial(_that);case _Loading():
-return loading(_that);case _Loaded():
-return loaded(_that);case _Error():
-return error(_that);case _Success():
-return success(_that);case _:
+case _SalesDetailsState():
+return $default(_that);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -445,15 +494,11 @@ return success(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _Initial value)?  initial,TResult? Function( _Loading value)?  loading,TResult? Function( _Loaded value)?  loaded,TResult? Function( _Error value)?  error,TResult? Function( _Success value)?  success,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SalesDetailsState value)?  $default,){
 final _that = this;
 switch (_that) {
-case _Initial() when initial != null:
-return initial(_that);case _Loading() when loading != null:
-return loading(_that);case _Loaded() when loaded != null:
-return loaded(_that);case _Error() when error != null:
-return error(_that);case _Success() when success != null:
-return success(_that);case _:
+case _SalesDetailsState() when $default != null:
+return $default(_that);case _:
   return null;
 
 }
@@ -470,14 +515,10 @@ return success(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( SaleDetailsEntity sale)?  loaded,TResult Function( String message)?  error,TResult Function( String message,  bool didPop,  bool needRefresh)?  success,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? saleId,  SaleDetailsEntity? sale,  String? loadError,  bool isDeleting,  SaleDeleteOutcome? deleteOutcome)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _Initial() when initial != null:
-return initial();case _Loading() when loading != null:
-return loading();case _Loaded() when loaded != null:
-return loaded(_that.sale);case _Error() when error != null:
-return error(_that.message);case _Success() when success != null:
-return success(_that.message,_that.didPop,_that.needRefresh);case _:
+case _SalesDetailsState() when $default != null:
+return $default(_that.saleId,_that.sale,_that.loadError,_that.isDeleting,_that.deleteOutcome);case _:
   return orElse();
 
 }
@@ -495,14 +536,10 @@ return success(_that.message,_that.didPop,_that.needRefresh);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( SaleDetailsEntity sale)  loaded,required TResult Function( String message)  error,required TResult Function( String message,  bool didPop,  bool needRefresh)  success,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? saleId,  SaleDetailsEntity? sale,  String? loadError,  bool isDeleting,  SaleDeleteOutcome? deleteOutcome)  $default,) {final _that = this;
 switch (_that) {
-case _Initial():
-return initial();case _Loading():
-return loading();case _Loaded():
-return loaded(_that.sale);case _Error():
-return error(_that.message);case _Success():
-return success(_that.message,_that.didPop,_that.needRefresh);case _:
+case _SalesDetailsState():
+return $default(_that.saleId,_that.sale,_that.loadError,_that.isDeleting,_that.deleteOutcome);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -519,14 +556,10 @@ return success(_that.message,_that.didPop,_that.needRefresh);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( SaleDetailsEntity sale)?  loaded,TResult? Function( String message)?  error,TResult? Function( String message,  bool didPop,  bool needRefresh)?  success,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? saleId,  SaleDetailsEntity? sale,  String? loadError,  bool isDeleting,  SaleDeleteOutcome? deleteOutcome)?  $default,) {final _that = this;
 switch (_that) {
-case _Initial() when initial != null:
-return initial();case _Loading() when loading != null:
-return loading();case _Loaded() when loaded != null:
-return loaded(_that.sale);case _Error() when error != null:
-return error(_that.message);case _Success() when success != null:
-return success(_that.message,_that.didPop,_that.needRefresh);case _:
+case _SalesDetailsState() when $default != null:
+return $default(_that.saleId,_that.sale,_that.loadError,_that.isDeleting,_that.deleteOutcome);case _:
   return null;
 
 }
@@ -537,129 +570,78 @@ return success(_that.message,_that.didPop,_that.needRefresh);case _:
 /// @nodoc
 
 
-class _Initial implements SalesDetailsState {
-  const _Initial();
+class _SalesDetailsState implements SalesDetailsState {
+  const _SalesDetailsState({this.saleId, this.sale, this.loadError, this.isDeleting = false, this.deleteOutcome});
   
 
-
-
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Initial);
-}
-
-
-@override
-int get hashCode => runtimeType.hashCode;
-
-@override
-String toString() {
-    return 'SalesDetailsState.initial()';
-}
-
-
-}
-
-
-
-
-/// @nodoc
-
-
-class _Loading implements SalesDetailsState {
-  const _Loading();
-  
-
-
-
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Loading);
-}
-
-
-@override
-int get hashCode => runtimeType.hashCode;
-
-@override
-String toString() {
-    return 'SalesDetailsState.loading()';
-}
-
-
-}
-
-
-
-
-/// @nodoc
-
-
-class _Loaded implements SalesDetailsState {
-  const _Loaded({required this.sale});
-  
-
- final  SaleDetailsEntity sale;
+/// The sale being shown, set as soon as its load starts.
+@override final  int? saleId;
+/// Its details; `null` until loaded.
+@override final  SaleDetailsEntity? sale;
+/// Why the details couldn't be loaded.
+@override final  String? loadError;
+@override@JsonKey() final  bool isDeleting;
+/// How the last delete ended. It may belong to a sale that is no longer
+/// the one shown, so check its `saleId`.
+@override final  SaleDeleteOutcome? deleteOutcome;
 
 /// Create a copy of SalesDetailsState
 /// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
+@override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$LoadedCopyWith<_Loaded> get copyWith => __$LoadedCopyWithImpl<_Loaded>(this, _$identity);
+_$SalesDetailsStateCopyWith<_SalesDetailsState> get copyWith => __$SalesDetailsStateCopyWithImpl<_SalesDetailsState>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Loaded&&(identical(other.sale, sale) || other.sale == sale));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SalesDetailsState&&(identical(other.saleId, saleId) || other.saleId == saleId)&&(identical(other.sale, sale) || other.sale == sale)&&(identical(other.loadError, loadError) || other.loadError == loadError)&&(identical(other.isDeleting, isDeleting) || other.isDeleting == isDeleting)&&(identical(other.deleteOutcome, deleteOutcome) || other.deleteOutcome == deleteOutcome));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,sale);
+    return Object.hash(runtimeType,saleId,sale,loadError,isDeleting,deleteOutcome);
 }
 
 @override
 String toString() {
-    return 'SalesDetailsState.loaded(sale: $sale)';
+    return 'SalesDetailsState(saleId: $saleId, sale: $sale, loadError: $loadError, isDeleting: $isDeleting, deleteOutcome: $deleteOutcome)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$LoadedCopyWith<$Res> implements $SalesDetailsStateCopyWith<$Res> {
-  factory _$LoadedCopyWith(_Loaded value, $Res Function(_Loaded) _then) = __$LoadedCopyWithImpl;
-@useResult
+abstract mixin class _$SalesDetailsStateCopyWith<$Res> implements $SalesDetailsStateCopyWith<$Res> {
+  factory _$SalesDetailsStateCopyWith(_SalesDetailsState value, $Res Function(_SalesDetailsState) _then) = __$SalesDetailsStateCopyWithImpl;
+@override @useResult
 $Res call({
- SaleDetailsEntity sale
+ int? saleId, SaleDetailsEntity? sale, String? loadError, bool isDeleting, SaleDeleteOutcome? deleteOutcome
 });
 
 
-$SaleDetailsEntityCopyWith<$Res> get sale;
+@override $SaleDetailsEntityCopyWith<$Res>? get sale;
 
 }
 /// @nodoc
-class __$LoadedCopyWithImpl<$Res>
-    implements _$LoadedCopyWith<$Res> {
-  __$LoadedCopyWithImpl(this._self, this._then);
+class __$SalesDetailsStateCopyWithImpl<$Res>
+    implements _$SalesDetailsStateCopyWith<$Res> {
+  __$SalesDetailsStateCopyWithImpl(this._self, this._then);
 
-  final _Loaded _self;
-  final $Res Function(_Loaded) _then;
+  final _SalesDetailsState _self;
+  final $Res Function(_SalesDetailsState) _then;
 
 /// Create a copy of SalesDetailsState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? sale = null,}) {
-  return _then(_Loaded(
-sale: null == sale ? _self.sale : sale // ignore: cast_nullable_to_non_nullable
-as SaleDetailsEntity,
+@override @pragma('vm:prefer-inline') $Res call({Object? saleId = freezed,Object? sale = freezed,Object? loadError = freezed,Object? isDeleting = null,Object? deleteOutcome = freezed,}) {
+  return _then(_SalesDetailsState(
+saleId: freezed == saleId ? _self.saleId : saleId // ignore: cast_nullable_to_non_nullable
+as int?,sale: freezed == sale ? _self.sale : sale // ignore: cast_nullable_to_non_nullable
+as SaleDetailsEntity?,loadError: freezed == loadError ? _self.loadError : loadError // ignore: cast_nullable_to_non_nullable
+as String?,isDeleting: null == isDeleting ? _self.isDeleting : isDeleting // ignore: cast_nullable_to_non_nullable
+as bool,deleteOutcome: freezed == deleteOutcome ? _self.deleteOutcome : deleteOutcome // ignore: cast_nullable_to_non_nullable
+as SaleDeleteOutcome?,
   ));
 }
 
@@ -667,152 +649,15 @@ as SaleDetailsEntity,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$SaleDetailsEntityCopyWith<$Res> get sale {
-  
-  return $SaleDetailsEntityCopyWith<$Res>(_self.sale, (value) {
+$SaleDetailsEntityCopyWith<$Res>? get sale {
+    if (_self.sale == null) {
+    return null;
+  }
+
+  return $SaleDetailsEntityCopyWith<$Res>(_self.sale!, (value) {
     return _then(_self.copyWith(sale: value));
   });
 }
-}
-
-/// @nodoc
-
-
-class _Error implements SalesDetailsState {
-  const _Error(this.message);
-  
-
- final  String message;
-
-/// Create a copy of SalesDetailsState
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$ErrorCopyWith<_Error> get copyWith => __$ErrorCopyWithImpl<_Error>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Error&&(identical(other.message, message) || other.message == message));
-}
-
-
-@override
-int get hashCode {
-    return Object.hash(runtimeType,message);
-}
-
-@override
-String toString() {
-    return 'SalesDetailsState.error(message: $message)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$ErrorCopyWith<$Res> implements $SalesDetailsStateCopyWith<$Res> {
-  factory _$ErrorCopyWith(_Error value, $Res Function(_Error) _then) = __$ErrorCopyWithImpl;
-@useResult
-$Res call({
- String message
-});
-
-
-
-
-}
-/// @nodoc
-class __$ErrorCopyWithImpl<$Res>
-    implements _$ErrorCopyWith<$Res> {
-  __$ErrorCopyWithImpl(this._self, this._then);
-
-  final _Error _self;
-  final $Res Function(_Error) _then;
-
-/// Create a copy of SalesDetailsState
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? message = null,}) {
-  return _then(_Error(
-null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
-as String,
-  ));
-}
-
-
-}
-
-/// @nodoc
-
-
-class _Success implements SalesDetailsState {
-  const _Success({required this.message, this.didPop = false, this.needRefresh = false});
-  
-
- final  String message;
-@JsonKey() final  bool didPop;
-@JsonKey() final  bool needRefresh;
-
-/// Create a copy of SalesDetailsState
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$SuccessCopyWith<_Success> get copyWith => __$SuccessCopyWithImpl<_Success>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Success&&(identical(other.message, message) || other.message == message)&&(identical(other.didPop, didPop) || other.didPop == didPop)&&(identical(other.needRefresh, needRefresh) || other.needRefresh == needRefresh));
-}
-
-
-@override
-int get hashCode {
-    return Object.hash(runtimeType,message,didPop,needRefresh);
-}
-
-@override
-String toString() {
-    return 'SalesDetailsState.success(message: $message, didPop: $didPop, needRefresh: $needRefresh)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$SuccessCopyWith<$Res> implements $SalesDetailsStateCopyWith<$Res> {
-  factory _$SuccessCopyWith(_Success value, $Res Function(_Success) _then) = __$SuccessCopyWithImpl;
-@useResult
-$Res call({
- String message, bool didPop, bool needRefresh
-});
-
-
-
-
-}
-/// @nodoc
-class __$SuccessCopyWithImpl<$Res>
-    implements _$SuccessCopyWith<$Res> {
-  __$SuccessCopyWithImpl(this._self, this._then);
-
-  final _Success _self;
-  final $Res Function(_Success) _then;
-
-/// Create a copy of SalesDetailsState
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? message = null,Object? didPop = null,Object? needRefresh = null,}) {
-  return _then(_Success(
-message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
-as String,didPop: null == didPop ? _self.didPop : didPop // ignore: cast_nullable_to_non_nullable
-as bool,needRefresh: null == needRefresh ? _self.needRefresh : needRefresh // ignore: cast_nullable_to_non_nullable
-as bool,
-  ));
-}
-
-
 }
 
 // dart format on

@@ -176,12 +176,14 @@ class _MyAppState extends State<MyApp> {
                   ProductSearchCubit(searchAllProductsUseCase: getIt()),
             ),
             BlocProvider(
-              create: (context) => AllSalesBloc(getSalesUseCase: getIt()),
+              create: (context) =>
+                  AllSalesBloc(getSalesUseCase: getIt(), saleChanges: getIt()),
             ),
             BlocProvider(
               create: (context) => SalesDetailsBloc(
                 getSaleDetailsUseCase: getIt(),
                 deleteSaleUseCase: getIt(),
+                saleChanges: getIt(),
               ),
             ),
             BlocProvider(

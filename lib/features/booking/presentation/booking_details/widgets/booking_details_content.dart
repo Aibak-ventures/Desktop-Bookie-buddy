@@ -1,6 +1,5 @@
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_details_entity/booking_details_entity.dart';
-import 'package:bookie_buddy_web/core/common/widgets/custom_error_text_widget.dart';
-import 'package:bookie_buddy_web/core/theme/app_colors.dart';
+import 'package:bookie_buddy_web/core/common/widgets/details_drawer_body.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/booking_details/bloc/booking_details_bloc/booking_details_bloc.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/booking_details/bloc/booking_details_payment_history_cubit/booking_details_payment_history_cubit.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/booking_details/bloc/booking_details_security_refund_history_cubit/booking_details_security_refund_history_cubit.dart';
@@ -14,7 +13,6 @@ import 'package:bookie_buddy_web/features/booking/presentation/booking_details/w
 import 'package:bookie_buddy_web/features/booking/presentation/booking_details/widgets/sections/booking_details_payment_section.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/booking_details/widgets/sections/booking_details_security_refund_section.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The actual booking-details view: every section (header, dates, items,
@@ -44,40 +42,14 @@ class BookingDetailsContent extends StatelessWidget {
       child: BlocBuilder<BookingDetailsBloc, BookingDetailsState>(
         builder: (context, state) {
           final isSelected = state.bookingId == selectedBookingId;
-          final loadError = state.loadError;
-          if (isSelected && loadError != null) {
-            return Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: CustomErrorWidget(
-                errorText: loadError,
-                onRetry: () => context.read<BookingDetailsBloc>().add(
-                  BookingDetailsEvent.fetchBookingDetails(selectedBookingId),
-                ),
-              ),
-            );
-          }
-          final booking = state.booking;
-          if (!isSelected || booking == null) {
-            return const Center(
-              child: SpinKitFadingCircle(color: AppColors.purple),
-            );
-          }
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              // One action at a time.
-              AbsorbPointer(
-                absorbing: state.isUpdating,
-                child: _details(booking),
-              ),
-              if (state.isUpdating)
-                const Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  child: LinearProgressIndicator(color: AppColors.purple),
-                ),
-            ],
+          final booking = isSelected ? state.booking : null;
+          return DetailsDrawerBody(
+            loadError: isSelected ? state.loadError : null,
+            onRetry: () => context.read<BookingDetailsBloc>().add(
+              BookingDetailsEvent.fetchBookingDetails(selectedBookingId),
+            ),
+            isBusy: state.isUpdating,
+            details: booking == null ? null : _details(booking),
           );
         },
       ),

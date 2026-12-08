@@ -4,6 +4,7 @@ import 'package:bookie_buddy_shared/core/core/common/models/pagination_model/pag
 import 'package:bookie_buddy_shared/core/core/constants/enums/booking_status_enums.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/payment_method_enums.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_details_entity/booking_details_entity.dart';
+import 'package:bookie_buddy_web/core/common/changes/paging_position.dart';
 import 'package:bookie_buddy_web/core/constants/enums/booking_list_filter_enum.dart';
 import 'package:bookie_buddy_web/features/booking/domain/booking_changes.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_entity/booking_entity.dart';
@@ -331,6 +332,38 @@ void main() {
       server.isOffline = false;
       // Next pages are throttled.
       await Future<void>.delayed(const Duration(milliseconds: 550));
+      await nextPage();
+      expect(ids(), [2, 3, 4, 5]);
+    });
+
+    test('a failed next page is recognised, a loaded one is not', () async {
+      await load();
+      Future<bool> failsNextPage() async {
+        final paging = bloc.stream.map((s) => s.paging).take(2).toList();
+        await nextPage();
+        final [before, after] = await paging;
+        return before.hasFailedIn(after);
+      }
+
+      server.isOffline = true;
+      expect(await failsNextPage(), isTrue);
+      server.isOffline = false;
+      // Next pages are throttled.
+      await Future<void>.delayed(const Duration(milliseconds: 550));
+      expect(await failsNextPage(), isFalse);
+    });
+
+    test('a failed reload does not bring back a deleted row', () async {
+      await load();
+      server
+        ..gate = Completer()
+        ..ids.remove(1);
+      await change(const BookingChange.listsOutdated());
+      await change(const BookingChange.deleted(1));
+      server.gate!.completeError('offline');
+      await pumpEventQueue();
+      expect(ids(), [2]);
+      server.gate = null;
       await nextPage();
       expect(ids(), [2, 3, 4, 5]);
     });

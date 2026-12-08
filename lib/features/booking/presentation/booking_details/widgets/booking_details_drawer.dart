@@ -81,12 +81,11 @@ class BookingDetailsDrawer extends StatelessWidget {
         :final closesDetails,
       ):
         if (message != null) context.showSnackBar(message);
-        final drawer = context.read<DetailsDrawerCubit>();
-        // The drawer may have moved on to another booking or a sale.
-        if (closesDetails &&
-            drawer.state.isOpenFor(DetailsDrawerType.booking) &&
-            drawer.state.selectedId == bookingId) {
-          drawer.closeDrawer();
+        if (closesDetails) {
+          context.read<DetailsDrawerCubit>().closeFor(
+            DetailsDrawerType.booking,
+            bookingId,
+          );
         }
       case BookingDetailsFailure():
         _showFailure(context, outcome);

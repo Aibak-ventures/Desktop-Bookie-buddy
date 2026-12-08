@@ -17,3 +17,10 @@ abstract class AllBookingState with _$AllBookingState {
   }) = _Loaded;
   const factory AllBookingState.error(String error) = _Error;
 }
+
+extension AllBookingStateX on AllBookingState {
+  /// `null` unless loaded.
+  PagingPosition? get paging => mapOrNull(
+    loaded: (s) => (isPaginating: s.isPaginating, nextPage: s.nextPageUrl),
+  );
+}

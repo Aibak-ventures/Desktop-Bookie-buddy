@@ -1,23 +1,12 @@
-import 'dart:async';
-
 import 'package:bookie_buddy_shared/core/core/constants/enums/payment_method_enums.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_details_entity/booking_details_entity.dart';
+import 'package:bookie_buddy_web/core/common/changes/changes.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_entity/booking_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/desktop_booking_item_entity/desktop_booking_item_entity.dart';
 import 'package:bookie_buddy_web/utils/extensions/list_extensions.dart';
 
 /// Tells every booking list what happened to a booking.
-///
-/// Whoever saves a booking calls [notify]; each list listens to [stream] and
-/// updates itself, so neither side knows the other.
-class BookingChanges {
-  final _controller = StreamController<BookingChange>.broadcast();
-
-  Stream<BookingChange> get stream => _controller.stream;
-
-  /// Notifies all listeners of a change to a booking.
-  void notify(BookingChange change) => _controller.add(change);
-}
+class BookingChanges extends Changes<BookingChange> {}
 
 sealed class BookingChange {
   const BookingChange();
@@ -49,7 +38,7 @@ class BookingDeleted extends BookingChange {
 }
 
 /// Created or edited, or the new details are unknown: lists reload.
-class BookingListsOutdated extends BookingChange {
+class BookingListsOutdated extends BookingChange implements ListsOutdated {
   const BookingListsOutdated();
 }
 

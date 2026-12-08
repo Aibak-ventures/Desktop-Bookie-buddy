@@ -3,6 +3,7 @@ import 'package:bookie_buddy_web/core/di/i_app_dependency.dart';
 import 'package:bookie_buddy_web/features/sales/data/datasources/sales_remote_datasource.dart';
 import 'package:bookie_buddy_web/features/sales/data/repositories/sales_repository_impl.dart';
 import 'package:bookie_buddy_web/features/sales/domain/repositories/i_sales_repository.dart';
+import 'package:bookie_buddy_web/features/sales/domain/sale_changes.dart';
 import 'package:bookie_buddy_web/features/sales/domain/usecases/create_sale_usecase.dart';
 import 'package:bookie_buddy_web/features/sales/domain/usecases/delete_sale_usecase.dart';
 import 'package:bookie_buddy_web/features/sales/domain/usecases/get_sale_details_usecase.dart';
@@ -15,6 +16,9 @@ import 'package:bookie_buddy_web/utils/network/dio_client/dio_config.dart';
 class SalesDependencies implements IAppDependency {
   @override
   void register() {
+    if (!getIt.isRegistered<SaleChanges>()) {
+      getIt.registerLazySingleton(SaleChanges.new);
+    }
     if (!getIt.isRegistered<SalesRemoteDatasource>()) {
       getIt.registerLazySingleton(
         () => SalesRemoteDatasource(dio: DioClient.dio),

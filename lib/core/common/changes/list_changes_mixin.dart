@@ -1,19 +1,20 @@
 import 'dart:async';
 
-import 'package:bookie_buddy_web/features/booking/domain/booking_changes.dart';
+import 'package:bookie_buddy_web/core/common/changes/changes.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-/// Keeps the bookings a bloc or cubit lists up to date with [BookingChanges].
+/// Keeps the rows a bloc or cubit lists up to date with [Changes]. [S] is its
+/// state, [C] the change type.
 ///
-/// Call [listenToBookingChanges] in the constructor, pass each change to
-/// [applyBookingChange], and implement [stateAfter] and [reloadBookings].
+/// Call [listenToChanges] in the constructor, pass each change to
+/// [applyChange], and implement [stateAfter] and [reloadList].
 /// Paginated lists also use [loadNextPage], and clear [havePagesShifted] when
 /// they start again from page 1.
-mixin BookingListMixin<S> on BlocBase<S> {
-  StreamSubscription<BookingChange>? _changesSubscription;
+mixin ListChangesMixin<S, C> on BlocBase<S> {
+  StreamSubscription<C>? _changesSubscription;
 
-  /// Whether a booking changed since the last page was loaded. Rows that left
+  /// Whether a record changed since the last page was loaded. Rows that left
   /// the list move later ones up a page, so the next page alone would skip
   /// some.
   @protected
@@ -21,24 +22,22 @@ mixin BookingListMixin<S> on BlocBase<S> {
 
   /// The state with its rows after [change], or `null` if no rows are loaded.
   @protected
-  S? stateAfter(BookingChange change);
+  S? stateAfter(C change);
 
   /// Loads what is on screen again; does nothing if the list was never opened.
   @protected
-  void reloadBookings();
+  void reloadList();
 
   @protected
-  void listenToBookingChanges(
-    BookingChanges changes,
-    void Function(BookingChange change) onChange,
-  ) => _changesSubscription = changes.stream.listen(onChange);
+  void listenToChanges(Changes<C> changes, void Function(C change) onChange) =>
+      _changesSubscription = changes.stream.listen(onChange);
 
   /// Updates the rows in place, or reloads them if that is not possible.
   @protected
-  void applyBookingChange(BookingChange change, void Function(S state) emit) {
+  void applyChange(C change, void Function(S state) emit) {
     havePagesShifted = true;
-    final updated = change is BookingListsOutdated ? null : stateAfter(change);
-    updated == null ? reloadBookings() : emit(updated);
+    final updated = change is ListsOutdated ? null : stateAfter(change);
+    updated == null ? reloadList() : emit(updated);
   }
 
   /// Loads the next page, and before it the previous one again if rows may

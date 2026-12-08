@@ -2,9 +2,9 @@ import 'dart:developer';
 
 import 'package:bookie_buddy_shared/core/core/common/models/pagination_model/pagination_model.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/booking_status_enums.dart';
+import 'package:bookie_buddy_web/core/common/changes/list_changes_mixin.dart';
 import 'package:bookie_buddy_web/features/booking/domain/booking_changes.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_entity/booking_entity.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/common/bloc/booking_list_mixin.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_monthly_data_entity/product_monthly_data_entity.dart';
 import 'package:bookie_buddy_web/features/product/domain/usecases/add_product_variants_usecase.dart';
@@ -21,7 +21,7 @@ part 'product_details_state.dart';
 part 'product_details_cubit.freezed.dart';
 
 class ProductDetailsCubit extends Cubit<ProductDetailsState>
-    with BookingListMixin<ProductDetailsState> {
+    with ListChangesMixin<ProductDetailsState, BookingChange> {
   final GetProductInfoUseCase _getProductInfo;
   final GetProductBookingsUseCase _getProductBookings;
   final GetProductGrowthDataUseCase _getProductGrowthData;
@@ -44,14 +44,11 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState>
        _updateVariant = updateVariant,
        _deleteProduct = deleteProduct,
        super(const ProductDetailsState.initial()) {
-    listenToBookingChanges(
-      bookingChanges,
-      (change) => applyBookingChange(change, emit),
-    );
+    listenToChanges(bookingChanges, (change) => applyChange(change, emit));
   }
 
   @override
-  void reloadBookings() {
+  void reloadList() {
     final productId = _productId;
     if (productId == null) return;
     loadProductDetails(
