@@ -1,13 +1,15 @@
 import 'package:bookie_buddy_web/core/app/bloc/details_drawer_cubit/details_drawer_cubit.dart';
-import 'package:bookie_buddy_web/core/theme/app_colors.dart';
+import 'package:bookie_buddy_web/features/booking/presentation/all_booking/widgets/all_bookings_table_row_shell.dart';
 import 'package:bookie_buddy_web/features/sales/domain/entities/sale_entity/sale_entity.dart';
+import 'package:bookie_buddy_web/utils/extensions/number_extensions.dart';
 import 'package:bookie_buddy_web/utils/extensions/string_extensions.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A single data row in the sales table of [AllBookingsDesktopScreen].
 ///
-/// Tapping the row opens the [SalesDetailsDrawer] for the given sale.
+/// Tapping the row opens the [SalesDetailsDrawer] for the given sale; the row
+/// stays highlighted while that drawer shows it.
 class AllBookingsSalesTableRow extends StatelessWidget {
   final SaleEntity sale;
 
@@ -15,104 +17,47 @@ class AllBookingsSalesTableRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: Colors.grey.shade100)),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () {
-            context.read<DetailsDrawerCubit>().openSales(sale.id);
-          },
-          hoverColor: AppColors.purpleAccent.withValues(alpha: 0.08),
-          splashColor: AppColors.purpleAccent.withValues(alpha: 0.12),
-          highlightColor: AppColors.purpleAccent.withValues(alpha: 0.1),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Row(
-              children: [
-                const SizedBox(width: 11),
-                SizedBox(
-                  width: 100,
-                  child: Text(
-                    sale.shopSaleId ??
-                        'SL${sale.id.toString().padLeft(5, '0')}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w600,
-                      fontSize: 13,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                SizedBox(
-                  width: 95,
-                  child: Text(
-                    sale.saleDate,
-                    style: const TextStyle(fontSize: 13),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                SizedBox(
-                  width: 110,
-                  child: Text(
-                    sale.clientPhone?.formatPhoneNumber() ?? 'N/A',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: 18),
-                Expanded(
-                  child: Text(
-                    sale.products,
-                    style: const TextStyle(fontSize: 12, color: Colors.black),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                SizedBox(
-                  width: 80,
-                  child: Text(
-                    '₹${sale.totalAmount}',
-                    style: const TextStyle(fontSize: 13),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                SizedBox(
-                  width: 70,
-                  child: Text(
-                    '₹${sale.paidAmount}',
-                    style: const TextStyle(fontSize: 13),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                SizedBox(
-                  width: 70,
-                  child: Text(
-                    '₹${sale.discountAmount}',
-                    style: const TextStyle(fontSize: 13),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                const Icon(
-                  Icons.chevron_right,
-                  size: 18,
-                  color: Colors.blueAccent,
-                ),
-              ],
-            ),
-          ),
+    final isSelected = context.select<DetailsDrawerCubit, bool>(
+      (cubit) => cubit.state.isShowing(DetailsDrawerType.sales, sale.id),
+    );
+    return AllBookingsTableRowShell(
+      isSelected: isSelected,
+      onTap: () => context.read<DetailsDrawerCubit>().openSales(sale.id),
+      cells: [
+        const SizedBox(width: 11),
+        AllBookingsTableTextCell(
+          sale.shopSaleId ?? 'SL${sale.id.toString().padLeft(5, '0')}',
+          width: 100,
+          fontWeight: FontWeight.w600,
         ),
-      ),
+        const SizedBox(width: 12),
+        AllBookingsTableTextCell(_saleDateLabel, width: 95),
+        const SizedBox(width: 12),
+        AllBookingsTableTextCell(
+          sale.clientPhone?.formatPhoneNumber() ?? 'N/A',
+          width: 110,
+          fontWeight: FontWeight.w500,
+        ),
+        const SizedBox(width: 18),
+        AllBookingsTableTextCell(
+          sale.products,
+          fontSize: 12,
+          color: Colors.black,
+        ),
+        const SizedBox(width: 12),
+        AllBookingsTableTextCell(sale.totalAmount.toCurrency(), width: 80),
+        const SizedBox(width: 12),
+        AllBookingsTableTextCell(sale.paidAmount.toCurrency(), width: 70),
+        const SizedBox(width: 12),
+        AllBookingsTableTextCell(sale.discountAmount.toCurrency(), width: 70),
+        const SizedBox(width: 10),
+      ],
     );
   }
+
+  /// Same dd-MM-yyyy format as the bookings table; falls back to the raw
+  /// value if the API ever sends something unparsable.
+  String get _saleDateLabel => sale.saleDate.tryParseToDateTime() == null
+      ? sale.saleDate
+      : sale.saleDate.formatToUiDate();
 }

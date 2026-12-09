@@ -58,6 +58,10 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
 
   int _activeActionTab = 0; // 0: Booking, 1: Sales, 2: Custom work
   BookingListFilter _activeStatusTab = BookingListFilter.upcoming;
+
+  /// Last counts the API returned. Kept while a filter switch reloads, so the
+  /// tab badges don't drop to 0 and jump back once loading finishes.
+  StatusCountsEntity? _lastStatusCounts;
   final TextEditingController _searchController = TextEditingController();
   final ValueNotifier<DateFilter> _dateFilterNotifier = ValueNotifier(
     const DateFilter(),
@@ -345,11 +349,9 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
 
     return BlocBuilder<AllBookingBloc, AllBookingState>(
       builder: (context, state) {
-        // Get status counts from the loaded state
-        final statusCounts = state.maybeMap(
-          loaded: (loadedState) => loadedState.statusCounts,
-          orElse: () => null,
-        );
+        final statusCounts = _lastStatusCounts =
+            state.mapOrNull(loaded: (loaded) => loaded.statusCounts) ??
+            _lastStatusCounts;
 
         return Row(
           children: [
