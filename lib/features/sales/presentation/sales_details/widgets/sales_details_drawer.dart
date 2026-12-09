@@ -1,6 +1,5 @@
 import 'package:bookie_buddy_web/core/app/bloc/details_drawer_cubit/details_drawer_cubit.dart';
 import 'package:bookie_buddy_web/core/common/widgets/details_drawer_shell.dart';
-import 'package:bookie_buddy_web/features/sales/presentation/common/bloc/all_sales_bloc/all_sales_bloc.dart';
 import 'package:bookie_buddy_web/features/sales/presentation/sales_details/bloc/sales_details_bloc/sales_details_bloc.dart';
 import 'package:bookie_buddy_web/features/sales/presentation/sales_details/widgets/sales_details_content.dart';
 import 'package:bookie_buddy_web/utils/extensions/context_extensions.dart';
@@ -29,24 +28,11 @@ class SalesDetailsDrawer extends StatelessWidget {
         );
       },
       child: BlocListener<SalesDetailsBloc, SalesDetailsState>(
-        listener: (context, state) {
-          state.whenOrNull(
-            success: (message, didPop, needRefresh) {
-              context.showSnackBar(message);
-              if (needRefresh) {
-                context.read<AllSalesBloc>().add(
-                  const AllSalesEvent.loadSales(),
-                );
-              }
-              if (didPop) {
-                context.read<DetailsDrawerCubit>().closeDrawer();
-              }
-            },
-            error: (message) {
-              context.showSnackBar(message, isError: true);
-            },
-          );
-        },
+        listenWhen: (previous, current) =>
+            current.deleteOutcome != null &&
+            previous.deleteOutcome != current.deleteOutcome,
+        listener: (context, state) =>
+            _onDeleteOutcome(context, state.deleteOutcome!),
         child: BlocBuilder<DetailsDrawerCubit, DetailsDrawerState>(
           builder: (context, drawerState) {
             final isThisOpen = drawerState.isOpenFor(DetailsDrawerType.sales);
@@ -74,6 +60,19 @@ class SalesDetailsDrawer extends StatelessWidget {
           },
         ),
       ),
+    );
+  }
+
+  void _onDeleteOutcome(BuildContext context, SaleDeleteOutcome outcome) {
+    final (:saleId, :error) = outcome;
+    if (error != null) {
+      context.showSnackBar(error, isError: true);
+      return;
+    }
+    context.showSnackBar('Sale deleted successfully');
+    context.read<DetailsDrawerCubit>().closeFor(
+      DetailsDrawerType.sales,
+      saleId,
     );
   }
 }

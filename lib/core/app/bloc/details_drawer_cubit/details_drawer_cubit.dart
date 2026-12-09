@@ -63,6 +63,12 @@ class DetailsDrawerCubit extends Cubit<DetailsDrawerState> {
     emit(state.copyWith(isOpen: false));
   }
 
+  /// Closes the drawer if it still shows this record; the user may have moved
+  /// on to another one.
+  void closeFor(DetailsDrawerType type, int id) {
+    if (state.isOpenFor(type) && state.selectedId == id) closeDrawer();
+  }
+
   void toggle(DetailsDrawerType type, int? id) {
     if (state.isOpen && state.type == type && state.selectedId == id) {
       closeDrawer();

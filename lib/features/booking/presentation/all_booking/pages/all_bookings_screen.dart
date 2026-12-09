@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bookie_buddy_shared/core/core/constants/enums/payment_method_enums.dart';
 import 'package:bookie_buddy_web/core/app/bloc/details_drawer_cubit/details_drawer_cubit.dart';
+import 'package:bookie_buddy_web/core/common/changes/paging_position.dart';
 import 'package:bookie_buddy_web/core/common/entities/user_entity/user_entity.dart';
 import 'package:bookie_buddy_web/core/common/models/date_filter.dart';
 import 'package:bookie_buddy_web/core/constants/enums/app_premium_features_enum.dart';
@@ -9,7 +10,6 @@ import 'package:bookie_buddy_web/core/constants/enums/booking_list_filter_enum.d
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/features/auth/presentation/bloc/user_cubit/user_cubit.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_report_request_entity/booking_report_request_entity.dart';
-import 'package:bookie_buddy_web/features/booking/domain/entities/desktop_booking_item_entity/desktop_booking_item_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/status_counts_entity/status_counts_entity.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/all_booking/bloc/all_booking_bloc/all_booking_bloc.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/all_booking/helpers/booking_report_pdf_downloader.dart';
@@ -19,9 +19,7 @@ import 'package:bookie_buddy_web/features/booking/presentation/all_booking/widge
 import 'package:bookie_buddy_web/features/booking/presentation/all_booking/widgets/all_bookings_sales_table_row.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/common/widgets/custom_date_filter_widget.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/common/widgets/mode_toggle_widget.dart';
-import 'package:bookie_buddy_web/features/sales/domain/entities/sale_entity/sale_entity.dart';
 import 'package:bookie_buddy_web/features/sales/presentation/common/bloc/all_sales_bloc/all_sales_bloc.dart';
-import 'package:bookie_buddy_web/utils/extensions/context_extensions.dart';
 import 'package:bookie_buddy_web/utils/extensions/date_time_extensions.dart';
 import 'package:bookie_buddy_web/utils/extensions/list_extensions.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -218,13 +216,11 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
         body: MultiBlocListener(
           listeners: [
             BlocListener<AllBookingBloc, AllBookingState>(
+              listenWhen: (previous, current) =>
+                  !previous.paging.hasFailedIn(current.paging),
               listener: (context, state) {
                 state.mapOrNull(
                   loaded: (s) {
-                    if (s.actionError != null) {
-                      // Show SnackBar
-                      context.showSnackBar(s.actionError!, isError: true);
-                    }
                     // Keeps the status-tab highlight in sync when the active
                     // status is changed externally (e.g. a deep link from
                     // Dashboard dispatching loadBookings directly), not just
@@ -243,6 +239,8 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
               },
             ),
             BlocListener<AllSalesBloc, AllSalesState>(
+              listenWhen: (previous, current) =>
+                  !previous.paging.hasFailedIn(current.paging),
               listener: (context, state) {
                 WidgetsBinding.instance.addPostFrameCallback((_) {
                   if (mounted) _onScroll();
@@ -649,30 +647,27 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
           ? _buildSalesContent()
           : BlocBuilder<AllBookingBloc, AllBookingState>(
               builder: (context, state) {
-                return state.maybeWhen(
-                  loading: () => const Center(
+                return state.maybeMap(
+                  loading: (value) => const Center(
                     child: CircularProgressIndicator(
                       color: AppColors.purpleAccent,
                     ),
                   ),
-                  loaded:
-                      (
-                        bookings,
-                        _,
-                        __,
-                        ___,
-                        ____,
-                        _____,
-                        ______,
-                        _______,
-                        ________,
-                        _________,
-                      ) {
-                        if (bookings.isEmpty)
-                          return const Center(child: Text('No bookings found'));
-                        return _buildTable(bookings);
-                      },
-                  error: (msg) => Center(child: Text('Error: $msg')),
+                  loaded: (value) {
+                    final bookings = value.bookings;
+                    if (bookings.isEmpty)
+                      return const Center(child: Text('No bookings found'));
+                    return _buildTable(
+                      rowCount: bookings.length,
+                      isPaginating: value.isPaginating,
+                      buildRow: (index) => AllBookingsBookingTableRow(
+                        booking: bookings[index],
+                        showBookedDate: _showBookedDate,
+                      ),
+                    );
+                  },
+                  error: (value) =>
+                      Center(child: Text('Error: ${value.error}')),
                   orElse: () => const SizedBox.shrink(),
                 );
               },
@@ -683,94 +678,47 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
   Widget _buildSalesContent() {
     return BlocBuilder<AllSalesBloc, AllSalesState>(
       builder: (context, state) {
-        return state.maybeWhen(
-          loading: () => const Center(
+        return state.maybeMap(
+          loading: (_) => const Center(
             child: CircularProgressIndicator(color: AppColors.purpleAccent),
           ),
-          loaded: (sales, _, __, ___, ____, _____) {
+          loaded: (value) {
+            final sales = value.sales;
             if (sales.isEmpty) {
               return const Center(child: Text('No sales found'));
             }
-            return _buildSalesTable(sales);
+            return _buildTable(
+              rowCount: sales.length,
+              isPaginating: value.isPaginating,
+              buildRow: (index) => AllBookingsSalesTableRow(sale: sales[index]),
+            );
           },
-          error: (msg) => Center(child: Text('Error: $msg')),
+          error: (value) => Center(child: Text('Error: ${value.message}')),
           orElse: () => const SizedBox.shrink(),
         );
       },
     );
   }
 
-  Widget _buildSalesTable(List<SaleEntity> sales) {
-    return BlocBuilder<AllSalesBloc, AllSalesState>(
-      builder: (context, state) {
-        final isPaginating = state.maybeMap(
-          loaded: (s) => s.isPaginating,
-          orElse: () => false,
-        );
-
-        return ListView.builder(
-          controller: _scrollController,
-          padding: EdgeInsets.zero,
-          itemCount: sales.length + 1, // +1 for header
-          itemBuilder: (context, index) {
-            if (index == 0) return _buildTableHeader();
-            final itemIndex = index - 1;
-
-            if (itemIndex < sales.length) {
-              return _buildSalesTableRow(sales[itemIndex]);
-            } else {
-              if (isPaginating) {
-                return const Padding(
-                  padding: EdgeInsets.all(16.0),
-                  child: Center(child: CircularProgressIndicator()),
-                );
-              } else {
-                return const SizedBox(height: 20); // Bottom padding
-              }
-            }
-          },
-        );
-      },
-    );
-  }
-
-  Widget _buildTable(List<DesktopBookingItemEntity> bookings) {
-    return BlocBuilder<AllBookingBloc, AllBookingState>(
-      builder: (context, state) {
-        final isPaginating = state.maybeMap(
-          loaded: (value) => value.isPaginating,
-          orElse: () => false,
-        );
-
-        return ListView.builder(
-          controller: _scrollController,
-          padding: EdgeInsets.zero,
-          itemCount: bookings.length + 1, // +1 for header
-          itemBuilder: (context, index) {
-            if (index == 0) return _buildTableHeader();
-            final itemIndex = index - 1;
-
-            if (itemIndex < bookings.length) {
-              return AllBookingsBookingTableRow(
-                booking: bookings[itemIndex],
-                showBookedDate: _showBookedDate,
-              );
-            } else {
-              // Loading indicator or bottom padding
-              if (isPaginating) {
-                return const Padding(
-                  padding: EdgeInsets.all(16.0),
-                  child: Center(child: CircularProgressIndicator()),
-                );
-              } else {
-                return const SizedBox(height: 20);
-              }
-            }
-          },
-        );
-      },
-    );
-  }
+  /// The header, the rows, then a loader or some bottom space.
+  Widget _buildTable({
+    required int rowCount,
+    required bool isPaginating,
+    required Widget Function(int index) buildRow,
+  }) => ListView.builder(
+    controller: _scrollController,
+    padding: EdgeInsets.zero,
+    itemCount: rowCount + 2,
+    itemBuilder: (context, index) {
+      if (index == 0) return _buildTableHeader();
+      if (index <= rowCount) return buildRow(index - 1);
+      if (!isPaginating) return const SizedBox(height: 20);
+      return const Padding(
+        padding: EdgeInsets.all(16),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    },
+  );
 
   /// The "All" filter is based on the booked (created) date, not pickup.
   bool get _showBookedDate => _activeStatusTab == BookingListFilter.all;
@@ -778,7 +726,4 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
   Widget _buildTableHeader() => _activeActionTab == 1
       ? const AllBookingsSalesTableHeader()
       : AllBookingsBookingTableHeader(showBookedDate: _showBookedDate);
-
-  Widget _buildSalesTableRow(SaleEntity sale) =>
-      AllBookingsSalesTableRow(sale: sale);
 }

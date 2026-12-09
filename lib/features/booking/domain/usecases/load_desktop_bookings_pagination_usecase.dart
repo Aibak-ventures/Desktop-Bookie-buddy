@@ -22,7 +22,6 @@ class LoadDesktopBookingsPaginationUseCase {
     String? searchQuery,
     PurchaseMode? purchaseMode,
     int page = 1,
-    String? nextPageUrl,
   }) => _repository.loadDesktopBookingsPagination(
     status: status,
     startDate: startDate,
@@ -30,6 +29,5 @@ class LoadDesktopBookingsPaginationUseCase {
     searchQuery: searchQuery,
     purchaseMode: purchaseMode?.value,
     page: page,
-    nextPageUrl: nextPageUrl,
   );
 }

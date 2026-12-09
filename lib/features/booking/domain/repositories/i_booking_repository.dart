@@ -75,7 +75,6 @@ abstract interface class IBookingRepository {
     String? searchQuery,
     String? purchaseMode,
     int page = 1,
-    String? nextPageUrl,
   });
 
   Future<String> downloadBookingInvoice({

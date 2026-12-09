@@ -50,7 +50,7 @@ class DashboardHeader extends StatelessWidget {
         IconButton(
           onPressed: () {
             context.read<DashboardBloc>().add(
-              const DashboardEvent.loadDashboardData(useOldState: true),
+              const DashboardEvent.loadDashboardData(),
             );
           },
           icon: const Icon(Icons.refresh),

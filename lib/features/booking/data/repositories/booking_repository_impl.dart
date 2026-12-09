@@ -369,7 +369,6 @@ class BookingRepositoryImpl implements IBookingRepository {
     String? searchQuery,
     String? purchaseMode,
     int page = 1,
-    String? nextPageUrl,
   }) async {
     try {
       final response = await safeApiCall(
@@ -380,7 +379,6 @@ class BookingRepositoryImpl implements IBookingRepository {
           endDate: endDate,
           searchQuery: searchQuery,
           purchaseMode: purchaseMode,
-          nextPageUrl: nextPageUrl,
         ),
       );
       if (response.status.isSuccess) {

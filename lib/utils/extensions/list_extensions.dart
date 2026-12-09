@@ -5,6 +5,23 @@ extension ListX<T> on List<T> {
     if (isEmpty) return 0 as N;
     return fold(0 as N, (pv, e) => (pv + selector(e)) as N);
   }
+
+  /// A copy with every element that passes [test] replaced.
+  List<T> replaceWhere(
+    bool Function(T element) test,
+    T Function(T element) replace,
+  ) => [for (final e in this) test(e) ? replace(e) : e];
+
+  /// A copy without the elements that pass [test].
+  List<T> withoutWhere(bool Function(T element) test) => [
+    for (final e in this)
+      if (!test(e)) e,
+  ];
+
+  /// A copy with one element per [keyOf]: the last one, in the first one's
+  /// place.
+  List<T> uniqueBy(Object? Function(T element) keyOf) =>
+      {for (final e in this) keyOf(e): e}.values.toList();
 }
 
 extension ListXNullable<T> on List<T>? {

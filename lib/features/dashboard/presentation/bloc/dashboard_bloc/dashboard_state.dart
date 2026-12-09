@@ -14,3 +14,10 @@ abstract class DashboardState with _$DashboardState {
 
   const factory DashboardState.error(String error) = _Error;
 }
+
+extension DashboardStateX on DashboardState {
+  /// `null` unless loaded.
+  PagingPosition? get paging => mapOrNull(
+    loaded: (s) => (isPaginating: s.isPaginating, nextPage: s.nextPage),
+  );
+}

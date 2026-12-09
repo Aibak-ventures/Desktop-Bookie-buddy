@@ -56,17 +56,13 @@ extension AllBookingEventPatterns on AllBookingEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _LoadBookings value)?  loadBookings,TResult Function( _LoadNextPageBookings value)?  loadNextPageBookings,TResult Function( _UpdateBooking value)?  updateBooking,TResult Function( _UpdateDeliveryStatus value)?  updateDeliveryStatus,TResult Function( _DeleteBooking value)?  deleteBooking,TResult Function( _MarkAsCompleted value)?  markAsCompleted,TResult Function( _MarkAsUpcoming value)?  markAsUpcoming,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _LoadBookings value)?  loadBookings,TResult Function( _LoadNextPageBookings value)?  loadNextPageBookings,TResult Function( _BookingChanged value)?  bookingChanged,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case _LoadBookings() when loadBookings != null:
 return loadBookings(_that);case _LoadNextPageBookings() when loadNextPageBookings != null:
-return loadNextPageBookings(_that);case _UpdateBooking() when updateBooking != null:
-return updateBooking(_that);case _UpdateDeliveryStatus() when updateDeliveryStatus != null:
-return updateDeliveryStatus(_that);case _DeleteBooking() when deleteBooking != null:
-return deleteBooking(_that);case _MarkAsCompleted() when markAsCompleted != null:
-return markAsCompleted(_that);case _MarkAsUpcoming() when markAsUpcoming != null:
-return markAsUpcoming(_that);case _:
+return loadNextPageBookings(_that);case _BookingChanged() when bookingChanged != null:
+return bookingChanged(_that);case _:
   return orElse();
 
 }
@@ -84,17 +80,13 @@ return markAsUpcoming(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _LoadBookings value)  loadBookings,required TResult Function( _LoadNextPageBookings value)  loadNextPageBookings,required TResult Function( _UpdateBooking value)  updateBooking,required TResult Function( _UpdateDeliveryStatus value)  updateDeliveryStatus,required TResult Function( _DeleteBooking value)  deleteBooking,required TResult Function( _MarkAsCompleted value)  markAsCompleted,required TResult Function( _MarkAsUpcoming value)  markAsUpcoming,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _LoadBookings value)  loadBookings,required TResult Function( _LoadNextPageBookings value)  loadNextPageBookings,required TResult Function( _BookingChanged value)  bookingChanged,}){
 final _that = this;
 switch (_that) {
 case _LoadBookings():
 return loadBookings(_that);case _LoadNextPageBookings():
-return loadNextPageBookings(_that);case _UpdateBooking():
-return updateBooking(_that);case _UpdateDeliveryStatus():
-return updateDeliveryStatus(_that);case _DeleteBooking():
-return deleteBooking(_that);case _MarkAsCompleted():
-return markAsCompleted(_that);case _MarkAsUpcoming():
-return markAsUpcoming(_that);case _:
+return loadNextPageBookings(_that);case _BookingChanged():
+return bookingChanged(_that);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -111,17 +103,13 @@ return markAsUpcoming(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _LoadBookings value)?  loadBookings,TResult? Function( _LoadNextPageBookings value)?  loadNextPageBookings,TResult? Function( _UpdateBooking value)?  updateBooking,TResult? Function( _UpdateDeliveryStatus value)?  updateDeliveryStatus,TResult? Function( _DeleteBooking value)?  deleteBooking,TResult? Function( _MarkAsCompleted value)?  markAsCompleted,TResult? Function( _MarkAsUpcoming value)?  markAsUpcoming,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _LoadBookings value)?  loadBookings,TResult? Function( _LoadNextPageBookings value)?  loadNextPageBookings,TResult? Function( _BookingChanged value)?  bookingChanged,}){
 final _that = this;
 switch (_that) {
 case _LoadBookings() when loadBookings != null:
 return loadBookings(_that);case _LoadNextPageBookings() when loadNextPageBookings != null:
-return loadNextPageBookings(_that);case _UpdateBooking() when updateBooking != null:
-return updateBooking(_that);case _UpdateDeliveryStatus() when updateDeliveryStatus != null:
-return updateDeliveryStatus(_that);case _DeleteBooking() when deleteBooking != null:
-return deleteBooking(_that);case _MarkAsCompleted() when markAsCompleted != null:
-return markAsCompleted(_that);case _MarkAsUpcoming() when markAsUpcoming != null:
-return markAsUpcoming(_that);case _:
+return loadNextPageBookings(_that);case _BookingChanged() when bookingChanged != null:
+return bookingChanged(_that);case _:
   return null;
 
 }
@@ -138,16 +126,12 @@ return markAsUpcoming(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( BookingListFilter? status,  String? startDate,  String? endDate,  String? searchQuery,  PurchaseMode? purchaseMode)?  loadBookings,TResult Function()?  loadNextPageBookings,TResult Function( DesktopBookingItemEntity? booking,  bool shouldRefresh,  bool isDeleted)?  updateBooking,TResult Function( int bookingId,  DeliveryStatus deliveryStatus)?  updateDeliveryStatus,TResult Function( int bookingId)?  deleteBooking,TResult Function( int bookingId,  DeliveryStatus? currentStatus)?  markAsCompleted,TResult Function( int bookingId)?  markAsUpcoming,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( BookingListFilter? status,  String? startDate,  String? endDate,  String? searchQuery,  PurchaseMode? purchaseMode)?  loadBookings,TResult Function()?  loadNextPageBookings,TResult Function( BookingChange change)?  bookingChanged,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LoadBookings() when loadBookings != null:
 return loadBookings(_that.status,_that.startDate,_that.endDate,_that.searchQuery,_that.purchaseMode);case _LoadNextPageBookings() when loadNextPageBookings != null:
-return loadNextPageBookings();case _UpdateBooking() when updateBooking != null:
-return updateBooking(_that.booking,_that.shouldRefresh,_that.isDeleted);case _UpdateDeliveryStatus() when updateDeliveryStatus != null:
-return updateDeliveryStatus(_that.bookingId,_that.deliveryStatus);case _DeleteBooking() when deleteBooking != null:
-return deleteBooking(_that.bookingId);case _MarkAsCompleted() when markAsCompleted != null:
-return markAsCompleted(_that.bookingId,_that.currentStatus);case _MarkAsUpcoming() when markAsUpcoming != null:
-return markAsUpcoming(_that.bookingId);case _:
+return loadNextPageBookings();case _BookingChanged() when bookingChanged != null:
+return bookingChanged(_that.change);case _:
   return orElse();
 
 }
@@ -165,16 +149,12 @@ return markAsUpcoming(_that.bookingId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( BookingListFilter? status,  String? startDate,  String? endDate,  String? searchQuery,  PurchaseMode? purchaseMode)  loadBookings,required TResult Function()  loadNextPageBookings,required TResult Function( DesktopBookingItemEntity? booking,  bool shouldRefresh,  bool isDeleted)  updateBooking,required TResult Function( int bookingId,  DeliveryStatus deliveryStatus)  updateDeliveryStatus,required TResult Function( int bookingId)  deleteBooking,required TResult Function( int bookingId,  DeliveryStatus? currentStatus)  markAsCompleted,required TResult Function( int bookingId)  markAsUpcoming,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( BookingListFilter? status,  String? startDate,  String? endDate,  String? searchQuery,  PurchaseMode? purchaseMode)  loadBookings,required TResult Function()  loadNextPageBookings,required TResult Function( BookingChange change)  bookingChanged,}) {final _that = this;
 switch (_that) {
 case _LoadBookings():
 return loadBookings(_that.status,_that.startDate,_that.endDate,_that.searchQuery,_that.purchaseMode);case _LoadNextPageBookings():
-return loadNextPageBookings();case _UpdateBooking():
-return updateBooking(_that.booking,_that.shouldRefresh,_that.isDeleted);case _UpdateDeliveryStatus():
-return updateDeliveryStatus(_that.bookingId,_that.deliveryStatus);case _DeleteBooking():
-return deleteBooking(_that.bookingId);case _MarkAsCompleted():
-return markAsCompleted(_that.bookingId,_that.currentStatus);case _MarkAsUpcoming():
-return markAsUpcoming(_that.bookingId);case _:
+return loadNextPageBookings();case _BookingChanged():
+return bookingChanged(_that.change);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -191,16 +171,12 @@ return markAsUpcoming(_that.bookingId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( BookingListFilter? status,  String? startDate,  String? endDate,  String? searchQuery,  PurchaseMode? purchaseMode)?  loadBookings,TResult? Function()?  loadNextPageBookings,TResult? Function( DesktopBookingItemEntity? booking,  bool shouldRefresh,  bool isDeleted)?  updateBooking,TResult? Function( int bookingId,  DeliveryStatus deliveryStatus)?  updateDeliveryStatus,TResult? Function( int bookingId)?  deleteBooking,TResult? Function( int bookingId,  DeliveryStatus? currentStatus)?  markAsCompleted,TResult? Function( int bookingId)?  markAsUpcoming,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( BookingListFilter? status,  String? startDate,  String? endDate,  String? searchQuery,  PurchaseMode? purchaseMode)?  loadBookings,TResult? Function()?  loadNextPageBookings,TResult? Function( BookingChange change)?  bookingChanged,}) {final _that = this;
 switch (_that) {
 case _LoadBookings() when loadBookings != null:
 return loadBookings(_that.status,_that.startDate,_that.endDate,_that.searchQuery,_that.purchaseMode);case _LoadNextPageBookings() when loadNextPageBookings != null:
-return loadNextPageBookings();case _UpdateBooking() when updateBooking != null:
-return updateBooking(_that.booking,_that.shouldRefresh,_that.isDeleted);case _UpdateDeliveryStatus() when updateDeliveryStatus != null:
-return updateDeliveryStatus(_that.bookingId,_that.deliveryStatus);case _DeleteBooking() when deleteBooking != null:
-return deleteBooking(_that.bookingId);case _MarkAsCompleted() when markAsCompleted != null:
-return markAsCompleted(_that.bookingId,_that.currentStatus);case _MarkAsUpcoming() when markAsUpcoming != null:
-return markAsUpcoming(_that.bookingId);case _:
+return loadNextPageBookings();case _BookingChanged() when bookingChanged != null:
+return bookingChanged(_that.change);case _:
   return null;
 
 }
@@ -319,130 +295,45 @@ String toString() {
 /// @nodoc
 
 
-class _UpdateBooking implements AllBookingEvent {
-  const _UpdateBooking(this.booking, {this.shouldRefresh = false, this.isDeleted = false});
+class _BookingChanged implements AllBookingEvent {
+  const _BookingChanged(this.change);
   
 
- final  DesktopBookingItemEntity? booking;
-@JsonKey() final  bool shouldRefresh;
-@JsonKey() final  bool isDeleted;
+ final  BookingChange change;
 
 /// Create a copy of AllBookingEvent
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$UpdateBookingCopyWith<_UpdateBooking> get copyWith => __$UpdateBookingCopyWithImpl<_UpdateBooking>(this, _$identity);
+_$BookingChangedCopyWith<_BookingChanged> get copyWith => __$BookingChangedCopyWithImpl<_BookingChanged>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpdateBooking&&(identical(other.booking, booking) || other.booking == booking)&&(identical(other.shouldRefresh, shouldRefresh) || other.shouldRefresh == shouldRefresh)&&(identical(other.isDeleted, isDeleted) || other.isDeleted == isDeleted));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BookingChanged&&(identical(other.change, change) || other.change == change));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,booking,shouldRefresh,isDeleted);
+    return Object.hash(runtimeType,change);
 }
 
 @override
 String toString() {
-    return 'AllBookingEvent.updateBooking(booking: $booking, shouldRefresh: $shouldRefresh, isDeleted: $isDeleted)';
+    return 'AllBookingEvent.bookingChanged(change: $change)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$UpdateBookingCopyWith<$Res> implements $AllBookingEventCopyWith<$Res> {
-  factory _$UpdateBookingCopyWith(_UpdateBooking value, $Res Function(_UpdateBooking) _then) = __$UpdateBookingCopyWithImpl;
+abstract mixin class _$BookingChangedCopyWith<$Res> implements $AllBookingEventCopyWith<$Res> {
+  factory _$BookingChangedCopyWith(_BookingChanged value, $Res Function(_BookingChanged) _then) = __$BookingChangedCopyWithImpl;
 @useResult
 $Res call({
- DesktopBookingItemEntity? booking, bool shouldRefresh, bool isDeleted
-});
-
-
-$DesktopBookingItemEntityCopyWith<$Res>? get booking;
-
-}
-/// @nodoc
-class __$UpdateBookingCopyWithImpl<$Res>
-    implements _$UpdateBookingCopyWith<$Res> {
-  __$UpdateBookingCopyWithImpl(this._self, this._then);
-
-  final _UpdateBooking _self;
-  final $Res Function(_UpdateBooking) _then;
-
-/// Create a copy of AllBookingEvent
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? booking = freezed,Object? shouldRefresh = null,Object? isDeleted = null,}) {
-  return _then(_UpdateBooking(
-freezed == booking ? _self.booking : booking // ignore: cast_nullable_to_non_nullable
-as DesktopBookingItemEntity?,shouldRefresh: null == shouldRefresh ? _self.shouldRefresh : shouldRefresh // ignore: cast_nullable_to_non_nullable
-as bool,isDeleted: null == isDeleted ? _self.isDeleted : isDeleted // ignore: cast_nullable_to_non_nullable
-as bool,
-  ));
-}
-
-/// Create a copy of AllBookingEvent
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$DesktopBookingItemEntityCopyWith<$Res>? get booking {
-    if (_self.booking == null) {
-    return null;
-  }
-
-  return $DesktopBookingItemEntityCopyWith<$Res>(_self.booking!, (value) {
-    return _then(_self.copyWith(booking: value));
-  });
-}
-}
-
-/// @nodoc
-
-
-class _UpdateDeliveryStatus implements AllBookingEvent {
-  const _UpdateDeliveryStatus({required this.bookingId, required this.deliveryStatus});
-  
-
- final  int bookingId;
- final  DeliveryStatus deliveryStatus;
-
-/// Create a copy of AllBookingEvent
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$UpdateDeliveryStatusCopyWith<_UpdateDeliveryStatus> get copyWith => __$UpdateDeliveryStatusCopyWithImpl<_UpdateDeliveryStatus>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpdateDeliveryStatus&&(identical(other.bookingId, bookingId) || other.bookingId == bookingId)&&(identical(other.deliveryStatus, deliveryStatus) || other.deliveryStatus == deliveryStatus));
-}
-
-
-@override
-int get hashCode {
-    return Object.hash(runtimeType,bookingId,deliveryStatus);
-}
-
-@override
-String toString() {
-    return 'AllBookingEvent.updateDeliveryStatus(bookingId: $bookingId, deliveryStatus: $deliveryStatus)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$UpdateDeliveryStatusCopyWith<$Res> implements $AllBookingEventCopyWith<$Res> {
-  factory _$UpdateDeliveryStatusCopyWith(_UpdateDeliveryStatus value, $Res Function(_UpdateDeliveryStatus) _then) = __$UpdateDeliveryStatusCopyWithImpl;
-@useResult
-$Res call({
- int bookingId, DeliveryStatus deliveryStatus
+ BookingChange change
 });
 
 
@@ -450,226 +341,19 @@ $Res call({
 
 }
 /// @nodoc
-class __$UpdateDeliveryStatusCopyWithImpl<$Res>
-    implements _$UpdateDeliveryStatusCopyWith<$Res> {
-  __$UpdateDeliveryStatusCopyWithImpl(this._self, this._then);
+class __$BookingChangedCopyWithImpl<$Res>
+    implements _$BookingChangedCopyWith<$Res> {
+  __$BookingChangedCopyWithImpl(this._self, this._then);
 
-  final _UpdateDeliveryStatus _self;
-  final $Res Function(_UpdateDeliveryStatus) _then;
-
-/// Create a copy of AllBookingEvent
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? bookingId = null,Object? deliveryStatus = null,}) {
-  return _then(_UpdateDeliveryStatus(
-bookingId: null == bookingId ? _self.bookingId : bookingId // ignore: cast_nullable_to_non_nullable
-as int,deliveryStatus: null == deliveryStatus ? _self.deliveryStatus : deliveryStatus // ignore: cast_nullable_to_non_nullable
-as DeliveryStatus,
-  ));
-}
-
-
-}
-
-/// @nodoc
-
-
-class _DeleteBooking implements AllBookingEvent {
-  const _DeleteBooking({required this.bookingId});
-  
-
- final  int bookingId;
+  final _BookingChanged _self;
+  final $Res Function(_BookingChanged) _then;
 
 /// Create a copy of AllBookingEvent
 /// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$DeleteBookingCopyWith<_DeleteBooking> get copyWith => __$DeleteBookingCopyWithImpl<_DeleteBooking>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeleteBooking&&(identical(other.bookingId, bookingId) || other.bookingId == bookingId));
-}
-
-
-@override
-int get hashCode {
-    return Object.hash(runtimeType,bookingId);
-}
-
-@override
-String toString() {
-    return 'AllBookingEvent.deleteBooking(bookingId: $bookingId)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$DeleteBookingCopyWith<$Res> implements $AllBookingEventCopyWith<$Res> {
-  factory _$DeleteBookingCopyWith(_DeleteBooking value, $Res Function(_DeleteBooking) _then) = __$DeleteBookingCopyWithImpl;
-@useResult
-$Res call({
- int bookingId
-});
-
-
-
-
-}
-/// @nodoc
-class __$DeleteBookingCopyWithImpl<$Res>
-    implements _$DeleteBookingCopyWith<$Res> {
-  __$DeleteBookingCopyWithImpl(this._self, this._then);
-
-  final _DeleteBooking _self;
-  final $Res Function(_DeleteBooking) _then;
-
-/// Create a copy of AllBookingEvent
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? bookingId = null,}) {
-  return _then(_DeleteBooking(
-bookingId: null == bookingId ? _self.bookingId : bookingId // ignore: cast_nullable_to_non_nullable
-as int,
-  ));
-}
-
-
-}
-
-/// @nodoc
-
-
-class _MarkAsCompleted implements AllBookingEvent {
-  const _MarkAsCompleted({required this.bookingId, required this.currentStatus});
-  
-
- final  int bookingId;
- final  DeliveryStatus? currentStatus;
-
-/// Create a copy of AllBookingEvent
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$MarkAsCompletedCopyWith<_MarkAsCompleted> get copyWith => __$MarkAsCompletedCopyWithImpl<_MarkAsCompleted>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MarkAsCompleted&&(identical(other.bookingId, bookingId) || other.bookingId == bookingId)&&(identical(other.currentStatus, currentStatus) || other.currentStatus == currentStatus));
-}
-
-
-@override
-int get hashCode {
-    return Object.hash(runtimeType,bookingId,currentStatus);
-}
-
-@override
-String toString() {
-    return 'AllBookingEvent.markAsCompleted(bookingId: $bookingId, currentStatus: $currentStatus)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$MarkAsCompletedCopyWith<$Res> implements $AllBookingEventCopyWith<$Res> {
-  factory _$MarkAsCompletedCopyWith(_MarkAsCompleted value, $Res Function(_MarkAsCompleted) _then) = __$MarkAsCompletedCopyWithImpl;
-@useResult
-$Res call({
- int bookingId, DeliveryStatus? currentStatus
-});
-
-
-
-
-}
-/// @nodoc
-class __$MarkAsCompletedCopyWithImpl<$Res>
-    implements _$MarkAsCompletedCopyWith<$Res> {
-  __$MarkAsCompletedCopyWithImpl(this._self, this._then);
-
-  final _MarkAsCompleted _self;
-  final $Res Function(_MarkAsCompleted) _then;
-
-/// Create a copy of AllBookingEvent
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? bookingId = null,Object? currentStatus = freezed,}) {
-  return _then(_MarkAsCompleted(
-bookingId: null == bookingId ? _self.bookingId : bookingId // ignore: cast_nullable_to_non_nullable
-as int,currentStatus: freezed == currentStatus ? _self.currentStatus : currentStatus // ignore: cast_nullable_to_non_nullable
-as DeliveryStatus?,
-  ));
-}
-
-
-}
-
-/// @nodoc
-
-
-class _MarkAsUpcoming implements AllBookingEvent {
-  const _MarkAsUpcoming({required this.bookingId});
-  
-
- final  int bookingId;
-
-/// Create a copy of AllBookingEvent
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$MarkAsUpcomingCopyWith<_MarkAsUpcoming> get copyWith => __$MarkAsUpcomingCopyWithImpl<_MarkAsUpcoming>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MarkAsUpcoming&&(identical(other.bookingId, bookingId) || other.bookingId == bookingId));
-}
-
-
-@override
-int get hashCode {
-    return Object.hash(runtimeType,bookingId);
-}
-
-@override
-String toString() {
-    return 'AllBookingEvent.markAsUpcoming(bookingId: $bookingId)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$MarkAsUpcomingCopyWith<$Res> implements $AllBookingEventCopyWith<$Res> {
-  factory _$MarkAsUpcomingCopyWith(_MarkAsUpcoming value, $Res Function(_MarkAsUpcoming) _then) = __$MarkAsUpcomingCopyWithImpl;
-@useResult
-$Res call({
- int bookingId
-});
-
-
-
-
-}
-/// @nodoc
-class __$MarkAsUpcomingCopyWithImpl<$Res>
-    implements _$MarkAsUpcomingCopyWith<$Res> {
-  __$MarkAsUpcomingCopyWithImpl(this._self, this._then);
-
-  final _MarkAsUpcoming _self;
-  final $Res Function(_MarkAsUpcoming) _then;
-
-/// Create a copy of AllBookingEvent
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? bookingId = null,}) {
-  return _then(_MarkAsUpcoming(
-bookingId: null == bookingId ? _self.bookingId : bookingId // ignore: cast_nullable_to_non_nullable
-as int,
+@pragma('vm:prefer-inline') $Res call({Object? change = null,}) {
+  return _then(_BookingChanged(
+null == change ? _self.change : change // ignore: cast_nullable_to_non_nullable
+as BookingChange,
   ));
 }
 
@@ -793,12 +477,12 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( List<DesktopBookingItemEntity> bookings,  String? nextPageUrl,  bool isPaginating,  String? startDate,  String? endDate,  String? searchQuery,  BookingListFilter? status,  PurchaseMode? purchaseMode,  StatusCountsEntity? statusCounts,  String? actionError)?  loaded,TResult Function( String error)?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( List<DesktopBookingItemEntity> bookings,  String? nextPageUrl,  bool isPaginating,  String? startDate,  String? endDate,  String? searchQuery,  BookingListFilter? status,  PurchaseMode? purchaseMode,  StatusCountsEntity? statusCounts)?  loaded,TResult Function( String error)?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Initial() when initial != null:
 return initial();case _Loading() when loading != null:
 return loading();case _Loaded() when loaded != null:
-return loaded(_that.bookings,_that.nextPageUrl,_that.isPaginating,_that.startDate,_that.endDate,_that.searchQuery,_that.status,_that.purchaseMode,_that.statusCounts,_that.actionError);case _Error() when error != null:
+return loaded(_that.bookings,_that.nextPageUrl,_that.isPaginating,_that.startDate,_that.endDate,_that.searchQuery,_that.status,_that.purchaseMode,_that.statusCounts);case _Error() when error != null:
 return error(_that.error);case _:
   return orElse();
 
@@ -817,12 +501,12 @@ return error(_that.error);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( List<DesktopBookingItemEntity> bookings,  String? nextPageUrl,  bool isPaginating,  String? startDate,  String? endDate,  String? searchQuery,  BookingListFilter? status,  PurchaseMode? purchaseMode,  StatusCountsEntity? statusCounts,  String? actionError)  loaded,required TResult Function( String error)  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( List<DesktopBookingItemEntity> bookings,  String? nextPageUrl,  bool isPaginating,  String? startDate,  String? endDate,  String? searchQuery,  BookingListFilter? status,  PurchaseMode? purchaseMode,  StatusCountsEntity? statusCounts)  loaded,required TResult Function( String error)  error,}) {final _that = this;
 switch (_that) {
 case _Initial():
 return initial();case _Loading():
 return loading();case _Loaded():
-return loaded(_that.bookings,_that.nextPageUrl,_that.isPaginating,_that.startDate,_that.endDate,_that.searchQuery,_that.status,_that.purchaseMode,_that.statusCounts,_that.actionError);case _Error():
+return loaded(_that.bookings,_that.nextPageUrl,_that.isPaginating,_that.startDate,_that.endDate,_that.searchQuery,_that.status,_that.purchaseMode,_that.statusCounts);case _Error():
 return error(_that.error);case _:
   throw StateError('Unexpected subclass');
 
@@ -840,12 +524,12 @@ return error(_that.error);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( List<DesktopBookingItemEntity> bookings,  String? nextPageUrl,  bool isPaginating,  String? startDate,  String? endDate,  String? searchQuery,  BookingListFilter? status,  PurchaseMode? purchaseMode,  StatusCountsEntity? statusCounts,  String? actionError)?  loaded,TResult? Function( String error)?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( List<DesktopBookingItemEntity> bookings,  String? nextPageUrl,  bool isPaginating,  String? startDate,  String? endDate,  String? searchQuery,  BookingListFilter? status,  PurchaseMode? purchaseMode,  StatusCountsEntity? statusCounts)?  loaded,TResult? Function( String error)?  error,}) {final _that = this;
 switch (_that) {
 case _Initial() when initial != null:
 return initial();case _Loading() when loading != null:
 return loading();case _Loaded() when loaded != null:
-return loaded(_that.bookings,_that.nextPageUrl,_that.isPaginating,_that.startDate,_that.endDate,_that.searchQuery,_that.status,_that.purchaseMode,_that.statusCounts,_that.actionError);case _Error() when error != null:
+return loaded(_that.bookings,_that.nextPageUrl,_that.isPaginating,_that.startDate,_that.endDate,_that.searchQuery,_that.status,_that.purchaseMode,_that.statusCounts);case _Error() when error != null:
 return error(_that.error);case _:
   return null;
 
@@ -922,7 +606,7 @@ String toString() {
 
 
 class _Loaded implements AllBookingState {
-  const _Loaded({required  List<DesktopBookingItemEntity> bookings, this.nextPageUrl, this.isPaginating = false, this.startDate, this.endDate, this.searchQuery, this.status, this.purchaseMode, this.statusCounts, this.actionError}): _bookings = bookings;
+  const _Loaded({required  List<DesktopBookingItemEntity> bookings, this.nextPageUrl, this.isPaginating = false, this.startDate, this.endDate, this.searchQuery, this.status, this.purchaseMode, this.statusCounts}): _bookings = bookings;
   
 
  final  List<DesktopBookingItemEntity> _bookings;
@@ -940,7 +624,6 @@ class _Loaded implements AllBookingState {
  final  BookingListFilter? status;
  final  PurchaseMode? purchaseMode;
  final  StatusCountsEntity? statusCounts;
- final  String? actionError;
 
 /// Create a copy of AllBookingState
 /// with the given fields replaced by the non-null parameter values.
@@ -952,18 +635,18 @@ _$LoadedCopyWith<_Loaded> get copyWith => __$LoadedCopyWithImpl<_Loaded>(this, _
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Loaded&&const DeepCollectionEquality().equals(other.bookings, _bookings)&&(identical(other.nextPageUrl, nextPageUrl) || other.nextPageUrl == nextPageUrl)&&(identical(other.isPaginating, isPaginating) || other.isPaginating == isPaginating)&&(identical(other.startDate, startDate) || other.startDate == startDate)&&(identical(other.endDate, endDate) || other.endDate == endDate)&&(identical(other.searchQuery, searchQuery) || other.searchQuery == searchQuery)&&(identical(other.status, status) || other.status == status)&&(identical(other.purchaseMode, purchaseMode) || other.purchaseMode == purchaseMode)&&(identical(other.statusCounts, statusCounts) || other.statusCounts == statusCounts)&&(identical(other.actionError, actionError) || other.actionError == actionError));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Loaded&&const DeepCollectionEquality().equals(other.bookings, _bookings)&&(identical(other.nextPageUrl, nextPageUrl) || other.nextPageUrl == nextPageUrl)&&(identical(other.isPaginating, isPaginating) || other.isPaginating == isPaginating)&&(identical(other.startDate, startDate) || other.startDate == startDate)&&(identical(other.endDate, endDate) || other.endDate == endDate)&&(identical(other.searchQuery, searchQuery) || other.searchQuery == searchQuery)&&(identical(other.status, status) || other.status == status)&&(identical(other.purchaseMode, purchaseMode) || other.purchaseMode == purchaseMode)&&(identical(other.statusCounts, statusCounts) || other.statusCounts == statusCounts));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_bookings),nextPageUrl,isPaginating,startDate,endDate,searchQuery,status,purchaseMode,statusCounts,actionError);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_bookings),nextPageUrl,isPaginating,startDate,endDate,searchQuery,status,purchaseMode,statusCounts);
 }
 
 @override
 String toString() {
-    return 'AllBookingState.loaded(bookings: $bookings, nextPageUrl: $nextPageUrl, isPaginating: $isPaginating, startDate: $startDate, endDate: $endDate, searchQuery: $searchQuery, status: $status, purchaseMode: $purchaseMode, statusCounts: $statusCounts, actionError: $actionError)';
+    return 'AllBookingState.loaded(bookings: $bookings, nextPageUrl: $nextPageUrl, isPaginating: $isPaginating, startDate: $startDate, endDate: $endDate, searchQuery: $searchQuery, status: $status, purchaseMode: $purchaseMode, statusCounts: $statusCounts)';
 }
 
 
@@ -974,7 +657,7 @@ abstract mixin class _$LoadedCopyWith<$Res> implements $AllBookingStateCopyWith<
   factory _$LoadedCopyWith(_Loaded value, $Res Function(_Loaded) _then) = __$LoadedCopyWithImpl;
 @useResult
 $Res call({
- List<DesktopBookingItemEntity> bookings, String? nextPageUrl, bool isPaginating, String? startDate, String? endDate, String? searchQuery, BookingListFilter? status, PurchaseMode? purchaseMode, StatusCountsEntity? statusCounts, String? actionError
+ List<DesktopBookingItemEntity> bookings, String? nextPageUrl, bool isPaginating, String? startDate, String? endDate, String? searchQuery, BookingListFilter? status, PurchaseMode? purchaseMode, StatusCountsEntity? statusCounts
 });
 
 
@@ -991,7 +674,7 @@ class __$LoadedCopyWithImpl<$Res>
 
 /// Create a copy of AllBookingState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? bookings = null,Object? nextPageUrl = freezed,Object? isPaginating = null,Object? startDate = freezed,Object? endDate = freezed,Object? searchQuery = freezed,Object? status = freezed,Object? purchaseMode = freezed,Object? statusCounts = freezed,Object? actionError = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? bookings = null,Object? nextPageUrl = freezed,Object? isPaginating = null,Object? startDate = freezed,Object? endDate = freezed,Object? searchQuery = freezed,Object? status = freezed,Object? purchaseMode = freezed,Object? statusCounts = freezed,}) {
   return _then(_Loaded(
 bookings: null == bookings ? _self._bookings : bookings // ignore: cast_nullable_to_non_nullable
 as List<DesktopBookingItemEntity>,nextPageUrl: freezed == nextPageUrl ? _self.nextPageUrl : nextPageUrl // ignore: cast_nullable_to_non_nullable
@@ -1002,8 +685,7 @@ as String?,searchQuery: freezed == searchQuery ? _self.searchQuery : searchQuery
 as String?,status: freezed == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as BookingListFilter?,purchaseMode: freezed == purchaseMode ? _self.purchaseMode : purchaseMode // ignore: cast_nullable_to_non_nullable
 as PurchaseMode?,statusCounts: freezed == statusCounts ? _self.statusCounts : statusCounts // ignore: cast_nullable_to_non_nullable
-as StatusCountsEntity?,actionError: freezed == actionError ? _self.actionError : actionError // ignore: cast_nullable_to_non_nullable
-as String?,
+as StatusCountsEntity?,
   ));
 }
 

@@ -2,6 +2,8 @@ import 'dart:developer';
 
 import 'package:bookie_buddy_shared/core/core/common/models/pagination_model/pagination_model.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/booking_status_enums.dart';
+import 'package:bookie_buddy_web/core/common/changes/list_changes_mixin.dart';
+import 'package:bookie_buddy_web/features/booking/domain/booking_changes.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_entity/booking_entity.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_monthly_data_entity/product_monthly_data_entity.dart';
@@ -11,10 +13,15 @@ import 'package:bookie_buddy_web/features/product/domain/usecases/get_product_bo
 import 'package:bookie_buddy_web/features/product/domain/usecases/get_product_growth_data_usecase.dart';
 import 'package:bookie_buddy_web/features/product/domain/usecases/get_product_info_usecase.dart';
 import 'package:bookie_buddy_web/features/product/domain/usecases/update_variant_usecase.dart';
-import 'package:bookie_buddy_web/features/product/presentation/product_details/bloc/product_details_cubit/product_details_state.dart';
+import 'package:bookie_buddy_web/utils/extensions/list_extensions.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class ProductDetailsCubit extends Cubit<ProductDetailsState> {
+part 'product_details_state.dart';
+part 'product_details_cubit.freezed.dart';
+
+class ProductDetailsCubit extends Cubit<ProductDetailsState>
+    with ListChangesMixin<ProductDetailsState, BookingChange> {
   final GetProductInfoUseCase _getProductInfo;
   final GetProductBookingsUseCase _getProductBookings;
   final GetProductGrowthDataUseCase _getProductGrowthData;
@@ -29,20 +36,65 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState> {
     required AddProductVariantsUseCase addProductVariants,
     required UpdateVariantUseCase updateVariant,
     required DeleteProductUseCase deleteProduct,
+    required BookingChanges bookingChanges,
   }) : _getProductInfo = getProductInfo,
        _getProductBookings = getProductBookings,
        _getProductGrowthData = getProductGrowthData,
        _addProductVariants = addProductVariants,
        _updateVariant = updateVariant,
        _deleteProduct = deleteProduct,
-       super(const ProductDetailsState.initial());
+       super(const ProductDetailsState.initial()) {
+    listenToChanges(bookingChanges, (change) => applyChange(change, emit));
+  }
 
+  @override
+  void reloadList() {
+    final productId = _productId;
+    if (productId == null) return;
+    loadProductDetails(
+      productId,
+      bookingStatus: _bookingStatus,
+      isRefresh: true,
+    );
+  }
+
+  @override
+  ProductDetailsState? stateAfter(BookingChange change) => state.mapOrNull(
+    loaded: (s) => s.copyWith(bookings: s.bookings.afterBookingChange(change)),
+  );
+
+  /// What is on screen.
+  int? _productId;
+  BookingStatus? _bookingStatus;
+
+  /// Counts the loads, so only the latest one reaches the screen.
+  int _loadCount = 0;
+
+  bool _isOutdated(int loadCount) => isClosed || loadCount != _loadCount;
+
+  _Loaded? get _loaded => state.mapOrNull(loaded: (s) => s);
+
+  /// Stops paging while the bookings reload: a page loaded meanwhile would not
+  /// fit the new list.
+  void _stopPaging() {
+    final s = _loaded;
+    if (s == null) return;
+    emit(s.copyWith(nextPageUrl: null, isPaginatingBookings: false));
+  }
+
+  /// [isRefresh] reloads quietly: loaded data stays on screen meanwhile, and
+  /// whatever fails to reload is kept as it was.
   Future<void> loadProductDetails(
     int productId, {
     BookingStatus? bookingStatus,
+    bool isRefresh = false,
   }) async {
+    _productId = productId;
+    _bookingStatus = bookingStatus;
+    final loadCount = ++_loadCount;
+    final old = isRefresh ? _loaded : null;
     try {
-      emit(const ProductDetailsState.loading());
+      old == null ? emit(const ProductDetailsState.loading()) : _stopPaging();
 
       final results = await Future.wait([
         _getProductInfo(productId),
@@ -58,28 +110,33 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState> {
             .then<dynamic>((v) => v)
             .catchError((e) {
               log('Error loading monthly summary: $e');
-              return <ProductMonthlyDataEntity>[];
+              return old?.monthlySummary ?? <ProductMonthlyDataEntity>[];
             }),
       ]);
 
+      if (_isOutdated(loadCount)) return;
+
       final product = results[0] as ProductEntity;
       final bookingsData = results[1] as PaginationModel<BookingEntity>?;
+      if (bookingsData != null) havePagesShifted = false;
       final monthlyData = results[2] as List<ProductMonthlyDataEntity>;
 
       emit(
         ProductDetailsState.loaded(
           product: product,
-          bookings: bookingsData?.data ?? [],
+          bookings: bookingsData?.data ?? old?.bookings ?? [],
           monthlySummary: monthlyData,
-          nextPageUrl: bookingsData?.nextPageUrl,
+          nextPageUrl: bookingsData == null
+              ? old?.nextPageUrl
+              : bookingsData.nextPageUrl,
         ),
       );
     } catch (e) {
       log('Error loading product details: $e');
+      if (_isOutdated(loadCount)) return;
       emit(
-        ProductDetailsState.error(
-          message: 'An error occurred: ${e.toString()}',
-        ),
+        _loaded?.copyWith(nextPageUrl: old?.nextPageUrl) ??
+            ProductDetailsState.error(message: 'An error occurred: $e'),
       );
     }
   }
@@ -88,76 +145,68 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState> {
     int productId,
     BookingStatus? status,
   ) async {
-    await state.maybeMap(
-      loaded: (loadedState) async {
-        try {
-          final bookingsData = await _getProductBookings(
-            productId: productId,
-            page: 1,
-            status: status,
-          );
-          emit(
-            ProductDetailsState.loaded(
-              product: loadedState.product,
-              bookings: bookingsData.data,
-              monthlySummary: loadedState.monthlySummary,
-              nextPageUrl: bookingsData.nextPageUrl,
-            ),
-          );
-        } catch (e) {
-          log('Error reloading bookings: $e');
-        }
-      },
-      orElse: () async {},
-    );
+    _bookingStatus = status;
+    final loadCount = ++_loadCount;
+    _stopPaging();
+    try {
+      final result = await _getProductBookings(
+        productId: productId,
+        page: 1,
+        status: status,
+      );
+      final latest = _loaded;
+      if (latest == null || _isOutdated(loadCount)) return;
+      havePagesShifted = false;
+      emit(
+        latest.copyWith(bookings: result.data, nextPageUrl: result.nextPageUrl),
+      );
+    } catch (e) {
+      log('Error reloading bookings: $e');
+      if (_isOutdated(loadCount)) return;
+      // The rows on screen belong to the other status.
+      emit(ProductDetailsState.error(message: 'An error occurred: $e'));
+    }
   }
 
-  Future<void> loadMoreBookings(
-    int productId,
-    int page, {
-    BookingStatus? status,
-  }) async {
-    state.maybeMap(
-      loaded: (loadedState) {
-        if (loadedState.isPaginatingBookings || loadedState.nextPageUrl == null)
-          return;
+  /// Loads the next page of the bookings on screen.
+  Future<void> loadMoreBookings() async {
+    final productId = _productId;
+    final s = _loaded;
+    if (productId == null || s == null) return;
+    if (s.isPaginatingBookings || s.nextPageUrl == null) return;
 
-        emit(
-          ProductDetailsState.loaded(
-            product: loadedState.product,
-            bookings: loadedState.bookings,
-            monthlySummary: loadedState.monthlySummary,
-            nextPageUrl: loadedState.nextPageUrl,
-            isPaginatingBookings: true,
-          ),
-        );
+    final loadCount = _loadCount;
+    final status = _bookingStatus;
+    emit(s.copyWith(isPaginatingBookings: true));
+    var pages = <PaginationModel<BookingEntity>>[];
+    try {
+      final nextPage = PaginationModel.getPageFromUrl(s.nextPageUrl);
+      pages = await loadNextPage(
+        (pagesBack) => _getProductBookings(
+          productId: productId,
+          page: nextPage - pagesBack,
+          status: status,
+        ),
+      );
+    } catch (e) {
+      // Keep the rows; scrolling on tries again.
+      log('Error loading more bookings: $e');
+    }
 
-        _getProductBookings(productId: productId, page: page, status: status)
-            .then((moreBookings) {
-              emit(
-                ProductDetailsState.loaded(
-                  product: loadedState.product,
-                  bookings: [...loadedState.bookings, ...moreBookings.data],
-                  monthlySummary: loadedState.monthlySummary,
-                  nextPageUrl: moreBookings.nextPageUrl,
-                  isPaginatingBookings: false,
-                ),
-              );
-            })
-            .catchError((e) {
-              log('Error loading more bookings: $e');
-              emit(
-                ProductDetailsState.loaded(
-                  product: loadedState.product,
-                  bookings: loadedState.bookings,
-                  monthlySummary: loadedState.monthlySummary,
-                  nextPageUrl: loadedState.nextPageUrl,
-                  isPaginatingBookings: false,
-                ),
-              );
-            });
-      },
-      orElse: () {},
+    if (_isOutdated(loadCount)) return;
+    final latest = _loaded;
+    if (latest == null) return;
+    emit(
+      latest.copyWith(
+        bookings: [
+          ...latest.bookings,
+          for (final page in pages) ...page.data,
+        ].uniqueBy((row) => row.id),
+        nextPageUrl: pages.isEmpty
+            ? latest.nextPageUrl
+            : pages.last.nextPageUrl,
+        isPaginatingBookings: false,
+      ),
     );
   }
 
@@ -172,7 +221,7 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState> {
         attribute: attribute,
         stock: stock,
       );
-      await loadProductDetails(productId);
+      await loadProductDetails(productId, bookingStatus: _bookingStatus);
     } catch (e) {
       log('Error adding product variant: $e');
       rethrow;
@@ -194,7 +243,7 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState> {
         updatedStock: stock,
         externalQrCode: externalQrCode,
       );
-      await loadProductDetails(productId);
+      await loadProductDetails(productId, bookingStatus: _bookingStatus);
     } catch (e) {
       log('Error updating product variant: $e');
       rethrow;
@@ -207,7 +256,7 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState> {
   }) async {
     try {
       await _deleteProduct(productId: productId, variantId: variantId);
-      await loadProductDetails(productId);
+      await loadProductDetails(productId, bookingStatus: _bookingStatus);
     } catch (e) {
       log('Error deleting product variant: $e');
       rethrow;

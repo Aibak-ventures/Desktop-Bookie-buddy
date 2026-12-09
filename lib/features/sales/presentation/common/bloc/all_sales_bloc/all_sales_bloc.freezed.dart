@@ -56,12 +56,13 @@ extension AllSalesEventPatterns on AllSalesEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _LoadSales value)?  loadSales,TResult Function( _LoadMoreSales value)?  loadMoreSales,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _LoadSales value)?  loadSales,TResult Function( _LoadMoreSales value)?  loadMoreSales,TResult Function( _SaleChanged value)?  saleChanged,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case _LoadSales() when loadSales != null:
 return loadSales(_that);case _LoadMoreSales() when loadMoreSales != null:
-return loadMoreSales(_that);case _:
+return loadMoreSales(_that);case _SaleChanged() when saleChanged != null:
+return saleChanged(_that);case _:
   return orElse();
 
 }
@@ -79,12 +80,13 @@ return loadMoreSales(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _LoadSales value)  loadSales,required TResult Function( _LoadMoreSales value)  loadMoreSales,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _LoadSales value)  loadSales,required TResult Function( _LoadMoreSales value)  loadMoreSales,required TResult Function( _SaleChanged value)  saleChanged,}){
 final _that = this;
 switch (_that) {
 case _LoadSales():
 return loadSales(_that);case _LoadMoreSales():
-return loadMoreSales(_that);case _:
+return loadMoreSales(_that);case _SaleChanged():
+return saleChanged(_that);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -101,12 +103,13 @@ return loadMoreSales(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _LoadSales value)?  loadSales,TResult? Function( _LoadMoreSales value)?  loadMoreSales,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _LoadSales value)?  loadSales,TResult? Function( _LoadMoreSales value)?  loadMoreSales,TResult? Function( _SaleChanged value)?  saleChanged,}){
 final _that = this;
 switch (_that) {
 case _LoadSales() when loadSales != null:
 return loadSales(_that);case _LoadMoreSales() when loadMoreSales != null:
-return loadMoreSales(_that);case _:
+return loadMoreSales(_that);case _SaleChanged() when saleChanged != null:
+return saleChanged(_that);case _:
   return null;
 
 }
@@ -123,11 +126,12 @@ return loadMoreSales(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int? page,  String? searchQuery,  String? fromDate,  String? toDate)?  loadSales,TResult Function()?  loadMoreSales,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String? searchQuery,  String? fromDate,  String? toDate,  bool isRefresh)?  loadSales,TResult Function()?  loadMoreSales,TResult Function( SaleChange change)?  saleChanged,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LoadSales() when loadSales != null:
-return loadSales(_that.page,_that.searchQuery,_that.fromDate,_that.toDate);case _LoadMoreSales() when loadMoreSales != null:
-return loadMoreSales();case _:
+return loadSales(_that.searchQuery,_that.fromDate,_that.toDate,_that.isRefresh);case _LoadMoreSales() when loadMoreSales != null:
+return loadMoreSales();case _SaleChanged() when saleChanged != null:
+return saleChanged(_that.change);case _:
   return orElse();
 
 }
@@ -145,11 +149,12 @@ return loadMoreSales();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int? page,  String? searchQuery,  String? fromDate,  String? toDate)  loadSales,required TResult Function()  loadMoreSales,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String? searchQuery,  String? fromDate,  String? toDate,  bool isRefresh)  loadSales,required TResult Function()  loadMoreSales,required TResult Function( SaleChange change)  saleChanged,}) {final _that = this;
 switch (_that) {
 case _LoadSales():
-return loadSales(_that.page,_that.searchQuery,_that.fromDate,_that.toDate);case _LoadMoreSales():
-return loadMoreSales();case _:
+return loadSales(_that.searchQuery,_that.fromDate,_that.toDate,_that.isRefresh);case _LoadMoreSales():
+return loadMoreSales();case _SaleChanged():
+return saleChanged(_that.change);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -166,11 +171,12 @@ return loadMoreSales();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int? page,  String? searchQuery,  String? fromDate,  String? toDate)?  loadSales,TResult? Function()?  loadMoreSales,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String? searchQuery,  String? fromDate,  String? toDate,  bool isRefresh)?  loadSales,TResult? Function()?  loadMoreSales,TResult? Function( SaleChange change)?  saleChanged,}) {final _that = this;
 switch (_that) {
 case _LoadSales() when loadSales != null:
-return loadSales(_that.page,_that.searchQuery,_that.fromDate,_that.toDate);case _LoadMoreSales() when loadMoreSales != null:
-return loadMoreSales();case _:
+return loadSales(_that.searchQuery,_that.fromDate,_that.toDate,_that.isRefresh);case _LoadMoreSales() when loadMoreSales != null:
+return loadMoreSales();case _SaleChanged() when saleChanged != null:
+return saleChanged(_that.change);case _:
   return null;
 
 }
@@ -182,13 +188,13 @@ return loadMoreSales();case _:
 
 
 class _LoadSales implements AllSalesEvent {
-  const _LoadSales({this.page, this.searchQuery, this.fromDate, this.toDate});
+  const _LoadSales({this.searchQuery, this.fromDate, this.toDate, this.isRefresh = false});
   
 
- final  int? page;
  final  String? searchQuery;
  final  String? fromDate;
  final  String? toDate;
+@JsonKey() final  bool isRefresh;
 
 /// Create a copy of AllSalesEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -200,18 +206,18 @@ _$LoadSalesCopyWith<_LoadSales> get copyWith => __$LoadSalesCopyWithImpl<_LoadSa
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LoadSales&&(identical(other.page, page) || other.page == page)&&(identical(other.searchQuery, searchQuery) || other.searchQuery == searchQuery)&&(identical(other.fromDate, fromDate) || other.fromDate == fromDate)&&(identical(other.toDate, toDate) || other.toDate == toDate));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LoadSales&&(identical(other.searchQuery, searchQuery) || other.searchQuery == searchQuery)&&(identical(other.fromDate, fromDate) || other.fromDate == fromDate)&&(identical(other.toDate, toDate) || other.toDate == toDate)&&(identical(other.isRefresh, isRefresh) || other.isRefresh == isRefresh));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,page,searchQuery,fromDate,toDate);
+    return Object.hash(runtimeType,searchQuery,fromDate,toDate,isRefresh);
 }
 
 @override
 String toString() {
-    return 'AllSalesEvent.loadSales(page: $page, searchQuery: $searchQuery, fromDate: $fromDate, toDate: $toDate)';
+    return 'AllSalesEvent.loadSales(searchQuery: $searchQuery, fromDate: $fromDate, toDate: $toDate, isRefresh: $isRefresh)';
 }
 
 
@@ -222,7 +228,7 @@ abstract mixin class _$LoadSalesCopyWith<$Res> implements $AllSalesEventCopyWith
   factory _$LoadSalesCopyWith(_LoadSales value, $Res Function(_LoadSales) _then) = __$LoadSalesCopyWithImpl;
 @useResult
 $Res call({
- int? page, String? searchQuery, String? fromDate, String? toDate
+ String? searchQuery, String? fromDate, String? toDate, bool isRefresh
 });
 
 
@@ -239,13 +245,13 @@ class __$LoadSalesCopyWithImpl<$Res>
 
 /// Create a copy of AllSalesEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? page = freezed,Object? searchQuery = freezed,Object? fromDate = freezed,Object? toDate = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? searchQuery = freezed,Object? fromDate = freezed,Object? toDate = freezed,Object? isRefresh = null,}) {
   return _then(_LoadSales(
-page: freezed == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
-as int?,searchQuery: freezed == searchQuery ? _self.searchQuery : searchQuery // ignore: cast_nullable_to_non_nullable
+searchQuery: freezed == searchQuery ? _self.searchQuery : searchQuery // ignore: cast_nullable_to_non_nullable
 as String?,fromDate: freezed == fromDate ? _self.fromDate : fromDate // ignore: cast_nullable_to_non_nullable
 as String?,toDate: freezed == toDate ? _self.toDate : toDate // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,isRefresh: null == isRefresh ? _self.isRefresh : isRefresh // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -283,6 +289,74 @@ String toString() {
 
 
 
+
+/// @nodoc
+
+
+class _SaleChanged implements AllSalesEvent {
+  const _SaleChanged(this.change);
+  
+
+ final  SaleChange change;
+
+/// Create a copy of AllSalesEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SaleChangedCopyWith<_SaleChanged> get copyWith => __$SaleChangedCopyWithImpl<_SaleChanged>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SaleChanged&&(identical(other.change, change) || other.change == change));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,change);
+}
+
+@override
+String toString() {
+    return 'AllSalesEvent.saleChanged(change: $change)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SaleChangedCopyWith<$Res> implements $AllSalesEventCopyWith<$Res> {
+  factory _$SaleChangedCopyWith(_SaleChanged value, $Res Function(_SaleChanged) _then) = __$SaleChangedCopyWithImpl;
+@useResult
+$Res call({
+ SaleChange change
+});
+
+
+
+
+}
+/// @nodoc
+class __$SaleChangedCopyWithImpl<$Res>
+    implements _$SaleChangedCopyWith<$Res> {
+  __$SaleChangedCopyWithImpl(this._self, this._then);
+
+  final _SaleChanged _self;
+  final $Res Function(_SaleChanged) _then;
+
+/// Create a copy of AllSalesEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? change = null,}) {
+  return _then(_SaleChanged(
+null == change ? _self.change : change // ignore: cast_nullable_to_non_nullable
+as SaleChange,
+  ));
+}
+
+
+}
 
 /// @nodoc
 mixin _$AllSalesState {

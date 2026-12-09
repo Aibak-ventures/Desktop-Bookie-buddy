@@ -1157,30 +1157,101 @@ as String?,
 /// @nodoc
 mixin _$BookingDetailsState {
 
-
+/// The booking being shown, set as soon as its load starts.
+ int? get bookingId;/// Its details; `null` until loaded.
+ BookingDetailsEntity? get booking; bool get isLoading;/// Why the details couldn't be loaded.
+ String? get loadError;/// An action (payment, status, delete…) is running on this booking.
+ bool get isUpdating;/// How the last action ended. It may belong to a booking that is no
+/// longer the one shown, so check its `bookingId`.
+ BookingDetailsOutcome? get outcome;
+/// Create a copy of BookingDetailsState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$BookingDetailsStateCopyWith<BookingDetailsState> get copyWith => _$BookingDetailsStateCopyWithImpl<BookingDetailsState>(this as BookingDetailsState, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is BookingDetailsState);
+  final _this = this as BookingDetailsState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is BookingDetailsState&&(identical(other.bookingId, _this.bookingId) || other.bookingId == _this.bookingId)&&(identical(other.booking, _this.booking) || other.booking == _this.booking)&&(identical(other.isLoading, _this.isLoading) || other.isLoading == _this.isLoading)&&(identical(other.loadError, _this.loadError) || other.loadError == _this.loadError)&&(identical(other.isUpdating, _this.isUpdating) || other.isUpdating == _this.isUpdating)&&(identical(other.outcome, _this.outcome) || other.outcome == _this.outcome));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode {
+  final _this = this as BookingDetailsState;
+  return Object.hash(runtimeType,_this.bookingId,_this.booking,_this.isLoading,_this.loadError,_this.isUpdating,_this.outcome);
+}
 
 @override
 String toString() {
-    return 'BookingDetailsState()';
+  final _this = this as BookingDetailsState;
+  return 'BookingDetailsState(bookingId: ${_this.bookingId}, booking: ${_this.booking}, isLoading: ${_this.isLoading}, loadError: ${_this.loadError}, isUpdating: ${_this.isUpdating}, outcome: ${_this.outcome})';
 }
 
 
 }
 
 /// @nodoc
-class $BookingDetailsStateCopyWith<$Res>  {
-$BookingDetailsStateCopyWith(BookingDetailsState _, $Res Function(BookingDetailsState) __);
+abstract mixin class $BookingDetailsStateCopyWith<$Res>  {
+  factory $BookingDetailsStateCopyWith(BookingDetailsState value, $Res Function(BookingDetailsState) _then) = _$BookingDetailsStateCopyWithImpl;
+@useResult
+$Res call({
+ int? bookingId, BookingDetailsEntity? booking, bool isLoading, String? loadError, bool isUpdating, BookingDetailsOutcome? outcome
+});
+
+
+$BookingDetailsEntityCopyWith<$Res>? get booking;$BookingDetailsOutcomeCopyWith<$Res>? get outcome;
+
+}
+/// @nodoc
+class _$BookingDetailsStateCopyWithImpl<$Res>
+    implements $BookingDetailsStateCopyWith<$Res> {
+  _$BookingDetailsStateCopyWithImpl(this._self, this._then);
+
+  final BookingDetailsState _self;
+  final $Res Function(BookingDetailsState) _then;
+
+/// Create a copy of BookingDetailsState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? bookingId = freezed,Object? booking = freezed,Object? isLoading = null,Object? loadError = freezed,Object? isUpdating = null,Object? outcome = freezed,}) {
+  return _then(BookingDetailsState(
+bookingId: freezed == bookingId ? _self.bookingId : bookingId // ignore: cast_nullable_to_non_nullable
+as int?,booking: freezed == booking ? _self.booking : booking // ignore: cast_nullable_to_non_nullable
+as BookingDetailsEntity?,isLoading: null == isLoading ? _self.isLoading : isLoading // ignore: cast_nullable_to_non_nullable
+as bool,loadError: freezed == loadError ? _self.loadError : loadError // ignore: cast_nullable_to_non_nullable
+as String?,isUpdating: null == isUpdating ? _self.isUpdating : isUpdating // ignore: cast_nullable_to_non_nullable
+as bool,outcome: freezed == outcome ? _self.outcome : outcome // ignore: cast_nullable_to_non_nullable
+as BookingDetailsOutcome?,
+  ));
+}
+/// Create a copy of BookingDetailsState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$BookingDetailsEntityCopyWith<$Res>? get booking {
+    if (_self.booking == null) {
+    return null;
+  }
+
+  return $BookingDetailsEntityCopyWith<$Res>(_self.booking!, (value) {
+    return _then(_self.copyWith(booking: value));
+  });
+}/// Create a copy of BookingDetailsState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$BookingDetailsOutcomeCopyWith<$Res>? get outcome {
+    if (_self.outcome == null) {
+    return null;
+  }
+
+  return $BookingDetailsOutcomeCopyWith<$Res>(_self.outcome!, (value) {
+    return _then(_self.copyWith(outcome: value));
+  });
+}
 }
 
 
@@ -1198,15 +1269,11 @@ extension BookingDetailsStatePatterns on BookingDetailsState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _Loading value)?  loading,TResult Function( _Loaded value)?  loaded,TResult Function( _Success value)?  success,TResult Function( _Failed value)?  failed,TResult Function( _Error value)?  error,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _BookingDetailsState value)?  $default,{required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _Loading() when loading != null:
-return loading(_that);case _Loaded() when loaded != null:
-return loaded(_that);case _Success() when success != null:
-return success(_that);case _Failed() when failed != null:
-return failed(_that);case _Error() when error != null:
-return error(_that);case _:
+case _BookingDetailsState() when $default != null:
+return $default(_that);case _:
   return orElse();
 
 }
@@ -1224,15 +1291,11 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _Loading value)  loading,required TResult Function( _Loaded value)  loaded,required TResult Function( _Success value)  success,required TResult Function( _Failed value)  failed,required TResult Function( _Error value)  error,}){
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _BookingDetailsState value)  $default,){
 final _that = this;
 switch (_that) {
-case _Loading():
-return loading(_that);case _Loaded():
-return loaded(_that);case _Success():
-return success(_that);case _Failed():
-return failed(_that);case _Error():
-return error(_that);case _:
+case _BookingDetailsState():
+return $default(_that);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1249,15 +1312,11 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _Loading value)?  loading,TResult? Function( _Loaded value)?  loaded,TResult? Function( _Success value)?  success,TResult? Function( _Failed value)?  failed,TResult? Function( _Error value)?  error,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _BookingDetailsState value)?  $default,){
 final _that = this;
 switch (_that) {
-case _Loading() when loading != null:
-return loading(_that);case _Loaded() when loaded != null:
-return loaded(_that);case _Success() when success != null:
-return success(_that);case _Failed() when failed != null:
-return failed(_that);case _Error() when error != null:
-return error(_that);case _:
+case _BookingDetailsState() when $default != null:
+return $default(_that);case _:
   return null;
 
 }
@@ -1274,14 +1333,10 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( BookingDetailsEntity booking)?  loaded,TResult Function( String message,  bool didPop,  bool needRefresh)?  success,TResult Function( String message,  dynamic error,  List<ProductInfoEntity>? products)?  failed,TResult Function( String error)?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? bookingId,  BookingDetailsEntity? booking,  bool isLoading,  String? loadError,  bool isUpdating,  BookingDetailsOutcome? outcome)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _Loading() when loading != null:
-return loading();case _Loaded() when loaded != null:
-return loaded(_that.booking);case _Success() when success != null:
-return success(_that.message,_that.didPop,_that.needRefresh);case _Failed() when failed != null:
-return failed(_that.message,_that.error,_that.products);case _Error() when error != null:
-return error(_that.error);case _:
+case _BookingDetailsState() when $default != null:
+return $default(_that.bookingId,_that.booking,_that.isLoading,_that.loadError,_that.isUpdating,_that.outcome);case _:
   return orElse();
 
 }
@@ -1299,14 +1354,10 @@ return error(_that.error);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( BookingDetailsEntity booking)  loaded,required TResult Function( String message,  bool didPop,  bool needRefresh)  success,required TResult Function( String message,  dynamic error,  List<ProductInfoEntity>? products)  failed,required TResult Function( String error)  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? bookingId,  BookingDetailsEntity? booking,  bool isLoading,  String? loadError,  bool isUpdating,  BookingDetailsOutcome? outcome)  $default,) {final _that = this;
 switch (_that) {
-case _Loading():
-return loading();case _Loaded():
-return loaded(_that.booking);case _Success():
-return success(_that.message,_that.didPop,_that.needRefresh);case _Failed():
-return failed(_that.message,_that.error,_that.products);case _Error():
-return error(_that.error);case _:
+case _BookingDetailsState():
+return $default(_that.bookingId,_that.booking,_that.isLoading,_that.loadError,_that.isUpdating,_that.outcome);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1323,14 +1374,10 @@ return error(_that.error);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( BookingDetailsEntity booking)?  loaded,TResult? Function( String message,  bool didPop,  bool needRefresh)?  success,TResult? Function( String message,  dynamic error,  List<ProductInfoEntity>? products)?  failed,TResult? Function( String error)?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? bookingId,  BookingDetailsEntity? booking,  bool isLoading,  String? loadError,  bool isUpdating,  BookingDetailsOutcome? outcome)?  $default,) {final _that = this;
 switch (_that) {
-case _Loading() when loading != null:
-return loading();case _Loaded() when loaded != null:
-return loaded(_that.booking);case _Success() when success != null:
-return success(_that.message,_that.didPop,_that.needRefresh);case _Failed() when failed != null:
-return failed(_that.message,_that.error,_that.products);case _Error() when error != null:
-return error(_that.error);case _:
+case _BookingDetailsState() when $default != null:
+return $default(_that.bookingId,_that.booking,_that.isLoading,_that.loadError,_that.isUpdating,_that.outcome);case _:
   return null;
 
 }
@@ -1341,97 +1388,81 @@ return error(_that.error);case _:
 /// @nodoc
 
 
-class _Loading implements BookingDetailsState {
-  const _Loading();
+class _BookingDetailsState implements BookingDetailsState {
+  const _BookingDetailsState({this.bookingId, this.booking, this.isLoading = false, this.loadError, this.isUpdating = false, this.outcome});
   
 
-
-
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Loading);
-}
-
-
-@override
-int get hashCode => runtimeType.hashCode;
-
-@override
-String toString() {
-    return 'BookingDetailsState.loading()';
-}
-
-
-}
-
-
-
-
-/// @nodoc
-
-
-class _Loaded implements BookingDetailsState {
-  const _Loaded({required this.booking});
-  
-
- final  BookingDetailsEntity booking;
+/// The booking being shown, set as soon as its load starts.
+@override final  int? bookingId;
+/// Its details; `null` until loaded.
+@override final  BookingDetailsEntity? booking;
+@override@JsonKey() final  bool isLoading;
+/// Why the details couldn't be loaded.
+@override final  String? loadError;
+/// An action (payment, status, delete…) is running on this booking.
+@override@JsonKey() final  bool isUpdating;
+/// How the last action ended. It may belong to a booking that is no
+/// longer the one shown, so check its `bookingId`.
+@override final  BookingDetailsOutcome? outcome;
 
 /// Create a copy of BookingDetailsState
 /// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
+@override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$LoadedCopyWith<_Loaded> get copyWith => __$LoadedCopyWithImpl<_Loaded>(this, _$identity);
+_$BookingDetailsStateCopyWith<_BookingDetailsState> get copyWith => __$BookingDetailsStateCopyWithImpl<_BookingDetailsState>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Loaded&&(identical(other.booking, booking) || other.booking == booking));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BookingDetailsState&&(identical(other.bookingId, bookingId) || other.bookingId == bookingId)&&(identical(other.booking, booking) || other.booking == booking)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.loadError, loadError) || other.loadError == loadError)&&(identical(other.isUpdating, isUpdating) || other.isUpdating == isUpdating)&&(identical(other.outcome, outcome) || other.outcome == outcome));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,booking);
+    return Object.hash(runtimeType,bookingId,booking,isLoading,loadError,isUpdating,outcome);
 }
 
 @override
 String toString() {
-    return 'BookingDetailsState.loaded(booking: $booking)';
+    return 'BookingDetailsState(bookingId: $bookingId, booking: $booking, isLoading: $isLoading, loadError: $loadError, isUpdating: $isUpdating, outcome: $outcome)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$LoadedCopyWith<$Res> implements $BookingDetailsStateCopyWith<$Res> {
-  factory _$LoadedCopyWith(_Loaded value, $Res Function(_Loaded) _then) = __$LoadedCopyWithImpl;
-@useResult
+abstract mixin class _$BookingDetailsStateCopyWith<$Res> implements $BookingDetailsStateCopyWith<$Res> {
+  factory _$BookingDetailsStateCopyWith(_BookingDetailsState value, $Res Function(_BookingDetailsState) _then) = __$BookingDetailsStateCopyWithImpl;
+@override @useResult
 $Res call({
- BookingDetailsEntity booking
+ int? bookingId, BookingDetailsEntity? booking, bool isLoading, String? loadError, bool isUpdating, BookingDetailsOutcome? outcome
 });
 
 
-$BookingDetailsEntityCopyWith<$Res> get booking;
+@override $BookingDetailsEntityCopyWith<$Res>? get booking;@override $BookingDetailsOutcomeCopyWith<$Res>? get outcome;
 
 }
 /// @nodoc
-class __$LoadedCopyWithImpl<$Res>
-    implements _$LoadedCopyWith<$Res> {
-  __$LoadedCopyWithImpl(this._self, this._then);
+class __$BookingDetailsStateCopyWithImpl<$Res>
+    implements _$BookingDetailsStateCopyWith<$Res> {
+  __$BookingDetailsStateCopyWithImpl(this._self, this._then);
 
-  final _Loaded _self;
-  final $Res Function(_Loaded) _then;
+  final _BookingDetailsState _self;
+  final $Res Function(_BookingDetailsState) _then;
 
 /// Create a copy of BookingDetailsState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? booking = null,}) {
-  return _then(_Loaded(
-booking: null == booking ? _self.booking : booking // ignore: cast_nullable_to_non_nullable
-as BookingDetailsEntity,
+@override @pragma('vm:prefer-inline') $Res call({Object? bookingId = freezed,Object? booking = freezed,Object? isLoading = null,Object? loadError = freezed,Object? isUpdating = null,Object? outcome = freezed,}) {
+  return _then(_BookingDetailsState(
+bookingId: freezed == bookingId ? _self.bookingId : bookingId // ignore: cast_nullable_to_non_nullable
+as int?,booking: freezed == booking ? _self.booking : booking // ignore: cast_nullable_to_non_nullable
+as BookingDetailsEntity?,isLoading: null == isLoading ? _self.isLoading : isLoading // ignore: cast_nullable_to_non_nullable
+as bool,loadError: freezed == loadError ? _self.loadError : loadError // ignore: cast_nullable_to_non_nullable
+as String?,isUpdating: null == isUpdating ? _self.isUpdating : isUpdating // ignore: cast_nullable_to_non_nullable
+as bool,outcome: freezed == outcome ? _self.outcome : outcome // ignore: cast_nullable_to_non_nullable
+as BookingDetailsOutcome?,
   ));
 }
 
@@ -1439,58 +1470,69 @@ as BookingDetailsEntity,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$BookingDetailsEntityCopyWith<$Res> get booking {
-  
-  return $BookingDetailsEntityCopyWith<$Res>(_self.booking, (value) {
+$BookingDetailsEntityCopyWith<$Res>? get booking {
+    if (_self.booking == null) {
+    return null;
+  }
+
+  return $BookingDetailsEntityCopyWith<$Res>(_self.booking!, (value) {
     return _then(_self.copyWith(booking: value));
+  });
+}/// Create a copy of BookingDetailsState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$BookingDetailsOutcomeCopyWith<$Res>? get outcome {
+    if (_self.outcome == null) {
+    return null;
+  }
+
+  return $BookingDetailsOutcomeCopyWith<$Res>(_self.outcome!, (value) {
+    return _then(_self.copyWith(outcome: value));
   });
 }
 }
 
 /// @nodoc
+mixin _$BookingDetailsOutcome {
 
-
-class _Success implements BookingDetailsState {
-  const _Success(this.message, {this.didPop = false, this.needRefresh = true});
-  
-
- final  String message;
-@JsonKey() final  bool didPop;
-@JsonKey() final  bool needRefresh;
-
-/// Create a copy of BookingDetailsState
+ int get bookingId; String? get message;
+/// Create a copy of BookingDetailsOutcome
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$SuccessCopyWith<_Success> get copyWith => __$SuccessCopyWithImpl<_Success>(this, _$identity);
+$BookingDetailsOutcomeCopyWith<BookingDetailsOutcome> get copyWith => _$BookingDetailsOutcomeCopyWithImpl<BookingDetailsOutcome>(this as BookingDetailsOutcome, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Success&&(identical(other.message, message) || other.message == message)&&(identical(other.didPop, didPop) || other.didPop == didPop)&&(identical(other.needRefresh, needRefresh) || other.needRefresh == needRefresh));
+  final _this = this as BookingDetailsOutcome;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is BookingDetailsOutcome&&(identical(other.bookingId, _this.bookingId) || other.bookingId == _this.bookingId)&&(identical(other.message, _this.message) || other.message == _this.message));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,message,didPop,needRefresh);
+  final _this = this as BookingDetailsOutcome;
+  return Object.hash(runtimeType,_this.bookingId,_this.message);
 }
 
 @override
 String toString() {
-    return 'BookingDetailsState.success(message: $message, didPop: $didPop, needRefresh: $needRefresh)';
+  final _this = this as BookingDetailsOutcome;
+  return 'BookingDetailsOutcome(bookingId: ${_this.bookingId}, message: ${_this.message})';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$SuccessCopyWith<$Res> implements $BookingDetailsStateCopyWith<$Res> {
-  factory _$SuccessCopyWith(_Success value, $Res Function(_Success) _then) = __$SuccessCopyWithImpl;
+abstract mixin class $BookingDetailsOutcomeCopyWith<$Res>  {
+  factory $BookingDetailsOutcomeCopyWith(BookingDetailsOutcome value, $Res Function(BookingDetailsOutcome) _then) = _$BookingDetailsOutcomeCopyWithImpl;
 @useResult
 $Res call({
- String message, bool didPop, bool needRefresh
+ int bookingId, String message
 });
 
 
@@ -1498,20 +1540,221 @@ $Res call({
 
 }
 /// @nodoc
-class __$SuccessCopyWithImpl<$Res>
-    implements _$SuccessCopyWith<$Res> {
-  __$SuccessCopyWithImpl(this._self, this._then);
+class _$BookingDetailsOutcomeCopyWithImpl<$Res>
+    implements $BookingDetailsOutcomeCopyWith<$Res> {
+  _$BookingDetailsOutcomeCopyWithImpl(this._self, this._then);
 
-  final _Success _self;
-  final $Res Function(_Success) _then;
+  final BookingDetailsOutcome _self;
+  final $Res Function(BookingDetailsOutcome) _then;
 
-/// Create a copy of BookingDetailsState
+/// Create a copy of BookingDetailsOutcome
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? message = null,Object? didPop = null,Object? needRefresh = null,}) {
-  return _then(_Success(
-null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
-as String,didPop: null == didPop ? _self.didPop : didPop // ignore: cast_nullable_to_non_nullable
-as bool,needRefresh: null == needRefresh ? _self.needRefresh : needRefresh // ignore: cast_nullable_to_non_nullable
+@pragma('vm:prefer-inline') @override $Res call({Object? bookingId = null,Object? message = null,}) {
+  return _then(_self.copyWith(
+bookingId: null == bookingId ? _self.bookingId : bookingId // ignore: cast_nullable_to_non_nullable
+as int,message: null == message ? _self.message! : message // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [BookingDetailsOutcome].
+extension BookingDetailsOutcomePatterns on BookingDetailsOutcome {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( BookingDetailsSuccess value)?  success,TResult Function( BookingDetailsFailure value)?  failure,required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case BookingDetailsSuccess() when success != null:
+return success(_that);case BookingDetailsFailure() when failure != null:
+return failure(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( BookingDetailsSuccess value)  success,required TResult Function( BookingDetailsFailure value)  failure,}){
+final _that = this;
+switch (_that) {
+case BookingDetailsSuccess():
+return success(_that);case BookingDetailsFailure():
+return failure(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( BookingDetailsSuccess value)?  success,TResult? Function( BookingDetailsFailure value)?  failure,}){
+final _that = this;
+switch (_that) {
+case BookingDetailsSuccess() when success != null:
+return success(_that);case BookingDetailsFailure() when failure != null:
+return failure(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int bookingId,  String? message,  bool closesDetails)?  success,TResult Function( int bookingId,  String message,  bool mayHaveChanged,  dynamic error,  List<ProductInfoEntity>? products)?  failure,required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case BookingDetailsSuccess() when success != null:
+return success(_that.bookingId,_that.message,_that.closesDetails);case BookingDetailsFailure() when failure != null:
+return failure(_that.bookingId,_that.message,_that.mayHaveChanged,_that.error,_that.products);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int bookingId,  String? message,  bool closesDetails)  success,required TResult Function( int bookingId,  String message,  bool mayHaveChanged,  dynamic error,  List<ProductInfoEntity>? products)  failure,}) {final _that = this;
+switch (_that) {
+case BookingDetailsSuccess():
+return success(_that.bookingId,_that.message,_that.closesDetails);case BookingDetailsFailure():
+return failure(_that.bookingId,_that.message,_that.mayHaveChanged,_that.error,_that.products);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int bookingId,  String? message,  bool closesDetails)?  success,TResult? Function( int bookingId,  String message,  bool mayHaveChanged,  dynamic error,  List<ProductInfoEntity>? products)?  failure,}) {final _that = this;
+switch (_that) {
+case BookingDetailsSuccess() when success != null:
+return success(_that.bookingId,_that.message,_that.closesDetails);case BookingDetailsFailure() when failure != null:
+return failure(_that.bookingId,_that.message,_that.mayHaveChanged,_that.error,_that.products);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class BookingDetailsSuccess implements BookingDetailsOutcome {
+  const BookingDetailsSuccess(this.bookingId, {this.message, this.closesDetails = false});
+  
+
+@override final  int bookingId;
+@override final  String? message;
+@JsonKey() final  bool closesDetails;
+
+/// Create a copy of BookingDetailsOutcome
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$BookingDetailsSuccessCopyWith<BookingDetailsSuccess> get copyWith => _$BookingDetailsSuccessCopyWithImpl<BookingDetailsSuccess>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is BookingDetailsSuccess&&(identical(other.bookingId, bookingId) || other.bookingId == bookingId)&&(identical(other.message, message) || other.message == message)&&(identical(other.closesDetails, closesDetails) || other.closesDetails == closesDetails));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,bookingId,message,closesDetails);
+}
+
+@override
+String toString() {
+    return 'BookingDetailsOutcome.success(bookingId: $bookingId, message: $message, closesDetails: $closesDetails)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $BookingDetailsSuccessCopyWith<$Res> implements $BookingDetailsOutcomeCopyWith<$Res> {
+  factory $BookingDetailsSuccessCopyWith(BookingDetailsSuccess value, $Res Function(BookingDetailsSuccess) _then) = _$BookingDetailsSuccessCopyWithImpl;
+@override @useResult
+$Res call({
+ int bookingId, String? message, bool closesDetails
+});
+
+
+
+
+}
+/// @nodoc
+class _$BookingDetailsSuccessCopyWithImpl<$Res>
+    implements $BookingDetailsSuccessCopyWith<$Res> {
+  _$BookingDetailsSuccessCopyWithImpl(this._self, this._then);
+
+  final BookingDetailsSuccess _self;
+  final $Res Function(BookingDetailsSuccess) _then;
+
+/// Create a copy of BookingDetailsOutcome
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? bookingId = null,Object? message = freezed,Object? closesDetails = null,}) {
+  return _then(BookingDetailsSuccess(
+null == bookingId ? _self.bookingId : bookingId // ignore: cast_nullable_to_non_nullable
+as int,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String?,closesDetails: null == closesDetails ? _self.closesDetails : closesDetails // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -1522,11 +1765,13 @@ as bool,
 /// @nodoc
 
 
-class _Failed implements BookingDetailsState {
-  const _Failed(this.message, {this.error,  List<ProductInfoEntity>? products}): _products = products;
+class BookingDetailsFailure implements BookingDetailsOutcome {
+  const BookingDetailsFailure(this.bookingId, this.message, {this.mayHaveChanged = false, this.error,  List<ProductInfoEntity>? products}): _products = products;
   
 
- final  String message;
+@override final  int bookingId;
+@override final  String message;
+@JsonKey() final  bool mayHaveChanged;
  final  dynamic error;
  final  List<ProductInfoEntity>? _products;
  List<ProductInfoEntity>? get products {
@@ -1538,39 +1783,39 @@ class _Failed implements BookingDetailsState {
 }
 
 
-/// Create a copy of BookingDetailsState
+/// Create a copy of BookingDetailsOutcome
 /// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
+@override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$FailedCopyWith<_Failed> get copyWith => __$FailedCopyWithImpl<_Failed>(this, _$identity);
+$BookingDetailsFailureCopyWith<BookingDetailsFailure> get copyWith => _$BookingDetailsFailureCopyWithImpl<BookingDetailsFailure>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Failed&&(identical(other.message, message) || other.message == message)&&const DeepCollectionEquality().equals(other.error, error)&&const DeepCollectionEquality().equals(other.products, _products));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is BookingDetailsFailure&&(identical(other.bookingId, bookingId) || other.bookingId == bookingId)&&(identical(other.message, message) || other.message == message)&&(identical(other.mayHaveChanged, mayHaveChanged) || other.mayHaveChanged == mayHaveChanged)&&const DeepCollectionEquality().equals(other.error, error)&&const DeepCollectionEquality().equals(other.products, _products));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,message,const DeepCollectionEquality().hash(error),const DeepCollectionEquality().hash(_products));
+    return Object.hash(runtimeType,bookingId,message,mayHaveChanged,const DeepCollectionEquality().hash(error),const DeepCollectionEquality().hash(_products));
 }
 
 @override
 String toString() {
-    return 'BookingDetailsState.failed(message: $message, error: $error, products: $products)';
+    return 'BookingDetailsOutcome.failure(bookingId: $bookingId, message: $message, mayHaveChanged: $mayHaveChanged, error: $error, products: $products)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$FailedCopyWith<$Res> implements $BookingDetailsStateCopyWith<$Res> {
-  factory _$FailedCopyWith(_Failed value, $Res Function(_Failed) _then) = __$FailedCopyWithImpl;
-@useResult
+abstract mixin class $BookingDetailsFailureCopyWith<$Res> implements $BookingDetailsOutcomeCopyWith<$Res> {
+  factory $BookingDetailsFailureCopyWith(BookingDetailsFailure value, $Res Function(BookingDetailsFailure) _then) = _$BookingDetailsFailureCopyWithImpl;
+@override @useResult
 $Res call({
- String message, dynamic error, List<ProductInfoEntity>? products
+ int bookingId, String message, bool mayHaveChanged, dynamic error, List<ProductInfoEntity>? products
 });
 
 
@@ -1578,89 +1823,23 @@ $Res call({
 
 }
 /// @nodoc
-class __$FailedCopyWithImpl<$Res>
-    implements _$FailedCopyWith<$Res> {
-  __$FailedCopyWithImpl(this._self, this._then);
+class _$BookingDetailsFailureCopyWithImpl<$Res>
+    implements $BookingDetailsFailureCopyWith<$Res> {
+  _$BookingDetailsFailureCopyWithImpl(this._self, this._then);
 
-  final _Failed _self;
-  final $Res Function(_Failed) _then;
+  final BookingDetailsFailure _self;
+  final $Res Function(BookingDetailsFailure) _then;
 
-/// Create a copy of BookingDetailsState
+/// Create a copy of BookingDetailsOutcome
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? message = null,Object? error = freezed,Object? products = freezed,}) {
-  return _then(_Failed(
-null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
-as String,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+@override @pragma('vm:prefer-inline') $Res call({Object? bookingId = null,Object? message = null,Object? mayHaveChanged = null,Object? error = freezed,Object? products = freezed,}) {
+  return _then(BookingDetailsFailure(
+null == bookingId ? _self.bookingId : bookingId // ignore: cast_nullable_to_non_nullable
+as int,null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as String,mayHaveChanged: null == mayHaveChanged ? _self.mayHaveChanged : mayHaveChanged // ignore: cast_nullable_to_non_nullable
+as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
 as dynamic,products: freezed == products ? _self._products : products // ignore: cast_nullable_to_non_nullable
 as List<ProductInfoEntity>?,
-  ));
-}
-
-
-}
-
-/// @nodoc
-
-
-class _Error implements BookingDetailsState {
-  const _Error(this.error);
-  
-
- final  String error;
-
-/// Create a copy of BookingDetailsState
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$ErrorCopyWith<_Error> get copyWith => __$ErrorCopyWithImpl<_Error>(this, _$identity);
-
-
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Error&&(identical(other.error, error) || other.error == error));
-}
-
-
-@override
-int get hashCode {
-    return Object.hash(runtimeType,error);
-}
-
-@override
-String toString() {
-    return 'BookingDetailsState.error(error: $error)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$ErrorCopyWith<$Res> implements $BookingDetailsStateCopyWith<$Res> {
-  factory _$ErrorCopyWith(_Error value, $Res Function(_Error) _then) = __$ErrorCopyWithImpl;
-@useResult
-$Res call({
- String error
-});
-
-
-
-
-}
-/// @nodoc
-class __$ErrorCopyWithImpl<$Res>
-    implements _$ErrorCopyWith<$Res> {
-  __$ErrorCopyWithImpl(this._self, this._then);
-
-  final _Error _self;
-  final $Res Function(_Error) _then;
-
-/// Create a copy of BookingDetailsState
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? error = null,}) {
-  return _then(_Error(
-null == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as String,
   ));
 }
 

@@ -1,5 +1,4 @@
 import 'package:bookie_buddy_web/features/booking/data/models/booking_model/booking_model.dart';
-import 'package:bookie_buddy_web/features/booking/domain/entities/booking_entity/booking_entity.dart';
 import 'package:bookie_buddy_web/features/dashboard/domain/entities/desktop_dashboard_carousel_entity/desktop_dashboard_carousel_entity.dart';
 import 'package:bookie_buddy_web/features/dashboard/domain/entities/desktop_dashboard_entity/desktop_dashboard_entity.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -75,24 +74,7 @@ abstract class PaginationInfo with _$PaginationInfo {
       _$PaginationInfoFromJson(json);
 }
 
-/// Extension to provide grouped data by Today/Tomorrow/Upcoming for UI presentation
 extension DesktopDashboardResponseExtensions on DesktopDashboardResponse {
-  /// Groups upcoming bookings by Today, Tomorrow, and Upcoming based on pickup date
-  Map<String, List<BookingEntity>> get upcomingGrouped {
-    return _groupBookingsByDate(
-      upcoming.map((e) => e.toEntity()).toList(),
-      useReturnDate: false,
-    );
-  }
-
-  /// Groups returns (ongoing) bookings by Today, Tomorrow, and Upcoming based on return date
-  Map<String, List<BookingEntity>> get returnsGrouped {
-    return _groupBookingsByDate(
-      ongoingBookings.map((e) => e.toEntity()).toList(),
-      useReturnDate: true,
-    );
-  }
-
   /// Converts to carousel data for overview cards.
   /// Uses pagination totals so the badge always shows the full count,
   /// not the count of items on the first page.
@@ -103,81 +85,6 @@ extension DesktopDashboardResponseExtensions on DesktopDashboardResponse {
         completedCount: completedCount,
         expiredCount: expiredCount,
       );
-}
-
-/// Helper function to group bookings by date
-Map<String, List<BookingEntity>> _groupBookingsByDate(
-  List<BookingEntity> bookings, {
-  required bool useReturnDate,
-}) {
-  final Map<String, List<BookingEntity>> grouped = {
-    'today': <BookingEntity>[],
-    'tomorrow': <BookingEntity>[],
-    'upcoming': <BookingEntity>[],
-  };
-
-  final today = DateTime.now();
-  final tomorrow = today.add(const Duration(days: 1));
-
-  for (final booking in bookings) {
-    final targetDateString = useReturnDate
-        ? booking.returnDate
-        : booking.pickupDate;
-
-    // Skip bookings with null dates
-    if (targetDateString == null || targetDateString.isEmpty) continue;
-
-    try {
-      // Parse the string date - handle DD-MM-YYYY HH:mm:ss format
-      DateTime targetDate;
-
-      if (targetDateString.contains('-') &&
-          targetDateString.split('-').length == 3) {
-        // Handle DD-MM-YYYY HH:mm:ss format from API
-        final parts = targetDateString.split(' ');
-        final datePart = parts[0];
-        final dateComponents = datePart.split('-');
-
-        if (dateComponents.length == 3) {
-          final day = int.parse(dateComponents[0]);
-          final month = int.parse(dateComponents[1]);
-          final year = int.parse(dateComponents[2]);
-          targetDate = DateTime(year, month, day);
-        } else {
-          continue; // Skip invalid date format
-        }
-      } else {
-        // Try to parse as ISO format (fallback)
-        targetDate = DateTime.parse(targetDateString);
-      }
-
-      // Reset time to compare dates only
-      final bookingDate = DateTime(
-        targetDate.year,
-        targetDate.month,
-        targetDate.day,
-      );
-      final todayDate = DateTime(today.year, today.month, today.day);
-      final tomorrowDate = DateTime(
-        tomorrow.year,
-        tomorrow.month,
-        tomorrow.day,
-      );
-
-      if (bookingDate == todayDate) {
-        grouped['today']!.add(booking);
-      } else if (bookingDate == tomorrowDate) {
-        grouped['tomorrow']!.add(booking);
-      } else {
-        grouped['upcoming']!.add(booking);
-      }
-    } catch (e) {
-      // Skip bookings with invalid date formats
-      continue;
-    }
-  }
-
-  return grouped;
 }
 
 extension DesktopDashboardCarouselModelMapper on DesktopDashboardCarouselModel {

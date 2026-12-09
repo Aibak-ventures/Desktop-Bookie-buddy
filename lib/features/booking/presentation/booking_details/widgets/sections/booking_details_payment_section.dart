@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:bookie_buddy_shared/core/core/common/entities/applied_tax_entity/applied_tax_entity.dart';
 import 'package:bookie_buddy_shared/core/core/constants/enums/booking_status_enums.dart';
 import 'package:bookie_buddy_shared/core/features/accounts/domain/entities/account_entity/account_entity.dart';
@@ -492,9 +490,7 @@ class BookingDetailsPaymentSection extends StatelessWidget {
     String? paymentDate,
     bool useSecurityRefund = false,
   }) async {
-    final bloc = context.read<BookingDetailsBloc>();
-
-    bloc.add(
+    return context.read<BookingDetailsBloc>().addAndWait(
       transactionType.isRefund
           ? BookingDetailsEvent.addRefund(
               bookingId: booking.id,
@@ -511,25 +507,7 @@ class BookingDetailsPaymentSection extends StatelessWidget {
               useSecurityRefund: useSecurityRefund,
               note: reason,
             ),
-    );
-
-    final state = await bloc.stream
-        .firstWhere(
-          (state) => state.maybeWhen(
-            loaded: (_) => true,
-            failed: (_, _, _) => true,
-            orElse: () => false,
-          ),
-        )
-        .timeout(
-          const Duration(seconds: 30),
-          onTimeout: () => throw TimeoutException('Request timed out'),
-        );
-
-    return state.maybeWhen(
-      loaded: (_) => null,
-      failed: (error, _, _) => error,
-      orElse: () => null,
+      booking.id,
     );
   }
 
