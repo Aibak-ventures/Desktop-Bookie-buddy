@@ -8,22 +8,15 @@ class AllBookingsSalesTableHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const AllBookingsTableHeaderShell(
+      columns: AllBookingsTableColumns.sales,
       cells: [
-        SizedBox(width: 11),
-        AllBookingsTableHeaderCell('Sale ID', width: 100),
-        SizedBox(width: 12),
-        AllBookingsTableHeaderCell('Sale Date', width: 95),
-        SizedBox(width: 12),
-        AllBookingsTableHeaderCell('Phone', width: 110),
-        SizedBox(width: 18),
+        AllBookingsTableHeaderCell('Sale ID'),
+        AllBookingsTableHeaderCell('Sale Date'),
+        AllBookingsTableHeaderCell('Phone'),
         AllBookingsTableHeaderCell('Items'),
-        SizedBox(width: 12),
-        AllBookingsTableHeaderCell('Total', width: 80),
-        SizedBox(width: 12),
-        AllBookingsTableHeaderCell('Paid', width: 70),
-        SizedBox(width: 12),
-        AllBookingsTableHeaderCell('Discount', width: 70),
-        SizedBox(width: 28),
+        AllBookingsTableHeaderCell('Total'),
+        AllBookingsTableHeaderCell('Paid'),
+        AllBookingsTableHeaderCell('Discount'),
       ],
     );
   }

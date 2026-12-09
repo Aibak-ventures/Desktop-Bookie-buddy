@@ -11,37 +11,21 @@ class AllBookingsBookingTableHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AllBookingsTableHeaderShell(
+      columns: AllBookingsTableColumns.booking,
       cells: [
-        const AllBookingsTableHeaderCell('Booking ID', width: 100),
-        const SizedBox(width: 12),
+        const AllBookingsTableHeaderCell('Booking ID'),
         const AllBookingsTableHeaderCell(
           'Delivery Status',
-          width: 110,
           textAlign: TextAlign.center,
         ),
-        const SizedBox(width: 20),
-        AllBookingsTableHeaderCell(
-          showBookedDate ? 'Booked' : 'Pickup',
-          width: 95,
-        ),
-        const SizedBox(width: 12),
+        AllBookingsTableHeaderCell(showBookedDate ? 'Booked' : 'Pickup'),
         const AllBookingsTableHeaderCell('Items'),
-        const AllBookingsTableHeaderCell('Customer', width: 110),
-        const SizedBox(width: 12),
-        const AllBookingsTableHeaderCell('Paid', width: 70),
-        const SizedBox(width: 12),
-        const AllBookingsTableHeaderCell('Balance', width: 70),
-        const SizedBox(width: 5),
-        const AllBookingsTableHeaderCell(
-          'Payment Status',
-          width: 90,
-          fontSize: 11,
-        ),
-        const SizedBox(width: 12),
-        const AllBookingsTableHeaderCell('Staff', width: 80),
-        const SizedBox(width: 10),
-        const AllBookingsTableHeaderCell('Total', width: 80),
-        const SizedBox(width: 28),
+        const AllBookingsTableHeaderCell('Customer'),
+        const AllBookingsTableHeaderCell('Paid'),
+        const AllBookingsTableHeaderCell('Balance'),
+        const AllBookingsTableHeaderCell('Payment Status', fontSize: 11),
+        const AllBookingsTableHeaderCell('Staff'),
+        const AllBookingsTableHeaderCell('Total'),
       ],
     );
   }

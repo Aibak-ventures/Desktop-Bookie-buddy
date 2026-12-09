@@ -21,36 +21,27 @@ class AllBookingsSalesTableRow extends StatelessWidget {
       (cubit) => cubit.state.isShowing(DetailsDrawerType.sales, sale.id),
     );
     return AllBookingsTableRowShell(
+      columns: AllBookingsTableColumns.sales,
       isSelected: isSelected,
       onTap: () => context.read<DetailsDrawerCubit>().openSales(sale.id),
       cells: [
-        const SizedBox(width: 11),
         AllBookingsTableTextCell(
           sale.shopSaleId ?? 'SL${sale.id.toString().padLeft(5, '0')}',
-          width: 100,
           fontWeight: FontWeight.w600,
         ),
-        const SizedBox(width: 12),
-        AllBookingsTableTextCell(_saleDateLabel, width: 95),
-        const SizedBox(width: 12),
+        AllBookingsTableTextCell(_saleDateLabel),
         AllBookingsTableTextCell(
           sale.clientPhone?.formatPhoneNumber() ?? 'N/A',
-          width: 110,
           fontWeight: FontWeight.w500,
         ),
-        const SizedBox(width: 18),
         AllBookingsTableTextCell(
           sale.products,
           fontSize: 12,
           color: Colors.black,
         ),
-        const SizedBox(width: 12),
-        AllBookingsTableTextCell(sale.totalAmount.toCurrency(), width: 80),
-        const SizedBox(width: 12),
-        AllBookingsTableTextCell(sale.paidAmount.toCurrency(), width: 70),
-        const SizedBox(width: 12),
-        AllBookingsTableTextCell(sale.discountAmount.toCurrency(), width: 70),
-        const SizedBox(width: 10),
+        AllBookingsTableTextCell(sale.totalAmount.toCurrency()),
+        AllBookingsTableTextCell(sale.paidAmount.toCurrency()),
+        AllBookingsTableTextCell(sale.discountAmount.toCurrency()),
       ],
     );
   }
