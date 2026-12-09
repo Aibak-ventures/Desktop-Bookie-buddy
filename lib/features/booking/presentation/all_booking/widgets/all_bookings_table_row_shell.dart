@@ -39,7 +39,9 @@ class AllBookingsTableRowShell extends StatelessWidget {
           splashColor: AppColors.purpleAccent.withValues(alpha: 0.12),
           highlightColor: AppColors.purpleAccent.withValues(alpha: 0.1),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            // 13 + the 3px left border = 16, matching the header's padding so
+            // columns line up whether or not the row is selected.
+            padding: const EdgeInsets.fromLTRB(13, 12, 16, 12),
             child: Row(
               children: [
                 ...cells,
@@ -57,6 +59,37 @@ class AllBookingsTableRowShell extends StatelessWidget {
   }
 }
 
+/// Header row of the bookings and sales tables; [cells] must use the same
+/// widths and gaps as the matching [AllBookingsTableRowShell] cells.
+class AllBookingsTableHeaderShell extends StatelessWidget {
+  final List<Widget> cells;
+
+  const AllBookingsTableHeaderShell({super.key, required this.cells});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: const BoxDecoration(
+        color: Color(0xFFF1F0FF),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
+      ),
+      child: Row(children: cells),
+    );
+  }
+}
+
+/// Column title in [AllBookingsTableHeaderShell].
+class AllBookingsTableHeaderCell extends AllBookingsTableTextCell {
+  const AllBookingsTableHeaderCell(
+    super.text, {
+    super.key,
+    super.width,
+    super.fontSize,
+    super.textAlign,
+  }) : super(fontWeight: FontWeight.w600, color: Colors.black87);
+}
+
 /// Single-line text cell of fixed [width] (or flexible when [width] is null),
 /// ellipsized on overflow.
 class AllBookingsTableTextCell extends StatelessWidget {
@@ -65,6 +98,7 @@ class AllBookingsTableTextCell extends StatelessWidget {
   final double fontSize;
   final FontWeight? fontWeight;
   final Color? color;
+  final TextAlign? textAlign;
 
   const AllBookingsTableTextCell(
     this.text, {
@@ -73,6 +107,7 @@ class AllBookingsTableTextCell extends StatelessWidget {
     this.fontSize = 13,
     this.fontWeight,
     this.color,
+    this.textAlign,
   });
 
   @override
@@ -84,6 +119,7 @@ class AllBookingsTableTextCell extends StatelessWidget {
         fontWeight: fontWeight,
         color: color,
       ),
+      textAlign: textAlign,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
     );

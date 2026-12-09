@@ -261,6 +261,7 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
                 const SizedBox(height: 24),
                 _buildFilterRow(),
                 const SizedBox(height: 16),
+                _buildTableHeader(),
                 Expanded(child: _buildMainContent()),
               ],
             ),
@@ -273,21 +274,6 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
   Widget _buildTopHeader() {
     return Row(
       children: [
-        // IconButton(
-        //   onPressed: () {},
-        //   icon: const Icon(Icons.arrow_back, size: 20),
-        //   padding: EdgeInsets.zero,
-        //   constraints: const BoxConstraints(),
-        // ),
-        // const SizedBox(width: 12),
-        // const Text(
-        //   'All Orders > ',
-        //   style: TextStyle(
-        //     fontSize: 18,
-        //     color: Colors.grey,
-        //     fontWeight: FontWeight.w500,
-        //   ),
-        // ),
         Text(
           _activeActionTab == 1 ? 'Sales list' : 'Bookings list',
           style: const TextStyle(
@@ -642,7 +628,10 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(12),
+          bottomRight: Radius.circular(12),
+        ),
         border: Border.all(color: Colors.grey.shade200),
       ),
       child: _activeActionTab == 1
@@ -710,11 +699,9 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
   }) => ListView.builder(
     controller: _scrollController,
     padding: EdgeInsets.zero,
-    itemCount: rowCount + 2,
+    itemCount: rowCount + (isPaginating ? 1 : 0),
     itemBuilder: (context, index) {
-      if (index == 0) return _buildTableHeader();
-      if (index <= rowCount) return buildRow(index - 1);
-      if (!isPaginating) return const SizedBox(height: 20);
+      if (index < rowCount) return buildRow(index);
       return const Padding(
         padding: EdgeInsets.all(16),
         child: Center(child: CircularProgressIndicator()),
