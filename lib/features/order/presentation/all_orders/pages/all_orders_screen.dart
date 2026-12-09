@@ -11,21 +11,21 @@ import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/features/auth/presentation/bloc/user_cubit/user_cubit.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_report_request_entity/booking_report_request_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/status_counts_entity/status_counts_entity.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/all_booking/bloc/all_booking_bloc/all_booking_bloc.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/all_booking/helpers/booking_report_pdf_downloader.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/all_booking/widgets/all_bookings_booking_table_header.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/all_booking/widgets/all_bookings_booking_table_row.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/all_booking/widgets/all_bookings_sales_table_header.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/all_booking/widgets/all_bookings_sales_table_row.dart';
+import 'package:bookie_buddy_web/features/booking/presentation/common/helpers/booking_report_pdf_downloader.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/common/widgets/custom_date_filter_widget.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/common/widgets/mode_toggle_widget.dart';
+import 'package:bookie_buddy_web/features/order/presentation/all_orders/bloc/all_booking_bloc/all_booking_bloc.dart';
+import 'package:bookie_buddy_web/features/order/presentation/all_orders/widgets/all_orders_booking_table_header.dart';
+import 'package:bookie_buddy_web/features/order/presentation/all_orders/widgets/all_orders_booking_table_row.dart';
+import 'package:bookie_buddy_web/features/order/presentation/all_orders/widgets/all_orders_sales_table_header.dart';
+import 'package:bookie_buddy_web/features/order/presentation/all_orders/widgets/all_orders_sales_table_row.dart';
 import 'package:bookie_buddy_web/features/sales/presentation/common/bloc/all_sales_bloc/all_sales_bloc.dart';
 import 'package:bookie_buddy_web/utils/extensions/date_time_extensions.dart';
 import 'package:bookie_buddy_web/utils/extensions/list_extensions.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-class AllBookingsScreen extends StatefulWidget {
+class AllOrdersScreen extends StatefulWidget {
   final BookingListFilter? initialStatusTab;
 
   /// Consulted once, in `initState`, in place of [initialStatusTab]. Lets a
@@ -36,18 +36,18 @@ class AllBookingsScreen extends StatefulWidget {
   /// immediately replace it.
   final BookingListFilter? Function()? pendingStatusTab;
 
-  const AllBookingsScreen({
+  const AllOrdersScreen({
     super.key,
     this.initialStatusTab,
     this.pendingStatusTab,
   });
 
   @override
-  State<AllBookingsScreen> createState() => AllBookingsScreenState();
+  State<AllOrdersScreen> createState() => AllOrdersScreenState();
 }
 
-class AllBookingsScreenState extends State<AllBookingsScreen>
-    with AutomaticKeepAliveClientMixin<AllBookingsScreen> {
+class AllOrdersScreenState extends State<AllOrdersScreen>
+    with AutomaticKeepAliveClientMixin<AllOrdersScreen> {
   // Kept alive across tab switches in the shell's PageView — without this,
   // Flutter disposes/remounts this screen when it scrolls out of view,
   // re-running initState's default "upcoming" load every time the Orders
@@ -168,7 +168,7 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
 
   /// Switches to [filter] and reloads, same as tapping a status tab on this
   /// screen. Exposed so external callers (e.g. the app shell, via a
-  /// `GlobalKey<AllBookingsDesktopScreenState>`) can request a specific
+  /// `GlobalKey<AllOrdersScreenState>`) can request a specific
   /// filter directly on the live screen state instead of dispatching a
   /// `loadBookings` event that would race this screen's own default load.
   ///
@@ -651,7 +651,7 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
                     return _buildTable(
                       rowCount: bookings.length,
                       isPaginating: value.isPaginating,
-                      buildRow: (index) => AllBookingsBookingTableRow(
+                      buildRow: (index) => AllOrdersBookingTableRow(
                         booking: bookings[index],
                         showBookedDate: _showBookedDate,
                       ),
@@ -681,7 +681,7 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
             return _buildTable(
               rowCount: sales.length,
               isPaginating: value.isPaginating,
-              buildRow: (index) => AllBookingsSalesTableRow(sale: sales[index]),
+              buildRow: (index) => AllOrdersSalesTableRow(sale: sales[index]),
             );
           },
           error: (value) => Center(child: Text('Error: ${value.message}')),
@@ -713,6 +713,6 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
   bool get _showBookedDate => _activeStatusTab == BookingListFilter.all;
 
   Widget _buildTableHeader() => _activeActionTab == 1
-      ? const AllBookingsSalesTableHeader()
-      : AllBookingsBookingTableHeader(showBookedDate: _showBookedDate);
+      ? const AllOrdersSalesTableHeader()
+      : AllOrdersBookingTableHeader(showBookedDate: _showBookedDate);
 }

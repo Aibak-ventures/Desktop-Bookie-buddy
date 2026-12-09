@@ -2,25 +2,25 @@ import 'package:material_ui/material_ui.dart';
 
 /// One column of an all-bookings table: its [width] (null = takes the
 /// remaining space) and the [gapBefore] it.
-class AllBookingsTableColumn {
+class AllOrdersTableColumn {
   final double? width;
   final double gapBefore;
 
-  const AllBookingsTableColumn({this.width, this.gapBefore = 12});
+  const AllOrdersTableColumn({this.width, this.gapBefore = 12});
 }
 
 /// Column layout shared by a table's header, rows and shimmer rows, so they
 /// always line up. Widgets pass only their cell contents, in column order.
-class AllBookingsTableColumns {
+class AllOrdersTableColumns {
   /// Space before the first column.
   final double leading;
 
   /// Space between the last column and the trailing chevron.
   final double trailingGap;
 
-  final List<AllBookingsTableColumn> columns;
+  final List<AllOrdersTableColumn> columns;
 
-  const AllBookingsTableColumns({
+  const AllOrdersTableColumns({
     required this.columns,
     this.leading = 0,
     this.trailingGap = 12,
@@ -29,33 +29,33 @@ class AllBookingsTableColumns {
   /// Width of the trailing chevron (or its placeholder) at the end of a row.
   static const double trailingWidth = 18;
 
-  static const booking = AllBookingsTableColumns(
+  static const booking = AllOrdersTableColumns(
     trailingGap: 15,
     columns: [
-      AllBookingsTableColumn(width: 100, gapBefore: 0), // Booking ID
-      AllBookingsTableColumn(width: 105), // Delivery status
-      AllBookingsTableColumn(width: 95, gapBefore: 20), // Pickup / booked
-      AllBookingsTableColumn(), // Items
-      AllBookingsTableColumn(width: 110, gapBefore: 8), // Customer
-      AllBookingsTableColumn(width: 70), // Paid
-      AllBookingsTableColumn(width: 70), // Balance
-      AllBookingsTableColumn(width: 90, gapBefore: 4), // Payment status
-      AllBookingsTableColumn(width: 80), // Staff
-      AllBookingsTableColumn(width: 80, gapBefore: 2), // Total
+      AllOrdersTableColumn(width: 100, gapBefore: 0), // Booking ID
+      AllOrdersTableColumn(width: 105), // Delivery status
+      AllOrdersTableColumn(width: 95, gapBefore: 20), // Pickup / booked
+      AllOrdersTableColumn(), // Items
+      AllOrdersTableColumn(width: 110, gapBefore: 8), // Customer
+      AllOrdersTableColumn(width: 70), // Paid
+      AllOrdersTableColumn(width: 70), // Balance
+      AllOrdersTableColumn(width: 90, gapBefore: 4), // Payment status
+      AllOrdersTableColumn(width: 80), // Staff
+      AllOrdersTableColumn(width: 80, gapBefore: 2), // Total
     ],
   );
 
-  static const sales = AllBookingsTableColumns(
+  static const sales = AllOrdersTableColumns(
     leading: 11,
     trailingGap: 10,
     columns: [
-      AllBookingsTableColumn(width: 100, gapBefore: 0), // Sale ID
-      AllBookingsTableColumn(width: 95), // Sale date
-      AllBookingsTableColumn(width: 110), // Phone
-      AllBookingsTableColumn(gapBefore: 18), // Items
-      AllBookingsTableColumn(width: 80), // Total
-      AllBookingsTableColumn(width: 70), // Paid
-      AllBookingsTableColumn(width: 70), // Discount
+      AllOrdersTableColumn(width: 100, gapBefore: 0), // Sale ID
+      AllOrdersTableColumn(width: 95), // Sale date
+      AllOrdersTableColumn(width: 110), // Phone
+      AllOrdersTableColumn(gapBefore: 18), // Items
+      AllOrdersTableColumn(width: 80), // Total
+      AllOrdersTableColumn(width: 70), // Paid
+      AllOrdersTableColumn(width: 70), // Discount
     ],
   );
 

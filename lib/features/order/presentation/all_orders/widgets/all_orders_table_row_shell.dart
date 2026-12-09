@@ -1,30 +1,35 @@
+import 'package:bookie_buddy_web/core/app/bloc/details_drawer_cubit/details_drawer_cubit.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/all_booking/widgets/all_bookings_table_columns.dart';
+import 'package:bookie_buddy_web/features/order/presentation/all_orders/widgets/all_orders_table_columns.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-export 'package:bookie_buddy_web/features/booking/presentation/all_booking/widgets/all_bookings_table_columns.dart';
+export 'package:bookie_buddy_web/features/order/presentation/all_orders/widgets/all_orders_table_columns.dart';
 
 /// Shared frame for the rows of the bookings and sales tables in
-/// [AllBookingsDesktopScreen]: bottom divider, hover/tap feedback, the
+/// [AllOrdersScreen]: bottom divider, hover/tap feedback, the
 /// selected highlight (while the row's details drawer is open) and the
-/// trailing chevron. Rows only supply their [cells], one per column of
-/// [columns].
-class AllBookingsTableRowShell extends StatelessWidget {
-  final AllBookingsTableColumns columns;
-  final bool isSelected;
-  final VoidCallback onTap;
+/// trailing chevron. Tapping opens the [drawerType] details drawer for [id].
+/// Rows only supply their [cells], one per column of [columns].
+class AllOrdersTableRowShell extends StatelessWidget {
+  final AllOrdersTableColumns columns;
+  final DetailsDrawerType drawerType;
+  final int id;
   final List<Widget> cells;
 
-  const AllBookingsTableRowShell({
+  const AllOrdersTableRowShell({
     super.key,
     required this.columns,
-    required this.isSelected,
-    required this.onTap,
+    required this.drawerType,
+    required this.id,
     required this.cells,
   });
 
   @override
   Widget build(BuildContext context) {
+    final isSelected = context.select<DetailsDrawerCubit, bool>(
+      (cubit) => cubit.state.isShowing(drawerType, id),
+    );
     return Container(
       decoration: BoxDecoration(
         border: Border(
@@ -40,7 +45,7 @@ class AllBookingsTableRowShell extends StatelessWidget {
             ? AppColors.purpleAccent.withValues(alpha: 0.12)
             : Colors.transparent,
         child: InkWell(
-          onTap: onTap,
+          onTap: () => context.read<DetailsDrawerCubit>().open(drawerType, id),
           hoverColor: AppColors.purpleAccent.withValues(alpha: 0.08),
           splashColor: AppColors.purpleAccent.withValues(alpha: 0.12),
           highlightColor: AppColors.purpleAccent.withValues(alpha: 0.1),
@@ -52,7 +57,7 @@ class AllBookingsTableRowShell extends StatelessWidget {
               cells,
               trailing: const Icon(
                 Icons.chevron_right,
-                size: AllBookingsTableColumns.trailingWidth,
+                size: AllOrdersTableColumns.trailingWidth,
                 color: Colors.blueAccent,
               ),
             ),
@@ -65,11 +70,11 @@ class AllBookingsTableRowShell extends StatelessWidget {
 
 /// Header row of the bookings and sales tables, laid out with the same
 /// [columns] as the rows so titles line up with their data.
-class AllBookingsTableHeaderShell extends StatelessWidget {
-  final AllBookingsTableColumns columns;
+class AllOrdersTableHeaderShell extends StatelessWidget {
+  final AllOrdersTableColumns columns;
   final List<Widget> cells;
 
-  const AllBookingsTableHeaderShell({
+  const AllOrdersTableHeaderShell({
     super.key,
     required this.columns,
     required this.cells,
@@ -88,9 +93,9 @@ class AllBookingsTableHeaderShell extends StatelessWidget {
   }
 }
 
-/// Column title in [AllBookingsTableHeaderShell].
-class AllBookingsTableHeaderCell extends AllBookingsTableTextCell {
-  const AllBookingsTableHeaderCell(
+/// Column title in [AllOrdersTableHeaderShell].
+class AllOrdersTableHeaderCell extends AllOrdersTableTextCell {
+  const AllOrdersTableHeaderCell(
     super.text, {
     super.key,
     super.fontSize,
@@ -99,15 +104,15 @@ class AllBookingsTableHeaderCell extends AllBookingsTableTextCell {
 }
 
 /// Single-line text cell, ellipsized on overflow. Its width comes from the
-/// table's [AllBookingsTableColumns].
-class AllBookingsTableTextCell extends StatelessWidget {
+/// table's [AllOrdersTableColumns].
+class AllOrdersTableTextCell extends StatelessWidget {
   final String text;
   final double fontSize;
   final FontWeight? fontWeight;
   final Color? color;
   final TextAlign? textAlign;
 
-  const AllBookingsTableTextCell(
+  const AllOrdersTableTextCell(
     this.text, {
     super.key,
     this.fontSize = 13,
@@ -133,13 +138,13 @@ class AllBookingsTableTextCell extends StatelessWidget {
 }
 
 /// Small rounded status pill (delivery / payment status).
-class AllBookingsTableBadgeCell extends StatelessWidget {
+class AllOrdersTableBadgeCell extends StatelessWidget {
   final String label;
   final Color color;
   final Color? background;
   final double radius;
 
-  const AllBookingsTableBadgeCell({
+  const AllOrdersTableBadgeCell({
     super.key,
     required this.label,
     required this.color,

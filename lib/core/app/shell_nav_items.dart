@@ -1,7 +1,7 @@
 import 'package:bookie_buddy_web/core/constants/enums/booking_list_filter_enum.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/all_booking/pages/all_bookings_screen.dart';
 import 'package:bookie_buddy_web/features/dashboard/presentation/pages/dashboard_screen.dart';
 import 'package:bookie_buddy_web/features/global_search/presentation/pages/global_search_screen.dart';
+import 'package:bookie_buddy_web/features/order/presentation/all_orders/pages/all_orders_screen.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/pages/save_order_screen.dart';
 import 'package:bookie_buddy_web/features/product/presentation/stock_management/pages/stock_management_screen.dart';
 import 'package:bookie_buddy_web/features/settings/presentation/pages/settings_screen.dart';
@@ -31,7 +31,7 @@ List<ShellNavItem> buildShellNavItems({
   required VoidCallback onNewOrderClosed,
   required void Function(BookingListFilter statusTab) onNavigateToBookings,
   required GlobalKey<SaveOrderScreenState> newOrderKey,
-  required GlobalKey<AllBookingsScreenState> allBookingsKey,
+  required GlobalKey<AllOrdersScreenState> allOrdersKey,
   required BookingListFilter? Function() pendingOrdersFilter,
 }) => [
   ShellNavItem(
@@ -58,8 +58,8 @@ List<ShellNavItem> buildShellNavItems({
     id: ShellTabId.orders,
     icon: Icons.list_alt,
     label: 'Orders',
-    screenBuilder: (_) => AllBookingsScreen(
-      key: allBookingsKey,
+    screenBuilder: (_) => AllOrdersScreen(
+      key: allOrdersKey,
       pendingStatusTab: pendingOrdersFilter,
     ),
   ),

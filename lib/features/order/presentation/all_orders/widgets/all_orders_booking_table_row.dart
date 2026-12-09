@@ -3,24 +3,23 @@ import 'package:bookie_buddy_web/core/app/bloc/details_drawer_cubit/details_draw
 import 'package:bookie_buddy_web/core/common/widgets/custom_shimmer_box.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/desktop_booking_item_entity/desktop_booking_item_entity.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/all_booking/widgets/all_bookings_table_row_shell.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/common/extensions/delivery_status_extensions.dart';
+import 'package:bookie_buddy_web/features/order/presentation/all_orders/widgets/all_orders_table_row_shell.dart';
 import 'package:bookie_buddy_web/utils/extensions/number_extensions.dart';
 import 'package:bookie_buddy_web/utils/extensions/string_extensions.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A single data row in the bookings table of [AllBookingsDesktopScreen].
+/// A single data row in the bookings table of [AllOrdersScreen].
 ///
 /// Tapping the row opens the [BookingDetailsDrawer] for the given booking; the
 /// row stays highlighted while that drawer shows it.
-class AllBookingsBookingTableRow extends StatelessWidget {
+class AllOrdersBookingTableRow extends StatelessWidget {
   final DesktopBookingItemEntity booking;
 
   /// Shows the booked (created) date instead of the pickup date.
   final bool showBookedDate;
 
-  const AllBookingsBookingTableRow({
+  const AllOrdersBookingTableRow({
     super.key,
     required this.booking,
     this.showBookedDate = false,
@@ -28,16 +27,13 @@ class AllBookingsBookingTableRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isSelected = context.select<DetailsDrawerCubit, bool>(
-      (cubit) => cubit.state.isShowing(DetailsDrawerType.booking, booking.id),
-    );
     final status = booking.deliveryStatus ?? DeliveryStatus.booked;
     final isPaid = booking.paymentStatus;
 
-    return AllBookingsTableRowShell(
-      columns: AllBookingsTableColumns.booking,
-      isSelected: isSelected,
-      onTap: () => context.read<DetailsDrawerCubit>().openBooking(booking.id),
+    return AllOrdersTableRowShell(
+      columns: AllOrdersTableColumns.booking,
+      drawerType: DetailsDrawerType.booking,
+      id: booking.id,
       cells: [
         Tooltip(
           message: booking.staffName ?? 'No staff assigned',
@@ -50,30 +46,30 @@ class AllBookingsBookingTableRow extends StatelessWidget {
             fontSize: 12,
             fontWeight: FontWeight.w500,
           ),
-          child: AllBookingsTableTextCell(
+          child: AllOrdersTableTextCell(
             booking.shopBookingId,
             fontWeight: FontWeight.w600,
           ),
         ),
-        AllBookingsTableBadgeCell(label: status.label, color: status.color),
-        AllBookingsTableTextCell(
+        AllOrdersTableBadgeCell(label: status.label, color: status.color),
+        AllOrdersTableTextCell(
           _relativeDateLabel(
             showBookedDate ? booking.createdAt : booking.pickupDate,
           ),
           fontWeight: FontWeight.w600,
         ),
-        AllBookingsTableTextCell(
+        AllOrdersTableTextCell(
           booking.bookedItems,
           fontSize: 12,
           color: Colors.black87,
         ),
-        AllBookingsTableTextCell(booking.client, fontWeight: FontWeight.w500),
-        AllBookingsTableTextCell(
+        AllOrdersTableTextCell(booking.client, fontWeight: FontWeight.w500),
+        AllOrdersTableTextCell(
           booking.advanceAmount.toCurrency(),
           fontWeight: FontWeight.w600,
         ),
-        AllBookingsTableTextCell(booking.remainingAmount.toCurrency()),
-        AllBookingsTableBadgeCell(
+        AllOrdersTableTextCell(booking.remainingAmount.toCurrency()),
+        AllOrdersTableBadgeCell(
           label: isPaid ? 'Completed' : 'Pending',
           color: isPaid ? AppColors.paymentCompleted : AppColors.paymentPending,
           background: isPaid
@@ -81,13 +77,13 @@ class AllBookingsBookingTableRow extends StatelessWidget {
               : AppColors.paymentPendingBg.withValues(alpha: 0.1),
           radius: 8,
         ),
-        AllBookingsTableTextCell(
+        AllOrdersTableTextCell(
           booking.staffName ?? 'N/A',
           fontSize: 12,
           fontWeight: FontWeight.w600,
           color: Colors.black87,
         ),
-        AllBookingsTableTextCell(
+        AllOrdersTableTextCell(
           booking.totalAmount.toCurrency(),
           fontSize: 12,
           fontWeight: FontWeight.w600,
@@ -113,10 +109,10 @@ class AllBookingsBookingTableRow extends StatelessWidget {
   }
 }
 
-/// Shimmer placeholder for [AllBookingsBookingTableRow], mirroring its
+/// Shimmer placeholder for [AllOrdersBookingTableRow], mirroring its
 /// column widths so the loading state doesn't jump when real data arrives.
-class AllBookingsBookingTableRowShimmer extends StatelessWidget {
-  const AllBookingsBookingTableRowShimmer({super.key});
+class AllOrdersBookingTableRowShimmer extends StatelessWidget {
+  const AllOrdersBookingTableRowShimmer({super.key});
 
   @override
   Widget build(BuildContext context) => Container(
@@ -124,7 +120,7 @@ class AllBookingsBookingTableRowShimmer extends StatelessWidget {
     decoration: BoxDecoration(
       border: Border(bottom: BorderSide(color: Colors.grey.shade100)),
     ),
-    child: AllBookingsTableColumns.booking.layout(
+    child: AllOrdersTableColumns.booking.layout(
       const [
         _ShimmerCell(70), // Booking ID
         _ShimmerCell(80, height: 18, radius: 6), // Delivery status
