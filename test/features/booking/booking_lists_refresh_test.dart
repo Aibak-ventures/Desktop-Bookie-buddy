@@ -336,7 +336,7 @@ void main() {
       expect(ids(), [2, 3, 4, 5]);
     });
 
-    test('a failed next page is recognised, a loaded one is not', () async {
+    test('a failed next page is recognized, a loaded one is not', () async {
       await load();
       Future<bool> failsNextPage() async {
         final paging = bloc.stream.map((s) => s.paging).take(2).toList();
