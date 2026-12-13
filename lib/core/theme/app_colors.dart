@@ -16,6 +16,12 @@ class AppColors {
   static const orangeVivid = Color(0xFFFF9500);
   static const aquamarineMedium = Color(0xFF00C896);
 
+  // Payment status colors
+  static const paymentCompleted = Color(0xFF0F9D00);
+  static const paymentCompletedBg = Color(0xFF20D400);
+  static const paymentPending = Color(0xFFB89600);
+  static const paymentPendingBg = Color(0xFFD4B800);
+
   // Alert colors
   static const redTomato = Color(0xFFFF3B30);
   static const red = Color(0xFFC62B2B);

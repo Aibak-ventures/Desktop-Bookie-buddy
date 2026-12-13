@@ -1,6 +1,7 @@
 import 'dart:developer';
 
 import 'package:bookie_buddy_shared/core/core/constants/enums/booking_status_enums.dart';
+import 'package:bookie_buddy_web/core/app/bloc/details_drawer_cubit/details_drawer_cubit.dart';
 import 'package:bookie_buddy_web/core/constants/app_assets.dart';
 import 'package:bookie_buddy_web/core/constants/enums/date_and_time_enums.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
@@ -9,6 +10,7 @@ import 'package:bookie_buddy_web/features/booking/presentation/common/extensions
 import 'package:bookie_buddy_web/utils/extensions/date_time_extensions.dart';
 import 'package:bookie_buddy_web/utils/extensions/number_extensions.dart';
 import 'package:bookie_buddy_web/utils/extensions/string_extensions.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shimmer/shimmer.dart';
@@ -27,6 +29,10 @@ class BookingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Highlighted while the booking details drawer shows this booking.
+    final isSelected = context.select<DetailsDrawerCubit, bool>(
+      (cubit) => cubit.state.isShowing(DetailsDrawerType.booking, booking.id),
+    );
     final String clientName = booking.clientName;
     // final String paymentStatus = booking.paymentStatus.name;
     final deliveryStatus = booking.deliveryStatus;
@@ -59,7 +65,10 @@ class BookingCard extends StatelessWidget {
             offset: const Offset(0, 2),
           ),
         ],
-        border: Border.all(color: AppColors.grey200),
+        border: Border.all(
+          color: isSelected ? AppColors.purple : AppColors.grey200,
+          width: 1,
+        ),
       ),
       clipBehavior: Clip.hardEdge,
       child: Material(

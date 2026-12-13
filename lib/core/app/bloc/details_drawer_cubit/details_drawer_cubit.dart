@@ -27,6 +27,11 @@ extension DetailsDrawerStateX on DetailsDrawerState {
   /// on this — never on `isOpen` alone — so it never renders for another
   /// drawer's state.
   bool isOpenFor(DetailsDrawerType type) => isOpen && this.type == type;
+
+  /// Whether the drawer currently shows this exact record — used by list rows
+  /// and cards to highlight the one the user selected.
+  bool isShowing(DetailsDrawerType type, int? id) =>
+      id != null && isOpenFor(type) && selectedId == id;
 }
 
 /// A `BlocListener<DetailsDrawerCubit, DetailsDrawerState>.listenWhen` for a

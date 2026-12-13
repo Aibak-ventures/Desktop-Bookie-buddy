@@ -11,21 +11,21 @@ import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/features/auth/presentation/bloc/user_cubit/user_cubit.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/booking_report_request_entity/booking_report_request_entity.dart';
 import 'package:bookie_buddy_web/features/booking/domain/entities/status_counts_entity/status_counts_entity.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/all_booking/bloc/all_booking_bloc/all_booking_bloc.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/all_booking/helpers/booking_report_pdf_downloader.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/all_booking/widgets/all_bookings_booking_table_header.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/all_booking/widgets/all_bookings_booking_table_row.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/all_booking/widgets/all_bookings_sales_table_header.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/all_booking/widgets/all_bookings_sales_table_row.dart';
+import 'package:bookie_buddy_web/features/booking/presentation/common/helpers/booking_report_pdf_downloader.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/common/widgets/custom_date_filter_widget.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/common/widgets/mode_toggle_widget.dart';
+import 'package:bookie_buddy_web/features/order/presentation/all_orders/bloc/all_booking_bloc/all_booking_bloc.dart';
+import 'package:bookie_buddy_web/features/order/presentation/all_orders/widgets/all_orders_booking_table_header.dart';
+import 'package:bookie_buddy_web/features/order/presentation/all_orders/widgets/all_orders_booking_table_row.dart';
+import 'package:bookie_buddy_web/features/order/presentation/all_orders/widgets/all_orders_sales_table_header.dart';
+import 'package:bookie_buddy_web/features/order/presentation/all_orders/widgets/all_orders_sales_table_row.dart';
 import 'package:bookie_buddy_web/features/sales/presentation/common/bloc/all_sales_bloc/all_sales_bloc.dart';
 import 'package:bookie_buddy_web/utils/extensions/date_time_extensions.dart';
 import 'package:bookie_buddy_web/utils/extensions/list_extensions.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-class AllBookingsScreen extends StatefulWidget {
+class AllOrdersScreen extends StatefulWidget {
   final BookingListFilter? initialStatusTab;
 
   /// Consulted once, in `initState`, in place of [initialStatusTab]. Lets a
@@ -36,18 +36,18 @@ class AllBookingsScreen extends StatefulWidget {
   /// immediately replace it.
   final BookingListFilter? Function()? pendingStatusTab;
 
-  const AllBookingsScreen({
+  const AllOrdersScreen({
     super.key,
     this.initialStatusTab,
     this.pendingStatusTab,
   });
 
   @override
-  State<AllBookingsScreen> createState() => AllBookingsScreenState();
+  State<AllOrdersScreen> createState() => AllOrdersScreenState();
 }
 
-class AllBookingsScreenState extends State<AllBookingsScreen>
-    with AutomaticKeepAliveClientMixin<AllBookingsScreen> {
+class AllOrdersScreenState extends State<AllOrdersScreen>
+    with AutomaticKeepAliveClientMixin<AllOrdersScreen> {
   // Kept alive across tab switches in the shell's PageView — without this,
   // Flutter disposes/remounts this screen when it scrolls out of view,
   // re-running initState's default "upcoming" load every time the Orders
@@ -58,6 +58,10 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
 
   int _activeActionTab = 0; // 0: Booking, 1: Sales, 2: Custom work
   BookingListFilter _activeStatusTab = BookingListFilter.upcoming;
+
+  /// Last counts the API returned. Kept while a filter switch reloads, so the
+  /// tab badges don't drop to 0 and jump back once loading finishes.
+  StatusCountsEntity? _lastStatusCounts;
   final TextEditingController _searchController = TextEditingController();
   final ValueNotifier<DateFilter> _dateFilterNotifier = ValueNotifier(
     const DateFilter(),
@@ -164,7 +168,7 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
 
   /// Switches to [filter] and reloads, same as tapping a status tab on this
   /// screen. Exposed so external callers (e.g. the app shell, via a
-  /// `GlobalKey<AllBookingsDesktopScreenState>`) can request a specific
+  /// `GlobalKey<AllOrdersScreenState>`) can request a specific
   /// filter directly on the live screen state instead of dispatching a
   /// `loadBookings` event that would race this screen's own default load.
   ///
@@ -257,6 +261,7 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
                 const SizedBox(height: 24),
                 _buildFilterRow(),
                 const SizedBox(height: 16),
+                _buildTableHeader(),
                 Expanded(child: _buildMainContent()),
               ],
             ),
@@ -269,21 +274,6 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
   Widget _buildTopHeader() {
     return Row(
       children: [
-        // IconButton(
-        //   onPressed: () {},
-        //   icon: const Icon(Icons.arrow_back, size: 20),
-        //   padding: EdgeInsets.zero,
-        //   constraints: const BoxConstraints(),
-        // ),
-        // const SizedBox(width: 12),
-        // const Text(
-        //   'All Orders > ',
-        //   style: TextStyle(
-        //     fontSize: 18,
-        //     color: Colors.grey,
-        //     fontWeight: FontWeight.w500,
-        //   ),
-        // ),
         Text(
           _activeActionTab == 1 ? 'Sales list' : 'Bookings list',
           style: const TextStyle(
@@ -345,11 +335,9 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
 
     return BlocBuilder<AllBookingBloc, AllBookingState>(
       builder: (context, state) {
-        // Get status counts from the loaded state
-        final statusCounts = state.maybeMap(
-          loaded: (loadedState) => loadedState.statusCounts,
-          orElse: () => null,
-        );
+        final statusCounts = _lastStatusCounts =
+            state.mapOrNull(loaded: (loaded) => loaded.statusCounts) ??
+            _lastStatusCounts;
 
         return Row(
           children: [
@@ -640,7 +628,10 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(12),
+          bottomRight: Radius.circular(12),
+        ),
         border: Border.all(color: Colors.grey.shade200),
       ),
       child: _activeActionTab == 1
@@ -660,7 +651,7 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
                     return _buildTable(
                       rowCount: bookings.length,
                       isPaginating: value.isPaginating,
-                      buildRow: (index) => AllBookingsBookingTableRow(
+                      buildRow: (index) => AllOrdersBookingTableRow(
                         booking: bookings[index],
                         showBookedDate: _showBookedDate,
                       ),
@@ -690,7 +681,7 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
             return _buildTable(
               rowCount: sales.length,
               isPaginating: value.isPaginating,
-              buildRow: (index) => AllBookingsSalesTableRow(sale: sales[index]),
+              buildRow: (index) => AllOrdersSalesTableRow(sale: sales[index]),
             );
           },
           error: (value) => Center(child: Text('Error: ${value.message}')),
@@ -708,11 +699,9 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
   }) => ListView.builder(
     controller: _scrollController,
     padding: EdgeInsets.zero,
-    itemCount: rowCount + 2,
+    itemCount: rowCount + (isPaginating ? 1 : 0),
     itemBuilder: (context, index) {
-      if (index == 0) return _buildTableHeader();
-      if (index <= rowCount) return buildRow(index - 1);
-      if (!isPaginating) return const SizedBox(height: 20);
+      if (index < rowCount) return buildRow(index);
       return const Padding(
         padding: EdgeInsets.all(16),
         child: Center(child: CircularProgressIndicator()),
@@ -724,6 +713,6 @@ class AllBookingsScreenState extends State<AllBookingsScreen>
   bool get _showBookedDate => _activeStatusTab == BookingListFilter.all;
 
   Widget _buildTableHeader() => _activeActionTab == 1
-      ? const AllBookingsSalesTableHeader()
-      : AllBookingsBookingTableHeader(showBookedDate: _showBookedDate);
+      ? const AllOrdersSalesTableHeader()
+      : AllOrdersBookingTableHeader(showBookedDate: _showBookedDate);
 }

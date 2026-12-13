@@ -10,9 +10,9 @@ import 'package:bookie_buddy_web/core/constants/enums/booking_list_filter_enum.d
 import 'package:bookie_buddy_web/core/di/app_dependencies.dart';
 import 'package:bookie_buddy_web/features/auth/presentation/bloc/user_cubit/user_cubit.dart';
 import 'package:bookie_buddy_web/features/auth/presentation/pages/login_screen.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/all_booking/bloc/all_booking_bloc/all_booking_bloc.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/all_booking/pages/all_bookings_screen.dart';
 import 'package:bookie_buddy_web/features/dashboard/presentation/bloc/dashboard_bloc/dashboard_bloc.dart';
+import 'package:bookie_buddy_web/features/order/presentation/all_orders/bloc/all_booking_bloc/all_booking_bloc.dart';
+import 'package:bookie_buddy_web/features/order/presentation/all_orders/pages/all_orders_screen.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/pages/save_order_screen.dart';
 import 'package:bookie_buddy_web/features/printer/domain/usecases/check_print_bridge_available_usecase.dart';
 import 'package:bookie_buddy_web/utils/extensions/context_extensions.dart';
@@ -32,7 +32,7 @@ class AppShellScreenState extends State<AppShellScreen> {
   late final List<ShellNavItem> navItems;
 
   final GlobalKey<SaveOrderScreenState> _newOrderKey = GlobalKey();
-  final GlobalKey<AllBookingsScreenState> _allBookingsKey = GlobalKey();
+  final GlobalKey<AllOrdersScreenState> _allOrdersKey = GlobalKey();
 
   /// Set by [_navigateToBookingsTab] just before the Orders screen's very
   /// first mount, so its `initState` can pick up the real target status
@@ -46,7 +46,7 @@ class AppShellScreenState extends State<AppShellScreen> {
       onNewOrderClosed: () => navigateTo(ShellTabId.dashboard),
       onNavigateToBookings: _navigateToBookingsTab,
       newOrderKey: _newOrderKey,
-      allBookingsKey: _allBookingsKey,
+      allOrdersKey: _allOrdersKey,
       pendingOrdersFilter: () {
         final pending = _pendingOrdersFilter;
         _pendingOrdersFilter = null;
@@ -89,7 +89,7 @@ class AppShellScreenState extends State<AppShellScreen> {
   void _navigateToBookingsTab(BookingListFilter statusTab) {
     navigateTo(ShellTabId.orders);
 
-    final mountedState = _allBookingsKey.currentState;
+    final mountedState = _allOrdersKey.currentState;
     if (mountedState != null) {
       // Screen already exists from a previous visit (kept alive via
       // AutomaticKeepAliveClientMixin) — apply directly. Dispatching this

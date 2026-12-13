@@ -25,6 +25,19 @@ extension StringXDateFormatWeb on String {
   /// Always formats to 'dd-MM-yyyy' for UI
   String formatToUiDate() => DateFormat('dd-MM-yyyy').format(parseToDateTime());
 
+  /// 'Today', 'Tomorrow' or 'Yesterday' when the date is that close to now,
+  /// otherwise [formatToUiDate]. Throws like [parseToDateTime] if unparsable.
+  String toRelativeDayLabel() {
+    final date = DateUtils.dateOnly(parseToDateTime());
+    final today = DateUtils.dateOnly(DateTime.now());
+    return switch (date.difference(today).inDays) {
+      0 => 'Today',
+      1 => 'Tomorrow',
+      -1 => 'Yesterday',
+      _ => formatToUiDate(),
+    };
+  }
+
   /// Appends [pickupTime] to this formatted date string, defaulting to
   /// 00:00:00 (start of day) when the user hasn't explicitly picked a
   /// pickup time. Single source of truth for the pickup-side default used

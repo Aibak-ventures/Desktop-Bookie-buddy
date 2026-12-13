@@ -3,10 +3,10 @@ import 'package:bookie_buddy_web/utils/extensions/context_extensions.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:material_ui/material_ui.dart';
 
-class AllBookingEmptyWidget extends StatelessWidget {
+class AllOrdersEmptyWidget extends StatelessWidget {
   final ValueNotifier<DateFilter> dateFilterNotifier;
   final VoidCallback onClearButtonPressed;
-  const AllBookingEmptyWidget({
+  const AllOrdersEmptyWidget({
     super.key,
     required this.dateFilterNotifier,
     required this.onClearButtonPressed,

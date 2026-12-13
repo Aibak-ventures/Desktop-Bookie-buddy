@@ -60,19 +60,13 @@ booking/
 │   │   └── i_booking_repository.dart
 │   └── usecases/                                # One use case per operation
 └── presentation/
-    ├── all_booking/
-    │   ├── bloc/
-    │   │   ├── all_booking_bloc/                # List with pagination + status filters
-    │   │   └── booking_details_drawer_cubit/    # Drawer open/close state
-    │   ├── pages/
-    │   │   └── all_bookings_desktop_screen.dart
-    │   └── widgets/                             # Table rows, drawer sections, status dropdowns
     ├── booking_details/
     │   ├── bloc/
     │   │   ├── booking_details_bloc/            # Single booking + all status/payment ops
     │   │   └── booking_details_payment_history_cubit/
     │   └── widgets/                             # Dialogs, buttons, history tiles
     └── common/
+        ├── helpers/                            # Booking report PDF download
         ├── bloc/
         │   └── booking_selection_cubit/         # Multi-select for batch ops
         ├── extensions/                          # Web-only BookingDetailsEntity getters, delivery status
@@ -139,6 +133,8 @@ OrderProductSearchCubit (order feature)
 ## State Management
 
 ### `AllBookingBloc`
+
+Lives in `features/order/presentation/all_orders/bloc/` (it backs the All Orders screen) but loads bookings through this feature's use cases.
 
 | Event | Description | Resulting State |
 | --- | --- | --- |

@@ -1,7 +1,7 @@
 import 'package:bookie_buddy_web/core/constants/enums/booking_list_filter_enum.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/all_booking/pages/all_bookings_screen.dart';
 import 'package:bookie_buddy_web/features/dashboard/domain/entities/desktop_dashboard_carousel_entity/desktop_dashboard_carousel_entity.dart';
+import 'package:bookie_buddy_web/features/order/presentation/all_orders/pages/all_orders_screen.dart';
 import 'package:bookie_buddy_web/utils/extensions/widget_extensions.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,10 +30,8 @@ class CarouselDashboard extends StatelessWidget {
                 value: data.upcomingCount.toString(),
                 gradient: const [Color(0xFF4C0FFF), AppColors.purpleAccent],
                 icon: Icons.schedule,
-                onTap: () => _openAllBookingsWithTab(
-                  context,
-                  BookingListFilter.upcoming,
-                ),
+                onTap: () =>
+                    _openAllOrdersWithTab(context, BookingListFilter.upcoming),
               ),
             ),
             const SizedBox(width: 20),
@@ -44,10 +42,8 @@ class CarouselDashboard extends StatelessWidget {
                 value: data.completedCount.toString(),
                 gradient: const [Color(0xFF015DFF), Color(0xFF05ADFF)],
                 icon: Icons.check_circle,
-                onTap: () => _openAllBookingsWithTab(
-                  context,
-                  BookingListFilter.completed,
-                ),
+                onTap: () =>
+                    _openAllOrdersWithTab(context, BookingListFilter.completed),
               ),
             ),
             const SizedBox(width: 20),
@@ -59,7 +55,7 @@ class CarouselDashboard extends StatelessWidget {
                 gradient: const [Color(0xFFFF4757), Color(0xFFFF6B7A)],
                 icon: Icons.event_busy,
                 onTap: () =>
-                    _openAllBookingsWithTab(context, BookingListFilter.expired),
+                    _openAllOrdersWithTab(context, BookingListFilter.expired),
               ),
             ),
           ],
@@ -137,8 +133,8 @@ class CarouselDashboard extends StatelessWidget {
     );
   }
 
-  /// Navigate to AllBookingsDesktopScreen with specific tab
-  void _openAllBookingsWithTab(
+  /// Navigate to AllOrdersScreen with specific tab
+  void _openAllOrdersWithTab(
     BuildContext context,
     BookingListFilter statusTab,
   ) {
@@ -150,7 +146,7 @@ class CarouselDashboard extends StatelessWidget {
 
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => AllBookingsScreen(initialStatusTab: statusTab),
+        builder: (_) => AllOrdersScreen(initialStatusTab: statusTab),
       ),
     );
   }

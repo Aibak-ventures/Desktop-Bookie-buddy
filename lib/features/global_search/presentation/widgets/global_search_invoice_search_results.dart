@@ -1,10 +1,10 @@
 import 'package:bookie_buddy_web/core/common/models/date_filter_model.dart';
 import 'package:bookie_buddy_web/core/common/widgets/custom_empty_filter_state_widget.dart';
 import 'package:bookie_buddy_web/core/common/widgets/custom_error_text_widget.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/all_booking/widgets/all_bookings_booking_table_header.dart';
-import 'package:bookie_buddy_web/features/booking/presentation/all_booking/widgets/all_bookings_booking_table_row.dart';
 import 'package:bookie_buddy_web/features/global_search/presentation/bloc/global_search_bloc/global_search_bloc.dart';
 import 'package:bookie_buddy_web/features/global_search/presentation/widgets/search_screen_shared_widgets.dart';
+import 'package:bookie_buddy_web/features/order/presentation/all_orders/widgets/all_orders_booking_table_header.dart';
+import 'package:bookie_buddy_web/features/order/presentation/all_orders/widgets/all_orders_booking_table_row.dart';
 import 'package:bookie_buddy_web/utils/extensions/number_extensions.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,7 +33,7 @@ class GlobalSearchInvoiceSearchResults extends StatelessWidget {
       builder: (context, state) => Column(
         children: [
           15.height,
-          const AllBookingsBookingTableHeader(),
+          const AllOrdersBookingTableHeader(),
           Expanded(
             child: state.when(
               initial: () => const Column(
@@ -49,7 +49,7 @@ class GlobalSearchInvoiceSearchResults extends StatelessWidget {
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: 10,
                 itemBuilder: (context, index) =>
-                    const AllBookingsBookingTableRowShimmer(),
+                    const AllOrdersBookingTableRowShimmer(),
               ),
               error: (error) =>
                   CustomErrorWidget(errorText: error, onRetry: onRetry),
@@ -88,9 +88,9 @@ class GlobalSearchInvoiceSearchResults extends StatelessWidget {
                           return const SizedBox.shrink();
                         }
                         final booking = data.booking!;
-                        return AllBookingsBookingTableRow(booking: booking);
+                        return AllOrdersBookingTableRow(booking: booking);
                       } else {
-                        return const AllBookingsBookingTableRowShimmer();
+                        return const AllOrdersBookingTableRowShimmer();
                       }
                     },
                   ),

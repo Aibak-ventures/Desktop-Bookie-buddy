@@ -268,7 +268,7 @@ Navigation uses Flutter's built-in `Navigator` (imperative push/pop). There is n
 
 ### Presentation-only features
 
-- **`order`** — the shared add/edit form for bookings and sales (`presentation/save_order/`). It has no data or domain layer of its own; it calls the `booking` and `sales` use cases.
+- **`order`** — the shared add/edit form for bookings and sales (`presentation/save_order/`) and the All Orders list screen with its bookings and sales tables (`presentation/all_orders/`). It has no data or domain layer of its own; it calls the `booking` and `sales` use cases.
 
 When working on a feature, see `booking` or `shop` as the reference implementation.
 
