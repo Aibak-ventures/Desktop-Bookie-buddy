@@ -126,12 +126,12 @@ return error(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  idle,TResult Function()?  loading,TResult Function( List<ProductEntity> products,  bool hasMore)?  loaded,TResult Function( String message)?  error,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  idle,TResult Function()?  loading,TResult Function( List<ProductEntity> products,  String? nextPageUrl)?  loaded,TResult Function( String message)?  error,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Idle() when idle != null:
 return idle();case _Loading() when loading != null:
 return loading();case _Loaded() when loaded != null:
-return loaded(_that.products,_that.hasMore);case _Error() when error != null:
+return loaded(_that.products,_that.nextPageUrl);case _Error() when error != null:
 return error(_that.message);case _:
   return orElse();
 
@@ -150,12 +150,12 @@ return error(_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  idle,required TResult Function()  loading,required TResult Function( List<ProductEntity> products,  bool hasMore)  loaded,required TResult Function( String message)  error,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  idle,required TResult Function()  loading,required TResult Function( List<ProductEntity> products,  String? nextPageUrl)  loaded,required TResult Function( String message)  error,}) {final _that = this;
 switch (_that) {
 case _Idle():
 return idle();case _Loading():
 return loading();case _Loaded():
-return loaded(_that.products,_that.hasMore);case _Error():
+return loaded(_that.products,_that.nextPageUrl);case _Error():
 return error(_that.message);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -170,12 +170,12 @@ return error(_that.message);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  idle,TResult? Function()?  loading,TResult? Function( List<ProductEntity> products,  bool hasMore)?  loaded,TResult? Function( String message)?  error,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  idle,TResult? Function()?  loading,TResult? Function( List<ProductEntity> products,  String? nextPageUrl)?  loaded,TResult? Function( String message)?  error,}) {final _that = this;
 switch (_that) {
 case _Idle() when idle != null:
 return idle();case _Loading() when loading != null:
 return loading();case _Loaded() when loaded != null:
-return loaded(_that.products,_that.hasMore);case _Error() when error != null:
+return loaded(_that.products,_that.nextPageUrl);case _Error() when error != null:
 return error(_that.message);case _:
   return null;
 
@@ -252,7 +252,7 @@ String toString() {
 
 
 class _Loaded extends OrderProductSearchState {
-  const _Loaded({required  List<ProductEntity> products, required this.hasMore}): _products = products,super._();
+  const _Loaded({required  List<ProductEntity> products, required this.nextPageUrl}): _products = products,super._();
   
 
  final  List<ProductEntity> _products;
@@ -262,7 +262,8 @@ class _Loaded extends OrderProductSearchState {
   return EqualUnmodifiableListView(_products);
 }
 
- final  bool hasMore;
+/// The backend's link to the next page; `null` on the last one.
+ final  String? nextPageUrl;
 
 /// Create a copy of OrderProductSearchState
 /// with the given fields replaced by the non-null parameter values.
@@ -274,18 +275,18 @@ _$LoadedCopyWith<_Loaded> get copyWith => __$LoadedCopyWithImpl<_Loaded>(this, _
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Loaded&&const DeepCollectionEquality().equals(other.products, _products)&&(identical(other.hasMore, hasMore) || other.hasMore == hasMore));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Loaded&&const DeepCollectionEquality().equals(other.products, _products)&&(identical(other.nextPageUrl, nextPageUrl) || other.nextPageUrl == nextPageUrl));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_products),hasMore);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_products),nextPageUrl);
 }
 
 @override
 String toString() {
-    return 'OrderProductSearchState.loaded(products: $products, hasMore: $hasMore)';
+    return 'OrderProductSearchState.loaded(products: $products, nextPageUrl: $nextPageUrl)';
 }
 
 
@@ -296,7 +297,7 @@ abstract mixin class _$LoadedCopyWith<$Res> implements $OrderProductSearchStateC
   factory _$LoadedCopyWith(_Loaded value, $Res Function(_Loaded) _then) = __$LoadedCopyWithImpl;
 @useResult
 $Res call({
- List<ProductEntity> products, bool hasMore
+ List<ProductEntity> products, String? nextPageUrl
 });
 
 
@@ -313,11 +314,11 @@ class __$LoadedCopyWithImpl<$Res>
 
 /// Create a copy of OrderProductSearchState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? products = null,Object? hasMore = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? products = null,Object? nextPageUrl = freezed,}) {
   return _then(_Loaded(
 products: null == products ? _self._products : products // ignore: cast_nullable_to_non_nullable
-as List<ProductEntity>,hasMore: null == hasMore ? _self.hasMore : hasMore // ignore: cast_nullable_to_non_nullable
-as bool,
+as List<ProductEntity>,nextPageUrl: freezed == nextPageUrl ? _self.nextPageUrl : nextPageUrl // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

@@ -133,9 +133,10 @@ class ProductQueryRemoteDatasource {
     }
   }
 
+  /// The first page is asked for with the filters; every next one by
+  /// requesting the backend's [nextPageUrl] as it is (it carries them).
   Future<CustomResponseModel> fetchAvailableProductsPaginated({
     int? serviceId,
-    required int page,
     required String pickupDate,
     required String returnDate,
     required String? nextPageUrl,
@@ -155,7 +156,6 @@ class ProductQueryRemoteDatasource {
             ? null
             : {
                 if (serviceId != null) 'service_id': serviceId,
-                'page': page,
                 'event_date': pickupDate.parseToDateTime().format(
                   reverse: true,
                 ),
@@ -203,51 +203,6 @@ class ProductQueryRemoteDatasource {
       return CustomResponseModel.fromJson(res.data);
     } catch (e, stack) {
       log('fetch product growth data error: $e', stackTrace: stack);
-      rethrow;
-    }
-  }
-
-  /// Check availability of specific variant IDs for a given date range.
-  /// Returns the raw API response which includes meta.not_found_ids.
-  Future<CustomResponseModel> checkVariantAvailability({
-    required String pickupDate,
-    required String returnDate,
-    required List<int> variantIds,
-    int? bookingId,
-    TimeOfDay? pickupTime,
-    TimeOfDay? returnTime,
-  }) async {
-    try {
-      final response = await _dio.get(
-        _endpoint.availableProducts,
-        queryParameters: {
-          'page': 1,
-          'event_date': pickupDate.parseToDateTime().format(reverse: true),
-          'return_date':
-              (returnTime != null &&
-                  returnTime.hour == 23 &&
-                  returnTime.minute == 59)
-              ? returnDate
-                    .parseToDateTime()
-                    .add(const Duration(days: 1))
-                    .format(reverse: true)
-              : returnDate.parseToDateTime().format(reverse: true),
-          if (pickupTime != null)
-            'event_time': pickupTime.formatToTime(
-              date: pickupDate.parseToDateTime(),
-            ),
-          if (returnTime != null)
-            'return_time': returnTime.formatToTime(
-              date: returnDate.parseToDateTime(),
-            ),
-          if (bookingId != null) 'booking_id': bookingId,
-          'variant_ids': jsonEncode(variantIds),
-        },
-      );
-      log('checkVariantAvailability url: ${response.realUri.toString()}');
-      return CustomResponseModel.fromJson(response.data);
-    } catch (e, stack) {
-      log('checkVariantAvailability error: $e', stackTrace: stack);
       rethrow;
     }
   }
