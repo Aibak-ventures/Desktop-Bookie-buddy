@@ -1,6 +1,7 @@
 import 'package:bookie_buddy_shared/core/core/constants/enums/booking_status_enums.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_details_entity/booking_details_entity.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_details_entity/booking_details_refund_check_mapper.dart';
+import 'package:bookie_buddy_web/core/common/widgets/copyable_id_text.dart';
 import 'package:bookie_buddy_web/core/common/widgets/dialogs/perform_secure_action_dialog.dart';
 import 'package:bookie_buddy_web/core/constants/enums/secret_password_locations_enum.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
@@ -40,7 +41,7 @@ class BookingDetailsHeaderSection extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Booking Id',
+                'Invoice Id',
                 style: TextStyle(
                   fontSize: 12,
                   color: Colors.grey,
@@ -48,13 +49,9 @@ class BookingDetailsHeaderSection extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
-                '#${booking.invoiceId}',
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87,
-                ),
+              CopyableIdText(
+                id: booking.invoiceId,
+                copiedMessage: "Invoice ID '${booking.invoiceId}' copied",
               ),
             ],
           ),
