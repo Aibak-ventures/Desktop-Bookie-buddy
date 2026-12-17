@@ -37,7 +37,11 @@ class SaveSalesForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => OrderTwoPanelLayout(
-    left: OrderProductsPanel(cart: form.cart, isSales: true),
+    left: OrderProductsPanel(
+      cart: form.cart,
+      isSales: true,
+      isEdit: form.isEdit,
+    ),
     right: _RightPanel(form: form, errors: errors, onConfirm: onConfirm),
   );
 }

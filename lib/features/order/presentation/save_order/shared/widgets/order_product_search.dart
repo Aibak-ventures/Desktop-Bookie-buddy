@@ -26,6 +26,7 @@ class OrderProductSearch extends StatefulWidget {
     this.focusNode,
     this.onTabOut,
     this.onArrowDownOut,
+    this.trailing,
     super.key,
   });
 
@@ -43,6 +44,9 @@ class OrderProductSearch extends StatefulWidget {
   /// ↓ in the field while the results are closed (or empty), e.g. to focus
   /// the selected products.
   final VoidCallback? onArrowDownOut;
+
+  /// Shown after the filter button.
+  final Widget? trailing;
 
   @override
   State<OrderProductSearch> createState() => _OrderProductSearchState();
@@ -312,6 +316,7 @@ class _OrderProductSearchState extends State<OrderProductSearch> {
               focusNode: widget.focusNode,
               layerLink: _layerLink,
               onFilterTap: _openFilter,
+              trailing: widget.trailing,
               filterLabel: _filterLabel,
               onTabOut: widget.onTabOut,
               onEscape: () {

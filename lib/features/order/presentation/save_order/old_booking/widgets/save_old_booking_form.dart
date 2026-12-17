@@ -66,6 +66,7 @@ class _SaveOldBookingFormState extends State<SaveOldBookingForm> {
             child: OrderProductsPanel(
               cart: form.cart,
               isSales: false,
+              isEdit: form.isEdit,
               days: form.schedule,
               searchFocusNode: _search,
             ),

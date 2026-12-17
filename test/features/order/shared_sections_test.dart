@@ -2,6 +2,7 @@ import 'package:bookie_buddy_shared/core/features/client/domain/entities/client_
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_client_section_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_product_cart_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_staff_section_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/helpers/order_product_rules.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_field_error.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_type.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
@@ -241,5 +242,30 @@ void main() {
         );
       expect(section.values, same.values);
     });
+  });
+
+  test('a saved sale line keeps its unknown stock', () {
+    const variant = ProductVariantEntity(id: 10, attribute: 'M', stock: 2);
+    const product = ProductEntity(
+      id: 1,
+      name: 'Saree',
+      description: null,
+      variants: [variant],
+    );
+    final line = OrderProductRules.newLine(
+      product: product,
+      variant: variant,
+      type: OrderType.sales,
+    );
+    final sale = OrderProductCartController(type: OrderType.sales)
+      ..prefill([
+        line.copyWith(
+          variant: line.variant.copyWith(stock: null, remainingStock: null),
+        ),
+      ]);
+    addTearDown(sale.dispose);
+    expect(sale.add(product, variant), isNull);
+    expect(sale.products.single.quantity, 2);
+    expect(sale.isAtMaxQuantity(sale.products.single), isFalse);
   });
 }

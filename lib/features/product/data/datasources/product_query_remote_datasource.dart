@@ -240,4 +240,28 @@ class ProductQueryRemoteDatasource {
       rethrow;
     }
   }
+
+  /// The variant with the external barcode/QR [code], in the active shop.
+  /// Unknown codes answer 404, with the usual JSON (`not_found`).
+  Future<CustomResponseModel> fetchVariantByExternalCode(String code) async {
+    try {
+      final isValid = _dio.options.validateStatus;
+      final response = await _dio.get(
+        _endpoint.variantAvailability(code),
+        queryParameters: {
+          'identifier_type': 'external_qr',
+          // The other mode, rental, needs dates. This one finds any variant.
+          'mode': 'sale',
+        },
+        // On web the client refuses a 404; here it's an answer.
+        options: Options(
+          validateStatus: (status) => status == 404 || isValid(status),
+        ),
+      );
+      return CustomResponseModel.fromJson(response.data);
+    } catch (e, stack) {
+      log('fetch variant by external code error: $e', stackTrace: stack);
+      rethrow;
+    }
+  }
 }

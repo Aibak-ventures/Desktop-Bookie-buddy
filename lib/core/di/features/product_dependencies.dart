@@ -6,6 +6,7 @@ import 'package:bookie_buddy_web/features/product/data/repositories/product_repo
 import 'package:bookie_buddy_web/features/product/domain/repositories/i_product_repository.dart';
 import 'package:bookie_buddy_web/features/product/domain/usecases/add_product_variants_usecase.dart';
 import 'package:bookie_buddy_web/features/product/domain/usecases/delete_product_usecase.dart';
+import 'package:bookie_buddy_web/features/product/domain/usecases/find_variant_id_by_external_code_usecase.dart';
 import 'package:bookie_buddy_web/features/product/domain/usecases/get_available_products_paginated_usecase.dart';
 import 'package:bookie_buddy_web/features/product/domain/usecases/get_matching_products_from_another_shop_usecase.dart';
 import 'package:bookie_buddy_web/features/product/domain/usecases/get_product_bookings_usecase.dart';
@@ -68,6 +69,11 @@ class ProductDependencies implements IAppDependency {
     if (!getIt.isRegistered<TransferProductToAnotherShopUseCase>()) {
       getIt.registerLazySingleton(
         () => TransferProductToAnotherShopUseCase(getIt<IProductRepository>()),
+      );
+    }
+    if (!getIt.isRegistered<FindVariantIdByExternalCodeUseCase>()) {
+      getIt.registerLazySingleton(
+        () => FindVariantIdByExternalCodeUseCase(getIt<IProductRepository>()),
       );
     }
     if (!getIt.isRegistered<GetProductInfoUseCase>()) {

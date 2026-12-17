@@ -10,13 +10,16 @@ import 'package:bookie_buddy_shared/core/features/booking/domain/entities/bookin
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_payment_history_entity/booking_payment_history_entity.dart';
 import 'package:bookie_buddy_shared/core/features/client/domain/entities/client_entity/client_entity.dart';
 import 'package:bookie_buddy_shared/core/features/product/domain/entities/product_info_entity/product_info_entity.dart';
+import 'package:bookie_buddy_web/core/app/bloc/details_drawer_cubit/details_drawer_cubit.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/controllers/save_booking_form_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/widgets/save_booking_left_panel.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/widgets/save_booking_schedule_section.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/cubit/order_product_scan_cubit.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/cubit/order_product_search_cubit.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_type.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_variant_entity/product_variant_entity.dart';
+import 'package:bookie_buddy_web/features/product/domain/usecases/find_variant_id_by_external_code_usecase.dart';
 import 'package:bookie_buddy_web/features/product/domain/usecases/get_available_products_paginated_usecase.dart';
 import 'package:bookie_buddy_web/features/product/domain/usecases/search_and_filter_products_usecase.dart';
 import 'package:flutter/services.dart';
@@ -124,6 +127,12 @@ class _FakeSearch implements SearchAndFilterProductsUseCase {
   }) async => PaginationModel(data: const []);
 }
 
+/// The scan buttons need it; nothing is scanned here.
+class _FakeFindVariant implements FindVariantIdByExternalCodeUseCase {
+  @override
+  Future<int?> call(String code) async => null;
+}
+
 void main() {
   late _FakeAvailable available;
   late OrderProductSearchCubit search;
@@ -152,8 +161,19 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: BlocProvider.value(
-            value: search,
+          body: MultiBlocProvider(
+            providers: [
+              BlocProvider.value(value: search),
+              BlocProvider(create: (_) => DetailsDrawerCubit()),
+              BlocProvider(
+                create: (_) => OrderProductScanCubit(
+                  cart: form.cart,
+                  search: search,
+                  isSaving: () => false,
+                  findVariantId: _FakeFindVariant(),
+                ),
+              ),
+            ],
             child: SaveBookingLeftPanel(form: form),
           ),
         ),
@@ -178,9 +198,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(available.checks.single, [10]);
     expect(search.window, form.schedule.availabilityWindow);
-    expect(find.text('Unavailable Products'), findsOneWidget);
+    expect(find.text('Product is unavailable'), findsOneWidget);
 
-    await tester.tap(find.text('Remove Product'));
+    await tester.tap(find.text('Remove'));
     await tester.pumpAndSettle();
     expect(form.cart.products, isEmpty);
   });
@@ -193,7 +213,7 @@ void main() {
     form.schedule.setCoolingDays(2);
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Keep Selected'));
+    await tester.tap(find.text('Keep selected'));
     await tester.pumpAndSettle();
     expect(form.cart.products.single.variant.stock, 0);
   });
@@ -207,7 +227,7 @@ void main() {
     await pumpPanel(tester);
     await tester.pumpAndSettle();
     expect(available.checks.single, [10]);
-    expect(find.text('Unavailable Products'), findsNothing);
+    expect(find.text('Product is unavailable'), findsNothing);
     expect(find.byIcon(Icons.add), findsOneWidget, reason: 'no day controls');
   });
 
