@@ -99,7 +99,7 @@ ServiceBloc.add(loadServices(force: false))
 
 | Entity | Fields |
 |---|---|
-| `ShopEntity` | id, name, place, phone, email, address, pincode, subscriptionStatus, image |
+| `ShopEntity` (from `bookie_buddy_shared`) | id, name, place, phone, email, address, pincode, subscriptionStatus, image |
 | `ServiceEntity` | id, name, description, icon, mainServiceName |
 
 ---

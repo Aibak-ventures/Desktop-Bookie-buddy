@@ -1,8 +1,8 @@
+import 'package:bookie_buddy_shared/core/core/common/entities/shop_entity/shop_entity.dart';
 import 'package:bookie_buddy_web/core/app/app_shell_screen.dart';
 import 'package:bookie_buddy_web/core/common/entities/user_entity/user_entity.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/features/auth/presentation/bloc/user_cubit/user_cubit.dart';
-import 'package:bookie_buddy_web/features/shop/domain/entities/shop_entity/shop_entity.dart';
 import 'package:bookie_buddy_web/features/shop/presentation/bloc/shop_list_bloc/shop_list_bloc.dart';
 import 'package:bookie_buddy_web/utils/extensions/context_extensions.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -106,9 +106,9 @@ Future<void> showShopSelector(BuildContext context, UserEntity user) async {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  if (shop.address.isNotEmpty)
+                  if (shop.displayAddress.isNotEmpty)
                     Text(
-                      shop.address,
+                      shop.displayAddress,
                       style: TextStyle(
                         fontSize: 12,
                         color: Colors.grey.shade600,
