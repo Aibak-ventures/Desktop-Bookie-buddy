@@ -1,6 +1,6 @@
 import 'package:bookie_buddy_shared/core/core/common/utils/refund_availability_calculator.dart';
 import 'package:bookie_buddy_shared/core/features/accounts/domain/entities/account_entity/account_entity.dart';
-import 'package:bookie_buddy_web/core/common/widgets/keyboard_navigable_date_picker.dart';
+import 'package:bookie_buddy_web/core/common/widgets/payment_date_link.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/features/accounts/presentation/common/widgets/account_selection_field.dart';
 import 'package:bookie_buddy_web/utils/extensions/context_extensions.dart';
@@ -243,71 +243,16 @@ class _CancelBookingDialogState extends State<CancelBookingDialog> {
                   const SizedBox(height: 20),
 
                   if (!_noRefund) ...[
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.calendar_month,
-                          size: 14,
-                          color: Colors.grey.shade500,
-                        ),
-                        const SizedBox(width: 4),
-                        InkWell(
-                          focusColor: AppColors.purple,
-                          onTap: () async {
-                            final now = DateTime.now();
-                            // The earliest sensible refund date is when the
-                            // first payment was actually made, not
-                            // minPaymentDate — same rule as showAddPaymentDialog.
-                            final earliestPaymentDate =
-                                (widget.paymentHistory?.isNotEmpty ?? false)
-                                ? widget.paymentHistory!
-                                      .map((e) => e.date)
-                                      .reduce((a, b) => a.isBefore(b) ? a : b)
-                                : widget.minPaymentDate;
-                            final firstDate =
-                                earliestPaymentDate != null &&
-                                    !earliestPaymentDate.isAfter(now)
-                                ? earliestPaymentDate
-                                : DateTime(now.year - 5);
-                            final initialDate = _paymentDate.isBefore(firstDate)
-                                ? firstDate
-                                : (_paymentDate.isAfter(now)
-                                      ? now
-                                      : _paymentDate);
-                            final picked = await showKeyboardDatePicker(
-                              context: context,
-                              initialDate: initialDate,
-                              firstDate: firstDate,
-                              lastDate: now,
-                            );
-                            if (picked != null) {
-                              setState(() => _paymentDate = picked);
-                            }
-                          },
-                          child: Text.rich(
-                            TextSpan(
-                              text: 'Refund on ',
-                              children: [
-                                TextSpan(
-                                  text: _paymentDate.format(),
-                                  style: TextStyle(
-                                    color: AppColors.purple,
-                                    decoration: TextDecoration.underline,
-                                    decorationColor: Colors.grey.shade400,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: Colors.grey.shade600,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        Icon(Icons.edit, size: 14, color: AppColors.purple),
-                      ],
+                    PaymentDateLink(
+                      label: 'Refund on',
+                      date: _paymentDate,
+                      // A refund can't be earlier than the first payment.
+                      firstDate: (widget.paymentHistory?.isNotEmpty ?? false)
+                          ? widget.paymentHistory!
+                                .map((e) => e.date)
+                                .reduce((a, b) => a.isBefore(b) ? a : b)
+                          : widget.minPaymentDate,
+                      onChanged: (date) => setState(() => _paymentDate = date),
                     ),
                     const SizedBox(height: 16),
                   ],

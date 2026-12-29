@@ -18,6 +18,7 @@ import 'package:bookie_buddy_web/features/booking/domain/usecases/update_booking
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_delivery_status_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_partial_return_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_payment_usecase.dart';
+import 'package:bookie_buddy_web/features/booking/domain/usecases/update_security_paid_status_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_security_refund_usecase.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -42,6 +43,7 @@ class BookingDetailsBloc
   final DeleteBookingUseCase _deleteBooking;
   final AddRefundUseCase _addRefund;
   final DeleteRefundUseCase _deleteRefund;
+  final UpdateSecurityPaidStatusUseCase _updateSecurityPaidStatus;
   final UpdateSecurityRefundUseCase _updateSecurityRefund;
   final DeleteSecurityRefundedPaymentUseCase _deleteSecurityRefundedPayment;
   final UpdatePartialReturnUseCase _updatePartialReturn;
@@ -57,6 +59,7 @@ class BookingDetailsBloc
     required DeleteBookingUseCase deleteBooking,
     required AddRefundUseCase addRefund,
     required DeleteRefundUseCase deleteRefund,
+    required UpdateSecurityPaidStatusUseCase updateSecurityPaidStatus,
     required UpdateSecurityRefundUseCase updateSecurityRefund,
     required DeleteSecurityRefundedPaymentUseCase deleteSecurityRefundedPayment,
     required UpdatePartialReturnUseCase updatePartialReturn,
@@ -70,6 +73,7 @@ class BookingDetailsBloc
        _deleteBooking = deleteBooking,
        _addRefund = addRefund,
        _deleteRefund = deleteRefund,
+       _updateSecurityPaidStatus = updateSecurityPaidStatus,
        _updateSecurityRefund = updateSecurityRefund,
        _deleteSecurityRefundedPayment = deleteSecurityRefundedPayment,
        _updatePartialReturn = updatePartialReturn,
@@ -171,6 +175,7 @@ class BookingDetailsBloc
         message: 'Refund deleted successfully',
       ),
     );
+    on<_UpdateSecurityPaidStatus>(_onUpdateSecurityPaidStatus);
     on<_UpdateSecurityRefund>(
       (event, emit) => _runAction(
         emit,
@@ -229,6 +234,40 @@ class BookingDetailsBloc
         ),
       );
     }
+  }
+
+  Future<void> _onUpdateSecurityPaidStatus(
+    _UpdateSecurityPaidStatus event,
+    Emitter<BookingDetailsState> emit,
+  ) {
+    final deliveryStatus = event.deliveryStatus;
+    final paidLabel = event.isPaid ? 'paid' : 'unpaid';
+    return _runAction(
+      emit,
+      event.bookingId,
+      () async {
+        await _updateSecurityPaidStatus(
+          bookingId: event.bookingId,
+          isPaid: event.isPaid,
+          accountId: event.accountId,
+          paidDate: event.paidDate,
+        );
+        if (deliveryStatus == null) return;
+        try {
+          await _updateDeliveryStatus(event.bookingId, deliveryStatus);
+        } catch (e, stack) {
+          log(e.toString(), stackTrace: stack);
+          throw BookingDetailsFailure(
+            event.bookingId,
+            'Security deposit was updated, but the delivery status was not: $e',
+            mayHaveChanged: true,
+          );
+        }
+      },
+      message: deliveryStatus == null
+          ? 'Security deposit marked as $paidLabel'
+          : 'Delivery status updated and security deposit marked as $paidLabel',
+    );
   }
 
   Future<void> _onUpdatePartialReturn(

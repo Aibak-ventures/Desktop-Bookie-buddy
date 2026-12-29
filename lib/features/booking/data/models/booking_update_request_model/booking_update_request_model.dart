@@ -7,9 +7,10 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'booking_update_request_model.freezed.dart';
 part 'booking_update_request_model.g.dart';
 
-/// Wire shape of `PATCH booking` (partial update). Built only from a
-/// [BookingUpdateEntity] via [BookingUpdateRequestModel.fromEntity]; all
-/// JSON keys and date/time formats for this endpoint live here.
+/// Wire shape of `PATCH booking` (partial update). Built from a
+/// [BookingUpdateEntity] via [BookingUpdateRequestModel.fromEntity], or via
+/// [BookingUpdateRequestModel.securityPaidStatus]; all JSON keys and date/time
+/// formats for this endpoint live here.
 ///
 /// `null` fields are left out of [toJson], so only what the entity sets is
 /// sent. `details` and documents are not part of this JSON — the repository
@@ -43,6 +44,16 @@ abstract class BookingUpdateRequestModel with _$BookingUpdateRequestModel {
 
   factory BookingUpdateRequestModel.fromJson(Map<String, dynamic> json) =>
       _$BookingUpdateRequestModelFromJson(json);
+
+  factory BookingUpdateRequestModel.securityPaidStatus({
+    required bool isPaid,
+    int? accountId,
+    DateTime? paidDate,
+  }) => BookingUpdateRequestModel(
+    isSecurityPaid: isPaid,
+    securityAccountId: accountId,
+    securityPaidAt: paidDate?.format(),
+  );
 
   factory BookingUpdateRequestModel.fromEntity(BookingUpdateEntity entity) {
     final schedule = entity.schedule;

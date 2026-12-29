@@ -123,6 +123,7 @@ class _MyAppState extends State<MyApp> {
                 deleteBooking: getIt(),
                 addRefund: getIt(),
                 deleteRefund: getIt(),
+                updateSecurityPaidStatus: getIt(),
                 updateSecurityRefund: getIt(),
                 deleteSecurityRefundedPayment: getIt(),
                 updatePartialReturn: getIt(),

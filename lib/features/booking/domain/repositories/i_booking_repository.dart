@@ -106,6 +106,13 @@ abstract interface class IBookingRepository {
   //
   Future<void> deleteRefund({required int bookingId, required int refundId});
 
+  Future<void> updateSecurityPaidStatus({
+    required int bookingId,
+    required bool isPaid,
+    int? accountId,
+    DateTime? paidDate,
+  });
+
   Future<void> updateSecurityRefund({
     required int bookingId,
     int? refundAmount,

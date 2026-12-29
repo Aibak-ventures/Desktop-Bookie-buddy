@@ -3,6 +3,7 @@ import 'package:bookie_buddy_shared/core/core/constants/enums/booking_status_enu
 import 'package:bookie_buddy_shared/core/features/accounts/domain/entities/account_entity/account_entity.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_details_entity/booking_details_entity.dart';
 import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_details_entity/booking_details_refund_check_mapper.dart';
+import 'package:bookie_buddy_shared/core/features/booking/domain/entities/booking_details_entity/booking_details_security_status.dart';
 import 'package:bookie_buddy_web/core/common/widgets/dialogs/perform_secure_action_dialog.dart';
 import 'package:bookie_buddy_web/core/common/widgets/dialogs/show_add_payment_dialog.dart';
 import 'package:bookie_buddy_web/core/common/widgets/tax_info_button.dart';
@@ -11,6 +12,7 @@ import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/booking_details/bloc/booking_details_bloc/booking_details_bloc.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/booking_details/bloc/booking_details_payment_history_cubit/booking_details_payment_history_cubit.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/booking_details/widgets/components/booking_payment_history_tile.dart';
+import 'package:bookie_buddy_web/features/booking/presentation/booking_details/widgets/components/booking_security_amount_row.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/common/extensions/booking_details_entity_web_extensions.dart';
 import 'package:bookie_buddy_web/utils/extensions/context_extensions.dart';
 import 'package:bookie_buddy_web/utils/extensions/number_extensions.dart';
@@ -40,7 +42,7 @@ class BookingDetailsPaymentSection extends StatelessWidget {
     final paid = booking.paidAmountWithSecurity;
     final discount = booking.discountAmount ?? 0;
     final balance = booking.balanceAmount;
-    final securityAmount = booking.securityPayment?.amount ?? 0;
+    final securityAmount = booking.securityDepositAmount;
     final isPaymentCompleted = balance <= 0;
     final appliedTaxes = booking.appliedTaxes.appliedOnly;
     final totalTaxAmount = appliedTaxes.totalTaxAmount;
@@ -281,18 +283,7 @@ class BookingDetailsPaymentSection extends StatelessWidget {
                 else
                   const SizedBox(height: 8),
 
-                _buildPaymentRow(
-                  booking.isSecurityPaid
-                      ? 'Security amount'
-                      : 'Security amount (Unpaid)',
-                  securityAmount.toCurrency(),
-                  valueColor: booking.isSecurityPaid
-                      ? null
-                      : Colors.grey.shade500,
-                  labelColor: booking.isSecurityPaid
-                      ? null
-                      : Colors.grey.shade500,
-                ),
+                BookingSecurityAmountRow(booking: booking),
                 const SizedBox(height: 8),
               ],
               _buildPaymentRow('Product total', productTotal.toCurrency()),
@@ -549,7 +540,6 @@ class BookingDetailsPaymentSection extends StatelessWidget {
     String value, {
     bool isBold = false,
     Color? valueColor,
-    Color? labelColor,
     double? fontSize,
   }) {
     return Row(
@@ -559,7 +549,7 @@ class BookingDetailsPaymentSection extends StatelessWidget {
           label,
           style: TextStyle(
             fontSize: fontSize ?? 13,
-            color: labelColor ?? Colors.black87,
+            color: Colors.black87,
             fontWeight: isBold ? FontWeight.w600 : FontWeight.w400,
           ),
         ),

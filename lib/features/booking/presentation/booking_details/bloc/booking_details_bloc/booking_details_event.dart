@@ -52,6 +52,15 @@ abstract class BookingDetailsEvent with _$BookingDetailsEvent {
     required int refundId,
   }) = _DeleteRefund;
 
+  /// [deliveryStatus]: also moves the booking to it, once the deposit is saved.
+  const factory BookingDetailsEvent.updateSecurityPaidStatus({
+    required int bookingId,
+    required bool isPaid,
+    int? accountId,
+    DateTime? paidDate,
+    DeliveryStatus? deliveryStatus,
+  }) = _UpdateSecurityPaidStatus;
+
   const factory BookingDetailsEvent.updateSecurityRefund({
     required int bookingId,
     int? refundAmount,
