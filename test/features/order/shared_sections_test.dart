@@ -242,6 +242,109 @@ void main() {
         );
       expect(section.values, same.values);
     });
+
+    group('GSTIN', () {
+      const gstClient = ClientEntity(
+        id: 9,
+        name: 'Asha',
+        phone1: '+919876543210',
+        gstNumber: '27abcde1234f1z5',
+      );
+
+      test('is off unless the order supports it', () {
+        expect(OrderClientSectionController().gstNumber, isNull);
+        final section = OrderClientSectionController()..selectClient(gstClient);
+        expect(section.values.gstNumber, isNull);
+      });
+
+      test('a picked client with a GSTIN shows it and stays linked', () {
+        final section = OrderClientSectionController(hasGstNumber: true)
+          ..selectClient(gstClient);
+        expect(section.gstNumber!.isEnabled, isTrue);
+        expect(section.gstNumber!.text, '27ABCDE1234F1Z5');
+        expect(section.linkedClientId, 9);
+        expect(section.values.gstNumber, isNull);
+        expect(section.newClient, isNull);
+      });
+
+      test('editing the GSTIN unlinks so the order sends it', () {
+        var unlinked = 0;
+        final section = OrderClientSectionController(
+          hasGstNumber: true,
+          onClientUnlinked: () => unlinked++,
+        )..selectClient(client);
+        section.gstNumber!
+          ..setEnabled(true)
+          ..text = '27abcde1234f1z5';
+        expect(section.linkedClientId, isNull);
+        expect(unlinked, 1);
+        expect(section.newClient?.gstNumber, '27ABCDE1234F1Z5');
+      });
+
+      test('a new client leaves out an empty GSTIN', () {
+        final section = OrderClientSectionController(hasGstNumber: true)
+          ..prefill(name: 'Ravi', phone1E164: '+919876543210');
+        section.gstNumber!.setEnabled(true);
+        expect(section.newClient?.gstNumber, isNull);
+      });
+
+      test("a new client doesn't get the picked client's hidden GSTIN", () {
+        final section = OrderClientSectionController(hasGstNumber: true)
+          ..selectClient(gstClient);
+        section.name.text = 'Someone Else';
+        section.gstNumber!.setEnabled(false);
+        expect(section.newClient?.name, 'Someone Else');
+        expect(section.newClient?.gstNumber, isNull);
+
+        section.gstNumber!.setEnabled(true);
+        expect(section.newClient?.gstNumber, '27ABCDE1234F1Z5');
+      });
+
+      test("clearing a picked client's GSTIN sends it empty", () {
+        final section = OrderClientSectionController(hasGstNumber: true)
+          ..selectClient(gstClient);
+        section.gstNumber!.text = '';
+        expect(section.linkedClientId, isNull);
+        expect(section.newClient?.gstNumber, '');
+      });
+
+      test('on edit, a cleared GSTIN is sent empty', () {
+        final section = OrderClientSectionController(hasGstNumber: true)
+          ..prefill(
+            clientId: 9,
+            name: 'Asha',
+            phone1E164: '+919876543210',
+            gstNumber: 'ABC',
+          );
+        expect(section.values.gstNumber, isNull);
+        section.gstNumber!.text = '';
+        expect(section.values.gstNumber, '');
+        expect(section.request.gstNumber, '');
+      });
+
+      test('unticking restores the saved GSTIN', () {
+        final section = OrderClientSectionController(hasGstNumber: true)
+          ..prefill(
+            clientId: 9,
+            name: 'Asha',
+            phone1E164: '+919876543210',
+            gstNumber: 'ABC',
+          );
+        section.gstNumber!
+          ..text = 'XYZ'
+          ..setEnabled(false);
+        expect(section.gstNumber!.text, 'ABC');
+        expect(section.values.gstNumber, isNull);
+      });
+
+      test('clearing the client resets the GSTIN', () {
+        final section = OrderClientSectionController(hasGstNumber: true)
+          ..selectClient(gstClient)
+          ..clear();
+        expect(section.gstNumber!.isEnabled, isFalse);
+        expect(section.gstNumber!.text, '');
+      });
+    });
   });
 
   test('a saved sale line keeps its unknown stock', () {

@@ -20,6 +20,7 @@ abstract class BookingClientRequestModel with _$BookingClientRequestModel {
     @JsonKey(name: 'client_name') String? name,
     @JsonKey(name: 'phone_1_e164') String? phone1E164,
     @JsonKey(name: 'phone_2_e164') String? phone2E164,
+    @JsonKey(name: 'gst_number') String? gstNumber,
   }) = _BookingClientRequestModel;
 
   factory BookingClientRequestModel.fromJson(Map<String, dynamic> json) =>
@@ -31,6 +32,7 @@ abstract class BookingClientRequestModel with _$BookingClientRequestModel {
         name: client.name,
         phone1E164: client.phone1,
         phone2E164: client.phone2,
+        gstNumber: client.gstNumber,
       );
 }
 

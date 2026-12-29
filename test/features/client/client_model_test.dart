@@ -26,4 +26,15 @@ void main() {
     expect(client.phone1, '9876543210');
     expect(client.phone2, isNull);
   });
+
+  test('reads gst_number', () {
+    final client = ClientModel.fromJson({
+      'id': 1,
+      'name': 'Ravi',
+      'phone_1_e164': '+919876543210',
+      'gst_number': '27ABCDE1234F1Z5',
+    }).toEntity();
+
+    expect(client.gstNumber, '27ABCDE1234F1Z5');
+  });
 }

@@ -220,3 +220,7 @@ extension StringInvoiceIdX on String {
   String get toDisplayInvoiceId =>
       AppConstants.stripInvoiceIdLeadingZeros ? stripLeadingZeros() : this;
 }
+
+extension StringNullableCaseX on String? {
+  String get trimmedUpperCase => this?.trim().toUpperCase() ?? '';
+}

@@ -182,6 +182,32 @@ void main() {
     expect(created.containsKey('cooling_period_end'), isFalse);
   });
 
+  test("a new client's GSTIN is sent as gst_number", () {
+    final created = newJson(
+      BookingCreateEntity(
+        schedule: BookingScheduleEntity(
+          pickupDate: pickup,
+          returnDate: ret,
+          coolingPeriodDays: 0,
+          coolingPeriodMode: CoolingPeriodMode.after,
+        ),
+        newClient: const ClientRequestEntity(
+          name: 'Ravi',
+          phone1: '+919876543210',
+          gstNumber: '27ABCDE1234F1Z5',
+        ),
+        staffId: 3,
+        variants: const [newLine],
+        deliveryStatus: DeliveryStatus.booked,
+      ),
+    );
+    expect(created['client'], {
+      'client_name': 'Ravi',
+      'phone_1_e164': '+919876543210',
+      'gst_number': '27ABCDE1234F1Z5',
+    });
+  });
+
   test('a deposit of 0 sends no security fields', () {
     final created = newJson(
       BookingCreateEntity(

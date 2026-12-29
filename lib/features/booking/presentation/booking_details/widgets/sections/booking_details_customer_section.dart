@@ -20,6 +20,7 @@ class BookingDetailsCustomerSection extends StatelessWidget {
 
     final place = booking.address?.trim();
     final hasPlace = place != null && place.isNotEmpty;
+    final gstNumber = booking.client.gstNumber?.trim();
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -48,6 +49,11 @@ class BookingDetailsCustomerSection extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _buildInfoCell(label: 'Name', value: booking.client.name),
+                    if (gstNumber case final gstNumber?
+                        when gstNumber.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      _buildInfoCell(label: 'GSTIN', value: gstNumber),
+                    ],
                     if (hasPlace) ...[
                       const SizedBox(height: 12),
                       _buildInfoCell(label: 'Place', value: place),

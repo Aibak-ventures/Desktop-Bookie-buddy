@@ -97,7 +97,7 @@ class SaveBookingFormController
   bool get isEdit => existing != null;
 
   @override
-  final client = OrderClientSectionController();
+  final client = OrderClientSectionController(hasGstNumber: true);
   @override
   final OrderStaffSectionController staff;
   @override
@@ -318,7 +318,7 @@ class SaveBookingFormController
     return BookingUpdateEntity(
       schedule: datesChanged || coolingChanged ? s : null,
       includePickupDate: datesChanged,
-      client: clientChanged ? now.client : null,
+      client: clientChanged ? client.request : null,
       clientAddress: clientChanged ? now.clientAddress : null,
       staffId: changedOrNull((v) => v.staffId),
       amounts: amountsChanged
@@ -395,6 +395,7 @@ class SaveBookingFormController
       name: booking.client.name,
       phone1E164: booking.client.phone1,
       phone2E164: booking.client.phone2,
+      gstNumber: booking.client.gstNumber,
       address: booking.address ?? '',
     );
     staff.prefill(id: booking.staffId, name: booking.staffName);

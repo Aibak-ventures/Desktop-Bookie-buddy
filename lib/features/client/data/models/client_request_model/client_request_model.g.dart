@@ -12,6 +12,7 @@ _ClientRequestModel _$ClientRequestModelFromJson(Map<String, dynamic> json) =>
       name: json['name'] as String?,
       phone1: json['phone_1_e164'] as String?,
       phone2: json['phone_2_e164'] as String?,
+      gstNumber: json['gst_number'] as String?,
     );
 
 Map<String, dynamic> _$ClientRequestModelToJson(_ClientRequestModel instance) =>
@@ -19,4 +20,5 @@ Map<String, dynamic> _$ClientRequestModelToJson(_ClientRequestModel instance) =>
       'name': ?instance.name,
       'phone_1_e164': ?instance.phone1,
       'phone_2_e164': ?instance.phone2,
+      'gst_number': ?instance.gstNumber,
     };

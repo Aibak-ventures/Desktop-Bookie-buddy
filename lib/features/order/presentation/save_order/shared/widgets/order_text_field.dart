@@ -1,5 +1,6 @@
 import 'package:bookie_buddy_web/core/theme/app_field_theme.dart';
 import 'package:bookie_buddy_web/utils/extensions/context_extensions.dart';
+import 'package:bookie_buddy_web/utils/formatters/text_formatters.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,6 +16,7 @@ class OrderTextField extends StatelessWidget {
     this.suffix,
     this.digitsOnly = false,
     this.decimalPlaces = 0,
+    this.upperCase = false,
     this.maxLines = 1,
     this.enabled = true,
     this.focusNode,
@@ -35,6 +37,9 @@ class OrderTextField extends StatelessWidget {
   /// With [digitsOnly]: how many digits may follow a decimal point
   /// (0 for whole numbers only).
   final int decimalPlaces;
+
+  /// Upper-cases the text as it is typed (e.g. GSTIN).
+  final bool upperCase;
 
   /// More than 1 makes a multi-line box (e.g. notes); Enter adds a line,
   /// unless [nextFocusNode] is set: then Enter moves on, as the old notes
@@ -74,8 +79,11 @@ class OrderTextField extends StatelessWidget {
               : _entersNewLine
               ? TextInputType.multiline
               : TextInputType.text,
+          textCapitalization: upperCase
+              ? TextCapitalization.characters
+              : TextCapitalization.none,
           inputFormatters: !digitsOnly
-              ? null
+              ? (upperCase ? [UpperCaseTextFormatter()] : null)
               : decimalPlaces > 0
               ? [
                   FilteringTextInputFormatter.allow(

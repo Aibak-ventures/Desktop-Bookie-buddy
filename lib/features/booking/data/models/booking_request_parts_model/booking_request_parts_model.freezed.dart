@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$BookingClientRequestModel {
 
-@JsonKey(name: 'id') int? get id;@JsonKey(name: 'client_name') String? get name;@JsonKey(name: 'phone_1_e164') String? get phone1E164;@JsonKey(name: 'phone_2_e164') String? get phone2E164;
+@JsonKey(name: 'id') int? get id;@JsonKey(name: 'client_name') String? get name;@JsonKey(name: 'phone_1_e164') String? get phone1E164;@JsonKey(name: 'phone_2_e164') String? get phone2E164;@JsonKey(name: 'gst_number') String? get gstNumber;
 /// Create a copy of BookingClientRequestModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $BookingClientRequestModelCopyWith<BookingClientRequestModel> get copyWith => _$
 @override
 bool operator ==(Object other) {
   final _this = this as BookingClientRequestModel;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is BookingClientRequestModel&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.phone1E164, _this.phone1E164) || other.phone1E164 == _this.phone1E164)&&(identical(other.phone2E164, _this.phone2E164) || other.phone2E164 == _this.phone2E164));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is BookingClientRequestModel&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.phone1E164, _this.phone1E164) || other.phone1E164 == _this.phone1E164)&&(identical(other.phone2E164, _this.phone2E164) || other.phone2E164 == _this.phone2E164)&&(identical(other.gstNumber, _this.gstNumber) || other.gstNumber == _this.gstNumber));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as BookingClientRequestModel;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.phone1E164,_this.phone2E164);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.phone1E164,_this.phone2E164,_this.gstNumber);
 }
 
 @override
 String toString() {
   final _this = this as BookingClientRequestModel;
-  return 'BookingClientRequestModel(id: ${_this.id}, name: ${_this.name}, phone1E164: ${_this.phone1E164}, phone2E164: ${_this.phone2E164})';
+  return 'BookingClientRequestModel(id: ${_this.id}, name: ${_this.name}, phone1E164: ${_this.phone1E164}, phone2E164: ${_this.phone2E164}, gstNumber: ${_this.gstNumber})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $BookingClientRequestModelCopyWith<$Res>  {
   factory $BookingClientRequestModelCopyWith(BookingClientRequestModel value, $Res Function(BookingClientRequestModel) _then) = _$BookingClientRequestModelCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'id') int? id,@JsonKey(name: 'client_name') String? name,@JsonKey(name: 'phone_1_e164') String? phone1E164,@JsonKey(name: 'phone_2_e164') String? phone2E164
+@JsonKey(name: 'id') int? id,@JsonKey(name: 'client_name') String? name,@JsonKey(name: 'phone_1_e164') String? phone1E164,@JsonKey(name: 'phone_2_e164') String? phone2E164,@JsonKey(name: 'gst_number') String? gstNumber
 });
 
 
@@ -71,12 +71,13 @@ class _$BookingClientRequestModelCopyWithImpl<$Res>
 
 /// Create a copy of BookingClientRequestModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? name = freezed,Object? phone1E164 = freezed,Object? phone2E164 = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? name = freezed,Object? phone1E164 = freezed,Object? phone2E164 = freezed,Object? gstNumber = freezed,}) {
   return _then(BookingClientRequestModel(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,phone1E164: freezed == phone1E164 ? _self.phone1E164 : phone1E164 // ignore: cast_nullable_to_non_nullable
 as String?,phone2E164: freezed == phone2E164 ? _self.phone2E164 : phone2E164 // ignore: cast_nullable_to_non_nullable
+as String?,gstNumber: freezed == gstNumber ? _self.gstNumber : gstNumber // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -162,10 +163,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'id')  int? id, @JsonKey(name: 'client_name')  String? name, @JsonKey(name: 'phone_1_e164')  String? phone1E164, @JsonKey(name: 'phone_2_e164')  String? phone2E164)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'id')  int? id, @JsonKey(name: 'client_name')  String? name, @JsonKey(name: 'phone_1_e164')  String? phone1E164, @JsonKey(name: 'phone_2_e164')  String? phone2E164, @JsonKey(name: 'gst_number')  String? gstNumber)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _BookingClientRequestModel() when $default != null:
-return $default(_that.id,_that.name,_that.phone1E164,_that.phone2E164);case _:
+return $default(_that.id,_that.name,_that.phone1E164,_that.phone2E164,_that.gstNumber);case _:
   return orElse();
 
 }
@@ -183,10 +184,10 @@ return $default(_that.id,_that.name,_that.phone1E164,_that.phone2E164);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'id')  int? id, @JsonKey(name: 'client_name')  String? name, @JsonKey(name: 'phone_1_e164')  String? phone1E164, @JsonKey(name: 'phone_2_e164')  String? phone2E164)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'id')  int? id, @JsonKey(name: 'client_name')  String? name, @JsonKey(name: 'phone_1_e164')  String? phone1E164, @JsonKey(name: 'phone_2_e164')  String? phone2E164, @JsonKey(name: 'gst_number')  String? gstNumber)  $default,) {final _that = this;
 switch (_that) {
 case _BookingClientRequestModel():
-return $default(_that.id,_that.name,_that.phone1E164,_that.phone2E164);case _:
+return $default(_that.id,_that.name,_that.phone1E164,_that.phone2E164,_that.gstNumber);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +204,10 @@ return $default(_that.id,_that.name,_that.phone1E164,_that.phone2E164);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'id')  int? id, @JsonKey(name: 'client_name')  String? name, @JsonKey(name: 'phone_1_e164')  String? phone1E164, @JsonKey(name: 'phone_2_e164')  String? phone2E164)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'id')  int? id, @JsonKey(name: 'client_name')  String? name, @JsonKey(name: 'phone_1_e164')  String? phone1E164, @JsonKey(name: 'phone_2_e164')  String? phone2E164, @JsonKey(name: 'gst_number')  String? gstNumber)?  $default,) {final _that = this;
 switch (_that) {
 case _BookingClientRequestModel() when $default != null:
-return $default(_that.id,_that.name,_that.phone1E164,_that.phone2E164);case _:
+return $default(_that.id,_that.name,_that.phone1E164,_that.phone2E164,_that.gstNumber);case _:
   return null;
 
 }
@@ -218,13 +219,14 @@ return $default(_that.id,_that.name,_that.phone1E164,_that.phone2E164);case _:
 
 @JsonSerializable(includeIfNull: false)
 class _BookingClientRequestModel implements BookingClientRequestModel {
-  const _BookingClientRequestModel({@JsonKey(name: 'id') this.id, @JsonKey(name: 'client_name') this.name, @JsonKey(name: 'phone_1_e164') this.phone1E164, @JsonKey(name: 'phone_2_e164') this.phone2E164});
+  const _BookingClientRequestModel({@JsonKey(name: 'id') this.id, @JsonKey(name: 'client_name') this.name, @JsonKey(name: 'phone_1_e164') this.phone1E164, @JsonKey(name: 'phone_2_e164') this.phone2E164, @JsonKey(name: 'gst_number') this.gstNumber});
   factory _BookingClientRequestModel.fromJson(Map<String, dynamic> json) => _$BookingClientRequestModelFromJson(json);
 
 @override@JsonKey(name: 'id') final  int? id;
 @override@JsonKey(name: 'client_name') final  String? name;
 @override@JsonKey(name: 'phone_1_e164') final  String? phone1E164;
 @override@JsonKey(name: 'phone_2_e164') final  String? phone2E164;
+@override@JsonKey(name: 'gst_number') final  String? gstNumber;
 
 /// Create a copy of BookingClientRequestModel
 /// with the given fields replaced by the non-null parameter values.
@@ -239,18 +241,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BookingClientRequestModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.phone1E164, phone1E164) || other.phone1E164 == phone1E164)&&(identical(other.phone2E164, phone2E164) || other.phone2E164 == phone2E164));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BookingClientRequestModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.phone1E164, phone1E164) || other.phone1E164 == phone1E164)&&(identical(other.phone2E164, phone2E164) || other.phone2E164 == phone2E164)&&(identical(other.gstNumber, gstNumber) || other.gstNumber == gstNumber));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,phone1E164,phone2E164);
+    return Object.hash(runtimeType,id,name,phone1E164,phone2E164,gstNumber);
 }
 
 @override
 String toString() {
-    return 'BookingClientRequestModel(id: $id, name: $name, phone1E164: $phone1E164, phone2E164: $phone2E164)';
+    return 'BookingClientRequestModel(id: $id, name: $name, phone1E164: $phone1E164, phone2E164: $phone2E164, gstNumber: $gstNumber)';
 }
 
 
@@ -261,7 +263,7 @@ abstract mixin class _$BookingClientRequestModelCopyWith<$Res> implements $Booki
   factory _$BookingClientRequestModelCopyWith(_BookingClientRequestModel value, $Res Function(_BookingClientRequestModel) _then) = __$BookingClientRequestModelCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'id') int? id,@JsonKey(name: 'client_name') String? name,@JsonKey(name: 'phone_1_e164') String? phone1E164,@JsonKey(name: 'phone_2_e164') String? phone2E164
+@JsonKey(name: 'id') int? id,@JsonKey(name: 'client_name') String? name,@JsonKey(name: 'phone_1_e164') String? phone1E164,@JsonKey(name: 'phone_2_e164') String? phone2E164,@JsonKey(name: 'gst_number') String? gstNumber
 });
 
 
@@ -278,12 +280,13 @@ class __$BookingClientRequestModelCopyWithImpl<$Res>
 
 /// Create a copy of BookingClientRequestModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? name = freezed,Object? phone1E164 = freezed,Object? phone2E164 = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? name = freezed,Object? phone1E164 = freezed,Object? phone2E164 = freezed,Object? gstNumber = freezed,}) {
   return _then(_BookingClientRequestModel(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,phone1E164: freezed == phone1E164 ? _self.phone1E164 : phone1E164 // ignore: cast_nullable_to_non_nullable
 as String?,phone2E164: freezed == phone2E164 ? _self.phone2E164 : phone2E164 // ignore: cast_nullable_to_non_nullable
+as String?,gstNumber: freezed == gstNumber ? _self.gstNumber : gstNumber // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

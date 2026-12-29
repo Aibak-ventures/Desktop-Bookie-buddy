@@ -13,6 +13,7 @@ _BookingClientRequestModel _$BookingClientRequestModelFromJson(
   name: json['client_name'] as String?,
   phone1E164: json['phone_1_e164'] as String?,
   phone2E164: json['phone_2_e164'] as String?,
+  gstNumber: json['gst_number'] as String?,
 );
 
 Map<String, dynamic> _$BookingClientRequestModelToJson(
@@ -22,6 +23,7 @@ Map<String, dynamic> _$BookingClientRequestModelToJson(
   'client_name': ?instance.name,
   'phone_1_e164': ?instance.phone1E164,
   'phone_2_e164': ?instance.phone2E164,
+  'gst_number': ?instance.gstNumber,
 };
 
 _BookingVariantRequestModel _$BookingVariantRequestModelFromJson(

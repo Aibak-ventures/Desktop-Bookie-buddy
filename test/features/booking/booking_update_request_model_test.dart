@@ -114,6 +114,20 @@ void main() {
     expect(out['client_address'], '');
   });
 
+  test('client GSTIN: sent when set, empty when cleared, else left out', () {
+    Map<String, dynamic> client(String? gstNumber) =>
+        json(
+              BookingUpdateEntity(
+                client: ClientRequestEntity(name: 'Asha', gstNumber: gstNumber),
+              ),
+            )['client']
+            as Map<String, dynamic>;
+
+    expect(client('27ABCDE1234F1Z5')['gst_number'], '27ABCDE1234F1Z5');
+    expect(client('')['gst_number'], '');
+    expect(client(null).containsKey('gst_number'), isFalse);
+  });
+
   group('amounts', () {
     test('paid deposit sends paid flag + date', () {
       final out = json(

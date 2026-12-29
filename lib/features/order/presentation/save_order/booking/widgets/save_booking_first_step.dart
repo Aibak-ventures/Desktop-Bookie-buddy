@@ -5,6 +5,7 @@ import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/widgets/save_booking_documents_field.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/booking/widgets/save_booking_summary.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_field_error.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_client_gst_number_field.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_client_name_field.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_details_side_panel.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_form_widgets.dart';
@@ -20,9 +21,19 @@ import 'package:material_ui/material_ui.dart';
 /// [errors] highlight fields; [onContinue] checks this step and moves on.
 ///
 /// Enter moves down the fields to Continue: staff → name → phone → phone 2
-/// → place → notes → Continue. Picking a client also goes to the phone.
+/// → GSTIN (when shown) → place → notes → Continue. Picking a client also
+/// goes to the phone.
 /// This panel's fields, in Enter order (see [FocusChain]).
-enum _Field { staff, name, phone1, phone2, place, notes, continueButton }
+enum _Field {
+  staff,
+  name,
+  phone1,
+  phone2,
+  gstNumber,
+  place,
+  notes,
+  continueButton,
+}
 
 class SaveBookingFirstStep extends StatefulWidget {
   const SaveBookingFirstStep({
@@ -61,6 +72,7 @@ class _SaveBookingFirstStepState extends State<SaveBookingFirstStep> {
   @override
   Widget build(BuildContext context) {
     final client = form.client;
+    final gstNumber = client.gstNumber!;
     return OrderDetailsSidePanel(
       footer: SaveBookingSummary(
         form: form,
@@ -101,14 +113,27 @@ class _SaveBookingFirstStepState extends State<SaveBookingFirstStep> {
         ),
         OrderFormWidgets.standardGap,
 
-        CustomPhoneNumberField(
-          controller: client.phone2,
-          hintText: 'Phone 2',
-          isRequired: false,
-          textInputAction: TextInputAction.next,
-          focusNode: _focus[.phone2],
-          nextFocusNode: _focus.next(.phone2),
-          theme: AppFieldTheme.order,
+        ValueListenableBuilder(
+          valueListenable: gstNumber.isEnabledNotifier,
+          builder: (context, isGstNumberShown, _) => CustomPhoneNumberField(
+            controller: client.phone2,
+            hintText: 'Phone 2',
+            isRequired: false,
+            textInputAction: TextInputAction.next,
+            focusNode: _focus[.phone2],
+            nextFocusNode: isGstNumberShown
+                ? _focus[.gstNumber]
+                : _focus[.place],
+            theme: AppFieldTheme.order,
+          ),
+        ),
+        OrderFormWidgets.standardGap,
+
+        OrderClientGstNumberField(
+          controller: gstNumber,
+          errorText: errors.messageFor(OrderField.gstNumber),
+          focusNode: _focus[.gstNumber],
+          nextFocusNode: _focus.next(.gstNumber),
         ),
         OrderFormWidgets.standardGap,
 
