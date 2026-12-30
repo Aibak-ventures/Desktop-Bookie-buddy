@@ -19,6 +19,9 @@ class OrderClientGstNumberController extends TextEditingController {
   String _clientGstNumber = '';
   String _savedGstNumber = '';
 
+  /// The user had emptied the client's GSTIN when the phone moved off theirs.
+  bool _wasCleared = false;
+
   bool get isEnabled => isEnabledNotifier.value;
 
   String get gstNumber => text.trimmedUpperCase;
@@ -47,25 +50,26 @@ class OrderClientGstNumberController extends TextEditingController {
   }
 
   void _syncWithPhone() {
-    // A GSTIN the user cleared stays cleared until another client is loaded.
-    final isCleared = _savedGstNumber.isNotEmpty && gstNumber.isEmpty;
-    if (isCleared) return;
-
     final isLoadedClient =
         _clientPhone == null ||
         _phoneController.value.international == _clientPhone;
     final saved = isLoadedClient ? _clientGstNumber : '';
     if (saved == _savedGstNumber) return;
 
-    // Keep a GSTIN the user typed; drop only the prefilled one.
-    _applySaved(saved, keepText: isChanged);
+    final isLeavingClient = saved.isEmpty;
+    if (isLeavingClient) _wasCleared = gstNumber.isEmpty;
+
+    // Keep what the user typed or cleared; drop only the prefilled GSTIN.
+    // The clear counts for the loaded client only: another phone can match
+    // another saved client, whose GSTIN must not be wiped.
+    _applySaved(saved, keepText: gstNumber.isEmpty ? _wasCleared : isChanged);
   }
 
   void _applySaved(String saved, {required bool keepText}) {
     _savedGstNumber = saved;
     if (!keepText) text = saved;
     hasSavedGstNumberNotifier.value = saved.isNotEmpty;
-    isEnabledNotifier.value = gstNumber.isNotEmpty;
+    isEnabledNotifier.value = saved.isNotEmpty || gstNumber.isNotEmpty;
   }
 
   @override

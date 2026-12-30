@@ -368,11 +368,13 @@ void main() {
       expect(form.buildUpdate()!.client?.gstNumber, '');
     });
 
-    test('a cleared GSTIN is still sent empty after a new phone', () {
+    test('a cleared GSTIN is not sent with a new phone', () {
       final form = _edit(_booking(clientGstNumber: '27ABCDE1234F1Z5'));
       form.client.gstNumber!.text = '';
       form.client.phone1.value = PhoneNumber.parse('+919123456780');
-      expect(form.buildUpdate()!.client?.gstNumber, '');
+      final client = form.buildUpdate()!.client;
+      expect(client?.phone1, '+919123456780');
+      expect(client?.gstNumber, isNull);
     });
 
     test('paid is what the booking already received', () {

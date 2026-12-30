@@ -322,8 +322,11 @@ void main() {
           ..selectClient(gstClient);
         section.gstNumber!.text = '';
         section.phone1.value = PhoneNumber.parse('+91987654321');
+        expect(section.newClient?.gstNumber, isNull);
+
         section.phone1.value = PhoneNumber.parse(gstClient.phone1);
         expect(section.gstNumber!.text, '');
+        expect(section.gstNumber!.isEnabled, isTrue);
         expect(section.newClient?.gstNumber, '');
       });
 
@@ -332,8 +335,13 @@ void main() {
           ..selectClient(gstClient);
         section.gstNumber!.text = '';
         section.phone1.value = PhoneNumber.parse('+919123456780');
-        section.gstNumber!.text = 'XYZ';
+        section.gstNumber!
+          ..setEnabled(true)
+          ..text = 'XYZ';
         section.phone1.value = PhoneNumber.parse('+919123456781');
+        expect(section.newClient?.gstNumber, 'XYZ');
+
+        section.phone1.value = PhoneNumber.parse(gstClient.phone1);
         expect(section.newClient?.gstNumber, 'XYZ');
       });
 
