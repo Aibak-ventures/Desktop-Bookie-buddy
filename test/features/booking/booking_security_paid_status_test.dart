@@ -520,7 +520,7 @@ void main() {
           booking: _booking(isPaid: true, hasRefund: true),
         ),
       );
-      expect(find.textContaining('Already refunded'), findsOneWidget);
+      expect(find.textContaining('Click to'), findsNothing);
       expect(find.byIcon(Icons.chevron_right), findsNothing);
       await tap(tester, find.text('Security amount'));
       expect(find.byType(AlertDialog), findsNothing);

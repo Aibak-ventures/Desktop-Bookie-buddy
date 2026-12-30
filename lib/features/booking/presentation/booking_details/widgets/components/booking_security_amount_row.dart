@@ -67,14 +67,9 @@ class BookingSecurityAmountRow extends StatelessWidget {
     );
   }
 
-  String get _hint {
-    if (booking.isSecurityPaidLocked) {
-      return "Already refunded or deducted, so this can't be changed";
-    }
-    return booking.isSecurityPaid
-        ? 'Click to mark as unpaid'
-        : 'Click to mark as paid';
-  }
+  String get _hint => booking.isSecurityPaid
+      ? 'Click to mark as unpaid'
+      : 'Click to mark as paid';
 
   @override
   Widget build(BuildContext context) {
@@ -129,7 +124,7 @@ class BookingSecurityAmountRow extends StatelessWidget {
             spacing: 2,
             children: [
               row,
-              _HintText(text: _hint, isLocked: booking.isSecurityPaidLocked),
+              if (!booking.isSecurityPaidLocked) _HintText(text: _hint),
             ],
           ),
         ),
@@ -139,20 +134,15 @@ class BookingSecurityAmountRow extends StatelessWidget {
 }
 
 class _HintText extends StatelessWidget {
-  const _HintText({required this.text, required this.isLocked});
+  const _HintText({required this.text});
 
   final String text;
-  final bool isLocked;
 
   @override
   Widget build(BuildContext context) => Row(
     spacing: 4,
     children: [
-      Icon(
-        isLocked ? Icons.lock_outline : Icons.touch_app_outlined,
-        size: 12,
-        color: Colors.grey.shade600,
-      ),
+      Icon(Icons.touch_app_outlined, size: 12, color: Colors.grey.shade600),
       Flexible(
         child: Text(
           text,
