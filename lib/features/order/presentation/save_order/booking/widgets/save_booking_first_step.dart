@@ -21,7 +21,7 @@ import 'package:material_ui/material_ui.dart';
 /// [errors] highlight fields; [onContinue] checks this step and moves on.
 ///
 /// Enter moves down the fields to Continue: staff → name → phone → phone 2
-/// → GSTIN (when shown) → place → notes → Continue. Picking a client also
+/// → place → GSTIN (when shown) → notes → Continue. Picking a client also
 /// goes to the phone.
 /// This panel's fields, in Enter order (see [FocusChain]).
 enum _Field {
@@ -29,8 +29,8 @@ enum _Field {
   name,
   phone1,
   phone2,
-  gstNumber,
   place,
+  gstNumber,
   notes,
   continueButton,
 }
@@ -113,18 +113,27 @@ class _SaveBookingFirstStepState extends State<SaveBookingFirstStep> {
         ),
         OrderFormWidgets.standardGap,
 
+        CustomPhoneNumberField(
+          controller: client.phone2,
+          hintText: 'Phone 2',
+          isRequired: false,
+          textInputAction: TextInputAction.next,
+          focusNode: _focus[.phone2],
+          nextFocusNode: _focus.next(.phone2),
+          theme: AppFieldTheme.order,
+        ),
+        OrderFormWidgets.standardGap,
+
         ValueListenableBuilder(
           valueListenable: gstNumber.isEnabledNotifier,
-          builder: (context, isGstNumberShown, _) => CustomPhoneNumberField(
-            controller: client.phone2,
-            hintText: 'Phone 2',
-            isRequired: false,
-            textInputAction: TextInputAction.next,
-            focusNode: _focus[.phone2],
+          builder: (context, isGstNumberShown, _) => OrderTextField(
+            controller: client.address,
+            hintText: 'place',
+            prefixIcon: Icons.location_on,
+            focusNode: _focus[.place],
             nextFocusNode: isGstNumberShown
                 ? _focus[.gstNumber]
-                : _focus[.place],
-            theme: AppFieldTheme.order,
+                : _focus[.notes],
           ),
         ),
         OrderFormWidgets.standardGap,
@@ -134,15 +143,6 @@ class _SaveBookingFirstStepState extends State<SaveBookingFirstStep> {
           errorText: errors.messageFor(OrderField.gstNumber),
           focusNode: _focus[.gstNumber],
           nextFocusNode: _focus.next(.gstNumber),
-        ),
-        OrderFormWidgets.standardGap,
-
-        OrderTextField(
-          controller: client.address,
-          hintText: 'place',
-          prefixIcon: Icons.location_on,
-          focusNode: _focus[.place],
-          nextFocusNode: _focus.next(.place),
         ),
         OrderFormWidgets.largeGap,
         SaveBookingDocumentsField(documents: form.documents),

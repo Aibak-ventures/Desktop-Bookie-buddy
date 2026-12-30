@@ -356,18 +356,22 @@ void main() {
         ..client.name.text = 'Afnan P';
       expect(form.buildUpdate()!.client?.gstNumber, '27ABCDE1234F1Z5');
 
-      form.client.gstNumber!.setEnabled(false);
+      form.client.phone1.value = PhoneNumber.parse('+919123456780');
       expect(form.buildUpdate()!.client?.gstNumber, isNull);
     });
 
-    test('clearing the GSTIN sends it empty; hiding it is no change', () {
+    test('clearing the GSTIN sends it empty', () {
       final form = _edit(_booking(clientGstNumber: '27ABCDE1234F1Z5'));
-      form.client.gstNumber!.setEnabled(false);
       expect(form.buildUpdate(), isNull);
 
-      form.client.gstNumber!
-        ..setEnabled(true)
-        ..text = '';
+      form.client.gstNumber!.text = '';
+      expect(form.buildUpdate()!.client?.gstNumber, '');
+    });
+
+    test('a cleared GSTIN is still sent empty after a new phone', () {
+      final form = _edit(_booking(clientGstNumber: '27ABCDE1234F1Z5'));
+      form.client.gstNumber!.text = '';
+      form.client.phone1.value = PhoneNumber.parse('+919123456780');
       expect(form.buildUpdate()!.client?.gstNumber, '');
     });
 

@@ -8,6 +8,7 @@ import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/m
 import 'package:bookie_buddy_web/features/product/domain/entities/product_entity/product_entity.dart';
 import 'package:bookie_buddy_web/features/product/domain/entities/product_variant_entity/product_variant_entity.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:phone_form_field/phone_form_field.dart';
 
 ProductEntity _product({int? price = 100, int? salePrice = 150}) =>
     ProductEntity(
@@ -288,16 +289,87 @@ void main() {
         expect(section.newClient?.gstNumber, isNull);
       });
 
-      test("a new client doesn't get the picked client's hidden GSTIN", () {
+      test("a new phone drops the picked client's GSTIN", () {
         final section = OrderClientSectionController(hasGstNumber: true)
           ..selectClient(gstClient);
         section.name.text = 'Someone Else';
-        section.gstNumber!.setEnabled(false);
+        expect(section.newClient?.gstNumber, '27ABCDE1234F1Z5');
+
+        section.phone1.value = PhoneNumber.parse('+919123456780');
+        expect(section.linkedClientId, isNull);
+        expect(section.gstNumber!.isEnabled, isFalse);
         expect(section.newClient?.name, 'Someone Else');
         expect(section.newClient?.gstNumber, isNull);
 
-        section.gstNumber!.setEnabled(true);
+        section.phone1.value = PhoneNumber.parse(gstClient.phone1);
         expect(section.newClient?.gstNumber, '27ABCDE1234F1Z5');
+      });
+
+      test('a new phone keeps a typed GSTIN', () {
+        final section = OrderClientSectionController(hasGstNumber: true)
+          ..selectClient(gstClient);
+        section.gstNumber!.text = 'XYZ';
+        section.phone1.value = PhoneNumber.parse('+919123456780');
+        expect(section.newClient?.gstNumber, 'XYZ');
+
+        section.phone1.value = PhoneNumber.parse(gstClient.phone1);
+        expect(section.newClient?.gstNumber, 'XYZ');
+        expect(section.gstNumber!.hasSavedGstNumberNotifier.value, isTrue);
+      });
+
+      test('a cleared GSTIN stays cleared when the phone is retyped', () {
+        final section = OrderClientSectionController(hasGstNumber: true)
+          ..selectClient(gstClient);
+        section.gstNumber!.text = '';
+        section.phone1.value = PhoneNumber.parse('+91987654321');
+        section.phone1.value = PhoneNumber.parse(gstClient.phone1);
+        expect(section.gstNumber!.text, '');
+        expect(section.newClient?.gstNumber, '');
+      });
+
+      test('a GSTIN typed after clearing survives a new phone', () {
+        final section = OrderClientSectionController(hasGstNumber: true)
+          ..selectClient(gstClient);
+        section.gstNumber!.text = '';
+        section.phone1.value = PhoneNumber.parse('+919123456780');
+        section.gstNumber!.text = 'XYZ';
+        section.phone1.value = PhoneNumber.parse('+919123456781');
+        expect(section.newClient?.gstNumber, 'XYZ');
+      });
+
+      test('picking a client after clearing loads their GSTIN', () {
+        final section = OrderClientSectionController(hasGstNumber: true)
+          ..selectClient(gstClient);
+        section.gstNumber!.text = '';
+        section.selectClient(
+          const ClientEntity(
+            id: 10,
+            name: 'Ravi',
+            phone1: '+919123456780',
+            gstNumber: 'ABC',
+          ),
+        );
+        expect(section.linkedClientId, 10);
+        expect(section.gstNumber!.text, 'ABC');
+      });
+
+      test('a client saved without a phone keeps the GSTIN', () {
+        final section = OrderClientSectionController(hasGstNumber: true)
+          ..prefill(clientId: 9, name: 'Asha', gstNumber: 'ABC');
+        section.phone1.value = PhoneNumber.parse('+919123456780');
+        expect(section.newClient?.gstNumber, 'ABC');
+      });
+
+      test('picking another client replaces a typed GSTIN', () {
+        final section = OrderClientSectionController(hasGstNumber: true)
+          ..selectClient(gstClient);
+        section.gstNumber!.text = 'XYZ';
+        section.selectClient(
+          const ClientEntity(id: 10, name: 'Ravi', phone1: '+919123456780'),
+        );
+        expect(section.linkedClientId, 10);
+        expect(section.gstNumber!.isEnabled, isFalse);
+        expect(section.request.gstNumber, isNull);
       });
 
       test("clearing a picked client's GSTIN sends it empty", () {
@@ -322,19 +394,24 @@ void main() {
         expect(section.request.gstNumber, '');
       });
 
-      test('unticking restores the saved GSTIN', () {
+      test('a saved GSTIN cannot be unticked', () {
         final section = OrderClientSectionController(hasGstNumber: true)
-          ..prefill(
-            clientId: 9,
-            name: 'Asha',
-            phone1E164: '+919876543210',
-            gstNumber: 'ABC',
-          );
+          ..selectClient(gstClient);
         section.gstNumber!
           ..text = 'XYZ'
           ..setEnabled(false);
-        expect(section.gstNumber!.text, 'ABC');
-        expect(section.values.gstNumber, isNull);
+        expect(section.gstNumber!.isEnabled, isTrue);
+        expect(section.request.gstNumber, 'XYZ');
+      });
+
+      test('unticking discards an added GSTIN', () {
+        final section = OrderClientSectionController(hasGstNumber: true);
+        section.gstNumber!
+          ..setEnabled(true)
+          ..text = 'XYZ'
+          ..setEnabled(false);
+        expect(section.gstNumber!.text, '');
+        expect(section.request.gstNumber, isNull);
       });
 
       test('clearing the client resets the GSTIN', () {

@@ -31,7 +31,10 @@ class OrderClientSectionController
     this.phone1Required = true,
     bool hasGstNumber = false,
     this.onClientUnlinked,
-  }) : gstNumber = hasGstNumber ? OrderClientGstNumberController() : null {
+  }) {
+    gstNumber = hasGstNumber
+        ? OrderClientGstNumberController(phoneController: phone1)
+        : null;
     name.addListener(_unlinkIfEdited);
     phone1.addListener(_unlinkIfEdited);
     phone2.addListener(_unlinkIfEdited);
@@ -49,7 +52,7 @@ class OrderClientSectionController
   final phone2 = PhoneController(initialValue: _emptyPhone);
 
   /// `null` for orders whose API doesn't save the client's GSTIN.
-  final OrderClientGstNumberController? gstNumber;
+  late final OrderClientGstNumberController? gstNumber;
 
   static final _emptyPhone = PhoneNumber.parse(
     AppConstants.defaultCountryDialCode,
@@ -149,9 +152,9 @@ class OrderClientSectionController
   void dispose() {
     name.dispose();
     address.dispose();
+    gstNumber?.dispose();
     phone1.dispose();
     phone2.dispose();
-    gstNumber?.dispose();
   }
 
   /// Writes the fields, then links the order to client [linkTo] (if any).

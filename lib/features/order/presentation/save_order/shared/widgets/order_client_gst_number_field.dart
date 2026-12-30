@@ -3,8 +3,8 @@ import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/w
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_text_field.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The client's GSTIN, behind a "Show GSTIN" checkbox. Ticked on its own
-/// when the client already has one.
+/// The client's GSTIN, behind a "+ Add GST" checkbox. A client who already
+/// has one gets the field alone.
 class OrderClientGstNumberField extends StatelessWidget {
   const OrderClientGstNumberField({
     required this.controller,
@@ -20,47 +20,57 @@ class OrderClientGstNumberField extends StatelessWidget {
   final FocusNode? nextFocusNode;
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-    valueListenable: controller.isEnabledNotifier,
-    builder: (context, isEnabled, _) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        InkWell(
-          onTap: () => controller.setEnabled(!isEnabled),
-          borderRadius: BorderRadius.circular(6),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Transform.scale(
-                scale: .9,
-                child: Checkbox(
-                  value: isEnabled,
-                  visualDensity: .compact,
-                  onChanged: (value) => controller.setEnabled(value ?? false),
-                  splashRadius: 0,
-                ),
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([
+      controller.isEnabledNotifier,
+      controller.hasSavedGstNumberNotifier,
+    ]),
+    builder: (context, _) {
+      final isEnabled = controller.isEnabled;
+      final hasSavedGstNumber = controller.hasSavedGstNumberNotifier.value;
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (!hasSavedGstNumber)
+            InkWell(
+              onTap: () => controller.setEnabled(!isEnabled),
+              borderRadius: BorderRadius.circular(6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Transform.scale(
+                    scale: .9,
+                    child: Checkbox(
+                      value: isEnabled,
+                      visualDensity: .compact,
+                      onChanged: (value) =>
+                          controller.setEnabled(value ?? false),
+                      splashRadius: 0,
+                    ),
+                  ),
+                  Text(
+                    '+ Add GST',
+                    style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+                  ),
+                ],
               ),
-              Text(
-                'Show GSTIN',
-                style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
-              ),
-            ],
-          ),
-        ),
-        if (isEnabled) ...[
-          OrderFormWidgets.standardGap,
-          OrderTextField(
-            controller: controller,
-            hintText: 'GSTIN',
-            prefixIcon: Icons.receipt_long,
-            upperCase: true,
-            errorText: errorText,
-            focusNode: focusNode,
-            nextFocusNode: nextFocusNode,
-          ),
+            ),
+          if (isEnabled) ...[
+            if (!hasSavedGstNumber) OrderFormWidgets.standardGap,
+            OrderTextField(
+              controller: controller,
+              hintText: 'GSTIN',
+              prefixIcon: Icons.receipt_long,
+              upperCase: true,
+              errorText: errorText,
+              focusNode: focusNode,
+              nextFocusNode: nextFocusNode,
+            ),
+          ],
         ],
-      ],
-    ),
+      );
+    },
   );
 }
