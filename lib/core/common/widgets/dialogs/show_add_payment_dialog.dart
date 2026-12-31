@@ -7,7 +7,7 @@ import 'package:bookie_buddy_shared/core/core/constants/payment_notes.dart';
 import 'package:bookie_buddy_shared/core/features/accounts/domain/entities/account_entity/account_entity.dart';
 import 'package:bookie_buddy_web/core/common/widgets/custom_snack_bar.dart';
 import 'package:bookie_buddy_web/core/common/widgets/custom_textfield.dart';
-import 'package:bookie_buddy_web/core/common/widgets/keyboard_navigable_date_picker.dart';
+import 'package:bookie_buddy_web/core/common/widgets/payment_date_link.dart';
 import 'package:bookie_buddy_web/core/theme/app_colors.dart';
 import 'package:bookie_buddy_web/features/accounts/presentation/common/widgets/account_selection_field.dart';
 import 'package:bookie_buddy_web/utils/app_input_validators.dart';
@@ -181,73 +181,17 @@ class _AddPaymentDialogState extends State<_AddPaymentDialog> {
               // payment date / paid date
               ValueListenableBuilder<DateTime>(
                 valueListenable: paymentDateNotifier,
-                builder: (context, paymentDate, _) => Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 2),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.calendar_month,
-                        size: 14,
-                        color: Colors.grey.shade500,
-                      ),
-                      const SizedBox(width: 4),
-                      InkWell(
-                        focusColor: AppColors.purple,
-                        onTap: () async {
-                          final now = DateTime.now();
-                          // For a refund, the earliest sensible date is when
-                          // the first payment was actually made — not
-                          // minPaymentDate (the booking date) — since you
-                          // can't refund something not yet paid.
-                          final earliestPaymentDate =
-                              isRefund && (paymentHistory?.isNotEmpty ?? false)
-                              ? paymentHistory!
-                                    .map((e) => e.date)
-                                    .reduce((a, b) => a.isBefore(b) ? a : b)
-                              : minPaymentDate;
-                          final firstDate =
-                              earliestPaymentDate != null &&
-                                  !earliestPaymentDate.isAfter(now)
-                              ? earliestPaymentDate
-                              : DateTime(now.year - 5);
-                          final initialDate = paymentDate.isBefore(firstDate)
-                              ? firstDate
-                              : (paymentDate.isAfter(now) ? now : paymentDate);
-                          final picked = await showKeyboardDatePicker(
-                            context: context,
-                            initialDate: initialDate,
-                            firstDate: firstDate,
-                            lastDate: now,
-                          );
-                          if (picked != null) {
-                            paymentDateNotifier.value = picked;
-                          }
-                        },
-                        child: Text.rich(
-                          TextSpan(
-                            text: isRefund ? 'Refund on ' : 'Paid on ',
-                            children: [
-                              TextSpan(
-                                text: paymentDate.format(),
-                                style: TextStyle(
-                                  color: AppColors.purple,
-                                  decoration: TextDecoration.underline,
-                                  decorationColor: Colors.grey.shade400,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          ),
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.grey.shade600,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      Icon(Icons.edit, size: 14, color: AppColors.purple),
-                    ],
+                builder: (context, paymentDate, _) => Center(
+                  child: PaymentDateLink(
+                    label: isRefund ? 'Refund on' : 'Paid on',
+                    date: paymentDate,
+                    // A refund can't be earlier than the first payment.
+                    firstDate: isRefund && (paymentHistory?.isNotEmpty ?? false)
+                        ? paymentHistory!
+                              .map((e) => e.date)
+                              .reduce((a, b) => a.isBefore(b) ? a : b)
+                        : minPaymentDate,
+                    onChanged: (date) => paymentDateNotifier.value = date,
                   ),
                 ),
               ),

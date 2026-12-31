@@ -15,6 +15,14 @@ class OrderProductRules {
   static int keyOf(ProductSelectedEntity product) =>
       product.variant.variantId ?? product.variant.id;
 
+  /// "Dress (M)", or just "Dress" when the variant has no attribute.
+  static String labelOf(ProductSelectedEntity product) {
+    final attribute = product.variant.variantAttribute?.trim() ?? '';
+    return attribute.isEmpty
+        ? product.variant.name
+        : '${product.variant.name} ($attribute)';
+  }
+
   /// A line a (partial) return already brought back. It can't be removed
   /// and its quantity can only go down; its price can still change.
   static bool isReturned(ProductSelectedEntity product) =>
@@ -22,6 +30,9 @@ class OrderProductRules {
 
   static int availableStockOf(ProductSelectedEntity product) =>
       product.variant.remainingStock ?? product.variant.stock ?? unknownStock;
+
+  static bool hasKnownStock(ProductSelectedEntity product) =>
+      product.variant.remainingStock != null || product.variant.stock != null;
 
   static bool canHaveQuantity(OrderType type, int quantity, int stock) =>
       !type.enforcesStock || quantity <= stock;

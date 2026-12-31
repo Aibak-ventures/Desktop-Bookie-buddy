@@ -1,5 +1,6 @@
 import 'package:bookie_buddy_web/core/common/widgets/custom_snack_bar.dart';
 import 'package:bookie_buddy_web/core/common/widgets/dialogs/image_preview_dialog.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Extensions on [BuildContext] that provide convenience methods for
@@ -121,6 +122,23 @@ extension GlobalX on BuildContext {
   }
 
   void clearSnackBars() => ScaffoldMessenger.of(this).clearSnackBars();
+
+  /// Copies [text] to the system clipboard and confirms it with a snackbar.
+  Future<void> copyToClipboard(
+    String text, {
+    String successMessage = 'Copied to clipboard',
+  }) async {
+    try {
+      await Clipboard.setData(ClipboardData(text: text));
+      showSnackBar(successMessage, isTitleVisible: false);
+    } catch (_) {
+      showSnackBar(
+        'Failed to copy to clipboard',
+        isError: true,
+        isTitleVisible: false,
+      );
+    }
+  }
 
   /// Shows a standardized error/alert dialog.
   ///

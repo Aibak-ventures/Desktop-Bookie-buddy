@@ -144,6 +144,7 @@ class _SaveBookingLeftPanelState extends State<SaveBookingLeftPanel> {
                   key: const ValueKey('products'),
                   cart: _form.cart,
                   isSales: false,
+                  isEdit: _form.isEdit,
                   days: _form.schedule,
                   searchFocusNode: _searchFocus,
                 ),

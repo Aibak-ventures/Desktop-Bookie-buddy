@@ -52,6 +52,7 @@ BookingDetailsEntity _booking({
   String? description = 'note',
   List<String> documents = const [],
   BookingOtherDetailsEntity otherDetails = const BookingOtherDetailsEntity(),
+  String? clientGstNumber,
 }) => BookingDetailsEntity(
   id: 40,
   invoiceId: 'B-1',
@@ -73,7 +74,12 @@ BookingDetailsEntity _booking({
   staffName: 'Ravi',
   otherDetails: otherDetails,
   address: 'MG Road',
-  client: const ClientEntity(id: 9, name: 'Afnan', phone1: '+919876543210'),
+  client: ClientEntity(
+    id: 9,
+    name: 'Afnan',
+    phone1: '+919876543210',
+    gstNumber: clientGstNumber,
+  ),
   description: description,
   bookedItems:
       items ?? [_item(id: 1, type: MainServiceType.vehicle, lineAmount: 900)],
@@ -343,6 +349,32 @@ void main() {
       expect(update.clientAddress, 'Kochi');
       expect(update.client?.id, 9);
       expect(update.client?.phone1, '+919876543210');
+    });
+
+    test('renaming the client keeps sending the shown GSTIN', () {
+      final form = _edit(_booking(clientGstNumber: '27ABCDE1234F1Z5'))
+        ..client.name.text = 'Afnan P';
+      expect(form.buildUpdate()!.client?.gstNumber, '27ABCDE1234F1Z5');
+
+      form.client.phone1.value = PhoneNumber.parse('+919123456780');
+      expect(form.buildUpdate()!.client?.gstNumber, isNull);
+    });
+
+    test('clearing the GSTIN sends it empty', () {
+      final form = _edit(_booking(clientGstNumber: '27ABCDE1234F1Z5'));
+      expect(form.buildUpdate(), isNull);
+
+      form.client.gstNumber!.text = '';
+      expect(form.buildUpdate()!.client?.gstNumber, '');
+    });
+
+    test('a cleared GSTIN is not sent with a new phone', () {
+      final form = _edit(_booking(clientGstNumber: '27ABCDE1234F1Z5'));
+      form.client.gstNumber!.text = '';
+      form.client.phone1.value = PhoneNumber.parse('+919123456780');
+      final client = form.buildUpdate()!.client;
+      expect(client?.phone1, '+919123456780');
+      expect(client?.gstNumber, isNull);
     });
 
     test('paid is what the booking already received', () {

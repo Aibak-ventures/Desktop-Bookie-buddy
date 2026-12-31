@@ -11,6 +11,9 @@ class OrderProductSearchBar extends StatelessWidget {
   final LayerLink layerLink;
   final VoidCallback onFilterTap;
 
+  /// Shown after the filter button, e.g. the scan buttons.
+  final Widget? trailing;
+
   /// Tab in the search field calls this instead of moving on, e.g. to focus
   /// the details panel.
   final VoidCallback? onTabOut;
@@ -44,6 +47,7 @@ class OrderProductSearchBar extends StatelessWidget {
     required this.controller,
     required this.layerLink,
     required this.onFilterTap,
+    this.trailing,
     this.onTabOut,
     this.onEscape,
     this.onArrowDown,
@@ -117,6 +121,7 @@ class OrderProductSearchBar extends StatelessWidget {
                 ),
               ),
             ),
+            ?trailing,
           ],
         ),
       ),

@@ -92,7 +92,7 @@ extension BookingDetailsEventPatterns on BookingDetailsEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _FetchBookingDetails value)?  fetchBookingDetails,TResult Function( _UpdateDeliveryStatus value)?  updateDeliveryStatus,TResult Function( _UpdateBookingStatus value)?  updateBookingStatus,TResult Function( _UpdatePayment value)?  updatePayment,TResult Function( _DeletePayment value)?  deletePayment,TResult Function( _CancelBooking value)?  cancelBooking,TResult Function( _DeleteBooking value)?  deleteBooking,TResult Function( _AddRefund value)?  addRefund,TResult Function( _DeleteRefund value)?  deleteRefund,TResult Function( _UpdateSecurityRefund value)?  updateSecurityRefund,TResult Function( _DeleteSecurityRefundedPayment value)?  deleteSecurityRefundedPayment,TResult Function( _UpdatePartialReturn value)?  updatePartialReturn,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( _FetchBookingDetails value)?  fetchBookingDetails,TResult Function( _UpdateDeliveryStatus value)?  updateDeliveryStatus,TResult Function( _UpdateBookingStatus value)?  updateBookingStatus,TResult Function( _UpdatePayment value)?  updatePayment,TResult Function( _DeletePayment value)?  deletePayment,TResult Function( _CancelBooking value)?  cancelBooking,TResult Function( _DeleteBooking value)?  deleteBooking,TResult Function( _AddRefund value)?  addRefund,TResult Function( _DeleteRefund value)?  deleteRefund,TResult Function( _UpdateSecurityPaidStatus value)?  updateSecurityPaidStatus,TResult Function( _UpdateSecurityRefund value)?  updateSecurityRefund,TResult Function( _DeleteSecurityRefundedPayment value)?  deleteSecurityRefundedPayment,TResult Function( _UpdatePartialReturn value)?  updatePartialReturn,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case _FetchBookingDetails() when fetchBookingDetails != null:
@@ -104,7 +104,8 @@ return deletePayment(_that);case _CancelBooking() when cancelBooking != null:
 return cancelBooking(_that);case _DeleteBooking() when deleteBooking != null:
 return deleteBooking(_that);case _AddRefund() when addRefund != null:
 return addRefund(_that);case _DeleteRefund() when deleteRefund != null:
-return deleteRefund(_that);case _UpdateSecurityRefund() when updateSecurityRefund != null:
+return deleteRefund(_that);case _UpdateSecurityPaidStatus() when updateSecurityPaidStatus != null:
+return updateSecurityPaidStatus(_that);case _UpdateSecurityRefund() when updateSecurityRefund != null:
 return updateSecurityRefund(_that);case _DeleteSecurityRefundedPayment() when deleteSecurityRefundedPayment != null:
 return deleteSecurityRefundedPayment(_that);case _UpdatePartialReturn() when updatePartialReturn != null:
 return updatePartialReturn(_that);case _:
@@ -125,7 +126,7 @@ return updatePartialReturn(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _FetchBookingDetails value)  fetchBookingDetails,required TResult Function( _UpdateDeliveryStatus value)  updateDeliveryStatus,required TResult Function( _UpdateBookingStatus value)  updateBookingStatus,required TResult Function( _UpdatePayment value)  updatePayment,required TResult Function( _DeletePayment value)  deletePayment,required TResult Function( _CancelBooking value)  cancelBooking,required TResult Function( _DeleteBooking value)  deleteBooking,required TResult Function( _AddRefund value)  addRefund,required TResult Function( _DeleteRefund value)  deleteRefund,required TResult Function( _UpdateSecurityRefund value)  updateSecurityRefund,required TResult Function( _DeleteSecurityRefundedPayment value)  deleteSecurityRefundedPayment,required TResult Function( _UpdatePartialReturn value)  updatePartialReturn,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( _FetchBookingDetails value)  fetchBookingDetails,required TResult Function( _UpdateDeliveryStatus value)  updateDeliveryStatus,required TResult Function( _UpdateBookingStatus value)  updateBookingStatus,required TResult Function( _UpdatePayment value)  updatePayment,required TResult Function( _DeletePayment value)  deletePayment,required TResult Function( _CancelBooking value)  cancelBooking,required TResult Function( _DeleteBooking value)  deleteBooking,required TResult Function( _AddRefund value)  addRefund,required TResult Function( _DeleteRefund value)  deleteRefund,required TResult Function( _UpdateSecurityPaidStatus value)  updateSecurityPaidStatus,required TResult Function( _UpdateSecurityRefund value)  updateSecurityRefund,required TResult Function( _DeleteSecurityRefundedPayment value)  deleteSecurityRefundedPayment,required TResult Function( _UpdatePartialReturn value)  updatePartialReturn,}){
 final _that = this;
 switch (_that) {
 case _FetchBookingDetails():
@@ -137,7 +138,8 @@ return deletePayment(_that);case _CancelBooking():
 return cancelBooking(_that);case _DeleteBooking():
 return deleteBooking(_that);case _AddRefund():
 return addRefund(_that);case _DeleteRefund():
-return deleteRefund(_that);case _UpdateSecurityRefund():
+return deleteRefund(_that);case _UpdateSecurityPaidStatus():
+return updateSecurityPaidStatus(_that);case _UpdateSecurityRefund():
 return updateSecurityRefund(_that);case _DeleteSecurityRefundedPayment():
 return deleteSecurityRefundedPayment(_that);case _UpdatePartialReturn():
 return updatePartialReturn(_that);case _:
@@ -157,7 +159,7 @@ return updatePartialReturn(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _FetchBookingDetails value)?  fetchBookingDetails,TResult? Function( _UpdateDeliveryStatus value)?  updateDeliveryStatus,TResult? Function( _UpdateBookingStatus value)?  updateBookingStatus,TResult? Function( _UpdatePayment value)?  updatePayment,TResult? Function( _DeletePayment value)?  deletePayment,TResult? Function( _CancelBooking value)?  cancelBooking,TResult? Function( _DeleteBooking value)?  deleteBooking,TResult? Function( _AddRefund value)?  addRefund,TResult? Function( _DeleteRefund value)?  deleteRefund,TResult? Function( _UpdateSecurityRefund value)?  updateSecurityRefund,TResult? Function( _DeleteSecurityRefundedPayment value)?  deleteSecurityRefundedPayment,TResult? Function( _UpdatePartialReturn value)?  updatePartialReturn,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( _FetchBookingDetails value)?  fetchBookingDetails,TResult? Function( _UpdateDeliveryStatus value)?  updateDeliveryStatus,TResult? Function( _UpdateBookingStatus value)?  updateBookingStatus,TResult? Function( _UpdatePayment value)?  updatePayment,TResult? Function( _DeletePayment value)?  deletePayment,TResult? Function( _CancelBooking value)?  cancelBooking,TResult? Function( _DeleteBooking value)?  deleteBooking,TResult? Function( _AddRefund value)?  addRefund,TResult? Function( _DeleteRefund value)?  deleteRefund,TResult? Function( _UpdateSecurityPaidStatus value)?  updateSecurityPaidStatus,TResult? Function( _UpdateSecurityRefund value)?  updateSecurityRefund,TResult? Function( _DeleteSecurityRefundedPayment value)?  deleteSecurityRefundedPayment,TResult? Function( _UpdatePartialReturn value)?  updatePartialReturn,}){
 final _that = this;
 switch (_that) {
 case _FetchBookingDetails() when fetchBookingDetails != null:
@@ -169,7 +171,8 @@ return deletePayment(_that);case _CancelBooking() when cancelBooking != null:
 return cancelBooking(_that);case _DeleteBooking() when deleteBooking != null:
 return deleteBooking(_that);case _AddRefund() when addRefund != null:
 return addRefund(_that);case _DeleteRefund() when deleteRefund != null:
-return deleteRefund(_that);case _UpdateSecurityRefund() when updateSecurityRefund != null:
+return deleteRefund(_that);case _UpdateSecurityPaidStatus() when updateSecurityPaidStatus != null:
+return updateSecurityPaidStatus(_that);case _UpdateSecurityRefund() when updateSecurityRefund != null:
 return updateSecurityRefund(_that);case _DeleteSecurityRefundedPayment() when deleteSecurityRefundedPayment != null:
 return deleteSecurityRefundedPayment(_that);case _UpdatePartialReturn() when updatePartialReturn != null:
 return updatePartialReturn(_that);case _:
@@ -189,7 +192,7 @@ return updatePartialReturn(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int bookingId)?  fetchBookingDetails,TResult Function( int bookingId,  DeliveryStatus deliveryStatus)?  updateDeliveryStatus,TResult Function( int bookingId,  BookingStatus bookingStatus)?  updateBookingStatus,TResult Function( int bookingId,  int amount,  int accountId,  String? paymentDate,  bool useSecurityRefund,  String? note)?  updatePayment,TResult Function( int bookingId,  int paymentId)?  deletePayment,TResult Function( int bookingId,  int? refundAmount,  int? accountId,  String? paymentDate)?  cancelBooking,TResult Function( int bookingId)?  deleteBooking,TResult Function( int bookingId,  int amount,  int accountId,  String? refundReason,  String? paymentDate)?  addRefund,TResult Function( int bookingId,  int refundId)?  deleteRefund,TResult Function( int bookingId,  int? refundAmount,  int? deductionAmount,  int accountId,  String? note,  String? paymentDate)?  updateSecurityRefund,TResult Function( int bookingId,  int paymentId,  SecurityPaymentHistoryType securityPaymentType)?  deleteSecurityRefundedPayment,TResult Function( int bookingId,  List<int> returnedProductIds,  List<int> notReturnedProductIds,  String? newReturnDate)?  updatePartialReturn,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int bookingId)?  fetchBookingDetails,TResult Function( int bookingId,  DeliveryStatus deliveryStatus)?  updateDeliveryStatus,TResult Function( int bookingId,  BookingStatus bookingStatus)?  updateBookingStatus,TResult Function( int bookingId,  int amount,  int accountId,  String? paymentDate,  bool useSecurityRefund,  String? note)?  updatePayment,TResult Function( int bookingId,  int paymentId)?  deletePayment,TResult Function( int bookingId,  int? refundAmount,  int? accountId,  String? paymentDate)?  cancelBooking,TResult Function( int bookingId)?  deleteBooking,TResult Function( int bookingId,  int amount,  int accountId,  String? refundReason,  String? paymentDate)?  addRefund,TResult Function( int bookingId,  int refundId)?  deleteRefund,TResult Function( int bookingId,  bool isPaid,  int? accountId,  DateTime? paidDate,  DeliveryStatus? deliveryStatus)?  updateSecurityPaidStatus,TResult Function( int bookingId,  int? refundAmount,  int? deductionAmount,  int accountId,  String? note,  String? paymentDate)?  updateSecurityRefund,TResult Function( int bookingId,  int paymentId,  SecurityPaymentHistoryType securityPaymentType)?  deleteSecurityRefundedPayment,TResult Function( int bookingId,  List<int> returnedProductIds,  List<int> notReturnedProductIds,  String? newReturnDate)?  updatePartialReturn,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _FetchBookingDetails() when fetchBookingDetails != null:
 return fetchBookingDetails(_that.bookingId);case _UpdateDeliveryStatus() when updateDeliveryStatus != null:
@@ -200,7 +203,8 @@ return deletePayment(_that.bookingId,_that.paymentId);case _CancelBooking() when
 return cancelBooking(_that.bookingId,_that.refundAmount,_that.accountId,_that.paymentDate);case _DeleteBooking() when deleteBooking != null:
 return deleteBooking(_that.bookingId);case _AddRefund() when addRefund != null:
 return addRefund(_that.bookingId,_that.amount,_that.accountId,_that.refundReason,_that.paymentDate);case _DeleteRefund() when deleteRefund != null:
-return deleteRefund(_that.bookingId,_that.refundId);case _UpdateSecurityRefund() when updateSecurityRefund != null:
+return deleteRefund(_that.bookingId,_that.refundId);case _UpdateSecurityPaidStatus() when updateSecurityPaidStatus != null:
+return updateSecurityPaidStatus(_that.bookingId,_that.isPaid,_that.accountId,_that.paidDate,_that.deliveryStatus);case _UpdateSecurityRefund() when updateSecurityRefund != null:
 return updateSecurityRefund(_that.bookingId,_that.refundAmount,_that.deductionAmount,_that.accountId,_that.note,_that.paymentDate);case _DeleteSecurityRefundedPayment() when deleteSecurityRefundedPayment != null:
 return deleteSecurityRefundedPayment(_that.bookingId,_that.paymentId,_that.securityPaymentType);case _UpdatePartialReturn() when updatePartialReturn != null:
 return updatePartialReturn(_that.bookingId,_that.returnedProductIds,_that.notReturnedProductIds,_that.newReturnDate);case _:
@@ -221,7 +225,7 @@ return updatePartialReturn(_that.bookingId,_that.returnedProductIds,_that.notRet
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int bookingId)  fetchBookingDetails,required TResult Function( int bookingId,  DeliveryStatus deliveryStatus)  updateDeliveryStatus,required TResult Function( int bookingId,  BookingStatus bookingStatus)  updateBookingStatus,required TResult Function( int bookingId,  int amount,  int accountId,  String? paymentDate,  bool useSecurityRefund,  String? note)  updatePayment,required TResult Function( int bookingId,  int paymentId)  deletePayment,required TResult Function( int bookingId,  int? refundAmount,  int? accountId,  String? paymentDate)  cancelBooking,required TResult Function( int bookingId)  deleteBooking,required TResult Function( int bookingId,  int amount,  int accountId,  String? refundReason,  String? paymentDate)  addRefund,required TResult Function( int bookingId,  int refundId)  deleteRefund,required TResult Function( int bookingId,  int? refundAmount,  int? deductionAmount,  int accountId,  String? note,  String? paymentDate)  updateSecurityRefund,required TResult Function( int bookingId,  int paymentId,  SecurityPaymentHistoryType securityPaymentType)  deleteSecurityRefundedPayment,required TResult Function( int bookingId,  List<int> returnedProductIds,  List<int> notReturnedProductIds,  String? newReturnDate)  updatePartialReturn,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int bookingId)  fetchBookingDetails,required TResult Function( int bookingId,  DeliveryStatus deliveryStatus)  updateDeliveryStatus,required TResult Function( int bookingId,  BookingStatus bookingStatus)  updateBookingStatus,required TResult Function( int bookingId,  int amount,  int accountId,  String? paymentDate,  bool useSecurityRefund,  String? note)  updatePayment,required TResult Function( int bookingId,  int paymentId)  deletePayment,required TResult Function( int bookingId,  int? refundAmount,  int? accountId,  String? paymentDate)  cancelBooking,required TResult Function( int bookingId)  deleteBooking,required TResult Function( int bookingId,  int amount,  int accountId,  String? refundReason,  String? paymentDate)  addRefund,required TResult Function( int bookingId,  int refundId)  deleteRefund,required TResult Function( int bookingId,  bool isPaid,  int? accountId,  DateTime? paidDate,  DeliveryStatus? deliveryStatus)  updateSecurityPaidStatus,required TResult Function( int bookingId,  int? refundAmount,  int? deductionAmount,  int accountId,  String? note,  String? paymentDate)  updateSecurityRefund,required TResult Function( int bookingId,  int paymentId,  SecurityPaymentHistoryType securityPaymentType)  deleteSecurityRefundedPayment,required TResult Function( int bookingId,  List<int> returnedProductIds,  List<int> notReturnedProductIds,  String? newReturnDate)  updatePartialReturn,}) {final _that = this;
 switch (_that) {
 case _FetchBookingDetails():
 return fetchBookingDetails(_that.bookingId);case _UpdateDeliveryStatus():
@@ -232,7 +236,8 @@ return deletePayment(_that.bookingId,_that.paymentId);case _CancelBooking():
 return cancelBooking(_that.bookingId,_that.refundAmount,_that.accountId,_that.paymentDate);case _DeleteBooking():
 return deleteBooking(_that.bookingId);case _AddRefund():
 return addRefund(_that.bookingId,_that.amount,_that.accountId,_that.refundReason,_that.paymentDate);case _DeleteRefund():
-return deleteRefund(_that.bookingId,_that.refundId);case _UpdateSecurityRefund():
+return deleteRefund(_that.bookingId,_that.refundId);case _UpdateSecurityPaidStatus():
+return updateSecurityPaidStatus(_that.bookingId,_that.isPaid,_that.accountId,_that.paidDate,_that.deliveryStatus);case _UpdateSecurityRefund():
 return updateSecurityRefund(_that.bookingId,_that.refundAmount,_that.deductionAmount,_that.accountId,_that.note,_that.paymentDate);case _DeleteSecurityRefundedPayment():
 return deleteSecurityRefundedPayment(_that.bookingId,_that.paymentId,_that.securityPaymentType);case _UpdatePartialReturn():
 return updatePartialReturn(_that.bookingId,_that.returnedProductIds,_that.notReturnedProductIds,_that.newReturnDate);case _:
@@ -252,7 +257,7 @@ return updatePartialReturn(_that.bookingId,_that.returnedProductIds,_that.notRet
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int bookingId)?  fetchBookingDetails,TResult? Function( int bookingId,  DeliveryStatus deliveryStatus)?  updateDeliveryStatus,TResult? Function( int bookingId,  BookingStatus bookingStatus)?  updateBookingStatus,TResult? Function( int bookingId,  int amount,  int accountId,  String? paymentDate,  bool useSecurityRefund,  String? note)?  updatePayment,TResult? Function( int bookingId,  int paymentId)?  deletePayment,TResult? Function( int bookingId,  int? refundAmount,  int? accountId,  String? paymentDate)?  cancelBooking,TResult? Function( int bookingId)?  deleteBooking,TResult? Function( int bookingId,  int amount,  int accountId,  String? refundReason,  String? paymentDate)?  addRefund,TResult? Function( int bookingId,  int refundId)?  deleteRefund,TResult? Function( int bookingId,  int? refundAmount,  int? deductionAmount,  int accountId,  String? note,  String? paymentDate)?  updateSecurityRefund,TResult? Function( int bookingId,  int paymentId,  SecurityPaymentHistoryType securityPaymentType)?  deleteSecurityRefundedPayment,TResult? Function( int bookingId,  List<int> returnedProductIds,  List<int> notReturnedProductIds,  String? newReturnDate)?  updatePartialReturn,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int bookingId)?  fetchBookingDetails,TResult? Function( int bookingId,  DeliveryStatus deliveryStatus)?  updateDeliveryStatus,TResult? Function( int bookingId,  BookingStatus bookingStatus)?  updateBookingStatus,TResult? Function( int bookingId,  int amount,  int accountId,  String? paymentDate,  bool useSecurityRefund,  String? note)?  updatePayment,TResult? Function( int bookingId,  int paymentId)?  deletePayment,TResult? Function( int bookingId,  int? refundAmount,  int? accountId,  String? paymentDate)?  cancelBooking,TResult? Function( int bookingId)?  deleteBooking,TResult? Function( int bookingId,  int amount,  int accountId,  String? refundReason,  String? paymentDate)?  addRefund,TResult? Function( int bookingId,  int refundId)?  deleteRefund,TResult? Function( int bookingId,  bool isPaid,  int? accountId,  DateTime? paidDate,  DeliveryStatus? deliveryStatus)?  updateSecurityPaidStatus,TResult? Function( int bookingId,  int? refundAmount,  int? deductionAmount,  int accountId,  String? note,  String? paymentDate)?  updateSecurityRefund,TResult? Function( int bookingId,  int paymentId,  SecurityPaymentHistoryType securityPaymentType)?  deleteSecurityRefundedPayment,TResult? Function( int bookingId,  List<int> returnedProductIds,  List<int> notReturnedProductIds,  String? newReturnDate)?  updatePartialReturn,}) {final _that = this;
 switch (_that) {
 case _FetchBookingDetails() when fetchBookingDetails != null:
 return fetchBookingDetails(_that.bookingId);case _UpdateDeliveryStatus() when updateDeliveryStatus != null:
@@ -263,7 +268,8 @@ return deletePayment(_that.bookingId,_that.paymentId);case _CancelBooking() when
 return cancelBooking(_that.bookingId,_that.refundAmount,_that.accountId,_that.paymentDate);case _DeleteBooking() when deleteBooking != null:
 return deleteBooking(_that.bookingId);case _AddRefund() when addRefund != null:
 return addRefund(_that.bookingId,_that.amount,_that.accountId,_that.refundReason,_that.paymentDate);case _DeleteRefund() when deleteRefund != null:
-return deleteRefund(_that.bookingId,_that.refundId);case _UpdateSecurityRefund() when updateSecurityRefund != null:
+return deleteRefund(_that.bookingId,_that.refundId);case _UpdateSecurityPaidStatus() when updateSecurityPaidStatus != null:
+return updateSecurityPaidStatus(_that.bookingId,_that.isPaid,_that.accountId,_that.paidDate,_that.deliveryStatus);case _UpdateSecurityRefund() when updateSecurityRefund != null:
 return updateSecurityRefund(_that.bookingId,_that.refundAmount,_that.deductionAmount,_that.accountId,_that.note,_that.paymentDate);case _DeleteSecurityRefundedPayment() when deleteSecurityRefundedPayment != null:
 return deleteSecurityRefundedPayment(_that.bookingId,_that.paymentId,_that.securityPaymentType);case _UpdatePartialReturn() when updatePartialReturn != null:
 return updatePartialReturn(_that.bookingId,_that.returnedProductIds,_that.notReturnedProductIds,_that.newReturnDate);case _:
@@ -912,6 +918,82 @@ class __$DeleteRefundCopyWithImpl<$Res>
 bookingId: null == bookingId ? _self.bookingId : bookingId // ignore: cast_nullable_to_non_nullable
 as int,refundId: null == refundId ? _self.refundId : refundId // ignore: cast_nullable_to_non_nullable
 as int,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class _UpdateSecurityPaidStatus implements BookingDetailsEvent {
+  const _UpdateSecurityPaidStatus({required this.bookingId, required this.isPaid, this.accountId, this.paidDate, this.deliveryStatus});
+  
+
+@override final  int bookingId;
+ final  bool isPaid;
+ final  int? accountId;
+ final  DateTime? paidDate;
+ final  DeliveryStatus? deliveryStatus;
+
+/// Create a copy of BookingDetailsEvent
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$UpdateSecurityPaidStatusCopyWith<_UpdateSecurityPaidStatus> get copyWith => __$UpdateSecurityPaidStatusCopyWithImpl<_UpdateSecurityPaidStatus>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UpdateSecurityPaidStatus&&(identical(other.bookingId, bookingId) || other.bookingId == bookingId)&&(identical(other.isPaid, isPaid) || other.isPaid == isPaid)&&(identical(other.accountId, accountId) || other.accountId == accountId)&&(identical(other.paidDate, paidDate) || other.paidDate == paidDate)&&(identical(other.deliveryStatus, deliveryStatus) || other.deliveryStatus == deliveryStatus));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,bookingId,isPaid,accountId,paidDate,deliveryStatus);
+}
+
+@override
+String toString() {
+    return 'BookingDetailsEvent.updateSecurityPaidStatus(bookingId: $bookingId, isPaid: $isPaid, accountId: $accountId, paidDate: $paidDate, deliveryStatus: $deliveryStatus)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$UpdateSecurityPaidStatusCopyWith<$Res> implements $BookingDetailsEventCopyWith<$Res> {
+  factory _$UpdateSecurityPaidStatusCopyWith(_UpdateSecurityPaidStatus value, $Res Function(_UpdateSecurityPaidStatus) _then) = __$UpdateSecurityPaidStatusCopyWithImpl;
+@override @useResult
+$Res call({
+ int bookingId, bool isPaid, int? accountId, DateTime? paidDate, DeliveryStatus? deliveryStatus
+});
+
+
+
+
+}
+/// @nodoc
+class __$UpdateSecurityPaidStatusCopyWithImpl<$Res>
+    implements _$UpdateSecurityPaidStatusCopyWith<$Res> {
+  __$UpdateSecurityPaidStatusCopyWithImpl(this._self, this._then);
+
+  final _UpdateSecurityPaidStatus _self;
+  final $Res Function(_UpdateSecurityPaidStatus) _then;
+
+/// Create a copy of BookingDetailsEvent
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? bookingId = null,Object? isPaid = null,Object? accountId = freezed,Object? paidDate = freezed,Object? deliveryStatus = freezed,}) {
+  return _then(_UpdateSecurityPaidStatus(
+bookingId: null == bookingId ? _self.bookingId : bookingId // ignore: cast_nullable_to_non_nullable
+as int,isPaid: null == isPaid ? _self.isPaid : isPaid // ignore: cast_nullable_to_non_nullable
+as bool,accountId: freezed == accountId ? _self.accountId : accountId // ignore: cast_nullable_to_non_nullable
+as int?,paidDate: freezed == paidDate ? _self.paidDate : paidDate // ignore: cast_nullable_to_non_nullable
+as DateTime?,deliveryStatus: freezed == deliveryStatus ? _self.deliveryStatus : deliveryStatus // ignore: cast_nullable_to_non_nullable
+as DeliveryStatus?,
   ));
 }
 

@@ -99,8 +99,8 @@ class OrderProductCartController extends ChangeNotifier
       ]);
       return null;
     }
-    // Stock from the fresh search result, not the line's older copy.
-    return _addOneAt(index, stock: stock);
+    // Stock from the fresh result, not the line's older copy.
+    return _addOneAt(index, stock: stock, fresh: variant);
   }
 
   String? increment(ProductSelectedEntity product) {
@@ -112,13 +112,25 @@ class OrderProductCartController extends ChangeNotifier
     return _addOneAt(index, stock: OrderProductRules.availableStockOf(product));
   }
 
-  /// One more of the line at [index], if [stock] allows it.
-  String? _addOneAt(int index, {required int stock}) {
-    final next = _products[index].quantity + 1;
+  /// One more of the line at [index], if [stock] allows it. The line then
+  /// takes over the stock of [fresh], so its quantity can go as high.
+  ///
+  /// Not a line without known stock (a saved sale's): the shop's stock
+  /// doesn't count the units that sale already has, so it would be too low.
+  String? _addOneAt(
+    int index, {
+    required int stock,
+    ProductVariantEntity? fresh,
+  }) {
+    final line = _products[index];
+    final next = line.quantity + 1;
     if (!OrderProductRules.canHaveQuantity(type, next, stock)) {
       return 'Cannot add more. Available stock: $stock';
     }
-    _replaceAt(index, _products[index].copyWith(quantity: next));
+    final updated = fresh != null && OrderProductRules.hasKnownStock(line)
+        ? _withStockOf(fresh, line)
+        : line;
+    _replaceAt(index, updated.copyWith(quantity: next));
     return null;
   }
 
@@ -198,7 +210,7 @@ class OrderProductCartController extends ChangeNotifier
         for (var i = line.quantity; i < people.length; i++)
           PersonMeasurementRules.displayName(people[i].name, i),
       ];
-      removed.add('${_labelOf(line)}: ${names.join(', ')}');
+      removed.add('${OrderProductRules.labelOf(line)}: ${names.join(', ')}');
       fitted.add(
         line.copyWith(peopleMeasurements: people.limitedTo(line.quantity)),
       );
@@ -207,14 +219,6 @@ class OrderProductCartController extends ChangeNotifier
     _set(fitted);
     return 'The quantity is lower than the number of people, so these '
         'measurements were removed. ${removed.join('; ')}';
-  }
-
-  /// "Dress (M)", or just "Dress" when the variant has no attribute.
-  static String _labelOf(ProductSelectedEntity line) {
-    final attribute = line.variant.variantAttribute?.trim() ?? '';
-    return attribute.isEmpty
-        ? line.variant.name
-        : '${line.variant.name} ($attribute)';
   }
 
   /// A vehicle line's running kilometers (per line, like measurements).
@@ -235,17 +239,19 @@ class OrderProductCartController extends ChangeNotifier
     };
     _set([
       for (final p in _products)
-        if (byId[p.variant.variantId] case final v?)
-          p.copyWith(
-            variant: p.variant.copyWith(
-              stock: v.stock,
-              remainingStock: v.remainingStock,
-            ),
-          )
-        else
-          p,
+        if (byId[p.variant.variantId] case final v?) _withStockOf(v, p) else p,
     ]);
   }
+
+  static ProductSelectedEntity _withStockOf(
+    ProductVariantEntity fresh,
+    ProductSelectedEntity line,
+  ) => line.copyWith(
+    variant: line.variant.copyWith(
+      stock: fresh.stock,
+      remainingStock: fresh.remainingStock,
+    ),
+  );
 
   /// Applies an availability check ([fresh], see [syncStock]) and returns
   /// the lines it found unavailable: less stock left than their quantity

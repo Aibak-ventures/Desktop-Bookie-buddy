@@ -6,6 +6,7 @@ class ProductEndpoints {
   static const _root = '${ApiConfig.v3}/service/';
   static const _transferRoot = '${_root}transfer-product/';
   static const _bookingsRootV3 = '${ApiConfig.v3}/bookings/bookings/';
+  static const _bookingsRootV5 = '${ApiConfig.v5}/bookings/bookings/';
 
   final productSearch = '${_root}product-search/';
   final productsRoot = '${_root}products/';
@@ -28,4 +29,10 @@ class ProductEndpoints {
   final matchProduct = '${_transferRoot}match-product/';
   final transferHistory = '${_transferRoot}transfer-history/';
   final transferStock = '${_transferRoot}transfer-stock/';
+
+  /// One variant, by its id or (with `identifier_type=external_qr`) by the
+  /// barcode the shop saved on it.
+  String variantAvailability(String identifier) =>
+      '${_bookingsRootV5}variant-availability/'
+      '${Uri.encodeComponent(identifier)}/';
 }

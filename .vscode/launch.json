@@ -26,6 +26,20 @@
             "deviceId": "chrome"
         },
         {
+            "name": "Flutter: Run Dev (Web Server)",
+            "program": "lib/main.dart",
+            "request": "launch",
+            "type": "dart",
+            "preLaunchTask": "ensure-auto-login",
+            "toolArgs": [
+                "--dart-define=PROD=false",
+                "--dart-define=SKIP_ONBOARDING=true",
+                "--dart-define-from-file=.vscode/auto_login.json",
+                "--web-port=5050"
+            ],
+            "deviceId": "web-server"
+        },
+        {
             "name": "Flutter: Run Dev (Prod URL)",
             "request": "launch",
             "type": "dart",

@@ -54,5 +54,6 @@
     "wordprocessingml",
     "zoomable"
   ],
+  "dart.flutterShowWebServerDevice": "always",
   "dart.flutterSdkPath": ".fvm/versions/3.47.7"
 }

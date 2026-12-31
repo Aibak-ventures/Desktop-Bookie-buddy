@@ -16,6 +16,7 @@ import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/co
 import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/cubit/save_sales_form_cubit.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/sales/widgets/save_sales_form.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_form_controller.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/cubit/order_product_scan_cubit.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/cubit/order_product_search_cubit.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/cubit/order_save_cubit.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_field_error.dart';
@@ -74,6 +75,10 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
   /// replaces a form closes the old one first.
   late OrderProductSearchCubit _productSearch;
 
+  /// Adds scanned products to [_form]'s cart; replaced with it, except that
+  /// scanner mode stays on for the next order.
+  late OrderProductScanCubit _productScan;
+
   /// The current type's form.
   late OrderFormController _form;
 
@@ -100,6 +105,7 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
     _staffSearch.close();
     _clientSearch.close();
     _productSearch.close();
+    _productScan.close();
     super.dispose();
   }
 
@@ -121,6 +127,7 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
     if (replacing) {
       _form.dispose();
       _save.close();
+      _productScan.close();
     }
     _errors = const [];
     _staffSearch.clearSelectedStaff();
@@ -160,6 +167,12 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
       type: _type,
       bookingId: widget.editBooking?.id,
     );
+    _productScan = OrderProductScanCubit(
+      cart: form.cart,
+      search: _productSearch,
+      isSaving: () => save.state.isSaving,
+      isScannerOn: replacing && _productScan.state.isScannerOn,
+    );
   }
 
   /// Starts over after a successful create (the screen stays alive in the
@@ -176,6 +189,24 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
       _productSearch.close();
       _startForm(replacing: true);
     });
+  }
+
+  /// Runs [confirm], unless a scanned product is still on its way: the order
+  /// would be saved without it.
+  void _confirm(VoidCallback confirm) {
+    if (!_productScan.state.isLookingUp) return confirm();
+    context.showSnackBar(
+      'Still finding a scanned product. Try again in a moment.',
+      isError: true,
+    );
+  }
+
+  /// Tells why a code wasn't added, wherever the user is in the form.
+  void _onScanError(BuildContext context, OrderProductScanState state) {
+    // The code dialog lists them itself.
+    if (ModalRoute.of(context)?.isCurrent ?? true) {
+      context.showSnackBar(state.errors.first, isError: true);
+    }
   }
 
   /// Validates [form] and shows what's wrong (highlighted fields and the
@@ -265,6 +296,7 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
         BlocProvider.value(value: _staffSearch),
         BlocProvider.value(value: _clientSearch),
         BlocProvider.value(value: _productSearch),
+        BlocProvider.value(value: _productScan),
       ],
       // Keeps Tab inside the form: past the last field it wraps to the first
       // instead of moving on to the shell (nav bar, search, settings). The
@@ -320,7 +352,11 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
         Expanded(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            child: _body(),
+            child: BlocListener<OrderProductScanCubit, OrderProductScanState>(
+              listenWhen: (old, now) => now.failureCount > old.failureCount,
+              listener: _onScanError,
+              child: _body(),
+            ),
           ),
         ),
       ],
@@ -352,7 +388,7 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
           key: ObjectKey(form),
           form: form,
           errors: _errors,
-          onConfirm: () => _confirmSales(form, save),
+          onConfirm: () => _confirm(() => _confirmSales(form, save)),
         ),
       );
 
@@ -367,7 +403,7 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
       key: ObjectKey(form),
       form: form,
       errors: _errors,
-      onConfirm: () => _confirmBooking(form, save),
+      onConfirm: () => _confirm(() => _confirmBooking(form, save)),
     ),
   );
 
@@ -382,7 +418,7 @@ class SaveOrderScreenState extends State<SaveOrderScreen>
       key: ObjectKey(form),
       form: form,
       errors: _errors,
-      onConfirm: () => _confirmOldBooking(form, save),
+      onConfirm: () => _confirm(() => _confirmOldBooking(form, save)),
     ),
   );
 }

@@ -86,4 +86,8 @@ abstract interface class IProductRepository {
     required int toShopId,
     int page,
   });
+
+  /// The id of the variant the shop saved the external barcode/QR [code]
+  /// on, or `null` when there is none.
+  Future<int?> findVariantIdByExternalCode(String code);
 }

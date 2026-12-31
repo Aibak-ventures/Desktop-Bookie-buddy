@@ -15,6 +15,7 @@ import 'package:bookie_buddy_web/features/booking/domain/usecases/update_booking
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_delivery_status_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_partial_return_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_payment_usecase.dart';
+import 'package:bookie_buddy_web/features/booking/domain/usecases/update_security_paid_status_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_security_refund_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/presentation/booking_details/bloc/booking_details_bloc/booking_details_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -90,6 +91,7 @@ void main() {
       deleteBooking: DeleteBookingUseCase(repo),
       addRefund: AddRefundUseCase(repo),
       deleteRefund: DeleteRefundUseCase(repo),
+      updateSecurityPaidStatus: UpdateSecurityPaidStatusUseCase(repo),
       updateSecurityRefund: UpdateSecurityRefundUseCase(repo),
       deleteSecurityRefundedPayment: DeleteSecurityRefundedPaymentUseCase(repo),
       updatePartialReturn: UpdatePartialReturnUseCase(repo),

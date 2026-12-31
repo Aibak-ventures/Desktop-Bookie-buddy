@@ -395,4 +395,26 @@ class ProductRepositoryImpl implements IProductRepository {
       rethrow;
     }
   }
+
+  @override
+  Future<int?> findVariantIdByExternalCode(String code) async {
+    try {
+      final response = await safeApiCall(
+        () => _queryDatasource.fetchVariantByExternalCode(code),
+      );
+      if (response.status.isNotFound) return null;
+      if (response.status.isSuccess) {
+        final data = response.data as Map<String, dynamic>;
+        return ProductModel.fromJson(data['product'] as Map<String, dynamic>)
+            .variants
+            .firstOrNull
+            ?.id;
+      }
+      log('Find variant by code failed: ${response.devMessage}');
+      throw response.message ?? 'Failed to complete operation';
+    } catch (e, stack) {
+      log('Error finding variant by code: $e', stackTrace: stack);
+      rethrow;
+    }
+  }
 }

@@ -8,6 +8,7 @@ enum OrderField {
   clientName,
   phone1,
   phone2,
+  gstNumber,
   staff,
   products,
   discount,

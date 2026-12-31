@@ -25,6 +25,7 @@ import 'package:bookie_buddy_web/features/booking/domain/usecases/update_booking
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_delivery_status_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_partial_return_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_payment_usecase.dart';
+import 'package:bookie_buddy_web/features/booking/domain/usecases/update_security_paid_status_usecase.dart';
 import 'package:bookie_buddy_web/features/booking/domain/usecases/update_security_refund_usecase.dart';
 import 'package:bookie_buddy_web/utils/network/dio_client/dio_config.dart';
 
@@ -138,6 +139,12 @@ class BookingDependencies implements IAppDependency {
 
     if (!getIt.isRegistered<DeleteRefundUseCase>()) {
       getIt.registerLazySingleton(() => DeleteRefundUseCase(getIt()));
+    }
+
+    if (!getIt.isRegistered<UpdateSecurityPaidStatusUseCase>()) {
+      getIt.registerLazySingleton(
+        () => UpdateSecurityPaidStatusUseCase(getIt()),
+      );
     }
 
     if (!getIt.isRegistered<UpdateSecurityRefundUseCase>()) {

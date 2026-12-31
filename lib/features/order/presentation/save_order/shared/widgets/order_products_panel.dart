@@ -1,6 +1,8 @@
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/controllers/order_product_cart_controller.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/helpers/order_product_rules.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/models/order_rental_days.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_product_scan_actions.dart';
+import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_product_scan_errors.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_product_search.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_product_table.dart';
 import 'package:bookie_buddy_web/features/order/presentation/save_order/shared/widgets/order_two_panel_layout.dart';
@@ -17,10 +19,14 @@ import 'package:material_ui/material_ui.dart';
 /// search (results closed, e.g. after Escape) goes to the first line, and the
 /// arrows then move around the table; ↑ on the first line comes back. Tab from the
 /// filter button moves on to the details panel.
+///
+/// Scanned products ([OrderProductScanActions]) don't move the focus, so the
+/// next one can be scanned right away.
 class OrderProductsPanel extends StatefulWidget {
   const OrderProductsPanel({
     required this.cart,
     required this.isSales,
+    required this.isEdit,
     this.days,
     this.searchFocusNode,
     super.key,
@@ -30,6 +36,9 @@ class OrderProductsPanel extends StatefulWidget {
 
   /// Shows sale prices in the search results.
   final bool isSales;
+
+  /// Whether a saved order is being edited.
+  final bool isEdit;
 
   /// The table's Days column (bookings).
   final OrderRentalDays? days;
@@ -112,7 +121,9 @@ class _OrderProductsPanelState extends State<OrderProductsPanel> {
           focusNode: _searchFocus,
           onTabOut: OrderTwoPanelLayout.focusDetailsOf(context),
           onArrowDownOut: _focusFirstLine,
+          trailing: OrderProductScanActions(isEdit: widget.isEdit),
         ),
+        const OrderProductScanErrors(),
         const SizedBox(height: 5),
         Expanded(
           child: OrderProductTable(

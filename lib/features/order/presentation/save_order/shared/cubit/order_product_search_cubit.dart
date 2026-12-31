@@ -123,19 +123,48 @@ class OrderProductSearchCubit extends Cubit<OrderProductSearchState> {
     final products = <ProductEntity>[];
     String? nextPageUrl;
     do {
-      final result = await _availableProducts(
+      final result = await _available(
+        window,
         nextPageUrl: nextPageUrl,
-        pickupDate: window.pickupDate.format(),
-        returnDate: window.returnDate.format(),
-        pickupTime: window.pickupTime?.timeOfDay,
-        returnTime: window.returnTime?.timeOfDay,
-        bookingId: bookingId,
         variantIds: variantIds,
       );
       products.addAll(result.data);
       nextPageUrl = result.nextPageUrl;
     } while (nextPageUrl != null);
     return products;
+  }
+
+  /// The product of [variantId] with only that variant, or `null` when the
+  /// shop has none (e.g. for a scanned code). A booking gets the stock for
+  /// its dates, other types the plain stock.
+  ///
+  /// Other types have no dates, but this is still the one call that answers
+  /// by variant with the price, service and stock, also when out of stock.
+  Future<ProductEntity?> productOfVariant(int variantId) async {
+    final window = _window;
+    final today = DateTime.now();
+    final result = await _available(
+      window ??
+          (
+            pickupDate: today,
+            pickupTime: null,
+            returnDate: today,
+            returnTime: null,
+          ),
+      variantIds: [variantId],
+    );
+    for (final product in result.data) {
+      for (final variant in product.variants) {
+        if (variant.id != variantId) continue;
+        return product.copyWith(
+          variants: [
+            // Without dates, what's free today doesn't matter.
+            window == null ? variant.copyWith(remainingStock: null) : variant,
+          ],
+        );
+      }
+    }
+    return null;
   }
 
   /// Replaces the filter and searches again with the current query.
@@ -179,16 +208,12 @@ class OrderProductSearchCubit extends Cubit<OrderProductSearchState> {
     final endPrice = _filter.priceRange?.end.round();
 
     if (type == OrderType.booking && window != null) {
-      return _availableProducts(
+      return _available(
+        window,
         nextPageUrl: nextPageUrl,
-        pickupDate: window.pickupDate.format(),
-        returnDate: window.returnDate.format(),
-        pickupTime: window.pickupTime?.timeOfDay,
-        returnTime: window.returnTime?.timeOfDay,
-        bookingId: bookingId,
         serviceId: serviceId,
         query: query,
-        type: searchType,
+        searchType: searchType,
         startPrice: startPrice,
         endPrice: endPrice,
       );
@@ -205,4 +230,29 @@ class OrderProductSearchCubit extends Cubit<OrderProductSearchState> {
       includeInStockOnly: type == OrderType.sales,
     );
   }
+
+  /// What's free in [window], without counting [bookingId]'s own products.
+  Future<PaginationModel<ProductEntity>> _available(
+    BookingAvailabilityWindow window, {
+    String? nextPageUrl,
+    List<int>? variantIds,
+    int? serviceId,
+    String? query,
+    String? searchType,
+    int? startPrice,
+    int? endPrice,
+  }) => _availableProducts(
+    nextPageUrl: nextPageUrl,
+    pickupDate: window.pickupDate.format(),
+    returnDate: window.returnDate.format(),
+    pickupTime: window.pickupTime?.timeOfDay,
+    returnTime: window.returnTime?.timeOfDay,
+    bookingId: bookingId,
+    variantIds: variantIds,
+    serviceId: serviceId,
+    query: query,
+    type: searchType,
+    startPrice: startPrice,
+    endPrice: endPrice,
+  );
 }

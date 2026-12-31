@@ -12,6 +12,7 @@ abstract class ClientRequestModel with _$ClientRequestModel {
     @JsonKey(name: 'name', includeIfNull: false) String? name,
     @JsonKey(name: 'phone_1_e164', includeIfNull: false) String? phone1,
     @JsonKey(name: 'phone_2_e164', includeIfNull: false) String? phone2,
+    @JsonKey(name: 'gst_number', includeIfNull: false) String? gstNumber,
   }) = _ClientRequestModel;
 
   factory ClientRequestModel.fromJson(Map<String, dynamic> json) =>
@@ -23,12 +24,18 @@ abstract class ClientRequestModel with _$ClientRequestModel {
         name: entity.name,
         phone1: entity.phone1,
         phone2: entity.phone2,
+        gstNumber: entity.gstNumber,
       );
 }
 
 extension ClientRequestModelMapper on ClientRequestModel {
-  ClientRequestEntity toEntity() =>
-      ClientRequestEntity(id: id, name: name, phone1: phone1, phone2: phone2);
+  ClientRequestEntity toEntity() => ClientRequestEntity(
+    id: id,
+    name: name,
+    phone1: phone1,
+    phone2: phone2,
+    gstNumber: gstNumber,
+  );
 }
 
 extension ClientRequestModelX on ClientRequestModel {
@@ -41,6 +48,7 @@ extension ClientRequestModelX on ClientRequestModel {
     if (name != null) 'client_name': name,
     if (phone1 != null) 'phone_1_e164': phone1,
     if (phone2 != null) 'phone_2_e164': phone2,
+    if (gstNumber != null) 'gst_number': gstNumber,
   };
 
   /// Used when PATCHing the dedicated client endpoint directly.
@@ -49,6 +57,7 @@ extension ClientRequestModelX on ClientRequestModel {
     if (name != null) json['name'] = name;
     if (phone1 != null) json['phone_1_e164'] = phone1;
     if (phone2 != null) json['phone_2_e164'] = phone2;
+    if (gstNumber != null) json['gst_number'] = gstNumber;
     return json;
   }
 }

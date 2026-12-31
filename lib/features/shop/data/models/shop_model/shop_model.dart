@@ -1,4 +1,4 @@
-import 'package:bookie_buddy_web/features/shop/domain/entities/shop_entity/shop_entity.dart';
+import 'package:bookie_buddy_shared/core/core/common/entities/shop_entity/shop_entity.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'shop_model.freezed.dart';

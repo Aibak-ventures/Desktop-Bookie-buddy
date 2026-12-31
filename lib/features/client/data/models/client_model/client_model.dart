@@ -27,6 +27,7 @@ abstract class ClientModel with _$ClientModel {
     @JsonKey(name: 'phone_2', readValue: _readRawPhone) String? phone2,
     @JsonKey(name: 'phone_1_e164', readValue: _readE164) String? phone1E164,
     @JsonKey(name: 'phone_2_e164', readValue: _readE164) String? phone2E164,
+    @JsonKey(name: 'gst_number') String? gstNumber,
   }) = _ClientModel;
 
   factory ClientModel.fromJson(Map<String, dynamic> json) =>
@@ -41,5 +42,6 @@ extension ClientModelMapper on ClientModel {
     name: name,
     phone1: phone1E164 ?? phone1 ?? '',
     phone2: phone2E164 ?? phone2,
+    gstNumber: gstNumber,
   );
 }

@@ -613,6 +613,35 @@ class BookingRepositoryImpl implements IBookingRepository {
   }
 
   @override
+  Future<void> updateSecurityPaidStatus({
+    required int bookingId,
+    required bool isPaid,
+    int? accountId,
+    DateTime? paidDate,
+  }) async {
+    try {
+      final response = await safeApiCall(
+        () => _datasource.updateBookingPartial(
+          bookingId,
+          BookingUpdateRequestModel.securityPaidStatus(
+            isPaid: isPaid,
+            accountId: accountId,
+            paidDate: paidDate,
+          ).toJson(),
+        ),
+      );
+      if (response.status.isSuccess) {
+        return;
+      }
+      log('Error updating security paid status: ${response.devMessage}');
+      throw response.message ?? 'Failed to update security deposit';
+    } catch (e, stack) {
+      log('Error updating security paid status: $e', stackTrace: stack);
+      rethrow;
+    }
+  }
+
+  @override
   Future<void> updateSecurityRefund({
     required int bookingId,
     int? refundAmount,
