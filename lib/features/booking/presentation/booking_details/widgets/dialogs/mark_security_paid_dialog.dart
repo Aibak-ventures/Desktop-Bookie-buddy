@@ -35,7 +35,6 @@ class _MarkSecurityPaidDialogState extends State<_MarkSecurityPaidDialog> {
 
   @override
   Widget build(BuildContext context) {
-    const amountStyle = TextStyle(fontSize: 14, fontWeight: FontWeight.w600);
     return AlertDialog(
       title: const Text('Mark as paid'),
       scrollable: true,
@@ -45,17 +44,31 @@ class _MarkSecurityPaidDialogState extends State<_MarkSecurityPaidDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              spacing: 8,
-              children: [
-                const Expanded(
-                  child: Text('Security amount', style: amountStyle),
-                ),
-                Text(
-                  widget.booking.securityDepositAmount.toCurrency(),
-                  style: amountStyle,
-                ),
-              ],
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: AppColors.purpleLight,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                spacing: 8,
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Security amount',
+                      style: TextStyle(fontSize: 14),
+                    ),
+                  ),
+                  Text(
+                    widget.booking.securityDepositAmount.toCurrency(),
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.purple,
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 20),
             SecurityCollectionFields(controller: _controller),

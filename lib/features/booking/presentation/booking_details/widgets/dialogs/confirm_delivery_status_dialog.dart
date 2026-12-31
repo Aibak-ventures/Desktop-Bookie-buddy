@@ -92,8 +92,12 @@ class _ConfirmDeliveryStatusDialogState
                 contentPadding: EdgeInsets.zero,
                 controlAffinity: ListTileControlAffinity.leading,
                 title: const Text(
-                  'Collected now',
+                  'Did you receive it?',
                   style: TextStyle(fontSize: 14),
+                ),
+                subtitle: Text(
+                  'Optional. You can mark it as paid later.',
+                  style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                 ),
               ),
             if (_isCollected) ...[

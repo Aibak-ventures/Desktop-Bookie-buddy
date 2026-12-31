@@ -563,7 +563,7 @@ void main() {
       tester,
     ) async {
       await chooseStatus(tester, DeliveryStatus.delivered);
-      final collected = find.text('Collected now');
+      final collected = find.text('Did you receive it?');
       await tap(tester, collected);
       await tap(tester, find.byType(AccountSelectionField));
       await tap(tester, find.text('Bank').last);
@@ -581,7 +581,7 @@ void main() {
         DeliveryStatus.delivered,
         accounts: const AccountsState.error('offline'),
       );
-      final collected = find.text('Collected now');
+      final collected = find.text('Did you receive it?');
       await tap(tester, collected);
       expect(isEnabled(tester, 'Confirm'), isFalse);
       // The status can still be changed without collecting.
@@ -595,11 +595,11 @@ void main() {
 
       requirePassword();
       await chooseStatus(tester, DeliveryStatus.delivered);
-      await tap(tester, find.text('Collected now'));
+      await tap(tester, find.text('Did you receive it?'));
       await tap(tester, find.widgetWithText(OutlinedButton, 'Cancel'));
       expect(isTicked(), isFalse);
 
-      await tap(tester, find.text('Collected now'));
+      await tap(tester, find.text('Did you receive it?'));
       await submitPassword(tester, 'right');
       expect(isTicked(), isTrue);
       await tap(tester, find.text('Confirm'));
@@ -631,7 +631,7 @@ void main() {
         booking: _booking(deliveryStatus: DeliveryStatus.cancelled),
       );
       expect(find.textContaining('is unpaid'), findsOneWidget);
-      expect(find.text('Collected now'), findsNothing);
+      expect(find.text('Did you receive it?'), findsNothing);
     });
   });
 }

@@ -2,6 +2,7 @@ analyzer:
   errors:
     invalid_annotation_target: ignore
   exclude:
+    - ".fvm/**"
     - build/**
     - ios/**
     - web/**
